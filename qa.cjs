@@ -116,5 +116,22 @@ ctx.test(`
  isAdmin=true;for(const item of scheduled)await A.removeEvent({id:item.id});
  assert.equal(scheduled.length,0);assert.equal(db.length,oldSize);
  console.log('event timing, overlaps, permissions, cancellation, probe cleanup passed');
+ assert.equal(giftReceipt('H002'),'온갖 맛이 나는 젤리를 받았어요.');
+ assert.equal(giftReceipt('S013'),'빈 병을 받았어요.');
+ assert.equal(giftReceipt('H001'),'개구리 초콜릿을 받았어요.');
+ assert.equal(giftReceipt('pts:-3'),'기숙사 점수가 3점 줄었어요.');
+ assert.equal(giftReceipt('title:첫 수업'),'칭호 「첫 수업」을 받았어요.');
+ S.inbox=[{id:'d2',day:2,from:'아린',text:'안녕!',gift:'H002',read:true}];ui.mtab='in';
+ assert(vMail().includes('온갖 맛이 나는 젤리를 받았어요.'));
+ applyRecords([{id:'a',body:recordTag+JSON.stringify(['H002',['여러 맛 젤리',31]])}]);
+ assert.equal(IT.H002.n,'온갖 맛이 나는 젤리');assert.equal(IT.H002.p,31);applyRecords([]);
+ for(const house in HOUSES){
+  S.house=house;A.go({id:'room'});A.roomEdit();A.furnish();
+  for(const cut of [0,1,2,3]){S.cut=cut;S.trim=cut;render(); const markup=$('#m').innerHTML;
+   assert(markup.includes('room-'+house+'.webp'));assert(!markup.includes('undefined'));assert.equal((markup.match(/data-pin=/g)||[]).length,7)}
+  A.mirror();A.roomSave();render();assert($('#m').innerHTML.includes('class="walker"'));
+ }
+ for(const k of Object.keys(PETS))assert(petDot(k).includes('<rect'));
+ console.log('mail receipt grammar, legacy price, rooms, students and pets passed');
 })()
 `).catch(e=>{console.error(e);process.exitCode=1})
