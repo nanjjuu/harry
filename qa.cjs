@@ -15,7 +15,7 @@ ctx.test(`
 A.popOk();A.go({id:'me'});A.wqIntro();render();A.wqPick();A.wqC({id:CK[0]});A.wqDone();assert(S.wand);
 A.pat();A.feed();A.brush();assert(cp().love>0);
 for(const key in looks)for(const i in looks[key]){A.style({key,id:i});render()}
-A.hair({id:7});A.skin({id:4});save();S=loadLocal();assert.equal(S.cut,looks.cut.length-1);for(const k in looks)for(const i in looks[k])assert(avFull({...S,[k]:+i}).includes('<rect'));assert.equal(S.skin,4);
+A.hair({id:7});A.skin({id:4});save();S=loadLocal();assert.equal(S.cut,looks.cut.length-1);for(const k in looks)for(const i in looks[k])assert(avFull({...S,[k]:+i}).includes('<rect'));for(const id in DECO){assert(avFull({...S,deco:[id]}).includes('<rect'),id);assert.notEqual(avRects({...S,deco:[id]}),avRects({...S,deco:[]}),id)}assert.deepEqual(fix({...S,deco:undefined,trim:1,glass:0,mark:2}).deco,['a_gold','m_tear']);A.deco({id:'e_cat'});A.deco({id:'t_fox'});assert.deepEqual(S.deco.slice(-2),['e_cat','t_fox']);A.deco({id:'e_cat'});assert(!S.deco.includes('e_cat'));save();S=loadLocal();assert(S.deco.includes('t_fox'));assert.equal(S.skin,4);
 A.go({id:'room'});A.roomEdit();A.furnish();render();A.roomCancel();
 const balance=S.coin;A.buy({id:'S041'});assert.equal(S.coin,balance-IT.S041.p);
 A.roomEdit();A.mirror();A.mood({id:2});A.furnish();assert.equal(ui.rd.bed,'S041');A.roomCancel();assert(!S.room.bed);
