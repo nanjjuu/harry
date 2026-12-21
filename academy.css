@@ -195,3 +195,10 @@ nav[hidden]{display:none!important}
 .prop.light{filter:drop-shadow(0 0 12px #fac540)}
 .dorm.pixelRoom .pin{z-index:4;width:clamp(24px,4.5cqw,40px);font-size:clamp(12px,2cqw,18px);line-height:1}
 @media(prefers-reduced-motion:reduce){.pixelRoom .walker{transition:none}}
+
+.myroom{position:relative;width:100%;max-width:960px;margin:0 auto 12px;box-shadow:0 0 0 4px #241414,0 0 0 5px #95703b;line-height:0;user-select:none;-webkit-user-select:none}
+.myroom canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer;touch-action:none}
+.myroom.ed canvas{cursor:grab}
+.myroom .rname{position:absolute;transform:translate(-50%,-100%);padding:1px 8px;border:1px solid #cea969;background:#1d1116ed;border-radius:3px;font-size:clamp(10px,1.6vw,14px);line-height:1.4;color:#ffe5a6;white-space:nowrap;pointer-events:none}
+.rm4 .tg{grid-template-columns:repeat(4,1fr);margin-top:6px}
+@media(max-width:560px){.rm4 .tg{grid-template-columns:1fr 1fr}}

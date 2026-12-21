@@ -20,8 +20,8 @@ A.go({id:'room'});A.roomEdit();A.furnish();render();A.roomCancel();
 const balance=S.coin;A.buy({id:'S041'});assert.equal(S.coin,balance-IT.S041.p);
 A.roomEdit();A.mirror();A.mood({id:2});A.furnish();assert.equal(ui.rd.bed,'S041');A.roomCancel();assert(!S.room.bed);
 for(const id in IT)if(IT[id].slot)add(id,1);
-A.roomEdit();A.mirror();A.mood({id:1});A.furnish();render();A.roomSave();save();S=loadLocal();
-assert(S.flip&&S.mood===1);for(const [k] of SLOTS)assert(S.room[k],k);
+A.roomEdit();A.mirror();A.mood({id:1});A.wallp({id:3});A.furnish();render();assert(moveItem('light',10,9));A.roomSave();save();S=loadLocal();
+assert(S.flip&&S.mood===1&&S.wallp===3);assert.deepEqual(Array.from(S.rpos.light),[10,9]);for(const [k] of SLOTS)assert(S.room[k],k);
 A.roomEdit();A.roomClear();A.roomSave();assert(!S.room.bed);
 A.go({id:'class'});for(const id of ['spell','hist','potion','herb']){A.cls({id});if(ui.cls){ui.cls.phase='in';for(const id of ui.cls.seq)A.rune({id});A.clsEnd()}}
 assert.equal(S.d.cls,3);A.go({id:'spell'});assert(known().length);A.prac({id:known()[0].id});A.duel();for(let i=0;i<3;i++)A.cast({id:known()[0].id});assert(ui.duel.res);render();
@@ -128,8 +128,11 @@ ctx.test(`
  for(const house in HOUSES){
   S.house=house;A.go({id:'room'});A.roomEdit();A.furnish();
   for(const cut of [0,1,2,3]){S.cut=cut;S.trim=cut;render(); const markup=$('#m').innerHTML;
-   assert(markup.includes('room-'+house+'.webp'));assert(!markup.includes('undefined'));assert.equal((markup.match(/data-pin=/g)||[]).length,7)}
-  A.mirror();A.roomSave();render();assert($('#m').innerHTML.includes('class="walker"'));
+   assert(markup.includes('id="roomcv"'));assert(!markup.includes('undefined'));assert.equal((markup.match(/data-a2="slot"/g)||[]).length,7);assert(roomValid(ui.rd))}
+  A.mirror();assert(roomValid(ui.rd));const moved=ui.rd.pos.desk.slice();assert(!moveItem('desk',...ui.rd.pos.bed));assert.deepEqual(ui.rd.pos.desk,moved);assert(!moveItem('wall',WINX,1));
+  A.wallp({id:2});A.floorp({id:3});A.roomSave();render();assert($('#m').innerHTML.includes('id="roomname"'));assert.equal(S.wallp,2);assert.equal(S.floorp,3);assert(roomValid({...S.room,pos:S.rpos}));
+  const m=solidMap(S.room);RM.x=8;RM.y=WR*TS+11;const path=roomPath(m,RW-1,RH-1);assert(path.length&&path.every(([x,y])=>!m[Math.floor(y/TS)*RW+Math.floor(x/TS)]));
+
  }
  for(const k of Object.keys(PETS))assert(petDot(k).includes('<rect'));
  console.log('mail receipt grammar, legacy price, rooms, students and pets passed');
