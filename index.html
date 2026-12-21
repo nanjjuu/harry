@@ -97,10 +97,114 @@ label{display:block;font-size:14px;color:var(--soft);margin:10px 0 4px}
 .letter{background:#fffaf0;border:1px solid #b89b62;padding:14px 14px 14px 62px;margin-top:12px;position:relative;box-shadow:0 2px 0 #0003;background-image:linear-gradient(135deg,#0000 49.6%,#cdb68566 50%,#0000 50.4%),linear-gradient(225deg,#0000 49.6%,#cdb68566 50%,#0000 50.4%)}.letter::before{content:attr(data-s);position:absolute;left:12px;top:14px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#c23b3b,#6e1212);color:#f3c9a0;display:grid;place-items:center;font:700 18px 'Gowun Batang',serif;box-shadow:0 0 0 3px #8c1c1c,0 2px 3px #0006}
 code{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){.sn{animation:sn linear infinite}@keyframes sn{to{transform:translate(-60px,640px)}}.cd{animation:bob 4s ease-in-out infinite alternate}.cd:nth-child(odd){animation-duration:5.5s}@keyframes bob{to{transform:translateY(7px)}}.bub{animation:bub 2.4s ease-in infinite}@keyframes bub{to{transform:translateY(-26px);opacity:0}}.tw{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{to{opacity:.25}}}
+
+/* ───── 2차 디자인: 어두운 패널과 금색 선 ───── */
+:root{--card:#f3e6c4;--ink:#f3e6c4;--soft:#cdb685;--line:#8a6d3b66}
+body{background:#070405}
+#bg{position:fixed;inset:0;z-index:-1;background:#070405}#bg svg{width:100%;height:100%;display:block}
+#bg::after{content:'';position:absolute;inset:0;background:#070405b8}
+body.inlobby #bg::after{background:#07040559}
+body.gate #bg{display:none}
+header{background:none;border:0;box-shadow:none}
+header .wrap{max-width:1400px;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:10px 16px;padding-block:22px 6px}
+.plate{display:flex;gap:14px;align-items:center}
+.plate .av{box-shadow:0 0 0 2px #e9b949,0 0 0 5px #1b1410,0 0 0 6px #8a6d3b}
+.plate .nm{font:700 22px 'Gowun Batang',serif;color:#f3e6c4;text-shadow:0 2px 6px #000}
+.plate .yr{font:700 12px Cinzel,'Gowun Batang',serif;letter-spacing:.16em;color:#e9b949;margin:3px 0 7px}
+.plate .xp{width:min(210px,40vw);height:8px;background:#0008;box-shadow:0 0 0 1px #8a6d3b}.plate .xp i{display:block;height:100%;background:linear-gradient(90deg,#e9b949,#fff1b8)}
+.plate .ttl{margin-top:8px}
+.where{text-align:center;padding-top:6px}
+.where .e{font:700 clamp(18px,2.4vw,30px) Cinzel,serif;letter-spacing:.3em;color:#f3e6c4;text-shadow:0 2px 14px #000;padding-left:.3em;white-space:nowrap}
+.where .k{font:400 14px 'Gowun Batang',serif;letter-spacing:.3em;color:#e9b949;margin-top:4px;padding-left:.3em}
+.stat{justify-content:flex-end;margin:6px 0 0}
+.chip{height:38px;padding:0 18px 0 6px;background:#0b0706cc;border:0;font:700 16px 'Gowun Batang',serif;color:#f3e6c4}
+@media(max-width:860px){header .wrap{grid-template-columns:1fr;padding-block:14px 0}.stat{justify-content:flex-start}.where{order:3}}
+.card{background:#0b0706d9;color:#f3e6c4;border:0;border-radius:0;padding:20px;box-shadow:0 0 0 1px #8a6d3b inset}
+.card h3{font:700 15px 'Gowun Batang',serif;letter-spacing:.2em;color:#e9b949;text-align:left;display:block;border-bottom:1px solid #8a6d3b66;padding-bottom:9px;margin-bottom:12px}
+.card h3::before,.card h3::after{content:none}
+.h4{font:700 13px Cinzel,'Gowun Batang',serif;letter-spacing:.22em;color:#e9b949}
+.note{background:#0b0706e6;color:#f3e6c4;border-radius:0;box-shadow:0 0 0 1px #e9b949 inset;border-left:3px solid #e9b949;font-family:'Gowun Batang',serif}
+button.b{border-radius:0;letter-spacing:.06em;background:#0b0706;box-shadow:0 0 0 1px #8a6d3b inset}
+button.b.a{background:linear-gradient(#8c1c1c,#5a1010);box-shadow:0 0 0 1px #e9b949 inset,0 0 0 4px #2a0a0a inset,0 0 0 5px #8a6d3b inset,0 4px 14px #000a}
+button.b.g{background:none;color:var(--ink);box-shadow:0 0 0 1px #8a6d3b inset}
+button.b[aria-pressed=true]{background:#8c1c1c;color:#f3e6c4;box-shadow:0 0 0 1px #e9b949 inset}
+input,textarea,select{background:#0b0706;color:#f3e6c4;border:1px solid #8a6d3b;border-radius:0}
+.row>.sp{border-radius:50%;box-shadow:0 0 0 2px #8a6d3b}
+.bar{height:8px;background:#fff2;border-radius:0}.bar i{border-radius:0;background:linear-gradient(90deg,#e9b949,#fff1b8)}
+.hb .bar{height:14px}
+.ttl{color:#f3e6c4;background:#8c1c1c;border:0;box-shadow:0 0 0 1px #e9b949 inset;padding:2px 10px;font-size:12px}
+.houses button{background:#0b0706;color:#f3e6c4;border:1px solid #8a6d3b;border-radius:0}
+.sw button{border-color:#8a6d3b}.sw button[aria-pressed=true]{border-color:#e9b949}
+.tray button{background:#0b0706;color:#f3e6c4;border:1px solid #8a6d3b;border-radius:0}.tray button[aria-pressed=true]{background:#8c1c1c;border-color:#e9b949}
+.runes span,.runes button{border-radius:0;background:#0b0706;color:#e9b949;border:1px solid #8a6d3b}
+.runes button{background:#1b1410;color:#f3e6c4;border:1px solid #e9b949}
+.letter{--ink:#2a1c12;--soft:#6e5a45;color:#2a1c12}
+.room,.slot,.cauld{border-radius:0}
+.scene{display:none}
+#pop{background:#070405c8;overflow:auto}
+#pop .card{--ink:#2a1c12;--soft:#6e5a45;background:linear-gradient(#efdfb8,#d9c392);color:#2a1c12;box-shadow:inset 0 0 0 5px #efdfb8,inset 0 0 0 6px #8a6d3b,inset 0 0 60px #8a6d3b66,0 20px 60px #000d;padding:34px 30px}
+#pop .card h3{font:700 26px 'Gowun Batang',serif;letter-spacing:0;color:#5a1414;text-align:center;border:0;padding:0}
+#pop .card p{font:400 17px/1.7 'Gowun Batang',serif}
+#pop .card.ev{max-width:720px;margin-top:50px}
+.ev .e{font:700 12px Cinzel,serif;letter-spacing:.3em;color:#8a6d3b;margin-bottom:6px}
+.ev .evav{margin:-86px auto 10px;width:104px;height:104px;border-radius:50%;box-shadow:0 0 0 3px #e9b949,0 0 0 7px #2a1c12}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.op{font:inherit;cursor:pointer;border:0;padding:16px 10px;min-height:44px;box-shadow:0 0 0 2px #8a6d3b inset;background:#fffaf066;color:#2a1c12}
+.op b{display:block;font:700 17px 'Gowun Batang',serif}.op span{font-size:13px;color:#6e5a45}
+.op:hover:not(:disabled),.op:focus-visible{background:linear-gradient(#8c1c1c,#5a1010);color:#f3e6c4;box-shadow:0 0 0 1px #e9b949 inset,0 0 0 4px #2a0a0a inset,0 0 0 5px #8a6d3b inset}
+.op:hover:not(:disabled) span,.op:focus-visible span{color:#e6c9a0}
+.op:disabled{opacity:.45;cursor:not-allowed}
+nav{background:none;border:0;box-shadow:none;bottom:14px;pointer-events:none}
+nav .wrap{pointer-events:auto;width:fit-content;max-width:calc(100% - 16px);gap:6px;padding:12px 22px 10px;justify-content:flex-start;background:linear-gradient(#1b1410f2,#0b0706f7);box-shadow:0 0 0 1px #8a6d3b inset,0 0 0 4px #0b0706 inset,0 0 0 5px #e9b94966 inset;clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%,0 18px)}
+nav button[aria-current=true] .sp{background:radial-gradient(circle at 50% 35%,#8c1c1c,#2a0a0a)}
+main{padding-bottom:150px}
+.lobby{display:grid;gap:16px;grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,280px);align-items:start;max-width:1400px;margin:0 auto;padding:20px 16px 0}
+.dq .it{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid #8a6d3b55;font:400 15px 'Gowun Batang',serif}
+.dq .it i{width:20px;height:20px;box-shadow:0 0 0 1px #e9b949 inset;display:grid;place-items:center;color:#e9b949;font-style:normal;font-size:14px}
+.dq .it.dn span{opacity:.55;text-decoration:line-through}.dq small{color:#cdb685;font-size:12.5px;display:block}
+.dq em{font-style:normal;font-size:13px;color:#e9b949}
+.cta{text-align:center;min-height:min(44vh,400px);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;padding-bottom:10px}
+.cta>p{font:400 17px/1.6 'Gowun Batang',serif;color:#f3e6c4;text-shadow:0 2px 8px #000;max-width:34em}
+.fort{text-align:center}.fort p{font-family:'Gowun Batang',serif}
+.tarot{width:170px;height:250px;margin:14px auto;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#3b2a6b,#120c1f);box-shadow:0 0 0 2px #e9b949,0 0 0 6px #120c1f,0 0 0 7px #8a6d3b,0 0 30px #6a4fd088}
+.tarot .sp{stroke:none}
+.cols{display:grid;gap:20px;grid-template-columns:minmax(0,400px) minmax(0,1.1fr) minmax(0,1fr);max-width:1400px;margin:0 auto;padding:20px 16px 0;align-items:start}
+.bigav{width:200px;height:200px;margin:8px auto 14px;border-radius:50%;box-shadow:0 0 0 3px #e9b949,0 0 0 8px #0b0706,0 0 0 9px #8a6d3b}
+.st{display:grid;grid-template-columns:110px 1fr 30px;gap:10px;align-items:center;font:400 15px 'Gowun Batang',serif;margin-top:11px}
+.st i{height:8px;background:#fff2}.st i b{display:block;height:100%;background:linear-gradient(90deg,#e9b949,#fff1b8)}
+.c2{padding:14px 16px;background:#0006;box-shadow:0 0 0 1px #8a6d3b55 inset;margin-top:12px;display:grid;grid-template-columns:56px 1fr;gap:10px 14px;align-items:center}
+.c2 b{display:block;font:700 17px 'Gowun Batang',serif}.c2 span{font-size:13px;color:#cdb685}
+.c2>.sp{width:56px;height:56px;padding:12px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#4a3220,#1b1410);box-shadow:0 0 0 2px #8a6d3b;stroke:#f3e6c4}
+.c2 .btns{grid-column:1/-1;margin-top:0}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tg>*{font:400 14px 'Gowun Batang',serif;padding:9px 10px;text-align:center;box-shadow:0 0 0 1px #8a6d3b88 inset;color:#cdb685;background:none;border:0;min-height:44px}
+.tg button{cursor:pointer}.tg [aria-pressed=true]{background:#8c1c1c;color:#f3e6c4;box-shadow:0 0 0 1px #e9b949 inset}.tg .lk{opacity:.5;font-size:12.5px}
+.shop{max-width:1200px;margin:0 auto;padding:20px 16px 0;display:grid;grid-template-columns:260px 1fr;gap:0 24px;align-items:end}
+.shop .npc{width:260px;display:block}
+.ch{display:grid;gap:12px;align-self:center;max-width:560px;margin-left:auto;width:100%;padding-bottom:40px}
+.ch.two{grid-template-columns:1fr 1fr}.ch.two>.h4,.ch.two>.btns{grid-column:1/-1}
+.ch>button{font:inherit;text-align:left;cursor:pointer;border:0;color:#f3e6c4;padding:14px 18px;background:#0b0706e6;box-shadow:0 0 0 1px #8a6d3b inset;min-height:44px}
+.ch>button b{display:block;font:700 18px 'Gowun Batang',serif}.ch>button span{font-size:14px;color:#cdb685}
+.ch>button:hover,.ch>button[aria-pressed=true]{box-shadow:0 0 0 2px #e9b949 inset,0 0 30px #e9b94955}
+.dlg{grid-column:1/-1;position:relative;padding:28px 30px 24px;background:#0b0706f2;box-shadow:0 0 0 1px #8a6d3b inset;margin-top:-34px}
+.dlg .who{position:absolute;left:24px;top:-20px;height:40px;padding:0 22px;display:grid;place-items:center;font:700 17px 'Gowun Batang',serif;background:linear-gradient(#8c1c1c,#5a1010);box-shadow:0 0 0 1px #e9b949 inset}
+.dlg p{font:400 19px/1.6 'Gowun Batang',serif}
+.path{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-column:1/-1;box-shadow:0 0 0 1px #8a6d3b}
+.half{padding:76px 34px 30px}.half.dawn{background:radial-gradient(circle at 30% 20%,#6b4a12,#1b1206 70%);color:#fff1c9}.half.dusk{background:radial-gradient(circle at 70% 20%,#2c1a4a,#0a0612 70%);color:#e4d9ff}
+.half .e{font:700 13px Cinzel,serif;letter-spacing:.3em}.half h2{font-size:34px;margin-top:4px}.half>p{font:400 16px/1.6 'Gowun Batang',serif;margin:12px 0 20px}
+.spl{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;padding:12px 14px;margin-bottom:10px;background:#0006}
+.spl>.sp{width:56px;height:56px;padding:11px;border-radius:50%;background:#0008;stroke:none}
+.spl b{display:block;font:700 18px 'Gowun Batang',serif}.spl span{font-size:13.5px;opacity:.8}.spl em{font-style:normal;font-size:13px;padding:3px 12px;border-radius:99px;background:#0008;white-space:nowrap}
+.half.dusk button.b.a{background:linear-gradient(#4a2b8a,#24124a)}
+.midb{position:absolute;left:0;right:0;top:18px;text-align:center;pointer-events:none}.midb .e{font:700 clamp(14px,2vw,22px) Cinzel,serif;letter-spacing:.3em;color:#f3e6c4}.midb .k{font:400 13px 'Gowun Batang',serif;color:#e9b949;margin-top:4px}
+@media(max-width:1080px){.cols{grid-template-columns:1fr}}
+@media(max-width:980px){.lobby{grid-template-columns:1fr}.cta{min-height:0;padding-top:10px}}
+@media(max-width:760px){.shop{grid-template-columns:1fr}.shop .npc{width:150px;margin:0 auto}.ch{padding-bottom:50px}.ch.two{grid-template-columns:1fr}.path{grid-template-columns:1fr}.half{padding:60px 20px 24px}.half.dusk{padding-top:30px}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>호그와트 마법학원<small>ASTERIN ACADEMY OF MAGIC</small></h1><div class="stat" id="stat"></div></div></header>
+<div id="bg"><svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070b18"/><stop offset="1" stop-color="#1a1420"/></linearGradient><radialGradient id="glow" cx=".5" cy=".47" r=".5"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset=".5" stop-color="#b8601e" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><radialGradient id="vg2"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#050307" stop-opacity=".9"/></radialGradient><filter id="b8"><feGaussianBlur stdDeviation="8"/></filter><filter id="b3"><feGaussianBlur stdDeviation="2.5"/></filter></defs><rect width="1440" height="900" fill="url(#hs)"/><circle cx="848" cy="223" r="1.6" fill="#cfe0ff" opacity="0.87"/><circle cx="969" cy="277" r="0.6" fill="#cfe0ff" opacity="0.58"/><circle cx="1181" cy="195" r="1.7" fill="#cfe0ff" opacity="0.37"/><circle cx="688" cy="74" r="1.3" fill="#cfe0ff" opacity="0.64"/><circle cx="214" cy="65" r="0.9" fill="#cfe0ff" opacity="0.85"/><circle cx="996" cy="48" r="1.6" fill="#cfe0ff" opacity="0.38"/><circle cx="842" cy="38" r="0.6" fill="#cfe0ff" opacity="0.82"/><circle cx="418" cy="65" r="1.8" fill="#cfe0ff" opacity="0.82"/><circle cx="501" cy="288" r="1.2" fill="#cfe0ff" opacity="0.71"/><circle cx="413" cy="282" r="1.4" fill="#cfe0ff" opacity="0.88"/><circle cx="1129" cy="90" r="1.0" fill="#cfe0ff" opacity="0.40"/><circle cx="352" cy="20" r="1.0" fill="#cfe0ff" opacity="0.66"/><circle cx="204" cy="203" r="1.0" fill="#cfe0ff" opacity="0.49"/><circle cx="1051" cy="144" r="1.0" fill="#cfe0ff" opacity="0.59"/><circle cx="933" cy="17" r="1.8" fill="#cfe0ff" opacity="0.31"/><circle cx="980" cy="253" r="0.6" fill="#cfe0ff" opacity="0.77"/><circle cx="581" cy="174" r="0.6" fill="#cfe0ff" opacity="0.33"/><circle cx="388" cy="287" r="0.8" fill="#cfe0ff" opacity="0.75"/><circle cx="1167" cy="283" r="1.0" fill="#cfe0ff" opacity="0.51"/><circle cx="746" cy="233" r="0.7" fill="#cfe0ff" opacity="0.75"/><circle cx="1029" cy="258" r="0.6" fill="#cfe0ff" opacity="0.87"/><circle cx="295" cy="102" r="1.3" fill="#cfe0ff" opacity="0.85"/><circle cx="554" cy="277" r="1.3" fill="#cfe0ff" opacity="0.49"/><circle cx="529" cy="53" r="0.7" fill="#cfe0ff" opacity="0.39"/><circle cx="917" cy="299" r="0.8" fill="#cfe0ff" opacity="0.33"/><circle cx="1226" cy="160" r="1.1" fill="#cfe0ff" opacity="0.44"/><circle cx="818" cy="248" r="1.1" fill="#cfe0ff" opacity="0.55"/><circle cx="258" cy="275" r="0.6" fill="#cfe0ff" opacity="0.60"/><circle cx="1072" cy="39" r="1.5" fill="#cfe0ff" opacity="0.87"/><circle cx="856" cy="236" r="0.7" fill="#cfe0ff" opacity="0.56"/><circle cx="355" cy="253" r="1.0" fill="#cfe0ff" opacity="0.57"/><circle cx="1239" cy="256" r="1.8" fill="#cfe0ff" opacity="0.57"/><circle cx="708" cy="219" r="1.2" fill="#cfe0ff" opacity="0.47"/><circle cx="620" cy="44" r="1.1" fill="#cfe0ff" opacity="0.89"/><circle cx="1198" cy="188" r="1.2" fill="#cfe0ff" opacity="0.50"/><circle cx="293" cy="82" r="1.5" fill="#cfe0ff" opacity="0.82"/><circle cx="576" cy="236" r="1.5" fill="#cfe0ff" opacity="0.72"/><circle cx="891" cy="228" r="1.0" fill="#cfe0ff" opacity="0.72"/><circle cx="492" cy="146" r="1.5" fill="#cfe0ff" opacity="0.71"/><circle cx="506" cy="284" r="1.4" fill="#cfe0ff" opacity="0.65"/><circle cx="212" cy="164" r="0.9" fill="#cfe0ff" opacity="0.70"/><circle cx="681" cy="245" r="1.4" fill="#cfe0ff" opacity="0.78"/><circle cx="562" cy="193" r="1.5" fill="#cfe0ff" opacity="0.80"/><circle cx="564" cy="253" r="1.6" fill="#cfe0ff" opacity="0.71"/><circle cx="1215" cy="287" r="1.2" fill="#cfe0ff" opacity="0.62"/><circle cx="373" cy="251" r="1.7" fill="#cfe0ff" opacity="0.59"/><circle cx="919" cy="216" r="1.5" fill="#cfe0ff" opacity="0.40"/><circle cx="1012" cy="174" r="1.4" fill="#cfe0ff" opacity="0.55"/><circle cx="849" cy="232" r="1.4" fill="#cfe0ff" opacity="0.73"/><circle cx="229" cy="48" r="1.1" fill="#cfe0ff" opacity="0.69"/><circle cx="428" cy="206" r="1.4" fill="#cfe0ff" opacity="0.33"/><circle cx="690" cy="68" r="0.7" fill="#cfe0ff" opacity="0.38"/><circle cx="530" cy="54" r="0.8" fill="#cfe0ff" opacity="0.32"/><circle cx="684" cy="114" r="1.3" fill="#cfe0ff" opacity="0.65"/><circle cx="447" cy="271" r="0.6" fill="#cfe0ff" opacity="0.54"/><circle cx="490" cy="123" r="0.7" fill="#cfe0ff" opacity="0.80"/><circle cx="589" cy="11" r="1.3" fill="#cfe0ff" opacity="0.36"/><circle cx="767" cy="102" r="1.3" fill="#cfe0ff" opacity="0.87"/><circle cx="1051" cy="126" r="1.6" fill="#cfe0ff" opacity="0.69"/><circle cx="584" cy="43" r="1.3" fill="#cfe0ff" opacity="0.64"/><circle cx="1196" cy="290" r="1.3" fill="#cfe0ff" opacity="0.51"/><circle cx="1129" cy="0" r="0.7" fill="#cfe0ff" opacity="0.64"/><circle cx="840" cy="42" r="1.4" fill="#cfe0ff" opacity="0.83"/><circle cx="591" cy="130" r="0.9" fill="#cfe0ff" opacity="0.47"/><circle cx="1211" cy="114" r="1.8" fill="#cfe0ff" opacity="0.85"/><circle cx="820" cy="78" r="1.8" fill="#cfe0ff" opacity="0.60"/><circle cx="632" cy="96" r="1.8" fill="#cfe0ff" opacity="0.60"/><circle cx="498" cy="143" r="0.7" fill="#cfe0ff" opacity="0.67"/><circle cx="661" cy="88" r="1.5" fill="#cfe0ff" opacity="0.80"/><circle cx="214" cy="160" r="0.9" fill="#cfe0ff" opacity="0.86"/><circle cx="1013" cy="74" r="0.9" fill="#cfe0ff" opacity="0.39"/><circle cx="1228" cy="88" r="1.3" fill="#cfe0ff" opacity="0.58"/><circle cx="871" cy="181" r="1.5" fill="#cfe0ff" opacity="0.37"/><circle cx="991" cy="90" r="1.2" fill="#cfe0ff" opacity="0.50"/><circle cx="509" cy="159" r="1.2" fill="#cfe0ff" opacity="0.52"/><circle cx="975" cy="177" r="0.6" fill="#cfe0ff" opacity="0.45"/><circle cx="674" cy="275" r="1.7" fill="#cfe0ff" opacity="0.63"/><circle cx="215" cy="234" r="1.1" fill="#cfe0ff" opacity="0.65"/><circle cx="937" cy="190" r="1.2" fill="#cfe0ff" opacity="0.85"/><circle cx="601" cy="118" r="1.6" fill="#cfe0ff" opacity="0.42"/><circle cx="508" cy="249" r="0.7" fill="#cfe0ff" opacity="0.80"/><circle cx="922" cy="130" r="0.9" fill="#cfe0ff" opacity="0.77"/><circle cx="1147" cy="43" r="1.2" fill="#cfe0ff" opacity="0.63"/><circle cx="718" cy="99" r="0.8" fill="#cfe0ff" opacity="0.65"/><circle cx="1044" cy="21" r="0.9" fill="#cfe0ff" opacity="0.79"/><circle cx="1023" cy="199" r="0.6" fill="#cfe0ff" opacity="0.73"/><circle cx="1218" cy="300" r="1.4" fill="#cfe0ff" opacity="0.33"/><circle cx="1076" cy="66" r="1.4" fill="#cfe0ff" opacity="0.87"/><circle cx="941" cy="40" r="1.0" fill="#cfe0ff" opacity="0.85"/><circle cx="356" cy="183" r="1.1" fill="#cfe0ff" opacity="0.40"/><circle cx="847" cy="13" r="0.7" fill="#cfe0ff" opacity="0.53"/><circle cx="275" cy="17" r="1.3" fill="#cfe0ff" opacity="0.75"/><circle cx="1114" cy="40" r="1.1" fill="#cfe0ff" opacity="0.49"/><circle cx="824" cy="147" r="1.7" fill="#cfe0ff" opacity="0.52"/><circle cx="258" cy="209" r="0.8" fill="#cfe0ff" opacity="0.68"/><circle cx="726" cy="273" r="1.3" fill="#cfe0ff" opacity="0.67"/><circle cx="474" cy="166" r="0.9" fill="#cfe0ff" opacity="0.75"/><circle cx="738" cy="40" r="0.9" fill="#cfe0ff" opacity="0.52"/><circle cx="966" cy="54" r="1.5" fill="#cfe0ff" opacity="0.69"/><circle cx="289" cy="200" r="0.7" fill="#cfe0ff" opacity="0.37"/><circle cx="818" cy="72" r="1.7" fill="#cfe0ff" opacity="0.59"/><circle cx="536" cy="239" r="0.6" fill="#cfe0ff" opacity="0.74"/><circle cx="256" cy="45" r="1.7" fill="#cfe0ff" opacity="0.71"/><circle cx="432" cy="35" r="1.8" fill="#cfe0ff" opacity="0.70"/><circle cx="1053" cy="42" r="1.3" fill="#cfe0ff" opacity="0.51"/><circle cx="444" cy="100" r="1.3" fill="#cfe0ff" opacity="0.51"/><circle cx="601" cy="41" r="1.6" fill="#cfe0ff" opacity="0.69"/><circle cx="1037" cy="130" r="1.6" fill="#cfe0ff" opacity="0.61"/><circle cx="816" cy="172" r="1.5" fill="#cfe0ff" opacity="0.54"/><circle cx="301" cy="10" r="0.8" fill="#cfe0ff" opacity="0.32"/><circle cx="1125" cy="144" r="1.5" fill="#cfe0ff" opacity="0.30"/><circle cx="689" cy="267" r="1.3" fill="#cfe0ff" opacity="0.56"/><circle cx="684" cy="30" r="0.8" fill="#cfe0ff" opacity="0.40"/><circle cx="590" cy="116" r="1.7" fill="#cfe0ff" opacity="0.39"/><circle cx="464" cy="83" r="0.8" fill="#cfe0ff" opacity="0.47"/><circle cx="445" cy="145" r="0.6" fill="#cfe0ff" opacity="0.85"/><circle cx="584" cy="281" r="1.4" fill="#cfe0ff" opacity="0.70"/><circle cx="691" cy="284" r="0.7" fill="#cfe0ff" opacity="0.70"/><circle cx="503" cy="202" r="1.5" fill="#cfe0ff" opacity="0.40"/><circle cx="409" cy="7" r="0.9" fill="#cfe0ff" opacity="0.35"/><circle cx="617" cy="292" r="1.0" fill="#cfe0ff" opacity="0.49"/><circle cx="687" cy="85" r="1.5" fill="#cfe0ff" opacity="0.73"/><circle cx="370" cy="72" r="1.4" fill="#cfe0ff" opacity="0.86"/><circle cx="872" cy="129" r="1.8" fill="#cfe0ff" opacity="0.30"/><circle cx="263" cy="234" r="1.1" fill="#cfe0ff" opacity="0.33"/><circle cx="770" cy="297" r="1.2" fill="#cfe0ff" opacity="0.51"/><circle cx="298" cy="21" r="1.7" fill="#cfe0ff" opacity="0.59"/><circle cx="1173" cy="16" r="0.9" fill="#cfe0ff" opacity="0.33"/><circle cx="613" cy="18" r="0.9" fill="#cfe0ff" opacity="0.54"/><circle cx="518" cy="15" r="0.6" fill="#cfe0ff" opacity="0.88"/><circle cx="387" cy="153" r="1.1" fill="#cfe0ff" opacity="0.62"/><circle cx="288" cy="94" r="0.7" fill="#cfe0ff" opacity="0.63"/><circle cx="1158" cy="179" r="1.6" fill="#cfe0ff" opacity="0.43"/><circle cx="218" cy="162" r="1.2" fill="#cfe0ff" opacity="0.64"/><circle cx="592" cy="188" r="1.5" fill="#cfe0ff" opacity="0.85"/><circle cx="520" cy="135" r="1.6" fill="#cfe0ff" opacity="0.43"/><circle cx="320" cy="94" r="0.7" fill="#cfe0ff" opacity="0.76"/><circle cx="1052" cy="94" r="0.8" fill="#cfe0ff" opacity="0.35"/><circle cx="455" cy="25" r="1.1" fill="#cfe0ff" opacity="0.65"/><circle cx="455" cy="18" r="1.4" fill="#cfe0ff" opacity="0.33"/><path d="M0 0L550 250L550 470L0 900z" fill="#1d1620"/><path d="M1440 0L890 250L890 470L1440 900z" fill="#1d1620"/><rect x="550" y="250" width="340" height="220" fill="#241a22"/><path d="M660 440V330a60 60 0 0 1 120 0V440z" fill="#5b7fb8"/><path d="M720 270V440M660 360h120" stroke="#241a22" stroke-width="5"/><path d="M20 560L20 110Q75 60 130 135L130 540z" fill="#3c5c94" opacity="0.55"/><path d="M122 90h46v150l-23 -19l-23 19z" fill="#b3372b"/><path d="M1420 560L1420 110Q1365 60 1310 135L1310 540z" fill="#3c5c94" opacity="0.55"/><path d="M1272 90h46v150l-23 -19l-23 19z" fill="#2383a8"/><path d="M145 530L145 148Q190 110 235 169L235 514z" fill="#3c5c94" opacity="0.50"/><path d="M223 128h40v131l-20 -17l-20 17z" fill="#5b46b8"/><path d="M1295 530L1295 148Q1250 110 1205 169L1205 514z" fill="#3c5c94" opacity="0.50"/><path d="M1178 128h40v131l-20 -17l-20 17z" fill="#2c8f56"/><path d="M270 500L270 185Q305 160 340 202L340 488z" fill="#3c5c94" opacity="0.45"/><path d="M323 165h33v112l-17 -14l-17 14z" fill="#2c8f56"/><path d="M1170 500L1170 185Q1135 160 1100 202L1100 488z" fill="#3c5c94" opacity="0.45"/><path d="M1083 165h33v112l-17 -14l-17 14z" fill="#5b46b8"/><path d="M395 470L395 222Q420 210 445 236L445 461z" fill="#3c5c94" opacity="0.40"/><path d="M424 202h27v94l-14 -11l-14 11z" fill="#2383a8"/><path d="M1045 470L1045 222Q1020 210 995 236L995 461z" fill="#3c5c94" opacity="0.40"/><path d="M989 202h27v94l-14 -11l-14 11z" fill="#b3372b"/><path d="M0 900L550 470h340L1440 900z" fill="#2a1c16"/><rect width="1440" height="900" fill="url(#glow)"/><path d="M-25.0 900L625 480L649 480L165.0 900z" fill="#4a2f1c"/><path d="M1.0 900L628 480L646 480L139.0 900z" fill="#6b4425"/><ellipse cx="637" cy="478" rx="5" ry="2" fill="#e9b949" opacity=".8"/><ellipse cx="620" cy="491" rx="6" ry="2" fill="#e9b949" opacity=".8"/><ellipse cx="586" cy="516" rx="7" ry="2" fill="#e9b949" opacity=".8"/><ellipse cx="539" cy="550" rx="8" ry="3" fill="#e9b949" opacity=".8"/><ellipse cx="482" cy="592" rx="10" ry="4" fill="#e9b949" opacity=".8"/><ellipse cx="415" cy="640" rx="13" ry="4" fill="#e9b949" opacity=".8"/><ellipse cx="341" cy="695" rx="15" ry="5" fill="#e9b949" opacity=".8"/><ellipse cx="258" cy="755" rx="18" ry="6" fill="#e9b949" opacity=".8"/><ellipse cx="167" cy="821" rx="22" ry="8" fill="#e9b949" opacity=".8"/><path d="M387.5 900L678 480L702 480L577.5 900z" fill="#4a2f1c"/><path d="M413.5 900L681 480L699 480L551.5 900z" fill="#6b4425"/><ellipse cx="690" cy="478" rx="5" ry="2" fill="#e9b949" opacity=".8"/><ellipse cx="683" cy="491" rx="6" ry="2" fill="#e9b949" opacity=".8"/><ellipse cx="671" cy="516" rx="7" ry="2" fill="#e9b949" opacity=".8"/><ellipse cx="654" cy="550" rx="8" ry="3" fill="#e9b949" opacity=".8"/><ellipse cx="633" cy="592" rx="10" ry="4" fill="#e9b949" opacity=".8"/><ellipse cx="609" cy="640" rx="13" ry="4" fill="#e9b949" opacity=".8"/><ellipse cx="581" cy="695" rx="15" ry="5" fill="#e9b949" opacity=".8"/><ellipse cx="551" cy="755" rx="18" ry="6" fill="#e9b949" opacity=".8"/><ellipse cx="518" cy="821" rx="22" ry="8" fill="#e9b949" opacity=".8"/><path d="M862.5 900L738 480L762 480L1052.5 900z" fill="#4a2f1c"/><path d="M888.5 900L741 480L759 480L1026.5 900z" fill="#6b4425"/><ellipse cx="750" cy="478" rx="5" ry="2" fill="#e9b949" opacity=".8"/><ellipse cx="757" cy="491" rx="6" ry="2" fill="#e9b949" opacity=".8"/><ellipse cx="769" cy="516" rx="7" ry="2" fill="#e9b949" opacity=".8"/><ellipse cx="786" cy="550" rx="8" ry="3" fill="#e9b949" opacity=".8"/><ellipse cx="807" cy="592" rx="10" ry="4" fill="#e9b949" opacity=".8"/><ellipse cx="831" cy="640" rx="13" ry="4" fill="#e9b949" opacity=".8"/><ellipse cx="859" cy="695" rx="15" ry="5" fill="#e9b949" opacity=".8"/><ellipse cx="889" cy="755" rx="18" ry="6" fill="#e9b949" opacity=".8"/><ellipse cx="922" cy="821" rx="22" ry="8" fill="#e9b949" opacity=".8"/><path d="M1275.0 900L791 480L815 480L1465.0 900z" fill="#4a2f1c"/><path d="M1301.0 900L794 480L812 480L1439.0 900z" fill="#6b4425"/><ellipse cx="803" cy="478" rx="5" ry="2" fill="#e9b949" opacity=".8"/><ellipse cx="820" cy="491" rx="6" ry="2" fill="#e9b949" opacity=".8"/><ellipse cx="854" cy="516" rx="7" ry="2" fill="#e9b949" opacity=".8"/><ellipse cx="901" cy="550" rx="8" ry="3" fill="#e9b949" opacity=".8"/><ellipse cx="958" cy="592" rx="10" ry="4" fill="#e9b949" opacity=".8"/><ellipse cx="1025" cy="640" rx="13" ry="4" fill="#e9b949" opacity=".8"/><ellipse cx="1099" cy="695" rx="15" ry="5" fill="#e9b949" opacity=".8"/><ellipse cx="1182" cy="755" rx="18" ry="6" fill="#e9b949" opacity=".8"/><ellipse cx="1273" cy="821" rx="22" ry="8" fill="#e9b949" opacity=".8"/><g transform="translate(372,153) scale(0.93)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(254,192) scale(1.08)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(1013,231) scale(0.98)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(899,290) scale(0.74)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(653,307) scale(0.61)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(1248,281) scale(1.26)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(451,306) scale(0.82)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(291,89) scale(0.99)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(445,266) scale(0.8)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(214,291) scale(1.19)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(172,85) scale(1.14)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(554,319) scale(0.82)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(850,137) scale(0.64)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(560,166) scale(0.57)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(818,310) scale(0.67)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(251,224) scale(1.04)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(963,199) scale(0.92)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(1062,104) scale(0.9)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(1201,204) scale(1.13)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(652,293) scale(0.68)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(758,351) scale(0.55)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(260,306) scale(1.09)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(201,354) scale(1.08)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(809,210) scale(0.69)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(596,133) scale(0.59)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(373,233) scale(0.92)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(1011,140) scale(0.84)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(428,355) scale(0.97)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(1126,249) scale(1.01)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(306,311) scale(1.05)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(184,119) scale(1.12)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(973,331) scale(0.75)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(1065,164) scale(1.0)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(1141,251) scale(1.14)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(577,73) scale(0.68)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(821,124) scale(0.59)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(508,78) scale(0.72)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(584,208) scale(0.71)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(603,355) scale(0.72)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(1212,271) scale(1.2)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(763,302) scale(0.5)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(829,267) scale(0.63)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(470,93) scale(0.72)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(553,238) scale(0.77)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(969,159) scale(0.93)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><g transform="translate(459,278) scale(0.73)"><circle cx="0" cy="-8" r="26" fill="#ffb347" opacity=".16"/><rect x="-3" y="0" width="6" height="24" fill="#f3e6c4"/><path d="M0 -14q6 8 0 14q-6 -6 0 -14z" fill="#ffd27a"/></g><rect width="1440" height="900" fill="url(#vg2)"/></svg></div>
+<header><div class="wrap"><div class="plate" id="plate"></div><div class="where" id="where"></div><div class="stat" id="stat"></div></div></header>
 <nav hidden id="nav"><div class="wrap" id="tabs"></div></nav>
 <main id="m"></main>
 <div id="pop" hidden></div>
@@ -123,6 +227,8 @@ const HAIR=['#2a1c12','#8a4b2a','#d9a441','#c94f4f','#e9e4f0'],SKIN=['#f6d7b8','
 const TABS=[['home','학원'],['me','캐릭터'],['class','수업'],['spell','주문'],['craft','제작'],['shop','상점'],['room','내 방'],['inq','조사'],['town','외출'],['race','경주'],['mail','친구·편지'],['rank','랭킹'],['admin','관리']];
 
 const SP={
+sun:c=>`<circle cx="12" cy="12" r="5" fill="${c}"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M20 4l-3 3M7 17l-3 3" stroke="${c}" stroke-width="2"/>`,
+moon:c=>`<path d="M20 14A9 9 0 1 1 10 4a7 7 0 0 0 10 10z" fill="${c}"/>`,
 search:c=>`<circle cx="10" cy="10" r="6" fill="${c}"/><path d="M15 15l6 6" stroke-width="2.6"/>`,
 broom:c=>`<path d="M3 21L14 10" stroke-width="2.4"/><path d="M14 4l6 6-5 4-5-5z" fill="${c}"/>`,
 paw:c=>`<circle cx="7" cy="9" r="2.2" fill="${c}"/><circle cx="12" cy="6.5" r="2.2" fill="${c}"/><circle cx="17" cy="9" r="2.2" fill="${c}"/><path d="M6 17c0-4 3-6 6-6s6 2 6 6c0 3-3 3-6 3s-6 0-6-3z" fill="${c}"/>`,
@@ -240,13 +346,18 @@ const SPELLS=[
  {id:'umbra',n:'움브라',d:'그림자를 제멋대로 움직여요',sk:'star',lv:4,ty:'t',pw:6,fac:'dusk'},
  {id:'venoa',n:'베노아',d:'따끔한 저주를 날려요',sk:'potion',lv:4,ty:'a',pw:6,fac:'dusk'},
  {id:'silento',n:'실렌토',d:'상대 주문을 꿀꺽 삼켜요',sk:'guard',lv:3,ty:'d',pw:5,fac:'dusk'}];
+const HE={sol:'SOLARION',noc:'NOCTIS',ver:'VERDAN',tem:'TEMPESTA'};
+const NPCSVG='<svg class="npc" viewBox="0 0 300 520" aria-hidden="true"><path d="M30 520c0-150 40-230 120-230s120 80 120 230z" fill="#120c0a"/><path d="M120 300h60l-30 200z" fill="#3a2a1e"/><ellipse cx="150" cy="210" rx="62" ry="72" fill="#d9b594"/><path d="M84 200c-10-70 30-100 66-100s76 30 66 100c-16-40-36-52-66-52s-50 12-66 52z" fill="#e9e4f0"/><path d="M96 250q54 90 108 0q-10 60-54 70q-44-10-54-70z" fill="#e9e4f0"/><circle cx="124" cy="212" r="20" fill="none" stroke="#e9b949" stroke-width="4"/><circle cx="176" cy="212" r="20" fill="none" stroke="#e9b949" stroke-width="4"/><path d="M144 212h12" stroke="#e9b949" stroke-width="4"/><circle cx="124" cy="213" r="4" fill="#2a1c12"/><circle cx="176" cy="213" r="4" fill="#2a1c12"/><circle cx="150" cy="210" r="150" fill="#ffb347" opacity=".06"/></svg>';
+const WHERE={home:['THE GREAT HALL','대연회장'],me:['CHARACTER','캐릭터 페이지'],class:['CLASSROOMS','수업'],spell:['SPELLBOOK','주문과 진영'],craft:['THE CAULDRON','제작'],shop:['SCHOOL STORE','상점'],room:['DORMITORY','내 방'],inq:['INVESTIGATION','학교 조사'],town:['MORENDELL','마을 외출과 아르바이트'],race:['BROOM RACE','빗자루 경주 내기'],mail:['OWL POST','부엉이 편지'],rank:['HOUSE CUP','랭킹'],admin:['HEADMASTER','관리']};
+const DQ=[['c','수업 2번 듣기',2,30],['l','친구에게 편지 1통 보내기',1,20],['m','물건 1개 만들기',1,25],['q','학교 조사 1번 하기',1,20]];
+const FORT=['빗자루에서 떨어져도 푹신한 덤불 위.','잃어버린 양말 한 짝이 엉뚱한 데서 나와요.','교수님이 질문할 때 눈을 마주치면 지는 날.','가마솥이 넘치기 직전에 누가 불을 줄여줘요.','계단이 오늘은 당신 편이에요. 지각은 면해요.','모르는 부엉이가 아는 척을 해요. 받아주세요.','푸딩은 마지막 한 개가 제일 맛있는 법.','오늘 주운 깃털이 내일 숙제를 도와요.','분홍색을 조심하세요. 아니, 즐기세요.','도서관에서 재채기하면 책이 대답해요.','세 번째로 마주친 사람이 간식을 나눠줘요.','오늘은 지팡이보다 말 한마디가 잘 통해요.'];
 const FAC={dawn:{n:'새벽의 길',c:'#c98a1e',d:'지키고 고치는 마법을 파고드는 모임. 모토는 "먼저 손 내밀기".'},dusk:{n:'황혼의 길',c:'#5a3fb8',d:'속이고 꺾는 마법을 파고드는 모임. 모토는 "들키지만 않으면 실력".'}};
 const WOOD={birch:{n:'자작나무',sub:'star',d:'밤하늘 아래서 은은하게 빛나요'},ash:{n:'물푸레나무',sub:'spell',d:'주인 말을 제일 잘 알아들어요'},oak:{n:'참나무',sub:'guard',d:'고집은 세도 든든해요'},walnut:{n:'호두나무',sub:'beast',d:'동물들이 냄새를 좋아해요'},yew:{n:'주목',sub:'potion',d:'오래 끓이는 일에 강해요'},willow:{n:'버드나무',sub:'herb',d:'낭창낭창, 식물과 잘 통해요'}};
 const CORE={ember:{n:'불씨 깃털 심',ty:'a'},moon:{n:'달빛 실 심',ty:'d'},wind:{n:'바람 수염 심',ty:'t'}};
 const WK=['birch','ash','oak','walnut','yew','willow'],CK=['ember','moon','wind'];
-const WQ=[{q:'"어서 오렴. 하나 묻자. 비가 쏟아지는 날, 너는 뭘 하니?"',o:['창가에서 빗소리 들으며 책을 읽어요','장화 신고 나가서 웅덩이를 밟아요','따뜻한 걸 끓여서 친구들을 불러요']},
- {q:'"흠, 그렇군. 그럼 길에서 처음 보는 생물을 만나면?"',o:['일단 가만히 지켜봐요','손부터 내밀어요']},
- {q:'"마지막이다. 결투대에 섰어. 첫 수는 뭐냐?"',o:['먼저 치고 들어가요','막으면서 틈을 봐요','엉뚱한 수로 헷갈리게 해요']}];
+const WQ=[{q:'먼저 하나 묻지. 비가 쏟아지는 날, 자네는 뭘 하나?',o:['창가에서 빗소리 들으며 책을 읽어요','장화 신고 나가서 웅덩이를 밟아요','따뜻한 걸 끓여서 친구들을 불러요']},
+ {q:'흠, 그렇군. 그럼 길에서 처음 보는 생물을 만나면 어쩌나?',o:['일단 가만히 지켜봐요','손부터 내밀어요']},
+ {q:'마지막일세. 결투대에 섰네. 첫 수는 뭔가?',o:['먼저 치고 들어가요','막으면서 틈을 봐요','엉뚱한 수로 헷갈리게 해요']}];
 const PETS={owl:{n:'부엉이',s:'owl',c:'#a87547',gift:['feather','paper'],d:'깃털이랑 양피지를 물어와요'},cat:{n:'고양이',s:'cat',c:'#4a3a55',gift:['cloth','jelly'],d:'어디선가 천 조각이랑 젤리를 훔쳐와요'},toad:{n:'두꺼비',s:'toad',c:'#4fae6e',gift:['moonleaf','root'],d:'풀이랑 뿌리를 입에 물고 와요'},fluff:{n:'솜털뭉치',s:'orb',c:'#e9e4f0',gift:['stardust','honey'],d:'털 사이에 별가루랑 꿀을 묻혀 와요'}};
 const TITLES=[
  {id:'new',n:'갓 입학한 새내기',d:'입학하기',f:()=>true},
@@ -325,7 +436,7 @@ const RUNES=['○','△','□','◇','☆','♡'];
 const fresh=()=>({v:1,pid:Math.random().toString(36).slice(2,10),name:'',house:'',hair:0,skin:0,year:1,exp:0,coin:120,energy:5,day:1,pts:0,
  sk:{spell:0,herb:0,potion:0,star:0,beast:0,guard:0},inv:{moonleaf:2,glass:1,honey:1,bed:1},room:[null,null,null,null,null,null,null,'bed',null,null],
  focus:0,ev:0,evDone:false,evRes:'',inbox:[],got:[],friends:[],reply:[],tea:0,tab:'home',savedAt:0,
- wand:null,fac:'',pet:null,titles:[],title:'',clue:0,solved:0,jobs:0,jobN:0,bets:0,betWin:0,broke:0,duelWin:0,made:0,sent:0,pink:0,raceRes:''});
+ wand:null,fac:'',pet:null,titles:[],title:'',clue:0,solved:0,jobs:0,jobN:0,bets:0,betWin:0,broke:0,duelWin:0,made:0,sent:0,pink:0,raceRes:'',clsN:0,dq:{c:0,l:0,m:0,q:0,got:[]},fort:{d:0,i:0,sub:'spell'}});
 const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;const s={...f,...o};s.sk={...f.sk,...o.sk};s.inv={...o.inv};
  for(const k in s.inv)if(!IT[k])delete s.inv[k];
  s.room=(Array.isArray(o.room)?o.room:f.room).slice(0,10).map(x=>IT[x]?x:null);while(s.room.length<10)s.room.push(null);
@@ -334,10 +445,12 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;const s=
  if(!s.wand||!WOOD[s.wand.w]||!CORE[s.wand.c])s.wand=null;else s.wand={w:s.wand.w,c:s.wand.c};if(!FAC[s.fac])s.fac='';
  if(!s.pet||!PETS[s.pet.k])s.pet=null;else s.pet={k:s.pet.k,n:str(s.pet.n,8)||PETS[s.pet.k].n,love:s.pet.love|0,pat:s.pet.pat|0,fed:s.pet.fed|0};
  s.titles=(Array.isArray(o.titles)?o.titles:[]).filter(t=>typeof t==='string'&&(TITLES.some(x=>x.id===t)||(t.startsWith('c:')&&t.length>2&&t.length<=16))).slice(0,60);if(!s.titles.includes(s.title))s.title='';
- for(const k of['clue','solved','jobs','jobN','bets','betWin','broke','duelWin','made','sent','pink'])s[k]=Math.max(0,s[k]|0);s.raceRes=str(s.raceRes,300);
- s.inbox=s.inbox.filter(l=>l&&typeof l==='object');return s};
+ for(const k of['clue','solved','jobs','jobN','bets','betWin','broke','duelWin','made','sent','pink','clsN'])s[k]=Math.max(0,s[k]|0);s.raceRes=str(s.raceRes,300);
+ s.inbox=s.inbox.filter(l=>l&&typeof l==='object');
+ const q=o.dq&&typeof o.dq==='object'?o.dq:{};s.dq={c:q.c|0,l:q.l|0,m:q.m|0,q:q.q|0,got:Array.isArray(q.got)?q.got.filter(x=>DQ.some(d=>d[0]===x)):[]};
+ const ft=o.fort&&typeof o.fort==='object'?o.fort:{};s.fort={d:ft.d|0,i:Math.abs(ft.i|0)%FORT.length,sub:SUB[ft.sub]?ft.sub:'spell'};return s};
 let S=fresh();
-const ui={gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,pick:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:10,nt:'',ato:'',akind:'coin',aval:'',aitem:'jelly',amemo:''};
+const ui={gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,pick:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:10,evOpen:false,nt:'',ato:'',akind:'coin',aval:'',aitem:'jelly',amemo:''};
 const KEY='asterin-save-v1';
 const loadLocal=()=>{try{return fix(JSON.parse(localStorage.getItem(lkey())))}catch(e){return fresh()}};
 
@@ -483,45 +596,52 @@ function vCreate(){const h=ui.hs;
  <div class="row" style="margin-top:14px">${av({house:h,hair:ui.hair,skin:ui.skin},84)}<div class="g"><b>${esc(ui.nm)||'이름을 적어주세요'}</b>${h?tag(h):'<span class="sub">기숙사를 골라주세요</span>'}</div><button class="b a" data-a="enroll">입학하기</button></div>
  </div></div></div>`}
 
-function vHome(){const e=EV[S.ev],k=known().map(s=>s.id),t=houseTotals(),top=Object.keys(t).sort((a,b)=>t[b]-t[a])[0];
+function vHome(){const t=houseTotals(),top=Object.keys(t).sort((a,b)=>t[b]-t[a])[0];
  const news=[0,1,2].map(i=>NEWS[Math.floor(seeded(S.day*13+i*5)*NEWS.length)]).filter((x,i,a)=>a.indexOf(x)===i);
  const fr=Object.values(others).slice(0,3).map(p=>`${esc(p.name)}(${HOUSES[p.house].n}) 학생이 ${p.year}학년으로 열심히 달리는 중이에요.`);
- return `<div class="scene">${scene()}<div class="cap"><div class="wrap"><h2>${S.day}일째 아침</h2><p>${esc(S.name)}, 오늘 기력은 ${S.energy}칸 남았어요. 수업도 듣고 방도 꾸미고, 하고 싶은 대로 보내요.</p></div></div></div>
- <div class="wrap">${note()}<div class="grid">
- <div class="card"><h3>오늘의 사건: ${e.t}</h3>${S.evDone?`<p>${esc(S.evRes)}</p><p class="sub">내일 아침이면 새로운 일이 생겨요.</p>`:`<p>${e.b}</p><div class="btns">${e.c.map((c,i)=>{const lock=c.need&&!k.includes(c.need);return `<button class="b ${lock?'g':''}" data-a="ev" data-id="${i}" ${lock?'disabled':''}>${c.l}${lock?` (${SPELLS.find(s=>s.id===c.need).n} 필요)`:''}</button>`}).join('')}</div>`}</div>
- <div class="card"><h3>학원 소식</h3>${notices.map(x=>`<p><b>교장실 공지</b> ${esc(x.body)}</p>`).join('')}
- <p>기숙사 대항전은 지금 ${tag(top)} 선두예요.</p>${fr.map(x=>`<p>${x}</p>`).join('')}${news.map(x=>`<p>${x}</p>`).join('')}</div>
- <div class="card wide"><h3>하루 마무리</h3><p>기력을 다 썼거나 그만 쉬고 싶으면 잠자리에 들어요. 자고 나면 기력이 ${maxE()}칸으로 차고 새 사건이 찾아와요.</p><div class="btns"><button class="b a" data-a="sleep">잠자리에 들기</button><button class="b g" data-a="go" data-id="class">수업 들으러 가기</button></div></div>
- </div></div>`}
+ const q=S.dq,all=DQ.every(d=>q.got.includes(d[0])),f=S.fort.d===S.day?S.fort:null;
+ return `<div class="lobby">
+ <div class="card dq"><div class="h4">DAILY QUEST · 일일 퀘스트</div><div style="height:10px"></div>
+ ${DQ.map(([k,n,nd,rw])=>{const v=Math.min(nd,q[k]),dn=q.got.includes(k);return `<div class="it ${dn?'dn':''}"><i>${dn?'✓':''}</i><span>${n}<small>${dn?'완료':`${v} / ${nd}`}</small></span>${v>=nd&&!dn?`<button class="b a" data-a="dq" data-id="${k}">받기</button>`:`<em>+${rw} 루멘</em>`}</div>`}).join('')}
+ <p class="sub" style="margin-top:12px">${all?'오늘 퀘스트를 다 끝냈어요. 보너스 상자까지 챙겼어요.':'네 개를 다 끝내면 보너스 재료 상자가 열려요.'}</p></div>
+ <div><div class="cta">${note()}<p>${S.evDone?esc(S.evRes):`${esc(S.name)}, 오늘 기력은 ${S.energy}칸 남았어요. 대연회장이 웅성거리는 걸 보니 무슨 일이 생긴 모양이에요.`}</p>
+ <div class="btns" style="justify-content:center;margin:0">${S.evDone?'<button class="b a" data-a="go" data-id="class">수업 들으러 가기</button>':'<button class="b a" data-a="evOpen">오늘의 사건 보기</button>'}<button class="b" data-a="sleep">잠자리에 들기</button></div></div>
+ <div class="card" style="margin-top:16px"><div class="h4">SCHOOL NEWS · 학원 소식</div><div style="height:10px"></div>${notices.map(x=>`<p><b style="color:#e9b949">교장실 공지</b> ${esc(x.body)}</p>`).join('')}
+ <p>기숙사 대항전은 지금 ${tag(top)} 선두예요.</p>${fr.map(x=>`<p>${x}</p>`).join('')}${news.map(x=>`<p>${x}</p>`).join('')}</div></div>
+ <div class="card fort"><div class="h4">TODAY'S FORTUNE</div><div class="tarot">${gi(f?'star':'moon','#e9b949',84)}</div>
+ ${f?`<p>"${FORT[f.i]}"</p><p style="font-size:13px;color:#e9b949;margin-top:8px">행운의 과목 · ${SUB[f.sub].n}<br>오늘 이 수업 경험치 +10</p>`:`<p class="sub">오늘의 운세는 하루에 한 번 뽑을 수 있어요.</p><div class="btns" style="justify-content:center"><button class="b a" data-a="fort">카드 뽑기</button></div>`}</div>
+ </div>`}
 
-function vMe(){const sp=known();
- return `<div class="wrap">${note()}<div class="grid">
- <div class="card"><div class="row">${av(meP(),96)}<div class="g"><h3>${esc(S.name)}</h3>${tag(S.house)} <span class="sub">${S.year}학년${S.fac?' · '+FAC[S.fac].n:''}</span>${S.title?`<br><span class="ttl">${esc(titleName(S.title))}</span>`:''}</div></div>
- <p class="sub" style="margin-top:8px">${S.year<7?`다음 학년까지 경험치 ${S.exp} / ${need(S.year)}`:'최고 학년이에요. 졸업반의 여유를 즐겨요.'}</p><div class="bar"><i style="width:${S.year<7?Math.min(100,S.exp/need(S.year)*100):100}%"></i></div>
- <p style="margin-top:10px">루멘 <b>${S.coin}</b> · 기숙사 점수 기여 <b>${S.pts}</b> · 방 아늑함 <b>${comfort()}</b></p>
- <p class="sub">${HOUSES[S.house].d}</p></div>
- <div class="card"><h3>과목 숙련도</h3>${Object.keys(SUB).map(k=>`<p>${SUB[k].n} <b>${S.sk[k]}</b></p><div class="bar"><i style="width:${Math.min(100,S.sk[k]*10)}%"></i></div>`).join('')}</div>
- <div class="card"><h3>외모 바꾸기</h3><label>머리색</label><div class="sw">${HAIR.map((c,i)=>`<button data-a="hair" data-id="${i}" aria-pressed="${S.hair==i}" aria-label="머리색 ${i+1}" style="background:${c}"></button>`).join('')}</div>
- <label>피부색</label><div class="sw">${SKIN.map((c,i)=>`<button data-a="skin" data-id="${i}" aria-pressed="${S.skin==i}" aria-label="피부색 ${i+1}" style="background:${c}"></button>`).join('')}</div>
- <p class="sub" style="margin-top:10px">배운 주문 ${sp.length}개: ${sp.map(s=>s.n).join(', ')||'아직 없어요'}</p></div>
- ${wandCard()}${petCard()}
- <div class="card wide"><h3>칭호</h3><p class="sub">얻은 칭호 ${S.titles.length}개. 하나를 골라 이름 옆에 달 수 있어요. 친구들 명부와 랭킹에도 보여요.</p>
- <div class="btns">${S.titles.map((t,i)=>`<button class="b g" data-a="ttl" data-id="${i}" aria-pressed="${S.title===t}">${esc(titleName(t))}</button>`).join('')}</div>
- ${TITLES.filter(t=>!S.titles.includes(t.id)).map(t=>`<p class="sub">「${t.n}」 ${t.d}</p>`).join('')}</div>
- </div></div>`}
-function wandCard(){const w=S.wand,q=ui.wq;
- if(w)return `<div class="card"><h3>내 지팡이</h3><div class="row">${gi('wand','#e9b949',54)}<div class="g"><b>${WOOD[w.w].n}, ${CORE[w.c].n}</b><span class="sub">${WOOD[w.w].d}. ${SUB[WOOD[w.w].sub].n} 수업 경험치 +10, 결투에서 ${TY[CORE[w.c].ty]} 주문 위력 +1</span></div></div></div>`;
- if(q&&q.mode==='talk'){const Q=WQ[q.a.length];return `<div class="card"><h3>오르벤의 지팡이 공방</h3><p class="sub">장인 오르벤이 돋보기 너머로 빤히 쳐다봐요.</p><p style="margin-top:8px">${Q.q}</p><div class="btns">${Q.o.map((o,i)=>`<button class="b" data-a="wqAns" data-id="${i}">${o}</button>`).join('')}</div></div>`}
- if(q&&q.mode==='pick')return `<div class="card"><h3>오르벤의 지팡이 공방</h3><label>나무</label><div class="btns">${WK.map(k=>`<button class="b g" data-a="wqW" data-id="${k}" aria-pressed="${q.w===k}">${WOOD[k].n}</button>`).join('')}</div>${q.w?`<p class="sub" style="margin-top:6px">${WOOD[q.w].d}. ${SUB[WOOD[q.w].sub].n} 수업에 강해요.</p>`:''}
-  <label>심</label><div class="btns">${CK.map(k=>`<button class="b g" data-a="wqC" data-id="${k}" aria-pressed="${q.c===k}">${CORE[k].n} (${TY[CORE[k].ty]})</button>`).join('')}</div>
-  <div class="btns"><button class="b a" data-a="wqDone" ${q.w&&q.c?'':'disabled'}>이 지팡이로 할게요</button><button class="b g" data-a="wqBack">돌아가기</button></div></div>`;
- return `<div class="card"><h3>지팡이 고르기</h3><p>아직 지팡이가 없어요. 지팡이가 있어야 결투대에 설 수 있고, 나무에 따라 잘 맞는 수업이 달라져요.</p><div class="btns"><button class="b a" data-a="wqTalk">오르벤 장인과 이야기하기</button><button class="b" data-a="wqPick">직접 고르기</button></div></div>`}
-function petCard(){const p=S.pet;
- if(!p)return `<div class="card"><h3>펫</h3><p>아직 같이 사는 친구가 없어요. 교내 매점 옆 생물 분양소에서 데려올 수 있어요.</p><div class="btns"><button class="b a" data-a="go" data-id="shop">분양소 가보기</button></div></div>`;
- const P=PETS[p.k],lv=p.love>=15?'단짝':p.love>=5?'친해지는 중':'낯가리는 중';
- return `<div class="card"><h3>펫</h3><div class="row">${gi(P.s,P.c,54)}<div class="g"><b>${esc(p.n)}</b><span class="sub">${P.n} · ${lv} · 애정 ${p.love}</span></div></div><div class="bar"><i style="width:${Math.min(100,p.love/15*100)}%"></i></div>
- <p class="sub" style="margin-top:8px">${P.d}. 애정 5부터 자고 일어나면 가끔 선물을 물어다 놔요.</p>
- <div class="btns"><button class="b a" data-a="pat" ${p.pat===S.day?'disabled':''}>${p.pat===S.day?'오늘은 쓰다듬었어요':'쓰다듬기'}</button><button class="b" data-a="feed" ${p.fed===S.day||!has('jelly')?'disabled':''}>${p.fed===S.day?'배불러요':'반짝 젤리 주기'}</button></div></div>`}
+function vMe(){if(ui.wq&&!S.wand)return vWand();const nu=S.inbox.filter(l=>giftKind(l.gift)&&!l.read).length,w=S.wand,p=S.pet,nt=note();
+ const P=p&&PETS[p.k],lv=p&&(p.love>=15?'단짝':p.love>=5?'친해지는 중':'낯가리는 중'),fs=S.fac?SPELLS.filter(s=>s.fac===S.fac):[];
+ return `<div class="cols">${nt?`<div style="grid-column:1/-1">${nt}</div>`:''}
+ <div class="card" style="text-align:center"><div class="bigav">${av(meP(),200)}</div><h2 style="font-size:30px">${esc(S.name)}</h2><div class="h4" style="margin:6px 0 10px">${HE[S.house]} · YEAR ${S.year}</div>${S.title?`<span class="ttl">칭호 · ${esc(titleName(S.title))}</span>`:'<span class="sub">단 칭호가 없어요</span>'}
+ <div style="text-align:left;margin-top:18px">${Object.keys(SUB).map(k=>`<div class="st"><span>${SUB[k].n}</span><i><b style="width:${Math.min(100,S.sk[k]*10)}%"></b></i><span>${S.sk[k]}</span></div>`).join('')}
+ <p class="sub" style="margin-top:14px">${S.year<7?`다음 학년까지 경험치 ${S.exp} / ${need(S.year)}.`:'최고 학년이에요.'} 스탯은 수업을 들으면 오르고, 오를수록 새 주문과 알바 일당이 따라와요.</p>
+ <label>머리색</label><div class="sw">${HAIR.map((c,i)=>`<button data-a="hair" data-id="${i}" aria-pressed="${S.hair==i}" aria-label="머리색 ${i+1}" style="background:${c}"></button>`).join('')}</div>
+ <label>피부색</label><div class="sw">${SKIN.map((c,i)=>`<button data-a="skin" data-id="${i}" aria-pressed="${S.skin==i}" aria-label="피부색 ${i+1}" style="background:${c}"></button>`).join('')}</div></div></div>
+ <div class="card"><div class="h4">EQUIPMENT · 지팡이와 펫</div>
+ <div class="c2">${gi('wand','#e9b949',56)}${w?`<div><b>${WOOD[w.w].n} 지팡이</b><span>심: ${CORE[w.c].n} · ${SUB[WOOD[w.w].sub].n} 수업 경험치 +10 · 결투에서 ${TY[CORE[w.c].ty]} 주문 +1</span></div>`:`<div><b>지팡이가 아직 없어요</b><span>지팡이가 있어야 결투대에 설 수 있어요</span></div><div class="btns"><button class="b a" data-a="wqIntro">오르벤의 공방 가기</button></div>`}</div>
+ <div class="c2">${gi(p?P.s:'paw',p?P.c:'#e9b949',56)}${p?`<div><b>펫 · ${P.n} "${esc(p.n)}"</b><span>${lv} · 애정 ${p.love} · ${P.d}</span></div><div class="btns"><button class="b a" data-a="pat" ${p.pat===S.day?'disabled':''}>${p.pat===S.day?'오늘은 쓰다듬었어요':'쓰다듬기'}</button><button class="b" data-a="feed" ${p.fed===S.day||!has('jelly')?'disabled':''}>${p.fed===S.day?'배불러요':'반짝 젤리 주기'}</button></div>`:`<div><b>펫이 아직 없어요</b><span>매점 옆 생물 분양소에서 데려올 수 있어요</span></div><div class="btns"><button class="b" data-a="go" data-id="shop">분양소 가보기</button></div>`}</div>
+ <div class="c2">${gi(S.fac==='dawn'?'sun':'moon',S.fac==='dawn'?'#f2c65a':'#9d7bff',56)}${S.fac?`<div><b>진영 · ${FAC[S.fac].n}</b><span>전용 주문 ${fs.filter(s=>known().includes(s)).length} / ${fs.length}개 배움</span></div>`:`<div><b>진영을 아직 안 골랐어요</b><span>${S.year<2?'2학년부터 고를 수 있어요':'주문 화면에서 길을 고를 수 있어요'}</span></div>`}</div>
+ <div class="h4" style="margin-top:26px">PART-TIME · 마을 아르바이트</div>
+ <div class="c2">${gi('sign','#e9b949',56)}<div><b>모렌델 아르바이트</b><span>${S.year<4?'4학년부터 할 수 있어요':`지금까지 ${S.jobs}번 일했어요 · 오늘 ${S.jobN} / 3번`}</span></div></div>
+ <div class="c2">${gi('broom','#e9b949',56)}<div><b>빗자루 경주 내기 전적</b><span>맞힌 횟수 ${S.betWin}번 · 오늘 ${S.bets} / 3번 걸었어요</span></div></div></div>
+ <div class="card"><div class="h4">TITLES · 칭호 ${S.titles.length}개</div><div class="tg">${S.titles.map((t,i)=>`<button data-a="ttl" data-id="${i}" aria-pressed="${S.title===t}">${esc(titleName(t))}</button>`).join('')}${TITLES.filter(t=>!S.titles.includes(t.id)).map(t=>`<div class="lk">???<br>${t.d}</div>`).join('')}</div>
+ <div class="h4" style="margin-top:26px">OWL POST · 부엉이 편지</div>
+ <div class="c2">${gi('mail','#e9b949',56)}<div><b>${S.inbox.length?`${esc(S.inbox[0].from)}의 편지`:'편지함이 비었어요'}</b><span>${nu?`아직 안 받은 선물 ${nu}개`:'새 선물은 없어요'}</span></div><div class="btns"><button class="b" data-a="go" data-id="mail">편지함 열기</button></div></div>
+ <div class="h4" style="margin-top:26px">RECORD · 기록</div>
+ <div style="font:400 15px/1.9 'Gowun Batang',serif;margin-top:8px">들은 수업 ${S.clsN}회<br>푼 수수께끼 ${S.solved}건<br>만든 물건 ${S.made}개<br>결투 승리 ${S.duelWin}번<br>보낸 편지 ${S.sent}통<br>기숙사 점수 기여 ${S.pts}점<br>방 아늑함 ${comfort()}</div></div>
+ </div>`}
+function vWand(){const q=ui.wq;let line,ch,two='';
+ if(q.mode==='talk'){const Q=WQ[q.a.length];line=Q.q;ch=Q.o.map((o,i)=>`<button data-a="wqAns" data-id="${i}"><b>${o}</b></button>`).join('')+'<div class="btns"><button class="b g" data-a="wqBack">처음으로</button></div>'}
+ else if(q.mode==='pick'){two=' two';line=q.w&&q.c?`${WOOD[q.w].n}에 ${CORE[q.c].n}이라. 나쁘지 않은 눈이야. 그걸로 하겠나?`:q.w?`${WOOD[q.w].n}라. ${WOOD[q.w].d}. ${SUB[WOOD[q.w].sub].n} 수업에 강하지. 심도 골라 보게.`:'좋아, 제 눈으로 고르겠다 이거지. 나무부터 골라 보게.';
+  ch=`<div class="h4">WOOD · 나무</div>${WK.map(k=>`<button data-a="wqW" data-id="${k}" aria-pressed="${q.w===k}"><b>${WOOD[k].n}</b><span>${SUB[WOOD[k].sub].n}에 강해요</span></button>`).join('')}
+  <div class="h4">CORE · 심</div>${CK.map(k=>`<button data-a="wqC" data-id="${k}" aria-pressed="${q.c===k}"><b>${CORE[k].n}</b><span>결투에서 ${TY[CORE[k].ty]} 주문 +1</span></button>`).join('')}
+  <div class="btns"><button class="b a" data-a="wqDone" ${q.w&&q.c?'':'disabled'}>이 지팡이로 할게요</button><button class="b g" data-a="wqBack">처음으로</button></div>`}
+ else{line='어서 오게. 원래는 지팡이가 주인을 고르는 법이지만, 가끔은 고집 센 손님이 먼저 고르기도 하지. 자네는 어느 쪽인가?';
+  ch=`<button data-a="wqPick"><b>직접 정하기</b><span>나무와 심을 내가 하나씩 골라요. 설정을 정해둔 사람에게 추천해요.</span></button><button data-a="wqTalk"><b>장인과 대화하기</b><span>질문 세 개에 답하면 장인이 어울리는 지팡이를 권해줘요.</span></button><div class="btns"><button class="b g" data-a="wqBack">나중에 올게요</button></div>`}
+ return `<div class="shop">${NPCSVG}<div class="ch${two}">${ch}</div><div class="dlg"><div class="who">지팡이 장인 오르벤</div><p>${line}</p></div></div>`}
 
 function vClass(){const c=ui.cls;
  if(c){const s=SUB[c.sub];
@@ -538,9 +658,11 @@ function vClass(){const c=ui.cls;
 
 function vSpell(){const k=known(),d=ui.duel;
  return `<div class="wrap">${note()}<div class="grid">
- <div class="card"><h3>주문 노트</h3>${SPELLS.map(s=>{const ok=k.includes(s),no=s.fac&&s.fac!==S.fac;return `<div class="row"><div class="g"><b>${s.n} <span class="tag" style="background:${ok?'var(--ink)':'#b9a9a0'}">${TY[s.ty]} ${s.pw}</span>${s.fac?` <span class="tag" style="background:${FAC[s.fac].c}">${FAC[s.fac].n}</span>`:''}</b><span class="sub">${ok?s.d:no?`${FAC[s.fac].n}에 들어가야 배울 수 있어요`:`${SUB[s.sk].n} 숙련도 ${s.lv}에 배워요 (지금 ${S.sk[s.sk]})`}</span></div></div>`}).join('')}</div>
- <div class="card"><h3>진영</h3>${S.year<2?'<p>2학년이 되면 두 모임 중 한 곳에서 가입 권유가 와요. 진영마다 배울 수 있는 주문이 달라요.</p>':`<p>${S.fac?`지금은 <b>${FAC[S.fac].n}</b> 소속이에요. 갈아타려면 위약금 100루멘이 들어요.`:'어느 쪽에 설지 골라요. 진영마다 전용 주문 세 개가 열려요.'}</p>
- ${Object.keys(FAC).map(f=>`<div class="row"><div class="g"><b>${FAC[f].n}</b><span class="sub">${FAC[f].d}<br>전용 주문: ${SPELLS.filter(s=>s.fac===f).map(s=>s.n).join(', ')}</span></div><button class="b a" data-a="fac" data-id="${f}" ${S.fac===f||(S.fac&&S.coin<100)?'disabled':''}>${S.fac===f?'소속 중':S.fac?'100루멘 내고 옮기기':'가입하기'}</button></div>`).join('')}`}</div>
+ <div class="path">${['dawn','dusk'].map(f=>{const F=FAC[f],c=f==='dawn'?'#f2c65a':'#9d7bff';return `<div class="half ${f}"><div class="e" style="color:${c}">THE PATH OF ${f.toUpperCase()}</div><h2>${F.n}</h2><p>${F.d}</p>
+ ${SPELLS.filter(s=>s.fac===f).map(s=>`<div class="spl" style="box-shadow:0 0 0 1px ${c}66 inset">${gi(f==='dawn'?'sun':'moon',c,56)}<div><b>${s.n}</b><span>${s.d} · ${TY[s.ty]} ${s.pw}</span></div><em style="color:${c}">${k.includes(s)?'배움':`${SUB[s.sk].n} ${s.lv}`}</em></div>`).join('')}
+ <div class="btns"><button class="b a" data-a="fac" data-id="${f}" ${S.year<2||S.fac===f||(S.fac&&S.coin<100)?'disabled':''}>${S.fac===f?'지금 걷는 길':S.fac?'100루멘 내고 옮기기':`${F.n}을 걷는다`}</button></div></div>`}).join('')}
+ <div class="midb"><div class="e">CHOOSE YOUR PATH</div><div class="k">${S.year<2?'2학년부터 고를 수 있어요':'진영에 따라 배우는 주문이 달라져요'}</div></div></div>
+ <div class="card"><h3>주문 노트</h3>${SPELLS.map(s=>{const ok=k.includes(s),no=s.fac&&s.fac!==S.fac;return `<div class="row"><div class="g"><b>${s.n} <span class="tag" style="background:${ok?'#8c1c1c':'#3a2c24'}">${TY[s.ty]} ${s.pw}</span>${s.fac?` <span class="tag" style="background:${FAC[s.fac].c}">${FAC[s.fac].n}</span>`:''}</b><span class="sub">${ok?s.d:no?`${FAC[s.fac].n}에 들어가야 배울 수 있어요`:`${SUB[s.sk].n} 숙련도 ${s.lv}에 배워요 (지금 ${S.sk[s.sk]})`}</span></div></div>`}).join('')}</div>
  <div class="card"><h3>결투 클럽</h3>
  ${d?`<p><b>${esc(d.opp)}</b>와(과) 겨루는 중 · ${d.me} 대 ${d.op} (${Math.min(3,d.r+1)}/3 라운드)</p>${d.log.map(l=>`<p class="sub">${l}</p>`).join('')}
   ${d.r<3?`<p style="margin-top:8px">어떤 주문을 쓸까요?</p><div class="btns">${k.map(s=>`<button class="b" data-a="cast" data-id="${s.id}">${s.n} (${TY[s.ty]})</button>`).join('')}</div>`:`<p style="margin-top:8px"><b>${d.res}</b></p><div class="btns"><button class="b a" data-a="duelEnd">인사하고 내려오기</button></div>`}`
@@ -634,15 +756,29 @@ const VIEWS={home:vHome,me:vMe,class:vClass,spell:vSpell,craft:vCraft,shop:vShop
 function render(){
  const on=!!S.name;document.documentElement.style.setProperty('--hc',(HOUSES[S.house]||{c:'#8c1c1c'}).c);
  const g=ui.gate;$('#nav').hidden=!on||g;$('header').hidden=g;
- $('#stat').innerHTML=on?`<span class="chip t">${S.year}학년 · ${S.day}일째</span><span class="chip" title="기력">${gi('flask','#4fae6e',26)}기력 <b>${S.energy}</b>/${maxE()}</span><span class="chip" title="루멘">${gi('coin','#e9b949',26)}<b>${S.coin}</b> 루멘</span>`:'';
+ document.body.className=g?'gate':on&&S.tab==='home'?'inlobby':'';const W=!on?['ENROLLMENT','입학 원서']:S.tab==='me'&&ui.wq&&!S.wand?['THE WANDMAKER','지팡이 고르기']:WHERE[S.tab];
+ $('#plate').innerHTML=on?`${av(meP(),72)}<div><div class="nm">${esc(S.name)}</div><div class="yr">${HOUSES[S.house].n} · ${S.year}학년</div><div class="xp"><i style="width:${S.year<7?Math.min(100,S.exp/need(S.year)*100):100}%"></i></div>${S.title?`<span class="ttl">칭호 · ${esc(titleName(S.title))}</span>`:''}</div>`:'';
+ $('#where').innerHTML=`<div class="e">${W[0]}</div><div class="k">${W[1]}${on&&S.tab==='home'?` · ${S.day}일째 아침`:''}</div>`;
+ $('#stat').innerHTML=on?`<span class="chip" title="기력">${gi('flask','#4fae6e',26)}기력 <b>${S.energy}</b>/${maxE()}</span><span class="chip" title="루멘">${gi('coin','#e9b949',26)}<b>${S.coin}</b> 루멘</span>`:'';
  $('#tabs').innerHTML=TABS.filter(t=>t[0]!=='admin'||isAdmin).map(([k,n])=>`<button data-a="go" data-id="${k}" aria-current="${S.tab===k}">${gi(NI[k],'#e9b949',46)}<span>${n}</span>${k==='mail'&&S.inbox.some(l=>giftKind(l.gift)&&!l.read)?'<i aria-label="새 선물"></i>':''}</button>`).join('');
  $('#m').innerHTML=g?vTitle():on?VIEWS[S.tab]():vCreate();
  const pe=$('#pw');if(pe&&'value' in pe)pe.value=ui.pw;
- const p=$('#pop');p.hidden=!ui.pop;p.innerHTML=ui.pop?`<div class="card" role="dialog" aria-modal="true"><h3>${esc(ui.pop.t)}</h3><p>${esc(ui.pop.b)}</p><div class="btns" style="justify-content:center">${ui.pop.act?`<button class="b g" data-a="popOk">아니요</button><button class="b a" data-a="${ui.pop.act}">네, 새로 만들게요</button>`:'<button class="b a" data-a="popOk">좋아요</button>'}</div></div>`:''}
+ const p=$('#pop');
+ if(!ui.pop&&ui.evOpen&&on&&!g&&!S.evDone){const e=EV[S.ev],k=known().map(s=>s.id),HN={coin:'루멘',pts:'기숙사 점수',exp:'경험치',energy:'기력',items:'물건'};p.hidden=false;
+  p.innerHTML=`<div class="card ev" role="dialog" aria-modal="true"><div class="evav">${av({...meP(),pink:e.c.some(c=>c.pink)||S.pink===S.day},104)}</div><div class="e">TODAY'S INCIDENT</div><h3>${e.t}</h3><p>${e.b}</p>
+  <div class="opts">${e.c.map((c,i)=>{const lock=c.need&&!k.includes(c.need);return `<button class="op" data-a="ev" data-id="${i}" ${lock?'disabled':''}><b>${c.l}</b><span>${lock?`${SPELLS.find(s=>s.id===c.need).n} 주문이 필요해요`:c.gamble?'판돈 20루멘':c.clue?'단서 +1 · 머리는 분홍 그대로':Object.keys(c.fx).map(x=>HN[x]+(c.fx[x]<0?' 소모':'')).join(' · ')}</span></button>`}).join('')}</div>
+  <div class="btns" style="justify-content:center;margin-top:18px"><button class="b g" data-a="evClose">나중에 고를게요</button></div></div>`;return}
+ p.hidden=!ui.pop;p.innerHTML=ui.pop?`<div class="card" role="dialog" aria-modal="true"><h3>${esc(ui.pop.t)}</h3><p>${esc(ui.pop.b)}</p><div class="btns" style="justify-content:center">${ui.pop.act?`<button class="b g" data-a="popOk">아니요</button><button class="b a" data-a="${ui.pop.act}">네, 새로 만들게요</button>`:'<button class="b a" data-a="popOk">좋아요</button>'}</div></div>`:''}
 
 /* ───────── 행동 ───────── */
 const A={
- go(d){S.tab=d.id;ui.msg='';ui.pick=null;scrollTo(0,0)},
+ go(d){S.tab=d.id;ui.msg='';ui.pick=null;ui.wq=null;ui.evOpen=false;scrollTo(0,0)},
+ evOpen(){ui.evOpen=true},
+ evClose(){ui.evOpen=false},
+ wqIntro(){ui.wq={mode:'intro'};scrollTo(0,0)},
+ dq(d){const q=DQ.find(x=>x[0]===d.id);if(!q||S.dq.got.includes(q[0])||S.dq[q[0]]<q[2])return;S.dq.got.push(q[0]);ui.msg=`퀘스트 완료! `+gain({coin:q[3]});
+  if(DQ.every(x=>S.dq.got.includes(x[0])))ui.msg+=' 네 개를 다 끝내서 보너스 상자가 열렸어요. '+gain({items:{stardust:1,mistgem:1}})},
+ fort(){if(S.fort.d===S.day)return;S.fort={d:S.day,i:rnd(FORT.length),sub:pick(Object.keys(SUB))}},
  popOk(){ui.pop=null},
  enter(){if(uid||ui.setup){ui.gate=false;scrollTo(0,0)}},
  login(){doAuth('in')},
@@ -661,8 +797,8 @@ const A={
   ui.pop={t:`${HOUSES[S.house].n}에 오신 걸 환영해요`,b:'입학 선물로 120루멘, 기숙사 깃발, 재료 몇 가지를 가방에 넣어뒀어요. 먼저 캐릭터 화면에서 지팡이부터 골라봐요.'}},
  ev(d){const e=EV[S.ev],c=e.c[+d.id];if(S.evDone||!c)return;let r=c.r,fx=c.fx;
   if(c.gamble){const w=Math.random()<.5;r=w?'마지막 한 숟갈 차이로 이겼어요! 판돈은 내 거.':'푸딩이 생각보다 뜨거웠어요. 20루멘이 날아갔네요.';fx={coin:w?20:-20}}
-  if(c.clue)S.clue++;if(c.pink)S.pink=S.day;const g=gain(fx);S.evDone=true;S.evRes=r+(g?` (${g})`:'')},
- sleep(){S.day++;S.energy=maxE();S.tea=0;S.jobN=0;S.bets=0;S.raceRes='';let pm='';
+  if(c.clue)S.clue++;if(c.pink)S.pink=S.day;const g=gain(fx);S.evDone=true;S.evRes=r+(g?` (${g})`:'');ui.evOpen=false;if(!ui.pop)ui.pop={t:e.t,b:S.evRes}},
+ sleep(){S.day++;S.energy=maxE();S.tea=0;S.jobN=0;S.bets=0;S.raceRes='';S.dq={c:0,l:0,m:0,q:0,got:[]};let pm='';
   if(S.pet&&S.pet.love>=5&&Math.random()<.5){const g=pick(PETS[S.pet.k].gift);add(g,1);pm=` ${S.pet.n} 녀석이 머리맡에 ${IT[g].n}을(를) 물어다 놨어요.`}
   S.evDone=false;S.evRes='';let n=rnd(EV.length);if(n===S.ev)n=(n+1)%EV.length;S.ev=n;
   const rep=S.reply;S.reply=[];rep.forEach(id=>{const p=NPC.find(x=>x.id===id);if(p)S.inbox.unshift({id:'r'+S.day+id,from:p.name,text:p.say,gift:Math.random()<.5?pick(['jelly','moonleaf','honey','paper']):null,day:S.day,read:false})});
@@ -682,7 +818,7 @@ const A={
   if(u.me===2||u.op===2||u.r===3){u.r=3;const win=u.me>u.op;if(win)S.duelWin++;u.res=(win?'이겼어요! ':'아깝게 졌어요. ')+gain(win?{pts:10,coin:15,exp:10}:{exp:5})}},
  duelEnd(){ui.duel=null},
  make(d){const r=REC[+d.id];if(!r||(r.sk&&S.sk[r.sk[0]]<r.sk[1])||!Object.keys(r.need).every(k=>has(k)>=r.need[k]))return;
-  for(const k in r.need)add(k,-r.need[k]);add(r.out,1);S.made++;ui.msg=`${IT[r.out].n} 완성! 가방에 넣어뒀어요.`},
+  for(const k in r.need)add(k,-r.need[k]);add(r.out,1);S.made++;S.dq.m++;ui.msg=`${IT[r.out].n} 완성! 가방에 넣어뒀어요.`},
  use(d){const it=IT[d.id];if(!it?.use||!has(d.id))return;if(it.use.energy&&S.energy>=maxE()){ui.msg='기력이 이미 가득해요. 아껴뒀다 써요.';return}
   add(d.id,-1);ui.msg=`${it.n} 사용: ${gain(it.use)}`},
  buy(d){const it=IT[d.id];if(!it||S.coin<it.p)return;S.coin-=it.p;add(d.id,1);ui.msg=`${it.n} 구입! ${S.coin}루멘 남았어요.`},
@@ -702,7 +838,7 @@ const A={
   if(p.npc){S.reply.push(p.id);ui.msg=`부엉이가 ${p.name}에게 날아갔어요. 내일쯤 답장이 올 거예요.`}
   else{ui.msg=`부엉이가 ${p.name}에게 날아갔어요.`;
    sb.from('letters').insert({to_id:p.id,from_id:uid,from_name:L.fromName,body:L.text,gift:L.gift}).then(r=>{if(r.error){if(gift)add(gift,1);ui.draft=L.text;ui.msg='부엉이가 길을 잃었어요. 편지는 그대로 두었으니 잠시 뒤에 다시 보내주세요.';save();render()}})}
-  ui.draft='';ui.gift='';S.sent++},
+  ui.draft='';ui.gift='';S.sent++;S.dq.l++},
  claim(d){const l=S.inbox[+d.id],k=l&&giftKind(l.gift);if(!l||l.read||!k)return;l.read=true;
   if(k[0]==='item'){add(k[1],1);ui.msg=`${IT[k[1]].n}을(를) 가방에 넣었어요.`}
   else if(k[0]==='title'){const id='c:'+k[1];if(!S.titles.includes(id))S.titles.push(id);ui.msg=`칭호 「${k[1]}」을(를) 받았어요. 캐릭터 화면에서 달 수 있어요.`}
@@ -710,12 +846,12 @@ const A={
  ttl(d){const t=S.titles[+d.id];if(t)S.title=S.title===t?'':t},
  wqTalk(){ui.wq={mode:'talk',a:[]}},
  wqPick(){ui.wq={mode:'pick',w:'',c:''}},
- wqBack(){ui.wq=null},
+ wqBack(){ui.wq=ui.wq&&ui.wq.mode!=='intro'?{mode:'intro'}:null},
  wqW(d){if(ui.wq&&WOOD[d.id])ui.wq.w=d.id},
  wqC(d){if(ui.wq&&CORE[d.id])ui.wq.c=d.id},
  wqAns(d){const q=ui.wq;if(!q||q.mode!=='talk'||S.wand)return;q.a.push(+d.id);if(q.a.length<3)return;
   S.wand={w:WK[q.a[0]*2+q.a[1]]||'ash',c:CK[q.a[2]]||'wind'};ui.wq=null;
-  ui.pop={t:'지팡이가 주인을 골랐어요',b:`오르벤이 선반 맨 위 상자를 꺼내 줬어요. "${WOOD[S.wand.w].n}에 ${CORE[S.wand.c].n}이다. 잡아보렴." 손에 쥐자 끝에서 불티가 톡 튀었어요.`}},
+  ui.pop={t:'지팡이가 주인을 골랐어요',b:`오르벤이 선반 맨 위 상자를 꺼내 줬어요. "${WOOD[S.wand.w].n}에 ${CORE[S.wand.c].n}일세. 잡아보게." 손에 쥐자 끝에서 불티가 톡 튀었어요.`}},
  wqDone(){const q=ui.wq;if(!q||S.wand||!WOOD[q.w]||!CORE[q.c])return;S.wand={w:q.w,c:q.c};ui.wq=null;
   ui.pop={t:'지팡이를 골랐어요',b:`${WOOD[q.w].n}에 ${CORE[q.c].n}. 오르벤이 "제 눈으로 고르는 녀석은 오랜만이군" 하며 웃었어요.`}},
  fac(d){if(!FAC[d.id]||S.year<2||S.fac===d.id)return;if(S.fac){if(S.coin<100)return;S.coin-=100}S.fac=d.id;
@@ -727,7 +863,7 @@ const A={
  job(d){const j=JOBS.find(x=>x[0]===d.id);if(!j||S.year<4||S.energy<1||S.jobN>=3)return;S.energy--;S.jobN++;S.jobs++;
   let pay=j[3]+Math.min(20,S.sk[j[2]]*2)+rnd(10),tip='';if(Math.random()<.15){pay+=20;tip=' 단골손님이 팁까지 얹어줬어요.'}
   ui.msg=j[4]+tip+' '+gain({coin:pay,exp:8})},
- inq(d){const pl=PLACES.find(x=>x[0]===d.id);if(!pl||S.energy<1||S.clue>=4)return;S.energy--;const r=Math.random();
+ inq(d){const pl=PLACES.find(x=>x[0]===d.id);if(!pl||S.energy<1||S.clue>=4)return;S.energy--;S.dq.q++;const r=Math.random();
   if(r<.55){S.clue++;ui.msg=`${pl[1]}: ${pl[2]} 단서를 하나 얻었어요. `+gain({exp:10})}
   else if(r<.85)ui.msg=`${pl[1]}: 단서는 없었지만 빈손은 아니에요. `+gain(Math.random()<.5?{coin:10+rnd(16)}:{items:{[pick(['paper','glass','root','feather'])]:1}});
   else ui.msg=`${pl[1]}: 관리인 아저씨한테 딱 걸렸어요. "여기서 뭐 하냐!" `+gain({pts:-2})},
@@ -751,7 +887,7 @@ const A={
    if(r.error)ui.msg='보내지 못했어요. 관리자 설정(SQL)이 끝났는지 확인해 주세요.';else{ui.msg=`학생 ${to.length}명에게 보냈어요. 30초 안에 편지함에 도착해요.`;ui.aval='';ui.amemo='';poll()}render()})}};
 function endClass(ok){const c=ui.cls,s=SUB[c.sub],x=S.focus?2:1;S.focus=0;S.sk[c.sub]+=ok?2:1;const before=known().length-0;
  const items={};for(let i=0;i<(ok?2:1);i++){const d=pick(s.drop);items[d]=(items[d]||0)+1}
- const wb=S.wand&&WOOD[S.wand.w].sub===c.sub?10:0;c.ok=ok;c.phase='done';c.res=gain({exp:(ok?40:25)*x+wb,items})+`, ${s.n} 숙련도 +${ok?2:1}`;
+ S.clsN++;S.dq.c++;const wb=(S.wand&&WOOD[S.wand.w].sub===c.sub?10:0)+(S.fort.d===S.day&&S.fort.sub===c.sub?10:0);c.ok=ok;c.phase='done';c.res=gain({exp:(ok?40:25)*x+wb,items})+`, ${s.n} 숙련도 +${ok?2:1}`;
  const nw=SPELLS.filter(p=>p.sk===c.sub&&S.sk[c.sub]>=p.lv&&S.sk[c.sub]-(ok?2:1)<p.lv);
  if(nw.length&&!ui.pop)ui.pop={t:`새 주문 ${nw.map(p=>p.n).join(', ')}`,b:`${nw[0].d}. 주문 노트에 적어뒀어요. 결투나 사건에서 써먹을 수 있어요.`}}
 
