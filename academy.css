@@ -241,3 +241,5 @@ nav[hidden]{display:none!important}
 .ltabs button:hover{color:#f3e6c4}.ltabs button:focus-visible{outline:2px solid #e8c283;outline-offset:-2px}
 .ltabs .lrand{flex:none;padding:8px 14px;color:#e9b949;border-left:1px solid #8a6d3b66}
 .rcredit{margin-top:6px;font-size:11px;opacity:.7}
+.pix{object-fit:contain;flex:none}
+.row>.sp.pix{box-sizing:border-box;width:54px;height:54px;padding:3px}

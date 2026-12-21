@@ -415,7 +415,10 @@ const PETS={owl:{n:'부엉이',s:'owl',c:'#a87547',gift:['S001','S002'],food:'S0
 const itIco=id=>{const i=IT[id];if(!i)return ['scroll','#e8d6a8'];if(i.c==='pet')return [PETS[i.k].s,PETS[i.k].c];if(i.c==='fur')return SLOTI[i.slot];if(id==='S013'||id==='S012')return ['flask','#cfe6ee'];if(id==='S021'||id==='S022')return ['gem','#cfe6ee'];if(id==='S019')return ['root','#a87547'];return ICO[i.c]};
 const NI={handbook:'scroll',home:'castle',me:'hat',class:'scroll',spell:'wand',craft:'pot',shop:'chest',room:'bed',town:'sign',mail:'mail',rank:'trophy',inq:'search',race:'broom',admin:'key'};
 const gi=(n,c='#e9b949',sz=24)=>`<svg class="sp" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true">${SP[n](c)}</svg>`;
-const ic=(id,sz=40)=>{const [n,c]=itIco(id);return gi(n,c,sz)};
+// 먹티(SSEMIM)님이 배포한 아이템 도트(80×80). 색이나 모양은 손대지 않고 크기만 맞춰서 써요
+const PIX={H001:'frog',H002:'beans',H007:'butterbeer',S035:'pumpkin',S003:'quill',H030:'quill'};
+const PIXC='<p class="sub rcredit">개구리 초콜릿, 젤리, 버터맥주, 호박 주스, 깃펜 도트: 먹티(SSEMIM)</p>';
+const ic=(id,sz=40)=>{if(PIX[id]){const f=PIX[id]==='quill'?'quill_'+(HOUSES[S.house]?S.house:'sol'):PIX[id];return `<img class="sp pix" src="items/${f}.png" width="${sz}" height="${sz}" alt="">`}const [n,c]=itIco(id);return gi(n,c,sz)};
 // 예전 저장 데이터의 물건을 새 물건으로 옮기는 표
 const OLD={moonleaf:'S011',ember:'S014',root:'S019',stardust:'S021',mistgem:'S022',feather:'S015',honey:'S020',glass:'S013',paper:'S001',wood:'S016',cloth:'S018',p_energy:'P01',tea:'H008',jelly:'H002',p_focus:'P02',bracelet:'S008',bed:'S042',desk:'S044',lamp:'S046',plant:'S048',rug:'S049',sofa:'H021',clock:'H027',win:'H028',chest:'H030',cat:'H033',shelf:'S047',flag:'H035',pot:'S045',orb:'H026',firefly:'H024',b1:'H048',b2:'H049',b3:'H050'};
 IT.P01.use={exp:15};IT.P01.t='마시면 경험치 +15';IT.P02.use={focus:1};IT.P02.t='마시면 다음 수업 경험치 2배';['P03','P04','P05'].forEach(k=>IT[k].t='관찰용 시료예요. 친구에게 선물하기 좋아요');
@@ -1342,14 +1345,14 @@ function vCraft(){const inv=Object.keys(S.inv).sort(),b=ui.brew;
  return `<div class="wrap">${note()}<div class="grid">
  <div class="card">${cauldron()}<h3>제작 노트</h3><div class="btns"><button class="b g" data-a="demo" ${S.d.demo?'disabled':''}>무료 연습 · 재료 소모 없음</button></div><p class="sub">마법약 수업을 들을수록 새 제조법이 열려요. 재료는 적힌 순서대로 넣어야 해요.</p>${REC.map((r,i)=>{const it=IT[r.out],lock=S.sk.potion<r.sk,ok=!lock&&r.need.every(([k,n])=>has(k)>=n);
   return row(r.out,`<b>${it.n}</b><span class="sub">${it.t||''}${it.t?'<br>':''}${lock?`마법약 수업 ${r.sk}번 들으면 열려요`:`넣는 순서: ${r.need.map(([k,n])=>`${IT[k].n} ${n}`).join(', ')}<br>${needTxt(r.need)}`}</span>`,`<button class="b a" data-a="make" data-id="${i}" ${ok?'':'disabled'}>만들기</button>`)}).join('')}</div>
- <div class="card"><h3>가방</h3>${inv.length?inv.map(id=>{const it=IT[id],u=placed(id);return row(id,`<b>${it.n} × ${S.inv[id]}</b><span class="sub">${catTxt(id)}${u?` · ${u}개 사용 중`:''}${it.t?` · ${it.t}`:''}</span>`,bagAct(id))}).join(''):'<p class="sub">가방이 텅 비었어요. 수업을 듣거나 매점에 들러봐요.</p>'}
+ <div class="card"><h3>가방</h3>${inv.length?inv.map(id=>{const it=IT[id],u=placed(id);return row(id,`<b>${it.n} × ${S.inv[id]}</b><span class="sub">${catTxt(id)}${u?` · ${u}개 사용 중`:''}${it.t?` · ${it.t}`:''}</span>`,bagAct(id))}).join(''):'<p class="sub">가방이 텅 비었어요. 수업을 듣거나 매점에 들러봐요.</p>'}${inv.some(id=>PIX[id])?PIXC:''}
  ${S.snacks.length?`<div class="h4" style="margin-top:18px">SNACK BOOK · 간식 도감 ${S.snacks.length} / ${Object.keys(IT).filter(k=>IT[k].c==='snack').length}</div><p class="sub">${S.snacks.map(k=>IT[k].n).join(', ')}</p>`:''}</div>
  </div></div>`}
 
 const shopRow=id=>{const it=IT[id],q=it.q?` (${it.q}개 묶음)`:'',left=S.coin-it.p,pet=it.c==='pet',own=it.c==='broom'&&S.brooms.includes(id);
  return row(id,`<b>${it.n}${q}</b><span class="sub">${catTxt(id)} · ${own?'갖고 있어요':pet?`지금 ${S.pets.length}/6마리`:`가진 것 ${has(it.give||id)}개`}${S.goal===id?' · 구매 목표':''}</span>`,
  `<button class="b a" data-a="buy" data-id="${id}" ${left<0||own||(pet&&S.pets.length>=6)?'disabled':''} title="${left<0?`${money(-left)} 모자라요`:`사고 나면 ${money(left)}`}">${money(it.p)}</button>`)};
-const shopCard=(t,sub,secs)=>`<div class="card"><h3>${t}</h3><p class="sub">${sub} 현재 잔액은 ${money(S.coin)}입니다. 1갈레온 = 17시클 = 493크넛</p>${secs.map(([n,ids])=>`<div class="h4" style="margin-top:16px">${n}</div>${ids.map(shopRow).join('')}`).join('')}</div>`;
+const shopCard=(t,sub,secs)=>`<div class="card"><h3>${t}</h3><p class="sub">${sub} 현재 잔액은 ${money(S.coin)}입니다. 1갈레온 = 17시클 = 493크넛</p>${secs.map(([n,ids])=>`<div class="h4" style="margin-top:16px">${n}</div>${ids.map(shopRow).join('')}`).join('')}${secs.some(([n,ids])=>ids.some(id=>PIX[id]))?PIXC:''}</div>`;
 const goalCard=()=>{const g=IT[S.goal];return `<div class="card"><h3>구매 목표</h3><p class="sub">갖고 싶은 물건을 정해두면 얼마나 모였는지 보여줘요. 정한 뒤에 받은 급여도 따로 세어요.</p>
  ${g?`<p style="margin-top:8px"><b>${g.n}</b> · ${money(g.p)}</p><div class="bar"><i style="width:${Math.min(100,S.coin/g.p*100)}%"></i></div><p class="sub">${S.coin>=g.p?'이제 살 수 있어요!':`${money(g.p-S.coin)} 더 모으면 돼요`} · 정한 뒤 받은 급여 ${money(S.wage-S.goalWage)}</p>`:''}
  <label for="gp">목표 물건</label><select id="gp" data-k="goalPick"><option value="">고르기</option>${Object.keys(IT).filter(k=>IT[k].p>=100&&(k[0]==='S'||S.year>=3)).map(k=>`<option value="${k}" ${ui.goalPick===k?'selected':''}>${IT[k].n} · ${money(IT[k].p)}</option>`).join('')}</select>
