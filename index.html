@@ -954,7 +954,7 @@ async function signedIn(u){uid=u.id;S=loadLocal();
  if(r.error){uid=null;S=fresh();ui.busy=false;ui.err='저장된 게임을 불러오지 못했어요. 잠시 뒤에 다시 로그인해 주세요.';render();return}
  if(r.data&&(r.data.saved_at||0)>(S.savedAt||0)){try{S=fix(JSON.parse(r.data.json))}catch(e){}}
  ui.hair=S.hair;ui.skin=S.skin;ui.busy=false;ui.err='';ui.who=u.email||'';render();
- const viewer=uid;sb.from('admins').select('user_id').eq('user_id',uid).maybeSingle().then(r=>{if(viewer!==uid)return;isAdmin=!r.error&&!!r.data;soft()},()=>{});
+ const viewer=uid;sb.from('admins').select('user_id').eq('user_id',uid).maybeSingle().then(r=>{if(viewer!==uid)return;isAdmin=!r.error&&!!r.data;if(isAdmin)checkAdminStorage();soft()},()=>{});
  poll();clearInterval(pollT);pollT=setInterval(poll,30000)}
 async function doAuth(mode){const email=ui.email.trim(),pw=ui.pw;
  if(!email.includes('@')||pw.length<6){ui.err='이메일과 6자 이상 비밀번호를 적어주세요.';render();return}
@@ -965,7 +965,7 @@ async function doAuth(mode){const email=ui.email.trim(),pw=ui.pw;
  if(!r.data.session){ui.busy=false;ui.err='확인 메일을 보냈어요. 메일 속 링크를 누른 다음 로그인해 주세요.';render();return}
  await signedIn(r.data.user)}
 async function logout(){clearInterval(pollT);clearTimeout(saveT);if(saveDirty)await pushSave();try{await sb.auth.signOut()}catch(e){}
- releaseMedia();resetRecords();uid=null;others={};lastCard='';isAdmin=false;notices=[];S=fresh();Object.assign(ui,initialUI);for(const k in looks)ui[k]=0;render()}
+ releaseMedia();resetRecords();clearEvents();uid=null;others={};lastCard='';isAdmin=false;notices=[];S=fresh();Object.assign(ui,initialUI);for(const k in looks)ui[k]=0;render()}
 async function boot(){
  if(!SUPABASE_URL||!SUPABASE_KEY||!window.supabase){ui.setup=true;S=loadLocal();render();return}
  try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){sb=null;ui.setup=true;S=loadLocal();render();return}
@@ -1084,7 +1084,7 @@ function vHome(){const t=houseTotals(),top=Object.keys(t).sort((a,b)=>t[b]-t[a])
  <div class="card dq"><div class="h4">DAILY QUEST · 일일 퀘스트</div><div style="height:10px"></div>
  ${DQ.map(([k,n,nd,rw])=>{const v=Math.min(nd,q[k]),dn=q.got.includes(k);return `<div class="it ${dn?'dn':''}"><i>${dn?'✓':''}</i><span>${n}<small>${dn?'완료':`${v} / ${nd}`}</small></span>${v>=nd&&!dn?`<button class="b a" data-a="dq" data-id="${k}">받기</button>`:`<em>+${money(rw)}</em>`}</div>`}).join('')}
  <p class="sub" style="margin-top:12px">${all?'오늘 퀘스트를 다 끝냈어요. 보너스 상자까지 챙겼어요.':'네 개를 다 끝내면 보너스 재료 상자가 열려요.'}</p></div>
- <div><div class="cta">${note()}<p>${S.evDone?esc(S.evRes):`${esc(S.name)}, 오늘 수업은 ${3-S.d.cls}개 더 들을 수 있어요. 대연회장이 웅성거리는 걸 보니 무슨 일이 생긴 모양이에요.`}</p>
+ <div>${activeEvents().map(e=>eventCard(e)).join('')}<div class="cta">${note()}<p>${S.evDone?esc(S.evRes):`${esc(S.name)}, 오늘 수업은 ${3-S.d.cls}개 더 들을 수 있어요. 대연회장이 웅성거리는 걸 보니 무슨 일이 생긴 모양이에요.`}</p>
  <div class="btns" style="justify-content:center;margin:0">${S.evDone?'<button class="b a" data-a="go" data-id="class">수업 들으러 가기</button>':'<button class="b a" data-a="evOpen">오늘의 사건 보기</button>'}<button class="b" data-a="rest">잠자리에 들기</button></div></div>
  <div class="card" style="margin-top:16px"><div class="h4">SCHOOL NEWS · 학교 소식</div><div style="height:10px"></div>${notices.map(x=>`<p><b style="color:#e9b949">교장실 공지</b> ${esc(x.body)}</p>`).join('')}
  <p>이번 학기 ${termDay()}/10일 · ${S.year<3?'3학년부터 호그스미드 외출':visitStatus()}</p>
@@ -1148,7 +1148,7 @@ function vClass(){const c=ui.cls;
   :`<p style="margin-top:10px"><b>${c.ok?'완벽해요! 교수님이 고개를 끄덕였어요.':'순서가 꼬였네요. 그래도 수업은 끝까지 들었어요.'}</b></p><div class="runes">${c.seq.map(i=>`<span>${RUNES[i]}</span>`).join('')}</div><p>${c.res}</p><div class="btns" style="justify-content:center"><button class="b a" data-a="clsEnd">교실 나가기</button></div>`}
   </div></div></div>`}
  const left=3-S.d.cls;
- return `<div class="wrap">${note()}<div class="grid">
+ return `<div class="wrap">${lessonFactor()>1?'<p class="note">이벤트 · 수업 기본 경험치 ×'+lessonFactor()+'</p>':''}${note()}<div class="grid">
  <div class="card wide"><h3>교수님 일 돕기</h3>${S.year>=4?`<p>4학년부터는 마을 아르바이트로 용돈을 벌어요. 그동안 쌓은 친밀도는 그대로 남아 있어요.</p>`:`<p class="sub">1~3학년만 할 수 있어요. 교수님 한 분당 하루 한 번, 도와드리면 친밀도가 2 올라요. 수업 준비를 도우면 재료도 하나 받아요.</p>
  <label for="prof">도울 교수님</label><select id="prof" data-k="prof">${Object.keys(SUB).filter(k=>!SUB[k].yr||S.year>=SUB[k].yr).map(k=>`<option value="${k}" ${ui.prof===k?'selected':''}>${SUB[k].prof} · ${SUB[k].n} (친밀도 ${S.aff[k]})${S.d.help.includes(k)?' · 오늘 도와드림':''}</option>`).join('')}</select>
  <div class="btns">${HELP.map(h=>`<button class="b" data-a="help" data-id="${h[0]}" ${S.d.help.includes(ui.prof)?'disabled':''}>${h[1]}</button>`).join('')}</div>`}
@@ -1297,7 +1297,7 @@ async function readRecords(me){
  try{
   const r=await sb.from('notices').select('id,body').like('body',recordTag+'%').order('created_at',{ascending:false}).limit(1000);
   if(seq!==recordEpoch||uid!==me||r.error)return;
-  applyRecords(r.data);recordsReady=true
+  applyRecords(r.data);scheduled=unpackEvents(r.data);recordsReady=true
  }catch{}
 }
 function resetRecords(){recordEpoch++;applyRecords([]);drafts.clear();recordsReady=recordBusy=false}
@@ -1339,7 +1339,114 @@ const categories=[
  ['문구 · 안내',['학교 소식','오늘의 운세']],
  ['화면 · 소리',['배경과 음악']]
 ];
-const offices=[['학생 관리','명부 · 조정 · 공지'],['게임 내용 편집','아이템 · 탐사 · 문구'],['학년별 난이도','수업 규칙 · 경험치']];
+// Timed events share the admin-only notice channel, separate from normal notices.
+const eventTag=recordTag+'event:',probeTag=recordTag+'probe:';
+let scheduled=[],eventBusy=false,eventStatus='',eventFilter='all',probeStatus='',probing=false;
+const kst=ms=>new Date(ms+32400000).toISOString().slice(0,16);
+function fromKST(s){
+ if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s))return NaN;
+ const time=Date.parse(s+':00+09:00');
+ return Number.isFinite(time)&&kst(time)===s?time:NaN;
+}
+const blankEvent=()=>({title:'',body:'',start:kst(Date.now()+3600000),end:kst(Date.now()+86400000),boost:'1'});
+let formEvent=blankEvent();
+const eventState=(e,now=Date.now())=>now<e.start?'예약':now<e.end?'진행 중':'종료';
+const activeEvents=(now=Date.now())=>scheduled.filter(e=>eventState(e,now)==='진행 중');
+const lessonFactor=(now=Date.now())=>Math.max(1,...activeEvents(now).map(e=>e.boost));
+function validEvent(e){
+ return e&&typeof e.title==='string'&&e.title.trim()&&e.title.length<=36&&typeof e.body==='string'&&e.body.length<=120&&
+ Number.isSafeInteger(e.start)&&Number.isSafeInteger(e.end)&&e.start>0&&e.end<253402268400000&&e.start<e.end&&[1,1.5,2,3].includes(e.boost)
+}
+function unpackEvents(rows){
+ const out=[];
+ for(const row of rows){
+  if(!row.body.startsWith(eventTag))continue;
+  try{const e=JSON.parse(row.body.slice(eventTag.length));if(validEvent(e))out.push({...e,id:row.id})}catch{}
+ }
+ return out.sort((a,b)=>a.start-b.start);
+}
+function eventCard(e,admin=false){
+ const state=eventState(e);
+ return `<article class="festival"><small>${state}　·　${e.boost===1?'학교 행사':'수업 기본 경험치 ×'+e.boost}</small>
+ <strong>${esc(e.title)}</strong><p>${esc(e.body)}</p>
+ <small>${kst(e.start).replace('T',' ')} ~ ${kst(e.end).replace('T',' ')} KST</small>
+ ${admin?`<div class="btns"><button class="b g" data-a="repeatEvent" data-id="${esc(e.id)}">복사해 만들기</button><button class="b g" data-a="removeEvent" data-id="${esc(e.id)}">${state==='예약'?'예약 취소':state==='진행 중'?'조기 종료':'기록 삭제'}</button></div>`:''}</article>`
+}
+function eventPanel(){
+ const field=(label,key,type,max)=>`<label>${label}<input data-festival="${key}" type="${type}" maxlength="${max}" value="${esc(formEvent[key])}"></label>`;
+ const rows=scheduled.filter(e=>eventFilter==='all'||eventState(e)===eventFilter);
+ return `<div class="card settingsEditor"><h3>학교 이벤트 만들기</h3>
+ <p class="sub">한국 시간 기준 · 모든 학생에게 적용됩니다. 겹치는 행사 중 가장 큰 배율만 수업 완료 시 적용됩니다.</p>
+ <fieldset ${eventBusy?'disabled':''}>${field('이벤트 이름','title','text',36)}
+ <label>학생에게 보여 줄 안내<textarea data-festival="body" maxlength="120">${esc(formEvent.body)}</textarea></label>
+ <div class="datepair">${field('시작 일시','start','datetime-local',16)}${field('종료 일시','end','datetime-local',16)}</div>
+ <label>이벤트 효과<select data-festival="boost">${[1,1.5,2,3].map(n=>`<option value="${n}" ${Number(formEvent.boost)===n?'selected':''}>${n===1?'행사 안내만':'수업 기본 경험치 ×'+n}</option>`).join('')}</select></label>
+ <div class="btns"><button class="b a" data-a="createEvent" data-id="later">예약 등록</button><button class="b" data-a="createEvent" data-id="now">지금 시작</button><button class="b g" data-a="eventClear">입력 초기화</button></div></fieldset>
+ <p role="status">${esc(eventStatus)}</p></div>
+ <div class="card history"><h3>이벤트 일정 · ${rows.length}건</h3>${rows.map(e=>eventCard(e,true)).join('')||'<p>해당하는 이벤트가 없습니다.</p>'}</div>`;
+}
+async function eventWrite(d,remove=false){
+ if(!uid||!isAdmin||!sb||eventBusy)return;if(!recordsReady){eventStatus='학교 설정을 불러온 뒤 다시 시도해 주세요.';return}
+ const me=uid,now=Date.now();
+ let target,body;
+ if(remove){
+  target=scheduled.find(e=>e.id===d.id);
+  if(!target||!window.confirm('「'+target.title+'」 일정을 삭제할까요? 이미 받은 경험치는 유지됩니다.'))return
+ }else{
+  const e={title:formEvent.title.trim(),body:formEvent.body.trim(),boost:Number(formEvent.boost),start:d.id==='now'?now:fromKST(formEvent.start),end:fromKST(formEvent.end)};
+  body=eventTag+JSON.stringify(e);
+  if(!validEvent(e)||body.length>300){eventStatus='이름과 시작·종료 일시를 확인해 주세요. 종료는 시작보다 늦어야 합니다.';return}
+  if(e.start<now){eventStatus='미래 시각을 선택하거나 지금 시작을 눌러 주세요.';return}
+  if(scheduled.some(x=>x.title===e.title&&e.start<x.end&&e.end>x.start)){eventStatus='같은 이름의 일정과 시간이 겹칩니다.';return}
+  if(!window.confirm('「'+e.title+'」 이벤트를 '+(d.id==='now'?'지금 시작':'예약')+'할까요?'))return
+ }
+ eventBusy=true;eventStatus='저장 중입니다.';render();
+ try{
+  const r=remove?await sb.from('notices').delete().eq('id',target.id).select('id').single():
+   await sb.from('notices').insert({body}).select('id').single();
+  if(uid!==me)return;
+  if(r.error||!r.data?.id)throw Error();
+  if(!remove)formEvent=blankEvent();
+  eventFilter='all';
+  await readRecords(me);
+  if(uid!==me)return;
+  const ok=remove?!scheduled.some(x=>x.id===target.id):scheduled.some(x=>x.id===r.data.id);
+  eventStatus=ok?'서버 저장과 재조회를 확인했습니다. 학생 화면은 다음 동기화 때 갱신됩니다.':'재조회가 지연되고 있습니다. 일정 목록을 확인해 주세요.'
+ }catch{if(uid===me)eventStatus='저장 결과를 확인할 수 없습니다. 일정 목록과 관리자 권한을 확인해 주세요.'}
+ finally{if(me===uid)eventBusy=false}
+}
+function clearEvents(){
+ scheduled=[];eventBusy=probing=false;probeStatus=eventStatus='';eventFilter='all';formEvent=blankEvent()
+}
+async function checkAdminStorage(manual=false){
+ if(!isAdmin||!uid||!sb||probing)return;
+ const me=uid,key='school-check-v1-'+me+'-'+Array.from(document.scripts[document.scripts.length-1].textContent).reduce((v,c)=>(Math.imul(31,v)+c.charCodeAt(0))>>>0,0);
+ try{if(!manual&&localStorage.getItem(key)){probeStatus=localStorage.getItem(key);return}}catch{}
+ probing=true;probeStatus='관리자 저장 점검 중';
+ const body=probeTag+crypto.randomUUID();
+ let id,verified=false,removed=false;
+ try{
+  const r=await sb.from('notices').insert({body}).select('id').single();
+  if(r.error||!r.data?.id)throw Error();
+  id=r.data.id;
+  const read=await sb.from('notices').select('id,body').like('body',recordTag+'%').order('created_at',{ascending:false}).limit(1000);
+  verified=!read.error&&read.data.some(x=>x.id===id&&x.body===body);
+ }catch{}
+ finally{
+  if(id)try{
+   const result=await sb.from('notices').delete().eq('id',id).select('id').single();
+   removed=!result.error&&result.data?.id===id
+  }catch{}
+  if(uid===me){
+   probing=false;
+   probeStatus=verified&&removed?'저장 · 재조회 · 테스트 기록 삭제 확인 ('+kst(Date.now()).replace('T',' ')+')':id&&!removed?'테스트 기록 삭제를 확인하지 못했습니다.':'저장 또는 재조회 실패 · 연결과 권한을 확인해 주세요.';
+   if(verified&&removed)try{localStorage.setItem(key,probeStatus)}catch{}
+   soft()
+  }
+ }
+}
+
+const offices=[['학생 관리','명부 · 조정 · 공지'],['게임 내용 편집','아이템 · 탐사 · 문구'],['학년별 난이도','수업 규칙 · 경험치'],['이벤트','등록 · 예약 · 종료']];
 function edited(r){return !same(r.get(),r.original)}
 function fieldPanel(group){
  const rows=groups.get(group)||[],row=rows.find(x=>x.id===ui.rowKey)||rows[0];
@@ -1373,7 +1480,10 @@ function vAdmin(){if(!isAdmin)return vHome();const ps=people().filter(p=>!p.npc)
  const top=offices.map(([title,desc],i)=>`<button data-a="office" data-id="${i}" aria-pressed="${tab===i}"><b>${title}</b><small>${desc}</small></button>`).join('');
  const link=(a,id,title,active,badge='')=>`<button data-a="${a}" data-id="${id}" aria-pressed="${active}">${title}${badge?'<em>'+badge+'</em>':''}</button>`;
  let list,main;
- if(tab===0){
+ if(tab===3){
+  list=['all','예약','진행 중','종료'].map(x=>link('filterEvents',x,x==='all'?'전체 일정':x,eventFilter===x,String(scheduled.filter(e=>x==='all'||eventState(e)===x).length))).join('');
+  main=eventPanel();
+ }else if(tab===0){
   list=[3,2,1].map(i=>link('adminPage',i,adminLabels[i],ui.adminPage===i)).join('');
   main=pages[ui.adminPage]();
  }else if(tab===2){
@@ -1392,7 +1502,7 @@ function vAdmin(){if(!isAdmin)return vHome();const ps=people().filter(p=>!p.npc)
   main=ui.category==='배경과 음악'?pages[0]():fieldPanel(ui.category);
  }
  return `<div class="office"><div class="officeTitle">${gi('key','#eec889',58)}<div><small>ADMIN</small><h2>관리자실</h2></div></div>
- <div class="officeMenu">${top}</div><div class="officeBody"><aside>${list}</aside><div class="officeMain">${note()}${main}</div></div></div>`}
+ <div class="checkline"><span role="status">${esc(probeStatus)}</span><button class="b g" data-a="probe" ${probing?"disabled":""}>저장 점검</button></div><div class="officeMenu">${top}</div><div class="officeBody"><aside>${list}</aside><div class="officeMain">${note()}${main}</div></div></div>`}
  
 function vMail(){const ps=people().filter(p=>!p.me);
  const gifts=Object.keys(S.inv).filter(id=>free(id)>0&&IT[id].c!=='post'),papers=Object.keys(S.inv).filter(id=>IT[id].c==='post'),seals=Object.keys(S.inv).filter(id=>IT[id].c==='seal');
@@ -1456,7 +1566,7 @@ function desktop(){
  <div class="launchers" aria-label="학교 시설">${sections().map(shortcut).join('')}</div>
  <aside class="diary">
  <button class="identity" data-a="go" data-id="me">${av(meP(),60)}<span><small>${HOUSES[S.house].n} · ${S.year}학년</small><strong>${esc(S.name)}</strong><span class="bar"><i style="width:${S.year===7?100:Math.min(100,S.exp/need(S.year)*100)}%"></i></span></span></button>
- <div class="diaryline"><b>오늘의 과제</b><em>${S.dq.got.length} / ${DQ.length}</em></div>
+ ${activeEvents().map(e=>eventCard(e)).join('')}<div class="diaryline"><b>오늘의 과제</b><em>${S.dq.got.length} / ${DQ.length}</em></div>
  ${DQ.map(([k,n,nd])=>`<button class="task" data-a="${S.dq[k]>=nd?'journal':'go'}" data-id="${({c:'class',l:'mail',m:'craft',q:'inq'})[k]}"><span>${S.dq.got.includes(k)?'✓':'◇'}　${n}</span><small>${Math.min(nd,S.dq[k])}/${nd}</small></button>`).join('')}
  <button class="journalLink" data-a="journal">${ready?ready+'개 보상 받기':'학교 소식 · 오늘의 운세'}　›</button>
  </aside>
@@ -1510,6 +1620,12 @@ function canLeave(){
  return true;
 }
 const A={
+ probe(){return checkAdminStorage(true)},
+ createEvent(d){return eventWrite(d)},
+ removeEvent(d){return eventWrite(d,true)},
+ filterEvents(d){if(isAdmin)eventFilter=d.id},
+ repeatEvent(d){if(!isAdmin||eventBusy)return;const old=scheduled.find(x=>x.id===d.id);if(old){formEvent={...blankEvent(),title:old.title,body:old.body,boost:String(old.boost)};eventStatus='시작과 종료 일시를 새로 선택해 주세요.';scrollTo(0,0)}},
+ eventClear(){if(isAdmin&&!eventBusy){formEvent=blankEvent();eventStatus=''}},
  office(d){if(!isAdmin||!offices[+d.id])return;ui.officeTab=+d.id;ui.adminPage=ui.officeTab===0?3:0;ui.rowKey=ui.officeTab===2?'year0':'';ui.msg='';preview=-1},
  adminPage(d){if(!isAdmin||!adminLabels[+d.id])return;ui.adminPage=+d.id;ui.officeTab=ui.adminPage?0:1;if(!ui.adminPage){ui.category='배경과 음악';ui.fold=5}ui.msg='';preview=-1},
  fold(d){if(isAdmin&&categories[+d.id])ui.fold=ui.fold===+d.id?-1:+d.id},
@@ -1768,7 +1884,7 @@ function endClass(ok){const c=ui.cls,s=SUB[c.sub],x=S.focus?2:1,si=statOf(c.sub)
  const items={};for(let i=0;i<(ok?2:1);i++){const d=pick(s.drop);items[d]=(items[d]||0)+1}
  if(c.sub==='hist'||c.sub==='star')S.d[c.sub+'Complete']=1;S.clsN++;S.dq.c++;S.clsBy[c.sub]=(S.clsBy[c.sub]|0)+1;addU('yrSubs',c.sub);
  const p=cp(),fb=c.sub==='fly'&&BROOM[S.broom];if(fb&&S.fl.firstBroom&&S.broom==='H0'+S.fl.firstBroom)inc('firstBroomFly');
- const wb=(S.wand&&WOOD[S.wand.w].sub===c.sub?10:0)+(S.fort.d===S.day&&S.fort.sub===c.sub?10:0)+(fb?BROOM[S.broom].x:0);c.ok=ok;c.phase='done';c.res=gain({exp:(ok?c.level.win:c.level.miss)*x+wb,items})+`, ${STAT[si][0]} ${before[si]} → ${stat(si)}`;
+ const wb=(S.wand&&WOOD[S.wand.w].sub===c.sub?10:0)+(S.fort.d===S.day&&S.fort.sub===c.sub?10:0)+(fb?BROOM[S.broom].x:0);c.ok=ok;c.phase='done';c.res=gain({exp:Math.floor((ok?c.level.win:c.level.miss)*x*lessonFactor())+wb,items})+`, ${STAT[si][0]} ${before[si]} → ${stat(si)}`;
  const now=STAT.map((_,i)=>stat(i)),mn=Math.min(...before);if(before.filter(v=>v===mn).length===1)addU('lowEver',String(before.indexOf(mn)));
  const mx=Math.max(...now);if(now.filter(v=>v===mx).length===1&&S.lowEver.includes(String(now.indexOf(mx))))flag('T020');
  const nw=SPELLS.filter(q=>q.sk===c.sub&&S.sk[c.sub]===q.lv&&(!q.fac||q.fac===S.fac));
@@ -1788,6 +1904,7 @@ document.addEventListener('change',e=>{const t=e.target;
 document.addEventListener('click',async e=>{if(ui.sending)return;const pin=e.target.closest('[data-pin]');if(pin){const el=$('#slot-'+pin.dataset.pin);el?.focus();el?.scrollIntoView({block:'center'});return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(!f)return;const task=f(b.dataset);if(task?.then)await task;if(S.name&&!ui.gate){checkTitles();save()}render()});
 document.addEventListener('submit',e=>{e.preventDefault();if(!uid&&sb)doAuth('in')});
 document.addEventListener('input',e=>{const t=e.target,r=registry.get(t.dataset?.record);
+ if(isAdmin&&!eventBusy&&Object.hasOwn(formEvent,t.dataset?.festival)){formEvent[t.dataset.festival]=t.value;return}
  if(r&&isAdmin&&!recordBusy){const i=+t.dataset.index;draftFor(r).values[i]=r.fields[i].min===undefined?t.value.trim():t.value===''?'':Number(t.value);return}
  const k=e.target.dataset?.k;if(k&&!ui.sending)ui[k]=e.target.value});
 
@@ -1796,6 +1913,8 @@ document.addEventListener('keydown',e=>{
  if(ui.pop)A.popOk();else if(ui.evOpen)A.evClose();else if(ui.minimized)A.resume();else A.minimize();
  render()
 });
+let lastPhase='';
+if(window.setInterval)window.setInterval(()=>{const state=scheduled.map(e=>eventState(e)).join();if(lastPhase!==state){lastPhase=state;if(!ui.gate&&S.name)soft()}},1000);
 if(window.setInterval)window.setInterval(()=>{const clock=$('#wallclock');if(clock)clock.textContent=new Date().toTimeString().slice(0,5)},10000);
 render();boot();
 }

@@ -164,3 +164,15 @@ nav[hidden]{display:none!important}
  .officeBody .branch>div{display:grid;grid-template-columns:1fr 1fr;margin-bottom:6px}
  .officeMain .phaseGrid{grid-template-columns:1fr}
 }
+.office .officeMenu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.checkline{display:flex;gap:12px;justify-content:flex-end;align-items:center;color:#d9c4a6;font-size:13px}
+.checkline button.b{font-size:13px;min-height:36px;padding:5px 12px}
+.festival{margin:14px 0;padding:14px;background:linear-gradient(135deg,#50231f,#281914);border:1px solid #b78948;overflow-wrap:anywhere}
+.festival strong,.festival small{display:block;color:#ffd994}
+.festival strong{font:700 19px 'Gowun Batang',serif;margin:5px 0}
+.festival p{white-space:pre-line;font-size:14px;color:#fff4e0}
+.festival small{font-size:12px;margin-top:4px}
+.history{margin-top:16px}
+.datepair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.datepair label,.datepair input{min-width:0}
+@media(max-width:800px){.datepair{grid-template-columns:1fr;gap:0}.office .officeMenu{grid-template-columns:1fr 1fr}.checkline{flex-wrap:wrap}.officeMenu button{padding:10px}}

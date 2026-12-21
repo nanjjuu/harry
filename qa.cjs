@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const dom={},store={},events={};
 const document={querySelector:q=>dom[q]??={},documentElement:{style:{setProperty(){}}},body:{},addEventListener:(k,f)=>events[k]=f};
-const ctx={structuredClone,document,window:{},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},scrollTo(){},assert,console,events,setTimeout,clearTimeout};
+const ctx={crypto:require("node:crypto"),structuredClone,document,window:{},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},scrollTo(){},assert,console,events,setTimeout,clearTimeout};
 let js=fs.readFileSync('index.html','utf8').split('<script>').pop().split('</script>')[0];
 vm.runInNewContext(js.slice(0,js.lastIndexOf('}'))+';globalThis.test=code=>eval(code)}',ctx);
 ctx.test(`
@@ -94,5 +94,27 @@ ctx.test(`
  editField('year0',0,'-2');await A.saveRecord({id:'year0'});assert.equal(rules[0].count,5);
  editField('S001',0,'<script>');await A.saveRecord({id:'S001'});assert.equal(IT.S001.n,'양피지 한 장');
  console.log('office sync, default restore, validation and grade rules passed',registry.size,'records')
+ document.scripts=[{textContent:'test'}];window.confirm=()=>true;
+ sb={from:()=>({
+ select:()=>({like:(k,p)=>({order:()=>({limit:async n=>({data:db.filter(x=>x.body.startsWith(p.slice(0,-1))).slice(0,n)})})})}),
+ insert:({body})=>({select:()=>({single:async()=>{db.unshift({body,id:String(++seq)});return {data:db[0]}}})}),
+ delete:()=>({eq:(k,id)=>({select:()=>({single:async()=>{db=db.filter(x=>x.id!==id);return {data:{id}}}})})})
+ })};
+ const oldSize=db.length;
+ await A.probe();assert(probeStatus.includes('삭제 확인'));assert.equal(db.length,oldSize);
+ A.office({id:3});render();assert($('#m').innerHTML.includes('예약 등록'));
+ assert.equal(fromKST('2026-12-21T09:00'),Date.UTC(2026,11,21));
+ formEvent={...blankEvent(),title:'겨울 축제',body:'<img>',boost:'2'};
+ isAdmin=false;await A.createEvent({id:'later'});assert.equal(db.length,oldSize);
+ isAdmin=true;await A.createEvent({id:'later'});assert.equal(scheduled.length,1);
+ const ev=scheduled[0];assert.equal(lessonFactor(ev.start-1),1);assert.equal(lessonFactor(ev.start),2);assert.equal(lessonFactor(ev.end),1);
+ assert(eventCard(ev).includes('&lt;img&gt;'));
+ A.repeatEvent({id:ev.id});await A.createEvent({id:'later'});assert.equal(scheduled.length,1);
+ formEvent.title='두 번째 축제';formEvent.boost='3';await A.createEvent({id:'now'});assert.equal(lessonFactor(),3);assert.equal(lessonFactor(ev.start),3);
+ A.go({id:'home'});render();assert($('#m').innerHTML.includes('두 번째 축제'));
+ isAdmin=false;await A.removeEvent({id:ev.id});assert.equal(scheduled.length,2);
+ isAdmin=true;for(const item of scheduled)await A.removeEvent({id:item.id});
+ assert.equal(scheduled.length,0);assert.equal(db.length,oldSize);
+ console.log('event timing, overlaps, permissions, cancellation, probe cleanup passed');
 })()
 `).catch(e=>{console.error(e);process.exitCode=1})
