@@ -776,7 +776,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  const ft=o.fort&&typeof o.fort==='object'?o.fort:{};s.fort={d:ft.d|0,i:Math.abs(ft.i|0)%FORT.length,sub:SUB[ft.sub]?ft.sub:'spell'};
  for(const k of['energy','jobN','bets','tea','focus2'])delete s[k];return s};
 let S=fresh();
-const initialUI={gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
+const initialUI={journal:false,minimized:false,expanded:false,gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
 const ui={...initialUI};
 const KEY='asterin-save-v1';
 const loadLocal=()=>{try{return fix(JSON.parse(localStorage.getItem(lkey())))}catch(e){return fresh()}};
@@ -979,7 +979,7 @@ function vHome(){const t=houseTotals(),top=Object.keys(t).sort((a,b)=>t[b]-t[a])
  ${DQ.map(([k,n,nd,rw])=>{const v=Math.min(nd,q[k]),dn=q.got.includes(k);return `<div class="it ${dn?'dn':''}"><i>${dn?'✓':''}</i><span>${n}<small>${dn?'완료':`${v} / ${nd}`}</small></span>${v>=nd&&!dn?`<button class="b a" data-a="dq" data-id="${k}">받기</button>`:`<em>+${money(rw)}</em>`}</div>`}).join('')}
  <p class="sub" style="margin-top:12px">${all?'오늘 퀘스트를 다 끝냈어요. 보너스 상자까지 챙겼어요.':'네 개를 다 끝내면 보너스 재료 상자가 열려요.'}</p></div>
  <div><div class="cta">${note()}<p>${S.evDone?esc(S.evRes):`${esc(S.name)}, 오늘 수업은 ${3-S.d.cls}개 더 들을 수 있어요. 대연회장이 웅성거리는 걸 보니 무슨 일이 생긴 모양이에요.`}</p>
- <div class="btns" style="justify-content:center;margin:0">${S.evDone?'<button class="b a" data-a="go" data-id="class">수업 들으러 가기</button>':'<button class="b a" data-a="evOpen">오늘의 사건 보기</button>'}<button class="b" data-a="sleep">잠자리에 들기</button></div></div>
+ <div class="btns" style="justify-content:center;margin:0">${S.evDone?'<button class="b a" data-a="go" data-id="class">수업 들으러 가기</button>':'<button class="b a" data-a="evOpen">오늘의 사건 보기</button>'}<button class="b" data-a="rest">잠자리에 들기</button></div></div>
  <div class="card" style="margin-top:16px"><div class="h4">SCHOOL NEWS · 학교 소식</div><div style="height:10px"></div>${notices.map(x=>`<p><b style="color:#e9b949">교장실 공지</b> ${esc(x.body)}</p>`).join('')}
  <p>이번 학기 ${termDay()}/10일 · ${S.year<3?'3학년부터 호그스미드 외출':visitStatus()}</p>
  <div class="btns"><button class="b g" data-a="go" data-id="handbook">학교생활 안내서</button></div>
@@ -1197,16 +1197,56 @@ function vHandbook(){
  </div></div>`
 }
 const VIEWS={handbook:vHandbook,home:vHome,me:vMe,class:vClass,spell:vSpell,craft:vCraft,shop:vShop,room:vRoom,town:vTown,mail:vMail,rank:vRank,inq:vInq,race:vRace,admin:vAdmin};
+// School desktop. Only game progress and the active section belong in the save.
+const sections=()=>TABS.filter(([k])=>k!=='home'&&(k!=='admin'||isAdmin));
+const names={me:'학생증',class:'교실',spell:'주문서',craft:'마법약',shop:'상점',room:'내 방',inq:'학교 조사',town:'호그스미드',race:'퀴디치',mail:'부엉이 우편',rank:'기숙사컵',handbook:'안내서',admin:'교장실'};
+const hues=['#cc8c61','#eed097','#a898eb','#77c3b8','#db9d4e','#d97a79','#9fc5de','#b9bd75','#da935d','#f2ddba','#eac366','#b1c7c9','#f8ce87'];
+const hasMail=()=>S.inbox.some(l=>!l.read&&giftKind(l.gift));
+function shortcut([id],i){
+ return `<button class="shortcut" data-a="go" data-id="${id}"><span style="--tint:${hues[i]}">${gi(id==='handbook'?'owl':NI[id],hues[i],38)}${id==='mail'&&hasMail()?'<i aria-label="새 선물"></i>':''}</span>${names[id]}</button>`;
+}
+function desktop(){
+ const ready=DQ.filter(([k,,n])=>S.dq[k]>=n&&!S.dq.got.includes(k)).length;
+ const hint=!S.wand?'me':S.d.cls<3?'class':'inq';
+ return `<section class="schooldesk">
+ <div class="launchers" aria-label="학교 시설">${sections().map(shortcut).join('')}</div>
+ <aside class="diary">
+ <button class="identity" data-a="go" data-id="me">${av(meP(),60)}<span><small>${HOUSES[S.house].n} · ${S.year}학년</small><strong>${esc(S.name)}</strong><span class="bar"><i style="width:${S.year===7?100:Math.min(100,S.exp/need(S.year)*100)}%"></i></span></span></button>
+ <div class="diaryline"><b>오늘의 과제</b><em>${S.dq.got.length} / ${DQ.length}</em></div>
+ ${DQ.map(([k,n,nd])=>`<button class="task" data-a="${S.dq[k]>=nd?'journal':'go'}" data-id="${({c:'class',l:'mail',m:'craft',q:'inq'})[k]}"><span>${S.dq.got.includes(k)?'✓':'◇'}　${n}</span><small>${Math.min(nd,S.dq[k])}/${nd}</small></button>`).join('')}
+ <button class="journalLink" data-a="journal">${ready?ready+'개 보상 받기':'학교 소식 · 오늘의 운세'}　›</button>
+ </aside>
+ <div class="dispatch">${note()}<div class="eyebrow">✦　DAY ${String(S.day).padStart(2,'0')}　✦</div><h2>${S.evDone?'대연회장':esc(EV[S.ev].t)}</h2>
+ ${S.evDone?`<button class="b a" data-a="go" data-id="${hint}">${!S.wand?'첫 지팡이 고르기':hint==='class'?'수업 들으러 가기':'학교 조사하기'}　›</button>`:'<button class="b a" data-a="evOpen">오늘의 사건 보기　›</button>'}
+ </div></section>`;
+}
+function schoolShell(W){
+ const active=S.tab!=='home'||ui.journal, opened=active&&!ui.minimized;
+ const title=ui.journal?'학교 일지':W[1];
+ const clock=new Date().toTimeString().slice(0,5);
+ document.body.className='playing'+(opened?' viewing':'');
+ $('#plate').innerHTML='<button class="brand" data-a="minimize">✧　Hogwarts</button>';
+ $('#where').innerHTML=`<span>${season()} · ${termDay()}일 · ${S.d.starComplete?'밤':morning()?'아침':'오후'}</span>`;
+ $('#stat').innerHTML+=`<time id="wallclock">${clock}</time><button class="exitDesk" data-a="gateBack">첫 화면</button>`;
+ const dock=[['minimize','','학교','castle'],['journal','','일지','scroll'],['go','class','수업','wand'],['go','room','내 방','bed'],['go','mail','편지','mail']];
+ $('#tabs').innerHTML=dock.map(([a,id,label,icon])=>`<button data-a="${a}" data-id="${id}" aria-current="${!opened?a==='minimize':ui.journal?a==='journal':S.tab===id}">${gi(icon,'#eaca91',24)}<span>${label}</span>${id==='mail'&&hasMail()?'<i aria-label="새 선물"></i>':''}</button>`).join('')+
+ (active&&ui.minimized?`<button class="resume" data-a="resume" title="${title} 다시 열기">${gi(ui.journal?'scroll':NI[S.tab],'#fff2be',24)}<span>복원</span></button>`:'')+
+ '<button data-a="rest">'+gi('moon','#f2cb83',24)+'<span>취침</span></button>';
+ if(!opened)return desktop();
+ return `<section class="schoolwindow ${ui.expanded?'full':''}"><div class="caption"><span>${gi(ui.journal?'scroll':NI[S.tab],'#f7d08d',24)}${title}</span>
+ <button data-a="minimize" aria-label="최소화">−</button><button data-a="expand" aria-label="창 크기 변경">${ui.expanded?'❐':'□'}</button><button data-a="go" data-id="home" aria-label="닫기">×</button></div>
+ ${ui.journal?vHome():VIEWS[S.tab]()}</section>`;
+}
+
 function render(){
  const on=!!S.name;document.documentElement.style.setProperty('--hc',(HOUSES[S.house]||{c:'#8c1c1c'}).c);
  const g=ui.gate;$('#nav').hidden=!on||g;$('header').hidden=g;
  document.body.className=g?'gate':on&&S.tab==='home'?'inlobby':'';const W=!on?(ui.sort?['THE SORTING','기숙사 배정식']:['ENROLLMENT','입학 원서']):S.tab==='me'&&ui.wq&&!S.wand?['THE WANDMAKER','지팡이 고르기']:WHERE[S.tab];
- $('#plate').innerHTML=on?`${av(meP(),72)}<div><div class="nm">${esc(S.name)}</div><div class="yr">${HOUSES[S.house].n} · ${S.year}학년</div><div class="xp"><i style="width:${S.year<7?Math.min(100,S.exp/need(S.year)*100):100}%"></i></div>${S.title?`<span class="ttl">칭호 · ${esc(titleName(S.title))}</span>`:''}</div>`:'';
+ $('#plate').innerHTML='';
  $('#where').innerHTML=`<div class="e">${W[0]}</div><div class="k">${W[1]}${on&&S.tab==='home'?` · ${season()} ${termDay()}일 · ${S.d.starComplete?"밤":morning()?"아침":"오후"}`:''}</div>`;
  $('#stat').innerHTML=on?`<span class="chip" title="오늘 들은 수업">${gi('scroll','#4fae6e',26)}수업 <b>${S.d.cls}</b>/3</span><span class="chip" title="1갈레온 = 17시클 = 493크넛">${gi('coin','#e9b949',26)}<b>${money(S.coin)}</b></span>`:'';
- if(!g)$('#stat').innerHTML+='<button class="b g gateBack" data-a="gateBack">첫 화면</button>';
- $('#tabs').innerHTML=TABS.filter(t=>t[0]!=='admin'||isAdmin).map(([k,n])=>`<button data-a="go" data-id="${k}" aria-current="${S.tab===k}">${gi(NI[k],'#e9b949',46)}<span>${n}</span>${k==='mail'&&S.inbox.some(l=>giftKind(l.gift)&&!l.read)?'<i aria-label="새 선물"></i>':''}</button>`).join('');
- $('#m').innerHTML=g?vTitle():on?VIEWS[S.tab]():vCreate();
+ if(!g&&!on)$('#stat').innerHTML+='<button class="b g gateBack" data-a="gateBack">첫 화면</button>';
+ $('#m').innerHTML=g?vTitle():on?schoolShell(W):vCreate();
  $('#m').inert=!!ui.sending;const pe=$('#pw');if(pe&&'value' in pe)pe.value=ui.pw;
  const p=$('#pop');
  if(!ui.pop&&ui.evOpen&&on&&!g&&!S.evDone){const e=EV[S.ev],k=known().map(s=>s.id),HN={coin:'크넛',pts:'기숙사 점수',exp:'경험치',items:'물건'};p.hidden=false;
@@ -1218,7 +1258,17 @@ function render(){
 /* ───────── 행동 ───────── */
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 function careFirst(p){if(p.care===S.day)return '';p.care=S.day;p.love++;return ' (오늘 첫 돌보기, 친밀도 +1)'}
+function canLeave(){
+ if(ui.rd&&(SLOTS.some(([k])=>ui.rd[k]!==S.room[k])||ui.rd.mood!==(S.mood||0)||ui.rd.flip!==!!S.flip))
+  return window.confirm('저장하지 않은 방 배치를 버리고 이동할까요?');
+ return true;
+}
 const A={
+ minimize(){ui.minimized=true;scrollTo(0,0)},
+ resume(){ui.minimized=false;scrollTo(0,0)},
+ expand(){ui.expanded=!ui.expanded},
+ journal(){if(A.go({id:'home'})!==false)ui.journal=true},
+ rest(){if(canLeave()&&window.confirm('오늘을 마치고 다음 날로 넘어갈까요?'))A.sleep()},
  gateBack(){ui.gate=true;ui.evOpen=false;scrollTo(0,0)},
  reconnect(){location.reload()},
  style(d){if(looks[d.key]?.[+d.id])(S.name?S:ui)[d.key]=+d.id},
@@ -1228,7 +1278,12 @@ const A={
  chapter(d){if(Object.hasOwn(handbook,d.id))ui.chapter=d.id},
  permit(){if(S.year>=3){flag('consent');if(canVisit()&&cp()?.k==='toad')flag('T074')}},
  libraryPass(){if(S.d.histComplete)S.d.libPass=1},
- go(d){if(d.id==='town'&&canVisit()&&cp()?.k==='toad')flag('T074');S.tab=d.id;ui.msg='';ui.wq=null;ui.evOpen=false;ui.rd=null;ui.brew=null;scrollTo(0,0)},
+ go(d){
+  if(!Object.hasOwn(VIEWS,d.id)||(d.id==='admin'&&!isAdmin))return false;
+  if(d.id===S.tab&&S.tab!=='home'){A.resume();return}
+  if(!canLeave())return false;
+  ui.minimized=false;ui.journal=false;ui.expanded=false;
+  if(d.id==='town'&&canVisit()&&cp()?.k==='toad')flag('T074');S.tab=d.id;ui.msg='';ui.wq=null;ui.evOpen=false;ui.rd=null;ui.brew=null;scrollTo(0,0)},
  evOpen(){ui.evOpen=true},
  help(d){const h=HELP.find(x=>x[0]===d.id),k=SUB[ui.prof]?ui.prof:'spell';if(!h||SUB[k].yr>S.year||S.year>=4||S.d.help.includes(k))return;S.d.help.push(k);S.aff[k]+=2;
   inc('help');inc(h[0]);addU('helpProfs',k);if(!S.helpYears.includes(S.year))S.helpYears.push(S.year);
@@ -1240,13 +1295,13 @@ const A={
  fort(){if(S.fort.d===S.day)return;S.fort={d:S.day,i:rnd(FORT.length),sub:pick(Object.keys(SUB).filter(k=>!SUB[k].yr||S.year>=SUB[k].yr))}},
  popOk(){ui.pop=null},
  popEq(){if(ui.pop&&S.titles.includes(ui.pop.eq))S.title=ui.pop.eq;ui.pop=null},
- enter(){if(uid||ui.setup){ui.gate=false;scrollTo(0,0)}},
+ enter(){if(uid||ui.setup){ui.minimized=S.tab!=='home'||ui.journal;ui.gate=false;scrollTo(0,0)}},
  login(){doAuth('in')},
  signup(){doAuth('up')},
  logout(){logout()},
  about(){ui.pop={t:'게임 소개',b:'지팡이를 고르고, 수업을 듣고, 주문을 연습하고, 가마솥으로 마법약을 만들고, 방을 꾸미고, 펫을 돌보고, 친구에게 부엉이 편지를 보내는 마법학교 생활 게임이에요. 3학년이 되면 마을 외출이, 4학년이 되면 아르바이트가 열려요.'}},
  reset(){ui.pop={t:'새 캐릭터를 만들까요?',b:'지금 캐릭터의 학년, 가방, 방, 편지가 모두 사라지고 되돌릴 수 없어요.',act:'doReset'}},
- doReset(){const pid=S.pid;S=fresh();S.pid=pid;S.savedAt=Date.now();ui.pop=null;ui.gate=false;ui.nm='';ui.hs='';ui.sort=null;ui.ep='';try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}for(const k in looks)ui[k]=0;ui.cls=ui.duel=ui.rd=ui.brew=ui.wq=null;ui.evOpen=false;
+ doReset(){ui.journal=ui.minimized=ui.expanded=false;const pid=S.pid;S=fresh();S.pid=pid;S.savedAt=Date.now();ui.pop=null;ui.gate=false;ui.nm='';ui.hs='';ui.sort=null;ui.ep='';try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}for(const k in looks)ui[k]=0;ui.cls=ui.duel=ui.rd=ui.brew=ui.wq=null;ui.evOpen=false;
   saveDirty=true;pushSave()},
  sortStart(){if(S.name)return;if(!ui.nm.trim()){ui.pop={t:'원서가 덜 채워졌어요',b:'이름을 먼저 적어주세요.'};return}ui.sort={a:[]};scrollTo(0,0)},
  sortBack(){const st=ui.sort;if(!st)return;if(st.a.length)st.a.pop();else ui.sort=null},
@@ -1263,7 +1318,7 @@ const A={
  ev(d){const e=EV[S.ev],c=e.c[+d.id];if(S.evDone||!c)return;let r=c.r,fx=c.fx;
   if(c.need&&!known().some(s=>s.id===c.need))return;if(c.gamble&&S.coin<20){ui.pop={t:'판돈이 부족해요',b:'20크넛이 필요해요.'};return}if(c.gamble){const w=Math.random()<.5;r=w?'마지막 한 숟갈 차이로 이겼어요! 판돈은 내 거.':'푸딩이 생각보다 뜨거웠어요. 20크넛이 날아갔네요.';fx={coin:w?20:-20}}
   if(c.clue)S.clue++;if(c.pink)S.pink=S.day;const g=gain(fx);S.evDone=true;S.evRes=r+(g?` (${g})`:'');ui.evOpen=false;if(!ui.pop)ui.pop={t:e.t,b:S.evRes}},
- sleep(){S.day++;const unrep=S.inbox.filter(l=>l.fid&&!l.replied).length;ui.cls=null;ui.duel=null;ui.amt=0;S.d=freshD();S.d.unrep=unrep;S.raceRes='';S.pp=Math.min(999,S.pp+20);S.dq={c:0,l:0,m:0,q:0,got:[]};let pm='';
+ sleep(){ui.journal=ui.minimized=false;ui.rd=ui.wq=ui.brew=null;S.day++;const unrep=S.inbox.filter(l=>l.fid&&!l.replied).length;ui.cls=null;ui.duel=null;ui.amt=0;S.d=freshD();S.d.unrep=unrep;S.raceRes='';S.pp=Math.min(999,S.pp+20);S.dq={c:0,l:0,m:0,q:0,got:[]};let pm='';
   S.pets.forEach(p=>{if(p.fed<S.day-1)p.fs=0});
   if(cp()&&cp().love>=5&&Math.random()<.5){const g=pick(PETS[cp().k].gift);add(g,1);pm=` ${cp().n} 녀석이 머리맡에 ${IT[g].n}을(를) 물어다 놨어요.`}
   if(S.day%10===1){S.coin+=ALLOW;pm+=` 새 학기 용돈 ${money(ALLOW)}이 들어왔어요.`;if(S.coin===493)flag('T053')}
@@ -1465,6 +1520,12 @@ document.addEventListener('click',async e=>{if(ui.sending)return;const pin=e.tar
 document.addEventListener('submit',e=>{e.preventDefault();if(!uid&&sb)doAuth('in')});
 document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(k&&!ui.sending)ui[k]=e.target.value});
 
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||ui.gate||ui.sending||!S.name||typing())return;
+ if(ui.pop)A.popOk();else if(ui.evOpen)A.evClose();else if(ui.minimized)A.resume();else A.minimize();
+ render()
+});
+if(window.setInterval)window.setInterval(()=>{const clock=$('#wallclock');if(clock)clock.textContent=new Date().toTimeString().slice(0,5)},10000);
 render();boot();
 }
 </script>

@@ -35,3 +35,73 @@ nav[hidden]{display:none!important}
 .title .box .who[role=alert]{color:#ffccb5}
 #stat .gateBack{min-height:38px;font-size:14px;padding:4px 12px}
 @media(max-width:450px){.room7{grid-template-columns:repeat(2,minmax(0,1fr))}.s7{min-width:0}.s7 select{width:100%;font-size:14px}}
+
+/* School desktop */
+.playing #bg{background:#15111b url(hall.webp) center/cover}
+.playing #bg:after{background:linear-gradient(90deg,#0b080fc9,transparent 36% 67%,#0e070a80),linear-gradient(transparent 48%,#0e070a96 85%,#080609d9)}
+.playing header{position:sticky;top:0;z-index:4;background:#110e12f2;border-bottom:1px solid #997349}
+.playing header .wrap{max-width:none;padding:0 2.1vw;display:flex;align-items:center;min-height:50px;gap:20px}
+.playing #where{order:0;font:14px 'Gowun Batang',serif;color:#e3caaa;padding:0}
+.playing #stat{margin:0 0 0 auto;align-items:center;gap:14px}
+.playing #stat .chip{font-size:14px;box-shadow:none;padding:0;background:none}
+.playing #wallclock{font-variant-numeric:tabular-nums;border-left:1px solid #785e40;padding-left:16px}
+.playing .brand,.playing .exitDesk,.schooldesk button:not(.b),.caption button{font:inherit;cursor:pointer;color:inherit;border:0;background:none;padding:0}
+.playing .brand{font:700 19px Cinzel,Georgia,serif;letter-spacing:.07em;color:#f6d79e}
+.playing .exitDesk{font-size:13px;border-left:1px solid #725339;padding-left:16px}
+.playing main{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+.schooldesk{display:grid;grid-template-columns:278px minmax(0,1fr) 278px;align-items:start;padding:clamp(20px,5vh,60px) 3vw 0;min-height:calc(100dvh - 154px)}
+.launchers{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,2.6vh,32px) 2px}
+.schooldesk button.shortcut{position:relative;display:grid;place-items:center;gap:7px;padding:6px 0;font:700 14px 'Gowun Batang',serif;color:#fff1cc;text-shadow:0 1px 4px black,0 2px 6px black}
+.shortcut>span{position:relative;display:grid;place-items:center;width:56px;height:56px;border:1px solid #e1b574;border-radius:16px 16px 12px 12px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--tint) 40%,#201515),#150f14 85%);box-shadow:0 4px 12px #000a,inset 0 0 0 3px #1d1315,inset 0 0 0 4px #a9875666;transition:transform .18s}
+.shortcut .sp,.caption .sp,.playing nav .sp{stroke:#462a18;filter:drop-shadow(0 2px 2px #0009)}
+.shortcut:hover>span,.shortcut:focus-visible>span{transform:translateY(-3px);border-color:#fff2bc;filter:brightness(1.3)}
+.shortcut i{position:absolute;right:-3px;top:-3px;width:12px;height:12px;border-radius:50%;background:#da4630;border:1px solid #ffdfa1}
+.diary{grid-column:3;padding:19px 20px 13px;background:linear-gradient(145deg,#2b1b15ef,#120e14ee);border:1px solid #c89757;box-shadow:0 8px 28px #0007,inset 0 0 0 4px #1c1210,inset 0 0 0 5px #80603b;border-radius:5px}
+.diary .identity{display:flex;align-items:center;gap:14px;width:100%;text-align:left}
+.identity>span{flex:1;min-width:0}.identity strong{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:700 20px 'Gowun Batang',serif}.identity .bar{display:block;height:5px;margin-top:7px}
+.diary small,.diary em{color:#e8c891;font-style:normal;font-size:12px}
+.diaryline,.schooldesk button.task{display:flex;align-items:center;justify-content:space-between;width:100%}
+.diaryline{margin:16px 0 6px;padding-top:14px;border-top:1px solid #93714077;font:700 16px 'Gowun Batang',serif}
+.schooldesk button.task{font-size:14px;min-height:34px}
+.schooldesk button.journalLink{width:100%;font-size:14px;color:#f0c87c;border-top:1px solid #93714077;margin-top:8px;padding:12px 0 4px}
+.diary button:hover,.caption button:hover,.brand:hover,.exitDesk:hover{filter:brightness(1.3);text-decoration:underline}
+.dispatch{grid-area:1/2;align-self:end;text-align:center;margin-bottom:3vh;text-shadow:0 2px 8px #000,0 1px 3px #000}
+.eyebrow{color:#f1d099;letter-spacing:.24em;font:700 13px Cinzel,serif}
+.dispatch h2{font:700 clamp(22px,2vw,34px)/1.35 'Gowun Batang',serif;word-break:keep-all;margin:8px 0 16px;color:#fff1cf}
+.dispatch button.b{padding:12px 32px}
+.playing nav{bottom:calc(12px + env(safe-area-inset-bottom))}
+.playing nav .wrap{padding:6px 10px;gap:2px;background:#140e11f5;border:1px solid #ab814d;border-radius:12px}
+.playing nav button{width:70px;gap:2px;padding:4px 0;border-radius:6px}
+.playing nav button .sp,.playing nav button[aria-current=true] .sp{width:26px;height:26px;padding:0;background:none;box-shadow:none;border-radius:0}
+.playing nav button:hover,.playing nav button[aria-current=true],.playing nav .resume{background:#e9ac4726;color:#ffda8e}
+.schoolwindow{width:min(94%,1400px);min-height:calc(100dvh - 210px);margin:26px auto 0;background:#140e10ed;border:1px solid #bc935c;box-shadow:0 16px 48px #000a;padding-bottom:20px}
+.schoolwindow.full{width:100%;max-width:none;margin-top:0;min-height:calc(100dvh - 150px)}
+.caption{position:sticky;top:50px;z-index:3;display:flex;align-items:center;background:linear-gradient(#463022,#271a16);border-bottom:1px solid #b78c53;padding-left:16px;margin-bottom:14px}
+.caption span{display:flex;gap:10px;align-items:center;margin-right:auto;font:700 17px 'Gowun Batang',serif}
+.caption button{font-size:22px;width:44px;height:44px}
+.schoolwindow .cta{min-height:0;padding:14px}
+@media(max-width:960px){
+ .schooldesk{grid-template-columns:188px 1fr 254px;padding-inline:2vw}
+ .launchers{grid-template-columns:repeat(2,1fr);gap:6px}
+ .dispatch{grid-area:1/2/2/4;margin-left:4%;justify-self:center;max-width:330px}
+ .diary{grid-area:1/3}.playing #where{display:none}
+ .schoolwindow .cols,.schoolwindow .lobby{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:720px){
+ .playing header .wrap{gap:4px;padding:0 10px}.playing .brand{font-size:13px;letter-spacing:0}
+ .playing #stat{gap:7px}.playing #stat .chip{font-size:12px;gap:2px;height:auto}.playing #stat .chip svg{width:18px}.playing #wallclock{display:none}.playing .exitDesk{font-size:12px;padding-left:6px}
+ .schooldesk{display:flex;flex-direction:column;gap:20px;align-items:stretch;padding:24px 12px}
+ .launchers{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 0}
+ .schooldesk button.shortcut{font-size:13px}.shortcut>span{width:48px;height:48px}.shortcut .sp{width:32px}
+ .dispatch{order:1;align-self:center;margin:0;padding:12px 0}.diary{order:2;width:min(100%,440px);align-self:center}
+ .playing nav .wrap{max-width:calc(100% - 8px);padding:5px 3px}.playing nav button{width:clamp(39px,13vw,62px);font-size:12px}
+ .schoolwindow{width:98%;margin-top:10px}.schoolwindow .wrap,.schoolwindow .cols,.schoolwindow .lobby{padding-inline:6px}
+ .caption{padding-left:8px}.caption span{font-size:14px}.caption button{width:38px}
+ .playing #bg:after{background:linear-gradient(#08061655,#0f080c9e)}
+}
+@media(max-width:390px){.playing .brand{font-size:0}.playing .brand:before{content:'✧';font-size:22px}}
+@media(min-width:721px) and (max-width:960px){
+ .schooldesk{grid-template-rows:auto 1fr;row-gap:16px}
+ .launchers{grid-row:1/3}
+ .dispatch{grid-area:2/2/3/4}
+}

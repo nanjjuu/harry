@@ -8,7 +8,7 @@ ctx.test(`
 A.enter();render(); A.sortStart();assert(ui.pop);A.popOk();ui.nm='테스트';A.ep({id:'cat'});A.sortStart();
 for(let i=0;i<SORTQ.length;i++){A.sortAns({id:0});render()}
 if(ui.sort.tie)A.sortTie({id:ui.sort.tie[0]});A.enroll();assert(S.house);render();
-for(let y=1;y<=7;y++){S.year=y;for(const [id] of TABS){A.go({id});render();assert($('#m').innerHTML.length>10,id);checkTitles()}}
+isAdmin=true;for(let y=1;y<=7;y++){S.year=y;for(const [id] of TABS){A.go({id});render();assert($('#m').innerHTML.length>10,id);checkTitles()}}
 console.log('tabs',TABS.length,'years 1-7'); A.gateBack();render();assert(ui.gate);A.enter();
 `)
 ctx.test(`
@@ -32,4 +32,19 @@ A.go({id:'race'});A.amt({id:10});A.bet({id:0});assert(S.d.race);render();
 ui.draft='테스트 편지';A.draftSave();assert(S.drafts.length);A.fort();A.sleep();assert.equal(S.day,2);assert(!S.d.cls);render();
 assert.equal(fix({...S,tab:'admin'}).tab,'home');assert(fix({...S,house:'missing'}).name);
 console.log('gameplay passed');
+`)
+ctx.test(`
+isAdmin=false;A.go({id:'home'});A.popOk();render();
+const markup=()=>$('#m').innerHTML;
+assert.equal((markup().match(/class="shortcut"/g)||[]).length,12);
+assert(!markup().includes('data-id="admin"'));assert.equal(A.go({id:'admin'}),false);
+A.journal();render();assert(markup().includes('DAILY QUEST'));A.expand();render();assert(markup().includes('schoolwindow full'));
+A.go({id:'room'});A.roomEdit();A.mirror();const current=ui.rd.flip;
+A.minimize();render();assert(markup().includes('schooldesk'));assert($('#tabs').innerHTML.includes('복원'));
+A.resume();render();assert.equal(ui.rd.flip,current);assert(markup().includes('data-a="roomSave"'));
+window.confirm=()=>false;A.go({id:'class'});assert.equal(S.tab,'room');A.rest();assert.equal(S.day,2);
+window.confirm=()=>true;A.go({id:'class'});assert(!ui.rd);assert.equal(S.tab,'class');
+A.rest();render();assert.equal(S.day,3);assert(markup().includes('schooldesk'));
+for(const [id] of sections()){A.go({id});render();assert(markup().includes('class="caption"'),id);assert(!markup().includes('undefined'),id);A.minimize();render();A.resume();render();assert.equal(S.tab,id)}
+console.log('desktop checks passed')
 `)
