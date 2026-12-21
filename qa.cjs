@@ -19,10 +19,10 @@ A.hair({id:7});A.skin({id:4});save();S=loadLocal();assert.equal(S.cut,3);assert.
 A.go({id:'room'});A.roomEdit();A.furnish();render();A.roomCancel();
 const balance=S.coin;A.buy({id:'S041'});assert.equal(S.coin,balance-IT.S041.p);
 A.roomEdit();A.mirror();A.mood({id:2});A.furnish();assert.equal(ui.rd.bed,'S041');A.roomCancel();assert(!S.room.bed);
-for(const id in IT)if(IT[id].slot)add(id,1);
-A.roomEdit();A.mirror();A.mood({id:1});A.wallp({id:3});A.furnish();render();assert(moveItem('light',10,9)||moveItem('light',9,9));const lp=ui.rd.pos.light.slice();A.roomSave();save();S=loadLocal();
-assert(S.flip&&S.mood===1&&S.wallp===3);assert.deepEqual(Array.from(S.rpos.light),lp);for(const [k] of SLOTS)assert(S.room[k],k);
-A.roomEdit();A.roomClear();A.roomSave();assert(!S.room.bed);
+for(const id in IT)if(IT[id].slot)add(id,1);add('S046',1);
+A.roomEdit();A.mirror();A.mood({id:1});A.wallp({id:3});A.furnish();render();A.take({id:'S046'});A.take({id:'S046'});assert.equal(ui.rd.furn.filter(f=>f.id==='S046').length,2);A.take({id:'S046'});assert.equal(ui.rd.furn.filter(f=>f.id==='S046').length,2);RM.sel=ui.rd.furn.findIndex(f=>f.id==='S046');assert(moveSel(0,1)||moveSel(1,0)||moveSel(-1,0));A.fflip();const lp={...ui.rd.furn[RM.sel]};assert.equal(lp.f,1);A.roomSave();save();S=loadLocal();
+assert(S.mood===1&&S.wallp===3);assert(S.furn.some(f=>f.id===lp.id&&f.x===lp.x&&f.y===lp.y&&f.f===1));assert.equal(placed('S046'),2);assert.equal(free('S046'),0);for(const [k] of SLOTS)assert(S.room[k],k);
+A.roomEdit();A.roomClear();A.roomSave();assert(!S.room.bed);assert.equal(S.furn.length,0);{const old=fix({...S,furn:undefined,bedding:undefined,room:{bed:'S043',desk:'S044',deco:'S045',light:'S046',wall:'S047',floor:'S049',pet:'S050'},rpos:{desk:[3,6]}});assert.equal(old.furn.length,7);assert(old.furn.some(f=>f.id==='S044'&&f.x===3&&f.y===6));assert.deepEqual(old.bedding,['S043']);assert.equal(old.room.bed,'S043');assert.equal(old.room.desk,'S044')}
 A.go({id:'class'});for(const id of ['spell','hist','potion','herb']){A.cls({id});if(ui.cls){ui.cls.phase='in';for(const id of ui.cls.seq)A.rune({id});A.clsEnd()}}
 assert.equal(S.d.cls,3);A.go({id:'spell'});assert(known().length);A.prac({id:known()[0].id});A.duel();for(let i=0;i<3;i++)A.cast({id:known()[0].id});assert(ui.duel.res);render();
 A.go({id:'craft'});A.demo();for(const [id] of REC[ui.brew.i].need)A.brewIn({id});assert(S.d.demo);
@@ -39,9 +39,9 @@ const markup=()=>$('#m').innerHTML;
 assert.equal((markup().match(/class="shortcut"/g)||[]).length,12);
 assert(!markup().includes('data-id="admin"'));assert.equal(A.go({id:'admin'}),false);
 A.journal();render();assert(markup().includes('DAILY QUEST'));A.expand();render();assert(markup().includes('schoolwindow full'));
-A.go({id:'room'});A.roomEdit();A.mirror();const current=ui.rd.flip;
+A.go({id:'room'});A.roomEdit();A.mirror();A.take({id:BED});const current=JSON.stringify(ui.rd.furn);
 A.minimize();render();assert(markup().includes('schooldesk'));assert($('#tabs').innerHTML.includes('복원'));
-A.resume();render();assert.equal(ui.rd.flip,current);assert(markup().includes('data-a="roomSave"'));
+A.resume();render();assert.equal(JSON.stringify(ui.rd.furn),current);assert(markup().includes('data-a="roomSave"'));
 window.confirm=()=>false;A.go({id:'class'});assert.equal(S.tab,'room');A.rest();assert.equal(S.day,2);
 window.confirm=()=>true;A.go({id:'class'});assert(!ui.rd);assert.equal(S.tab,'class');
 A.rest();render();assert.equal(S.day,3);assert(markup().includes('schooldesk'));
@@ -128,10 +128,12 @@ ctx.test(`
  for(const house in HOUSES){
   S.house=house;A.go({id:'room'});A.roomEdit();A.furnish();
   for(const cut of [0,1,2,3]){S.cut=cut;S.trim=cut;render(); const markup=$('#m').innerHTML;
-   assert(markup.includes('id="roomcv"'));assert(!markup.includes('undefined'));assert.equal((markup.match(/data-a2="slot"/g)||[]).length,7);assert(roomValid(ui.rd))}
-  A.mirror();assert(roomValid(ui.rd));const moved=ui.rd.pos.desk.slice();const bk=blocks(ui.rd)[0];assert(!moveItem('desk',bk[0],bk[1]));assert.deepEqual(ui.rd.pos.desk,moved);assert(!moveItem('wall',0,WRR()));assert(!moveItem('light',...ui.rd.pos.desk));
-  A.wallp({id:2});A.floorp({id:3});A.roomSave();render();assert($('#m').innerHTML.includes('id="roomname"'));assert.equal(S.wallp,2);assert.equal(S.floorp,3);assert(roomValid({...S.room,pos:S.rpos}));
-  const m=solidMap({...S.room,flip:S.flip});const free=[...m.keys()].filter(i=>!m[i]);RM.x=free[0]%RW*TS+8;RM.y=Math.floor(free[0]/RW)*TS+11;const goal=free[free.length-1],path=roomPath(m,goal%RW,Math.floor(goal/RW));assert(path.length>3&&path.every(([x,y])=>!m[Math.floor(y/TS)*RW+Math.floor(x/TS)]));
+   assert(markup.includes('id="roomcv"'));assert(!markup.includes('undefined'));assert(markup.includes('data-a="take"'));assert(roomValid(ui.rd))}
+  A.mirror();assert(roomValid(ui.rd));const di=ui.rd.furn.findIndex(f=>kindOf(f.id)==='desk'),desk=ui.rd.furn[di],bed=ui.rd.furn.find(f=>f.id===BED);
+  assert(!okAt(ui.rd.furn,{...desk,x:bed.x,y:bed.y},di));assert(!okAt(ui.rd.furn,{id:'S047',x:0,y:WR}));assert(!okAt(ui.rd.furn,{id:'S047',x:WINX,y:1}));assert(okAt(ui.rd.furn.filter(f=>kindOf(f.id)!=='deco'),{id:'S045',x:desk.x+1,y:desk.y}));assert(!okAt(ui.rd.furn,{id:'S046',x:desk.x,y:desk.y}));
+  A.bedset({id:'H022'});assert(ui.rd.bedding.includes('H022')&&ui.rd.bedding.filter(i=>BEDSET[i]==='duv').length===1);RM.sel=di;A.fput();assert(!ui.rd.furn.some(f=>kindOf(f.id)==='desk'));A.take({id:desk.id});assert(roomValid(ui.rd));
+  A.wallp({id:2});A.floorp({id:3});A.roomSave();render();assert($('#m').innerHTML.includes('id="roomname"'));assert.equal(S.wallp,2);assert.equal(S.floorp,3);assert(roomValid(S));assert.equal(S.room.desk,desk.id);
+  const m=solidMap(S);const free=[...m.keys()].filter(i=>!m[i]);RM.x=free[0]%RW*TS+8;RM.y=Math.floor(free[0]/RW)*TS+11;const goal=free[free.length-1],path=roomPath(m,goal%RW,Math.floor(goal/RW));assert(path.length>3&&path.every(([x,y])=>!m[Math.floor(y/TS)*RW+Math.floor(x/TS)]));
 
  }
  for(const k of Object.keys(PETS))assert(petDot(k).includes('<rect'));

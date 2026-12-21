@@ -202,3 +202,11 @@ nav[hidden]{display:none!important}
 .myroom .rname{position:absolute;transform:translate(-50%,-100%);padding:1px 8px;border:1px solid #cea969;background:#1d1116ed;border-radius:3px;font-size:clamp(10px,1.6vw,14px);line-height:1.4;color:#ffe5a6;white-space:nowrap;pointer-events:none}
 .rm4 .tg{grid-template-columns:repeat(4,1fr);margin-top:6px}
 @media(max-width:560px){.rm4 .tg{grid-template-columns:1fr 1fr}}
+.selbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;margin:0 auto 12px;max-width:960px;padding:6px 10px;border:1px solid #95703b;background:#1d1116cc;border-radius:4px;color:#e9d9b4}
+.selbar b{margin-right:auto;color:#ffe08a}.selbar .b{margin:0}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:6px 0 14px}
+.tb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;border:1px solid #95703b;border-radius:4px;background:#2a191ecc;color:#f1e4c4;font:inherit;cursor:pointer;text-align:center;line-height:1.3}
+.tb b{font-size:13px;font-weight:600}.tb small{font-size:11px;color:#cdb98a}
+.tb:hover:not(:disabled){background:#4a2a2c;border-color:#e8c283}.tb:focus-visible{outline:2px solid #e8c283;outline-offset:1px}
+.tb:disabled{opacity:.45;cursor:default}.tb.on{background:#5a3a22;border-color:#ffe08a;box-shadow:inset 0 0 0 1px #ffe08a}
+.myroom.ed canvas:active{cursor:grabbing}
