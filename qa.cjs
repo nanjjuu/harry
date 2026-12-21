@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const dom={},store={},events={};
 const document={querySelector:q=>dom[q]??={},documentElement:{style:{setProperty(){}}},body:{},addEventListener:(k,f)=>events[k]=f};
-const ctx={document,window:{},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},scrollTo(){},assert,console,events,setTimeout,clearTimeout};
+const ctx={structuredClone,document,window:{},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},scrollTo(){},assert,console,events,setTimeout,clearTimeout};
 let js=fs.readFileSync('index.html','utf8').split('<script>').pop().split('</script>')[0];
 vm.runInNewContext(js.slice(0,js.lastIndexOf('}'))+';globalThis.test=code=>eval(code)}',ctx);
 ctx.test(`
@@ -48,3 +48,25 @@ A.rest();render();assert.equal(S.day,3);assert(markup().includes('schooldesk'));
 for(const [id] of sections()){A.go({id});render();assert(markup().includes('class="caption"'),id);assert(!markup().includes('undefined'),id);A.minimize();render();A.resume();render();assert.equal(S.tab,id)}
 console.log('desktop checks passed')
 `)
+ctx.test(`
+(async()=>{
+ A.go({id:'home'});S.d=freshD();assert.equal(phase(),0);S.d.cls=1;assert.equal(phase(),1);
+ S.d.cls=3;assert.equal(phase(),2);S.d.cls=0;S.d.starComplete=1;assert.equal(phase(),2);
+ A.sleep();assert.equal(phase(),0);
+ assert(!validScene({...defaults(),b:['https://example.com',0,1]}));
+ let body='',calls=0;
+ sb={from:()=>({insert:v=>{calls++;body=v.body;return {select:()=>({single:async()=>({data:{id:'test'}})})}},select:()=>({like:()=>({order:()=>({limit:async()=>({data:[{id:'test',body}]})})})})})};
+ uid='test';loaded=true;edit=defaults();await A.sceneSave();assert.equal(calls,0);
+ isAdmin=true;A.go({id:'admin'});render();assert($('#m').innerHTML.includes('학교 배경과 음악'));
+ for(const [i,t] of ['학교 배경과 음악','교장실 공지','보상과 벌점 보내기','학생 명부'].entries()){A.adminPage({id:i});render();assert($('#m').innerHTML.includes('<h3>'+t))}A.adminPage({id:0});
+ const change=(scene,value)=>events.change({target:{dataset:{scene},value}});
+ change('e',2);change('n',2);assert.equal(edit.e,1);change('mode',3);change('b2',4);change('m2',1);
+ window.Audio=class {constructor(src){this.src=src}play(){return Promise.resolve()}pause(){}};
+ A.listen({id:2});render();assert.equal(playing,'embers.mp3');assert.equal(phase(),2);assert.equal(gamePhase(),0);
+ A.sceneCancel();render();assert(!audio);assert.equal(phase(),0);
+ change('mode',2);await A.sceneSave();assert.equal(calls,1);assert.equal(phase(),1);
+ live=defaults();isAdmin=false;await readScenes(uid);assert.equal(phase(),1);
+ A.sound();render();assert.equal(playing,'embers.mp3');A.sound();render();assert(!audio);
+ console.log('scene permissions, playback, sync and phase tests passed')
+})()
+`).catch(e=>{console.error(e);process.exitCode=1})

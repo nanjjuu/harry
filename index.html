@@ -776,7 +776,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  const ft=o.fort&&typeof o.fort==='object'?o.fort:{};s.fort={d:ft.d|0,i:Math.abs(ft.i|0)%FORT.length,sub:SUB[ft.sub]?ft.sub:'spell'};
  for(const k of['energy','jobN','bets','tea','focus2'])delete s[k];return s};
 let S=fresh();
-const initialUI={journal:false,minimized:false,expanded:false,gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
+const initialUI={adminPage:0,journal:false,minimized:false,expanded:false,gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
 const ui={...initialUI};
 const KEY='asterin-save-v1';
 const loadLocal=()=>{try{return fix(JSON.parse(localStorage.getItem(lkey())))}catch(e){return fresh()}};
@@ -828,6 +828,112 @@ async function pushSave(){if(saveBusy||!saveDirty||!sb||!uid)return;saveBusy=tru
   if(ui.net){ui.net='';soft()}}
  catch(e){saveDirty=true;wait=10000;if(!ui.net){ui.net='서버에 저장하지 못했어요. 인터넷이 돌아오면 다시 시도할게요.';soft()}}
  saveBusy=false;if(saveDirty&&uid===me)saveT=setTimeout(pushSave,wait)}
+const phases=['아침','저녁','밤'],scenes=['dawn.webp','dusk.webp','hall.webp','winter.webp','dorm.webp'];
+const tracks=['sunrise.mp3','embers.mp3','stars.mp3',''];
+const defaults=()=>({mode:0,e:1,n:3,b:[0,1,2],m:[0,1,2]});
+const marker='[school-scene-v1]',bucket='school-wallpapers';
+const wallpaper=x=>typeof x==='string'&&/^[a-f0-9-]{36}\.(jpg|webp|png)$/.test(x);
+let live=defaults(),edit=null,preview=-1,configId='',syncSeq=0,working=false,sceneMsg='',loaded=false;
+let music=false,audio=null,playing='',assets=new Map(),files=new Map();
+function validScene(v){
+ return v&&[0,1,2,3].includes(v.mode)&&[1,2].includes(v.e)&&[2,3].includes(v.n)&&v.e<v.n&&
+ Array.isArray(v.b)&&v.b.length===3&&v.b.every(x=>[0,1,2,3,4].includes(x)||wallpaper(x))&&
+ Array.isArray(v.m)&&v.m.length===3&&v.m.every(x=>[0,1,2,3].includes(x));
+}
+function gamePhase(c=live){
+ return c.mode?c.mode-1:S.d.starComplete||S.d.cls>=c.n?2:S.d.cls>=c.e?1:0;
+}
+function showPreview(){return isAdmin&&S.tab==='admin'&&!ui.minimized&&edit&&preview>=0}
+function phase(){return showPreview()?preview:gamePhase()}
+function sceneSource(c,i){
+ const x=c.b[i];return scenes[x]||assets.get(x)||scenes[i];
+}
+function stopMusic(){
+ if(audio)audio.pause();audio=null;playing='';
+}
+function applyScene(){
+ const active=S.name&&!ui.gate, demo=showPreview(),i=phase(),cfg=demo?edit:live;
+ const img=active?sceneSource(cfg,i):'';
+ document.documentElement.style.setProperty('--school-scene',img?'url("'+img+'")':'none');
+ const src=active&&(music||demo)?tracks[cfg.m[i]]:'';
+ if(src===playing)return;
+ stopMusic();
+ if(!src||!window.Audio)return;
+ const player=audio=new window.Audio(src);playing=src;player.loop=true;player.volume=.28;
+ player.play().catch(()=>{if(audio!==player)return;stopMusic();music=false;preview=-1;
+ sceneMsg='음악을 재생할 수 없습니다. 상단 음표를 눌러 다시 시도해 주세요.';soft()});
+}
+function releaseMedia(){
+ stopMusic();music=false;preview=-1;live=defaults();edit=null;configId='';syncSeq++;loaded=false;sceneMsg='';working=false;
+ for(const url of assets.values())URL.revokeObjectURL(url);
+ assets.clear();files.clear();
+}
+async function readScenes(me){
+ const seq=++syncSeq;
+ try{
+ const r=await sb.from('notices').select('id,body').like('body',marker+'%').order('created_at',{ascending:false}).limit(1);
+ if(seq!==syncSeq||uid!==me||r.error)return;
+ const item=r.data[0],next=item?JSON.parse(item.body.slice(marker.length)):defaults();
+ if(!validScene(next))return;
+ live=next;loaded=true;configId=item?.id||'';
+ await Promise.all(next.b.filter(wallpaper).map(async x=>{
+  if(assets.has(x))return;
+  const res=await sb.storage.from(bucket).download(x);
+  if(!res.error&&seq===syncSeq&&uid===me)assets.set(x,URL.createObjectURL(res.data));
+ }));
+ if(uid===me)applyScene();
+ }catch{}
+}
+function chooseFile(input){
+ if(!isAdmin||working)return;
+ const file=input.files[0],i=Number(input.dataset.wall);
+ if(!file||!phases[i])return;
+ const ext=({'image/png':'png','image/webp':'webp','image/jpeg':'jpg'})[file.type];
+ if(!ext||file.size>8388608){sceneMsg='8MB 이하 JPG, PNG, WebP 파일을 선택해 주세요.';render();return}
+ const name=crypto.randomUUID()+'.'+ext;
+ assets.set(name,URL.createObjectURL(file));files.set(name,file);
+ edit??=structuredClone(live);edit.b[i]=name;sceneMsg='선택한 이미지는 저장할 때 학교에 공유됩니다.';render();
+}
+async function publishScenes(){
+ if(!uid||!sb||!isAdmin||working||!loaded||!edit||!validScene(edit))return;
+ const me=uid,cfg=structuredClone(edit),old=configId;
+ working=true;preview=-1;sceneMsg='학교 설정을 저장하고 있습니다.';render();
+ let upload=false;
+ try{
+ for(const key of cfg.b){
+  if(!files.has(key))continue;
+  upload=true;
+  const result=await sb.storage.from(bucket).upload(key,files.get(key));
+  if(result.error)throw result.error;
+  files.delete(key);upload=false;
+ }
+ if(me!==uid)return;
+ const r=await sb.from('notices').insert({body:marker+JSON.stringify(cfg)}).select('id').single();
+ if(me!==uid)return;
+ if(r.error)throw r.error;
+ syncSeq++;configId=r.data.id;live=cfg;edit=null;sceneMsg='저장했습니다. 접속 중인 학생에게 약 30초 안에 적용됩니다.';
+ if(old)sb.from('notices').delete().eq('id',old).then(()=>{},()=>{});
+ }catch{if(me===uid)sceneMsg=upload?'이미지 업로드 실패 · Supabase에 schema-3-backgrounds.sql이 적용됐는지 확인해 주세요.':'저장 실패 · 관리자 권한과 연결을 확인해 주세요.'}
+ finally{if(me===uid){working=false;render()}}
+}
+function scenePanel(){
+ const c=edit||live;
+ const field=(label,key,opts,value,start=0)=>`<label>${label}<select data-scene="${key}">${opts.map((n,i)=>`<option value="${i+start}" ${value===i+start?'selected':''}>${n}</option>`).join('')}</select></label>`;
+ return `<div class="card wide ambience"><h3>학교 배경과 음악</h3>
+ <p class="sub">자동 모드에서는 학생마다 오늘 들은 수업 수에 맞춰 바뀝니다. 천문학 수업을 마치면 밤이 되고, 취침하면 아침으로 돌아옵니다. 고정 모드는 모든 학생에게 같은 시간대를 보여 줍니다.</p>
+ <fieldset ${working?'disabled':''}><div class="phaseGrid">${field('전환 방식','mode',['자동','아침 고정','저녁 고정','밤 고정'],c.mode)}
+ ${field('저녁 시작','e',['첫 수업 후','두 번째 수업 후'],c.e,1)}
+ ${field('밤 시작','n',['두 번째 수업 후','세 번째 수업 후'],c.n,2)}</div>
+ <div class="phaseGrid">${phases.map((p,i)=>`<section><h4>${p}</h4><img src="${sceneSource(c,i)}" alt="${p} 배경">
+ ${field('배경','b'+i,['아침 햇살','붉은 노을','푸른 달밤','눈 내리는 길','기숙사',...(wallpaper(c.b[i])?['직접 선택한 이미지']:[])],wallpaper(c.b[i])?5:c.b[i])}
+ <label>내 이미지 선택<input type="file" accept="image/png,image/jpeg,image/webp" data-wall="${i}"></label>
+ ${field('배경음악','m'+i,['첫 햇살','난롯가의 왈츠','별빛 오르골','음악 없음'],c.m[i])}
+ <button class="b g" data-a="listen" data-id="${i}">${preview===i?'미리보기 종료':'배경과 음악 미리보기'}</button></section>`).join('')}</div>
+ <p class="sub">직접 업로드는 전용 저장소 설정이 필요합니다. JPG · PNG · WebP, 최대 8MB. 미리보기는 나에게만 들립니다.</p>
+ <div class="btns"><button class="b a" data-a="sceneSave" ${!loaded||!edit?'disabled':''}>전체 학생에게 적용</button><button class="b g" data-a="sceneCancel">변경 취소</button><button class="b g" data-a="sceneDefault">기본값 불러오기</button></div>
+ <p role="status">${esc(sceneMsg||(!loaded?'학교 설정을 불러오는 중입니다. 연결과 관리자 설정을 확인해 주세요.':''))}</p></fieldset></div>`;
+}
+
 async function poll(){if(!sb||!uid)return;const me=uid;
  const p=await sb.from('players').select('*');
  if(!p.error&&me===uid){others={};p.data.forEach(x=>{if(x.user_id!==me)others[x.user_id]=cleanP(x,x.user_id)})}
@@ -840,7 +946,7 @@ async function poll(){if(!sb||!uid)return;const me=uid;
   S.got=S.got.slice(-200);S.inbox=S.inbox.slice(0,30);save();
   sb.from('letters').delete().in('id',l.data.map(x=>x.id)).then(()=>{},()=>{})}
 
- const n=await sb.from('notices').select('*').order('created_at',{ascending:false}).limit(5);
+ if(me!==uid)return;await readScenes(me);if(me!==uid)return;const n=await sb.from('notices').select('*').not('body','like',marker+'%').order('created_at',{ascending:false}).limit(5);
  if(!n.error&&me===uid)notices=n.data.map(x=>({id:x.id,body:str(x.body,300)}));
  soft()}
 async function signedIn(u){uid=u.id;S=loadLocal();
@@ -859,7 +965,7 @@ async function doAuth(mode){const email=ui.email.trim(),pw=ui.pw;
  if(!r.data.session){ui.busy=false;ui.err='확인 메일을 보냈어요. 메일 속 링크를 누른 다음 로그인해 주세요.';render();return}
  await signedIn(r.data.user)}
 async function logout(){clearInterval(pollT);clearTimeout(saveT);if(saveDirty)await pushSave();try{await sb.auth.signOut()}catch(e){}
- uid=null;others={};lastCard='';isAdmin=false;notices=[];S=fresh();Object.assign(ui,initialUI);for(const k in looks)ui[k]=0;render()}
+ releaseMedia();uid=null;others={};lastCard='';isAdmin=false;notices=[];S=fresh();Object.assign(ui,initialUI);for(const k in looks)ui[k]=0;render()}
 async function boot(){
  if(!SUPABASE_URL||!SUPABASE_KEY||!window.supabase){ui.setup=true;S=loadLocal();render();return}
  try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){sb=null;ui.setup=true;S=loadLocal();render();return}
@@ -1135,21 +1241,23 @@ function vRace(){const od=raceOdds(),dn=S.d.race;
  ${dn?'<p class="sub" style="margin-top:8px">오늘 경기는 끝났어요. 내일 다음 경기가 열려요.</p>':`<label>걸 포인트</label><div class="btns">${[0,10,30,50,100].map(n=>`<button class="b g" data-a="amt" data-id="${n}" aria-pressed="${ui.amt==n}" ${S.pp<n?'disabled':''}>${n?n+'포인트':'안 걸고 응원만'}</button>`).join('')}</div>`}
  ${fixture().map((h,i)=>`<div class="row">${gi('broom',HOUSES[h].c,54)}<div class="g"><b>${HOUSES[h].n}${h===S.house?' <span class="sub">(우리 기숙사)</span>':''}</b><span class="sub">배당 ${od[i].o.toFixed(1)}배${ui.amt?` · 맞히면 ${Math.min(999-S.pp+ui.amt,Math.round(ui.amt*od[i].o))}포인트`:''}</span></div><button class="b a" data-a="bet" data-id="${i}" ${dn||S.pp<ui.amt?'disabled':''}>응원하기</button></div>`).join('')}</div>
  </div></div>`}
+const adminLabels=['배경과 음악','학교 공지','보상과 벌점','학생 명부'];
 function vAdmin(){if(!isAdmin)return vHome();const ps=people().filter(p=>!p.npc);
- return `<div class="wrap">${note()}<div class="grid">
- <div class="card"><h3>교장실 공지</h3><p class="sub">올리면 모든 학생의 학교 소식 맨 위에 떠요. 최근 다섯 개까지 보여요.</p>
+ const menu=adminLabels.map((label,i)=>`<button data-a="adminPage" data-id="${i}" aria-pressed="${ui.adminPage===i}">${label}</button>`).join('');
+ const pages=[scenePanel,()=>`<div class="card"><h3>교장실 공지</h3><p class="sub">올리면 모든 학생의 학교 소식 맨 위에 떠요. 최근 다섯 개까지 보여요.</p>
  <label for="nt">공지 내용 (300자까지)</label><textarea id="nt" data-k="nt" maxlength="300">${esc(ui.nt)}</textarea><div class="btns"><button class="b a" data-a="ntAdd">공지 올리기</button></div>
  ${notices.map(x=>`<div class="row"><div class="g">${esc(x.body)}</div><button class="b g" data-a="ntDel" data-id="${esc(x.id)}">내리기</button></div>`).join('')}</div>
- <div class="card"><h3>보상과 벌점 보내기</h3><p class="sub">부엉이 편지로 도착해요. 크넛과 점수는 음수를 적으면 깎여요.</p>
+ `,()=>`<div class="card"><h3>보상과 벌점 보내기</h3><p class="sub">부엉이 편지로 도착해요. 크넛과 점수는 음수를 적으면 깎여요.</p>
  <label for="ato">받는 학생</label><select id="ato" data-k="ato"><option value="">전체 학생</option>${ps.map(p=>`<option value="${esc(p.id)}" ${ui.ato===p.id?'selected':''}>${esc(p.name)} · ${HOUSES[p.house].n}</option>`).join('')}</select>
  <label for="akind">종류</label><select id="akind" data-k="akind">${[['coin','크넛'],['pts','기숙사 점수'],['item','물건'],['title','칭호'],['none','편지만']].map(([k,n])=>`<option value="${k}" ${ui.akind===k?'selected':''}>${n}</option>`).join('')}</select>
  <label for="aval">숫자 (크넛, 점수) 또는 칭호 이름 (14자까지)</label><input id="aval" data-k="aval" maxlength="14" value="${esc(ui.aval)}">
  <label for="aitem">물건 (종류가 물건일 때)</label><select id="aitem" data-k="aitem">${Object.keys(IT).map(id=>`<option value="${id}" ${ui.aitem===id?'selected':''}>${IT[id].n}</option>`).join('')}</select>
  <label for="amemo">편지 내용</label><textarea id="amemo" data-k="amemo" maxlength="200" placeholder="교장실에서 알립니다.">${esc(ui.amemo)}</textarea>
  <div class="btns"><button class="b a" data-a="admSend">보내기</button></div></div>
- <div class="card wide"><h3>학생 명부</h3><p class="sub">가입해서 캐릭터를 만든 학생 ${ps.length}명</p>${ps.map(p=>`<div class="rank">${av(p,44)}<div><b>${esc(p.name)}${p.me?' (나)':''}</b> ${tag(p.house)}${p.title?` <span class="ttl">${esc(p.title)}</span>`:''}<br><span class="sub">${p.year}학년 · ${p.day}일째${p.pet?' · '+esc(p.pet):''}</span></div><b>${p.pts}점</b></div>`).join('')}</div>
- </div></div>`}
-
+ `,()=>`<div class="card wide"><h3>학생 명부</h3><p class="sub">가입해서 캐릭터를 만든 학생 ${ps.length}명</p>${ps.map(p=>`<div class="rank">${av(p,44)}<div><b>${esc(p.name)}${p.me?' (나)':''}</b> ${tag(p.house)}${p.title?` <span class="ttl">${esc(p.title)}</span>`:''}<br><span class="sub">${p.year}학년 · ${p.day}일째${p.pet?' · '+esc(p.pet):''}</span></div><b>${p.pts}점</b></div>`).join('')}</div>
+ `];
+ return `<div class="wrap office"><div class="officeMenu" aria-label="교장실 메뉴">${menu}</div>${note()}${pages[ui.adminPage]()}</div>`}
+ 
 function vMail(){const ps=people().filter(p=>!p.me);
  const gifts=Object.keys(S.inv).filter(id=>free(id)>0&&IT[id].c!=='post'),papers=Object.keys(S.inv).filter(id=>IT[id].c==='post'),seals=Object.keys(S.inv).filter(id=>IT[id].c==='seal');
  const re=S.inbox[ui.re],mt=ui.mtab;
@@ -1199,7 +1307,7 @@ function vHandbook(){
 const VIEWS={handbook:vHandbook,home:vHome,me:vMe,class:vClass,spell:vSpell,craft:vCraft,shop:vShop,room:vRoom,town:vTown,mail:vMail,rank:vRank,inq:vInq,race:vRace,admin:vAdmin};
 // School desktop. Only game progress and the active section belong in the save.
 const sections=()=>TABS.filter(([k])=>k!=='home'&&(k!=='admin'||isAdmin));
-const names={me:'학생증',class:'교실',spell:'주문서',craft:'마법약',shop:'상점',room:'내 방',inq:'학교 조사',town:'호그스미드',race:'퀴디치',mail:'부엉이 우편',rank:'기숙사컵',handbook:'안내서',admin:'교장실'};
+const names={me:'학생증',class:'교실',spell:'주문서',craft:'마법약',shop:'상점',room:'내 방',inq:'학교 조사',town:'호그스미드',race:'퀴디치',mail:'부엉이 우편',rank:'기숙사컵',handbook:'안내서',admin:'관리자'};
 const hues=['#cc8c61','#eed097','#a898eb','#77c3b8','#db9d4e','#d97a79','#9fc5de','#b9bd75','#da935d','#f2ddba','#eac366','#b1c7c9','#f8ce87'];
 const hasMail=()=>S.inbox.some(l=>!l.read&&giftKind(l.gift));
 function shortcut([id],i){
@@ -1226,8 +1334,8 @@ function schoolShell(W){
  const clock=new Date().toTimeString().slice(0,5);
  document.body.className='playing'+(opened?' viewing':'');
  $('#plate').innerHTML='<button class="brand" data-a="minimize">✧　Hogwarts</button>';
- $('#where').innerHTML=`<span>${season()} · ${termDay()}일 · ${S.d.starComplete?'밤':morning()?'아침':'오후'}</span>`;
- $('#stat').innerHTML+=`<time id="wallclock">${clock}</time><button class="exitDesk" data-a="gateBack">첫 화면</button>`;
+ $('#where').innerHTML=`<span>${season()} · ${termDay()}일 · ${phases[phase()]}</span>`;
+ $('#stat').innerHTML+=`<button class="sound" data-a="sound" aria-pressed="${music||!!showPreview()}" aria-label="배경음악 켜기 또는 끄기">♫ ${music||showPreview()?"켜짐":"꺼짐"}</button><time id="wallclock">${clock}</time><button class="exitDesk" data-a="gateBack">첫 화면</button>`;
  const dock=[['minimize','','학교','castle'],['journal','','일지','scroll'],['go','class','수업','wand'],['go','room','내 방','bed'],['go','mail','편지','mail']];
  $('#tabs').innerHTML=dock.map(([a,id,label,icon])=>`<button data-a="${a}" data-id="${id}" aria-current="${!opened?a==='minimize':ui.journal?a==='journal':S.tab===id}">${gi(icon,'#eaca91',24)}<span>${label}</span>${id==='mail'&&hasMail()?'<i aria-label="새 선물"></i>':''}</button>`).join('')+
  (active&&ui.minimized?`<button class="resume" data-a="resume" title="${title} 다시 열기">${gi(ui.journal?'scroll':NI[S.tab],'#fff2be',24)}<span>복원</span></button>`:'')+
@@ -1239,11 +1347,13 @@ function schoolShell(W){
 }
 
 function render(){
+ if(ui.adminPage!==0||ui.gate||S.tab!=='admin'||ui.minimized)preview=-1;
+ applyScene();
  const on=!!S.name;document.documentElement.style.setProperty('--hc',(HOUSES[S.house]||{c:'#8c1c1c'}).c);
  const g=ui.gate;$('#nav').hidden=!on||g;$('header').hidden=g;
  document.body.className=g?'gate':on&&S.tab==='home'?'inlobby':'';const W=!on?(ui.sort?['THE SORTING','기숙사 배정식']:['ENROLLMENT','입학 원서']):S.tab==='me'&&ui.wq&&!S.wand?['THE WANDMAKER','지팡이 고르기']:WHERE[S.tab];
  $('#plate').innerHTML='';
- $('#where').innerHTML=`<div class="e">${W[0]}</div><div class="k">${W[1]}${on&&S.tab==='home'?` · ${season()} ${termDay()}일 · ${S.d.starComplete?"밤":morning()?"아침":"오후"}`:''}</div>`;
+ $('#where').innerHTML=`<div class="e">${W[0]}</div><div class="k">${W[1]}${on&&S.tab==='home'?` · ${season()} ${termDay()}일 · ${phases[phase()]}`:''}</div>`;
  $('#stat').innerHTML=on?`<span class="chip" title="오늘 들은 수업">${gi('scroll','#4fae6e',26)}수업 <b>${S.d.cls}</b>/3</span><span class="chip" title="1갈레온 = 17시클 = 493크넛">${gi('coin','#e9b949',26)}<b>${money(S.coin)}</b></span>`:'';
  if(!g&&!on)$('#stat').innerHTML+='<button class="b g gateBack" data-a="gateBack">첫 화면</button>';
  $('#m').innerHTML=g?vTitle():on?schoolShell(W):vCreate();
@@ -1264,6 +1374,12 @@ function canLeave(){
  return true;
 }
 const A={
+ adminPage(d){if(!isAdmin||!adminLabels[+d.id])return;ui.adminPage=+d.id;preview=-1;scrollTo(0,0)},
+ sound(){if(showPreview()){preview=-1;music=false}else music=!music},
+ listen(d){if(!isAdmin||working)return;edit??=structuredClone(live);preview=preview===+d.id?-1:+d.id},
+ sceneSave(){return publishScenes()},
+ sceneCancel(){if(!isAdmin||working)return;edit=null;preview=-1;sceneMsg='변경을 취소했습니다.'},
+ sceneDefault(){if(!isAdmin||working)return;edit=defaults();preview=-1;sceneMsg='기본값을 불러왔습니다. 적용하려면 저장하세요.'},
  minimize(){ui.minimized=true;scrollTo(0,0)},
  resume(){ui.minimized=false;scrollTo(0,0)},
  expand(){ui.expanded=!ui.expanded},
@@ -1495,7 +1611,7 @@ const A={
   ui.pop={t:'지팡이를 골랐어요',b:`${WOOD[q.w].n}에 ${CORE[q.c].n}, ${q.l}, ${q.f}. 점원이 "제 눈으로 고르는 녀석은 오랜만이군" 하며 웃었어요.`}},
  fac(d){if(!FAC[d.id]||S.year<2||S.fac===d.id)return;if(S.fac){if(S.coin<100)return;S.coin-=100}S.fac=d.id;
   ui.msg=`${FAC[d.id].n}에 들어갔어요. 전용 주문은 수업을 들으면 주문 노트에 열려요.`},
- ntAdd(){const t=ui.nt.trim();if(!t||!isAdmin||!sb)return;ui.nt='';
+ ntAdd(){const t=ui.nt.trim();if(t.startsWith(marker)){ui.msg='다른 문구로 시작해 주세요.';return}if(!t||!isAdmin||!sb)return;ui.nt='';
   sb.from('notices').insert({body:str(t,300)}).then(r=>{if(r.error){ui.nt=t;ui.msg='공지를 올리지 못했어요. 관리자 설정(SQL)이 끝났는지 확인해 주세요.';render()}else{ui.msg='공지를 올렸어요.';poll()}})},
  ntDel(d){if(!isAdmin||!sb)return;sb.from('notices').delete().eq('id',d.id).then(r=>{ui.msg=r.error?'공지를 내리지 못했어요.':'공지를 내렸어요.';poll()})},
  admSend(){if(!isAdmin||!sb)return;const k=ui.akind,v=ui.aval.trim();let gift=null;
@@ -1515,7 +1631,16 @@ function endClass(ok){const c=ui.cls,s=SUB[c.sub],x=S.focus?2:1,si=statOf(c.sub)
  const nw=SPELLS.filter(q=>q.sk===c.sub&&S.sk[c.sub]===q.lv&&(!q.fac||q.fac===S.fac));
  if(nw.length&&!ui.pop)ui.pop={t:`새 주문 ${nw.map(q=>q.n).join(', ')}`,b:`${nw[0].d}. 주문 노트에 적어뒀어요. 연습실에서 익히고 결투나 사건에서 써먹을 수 있어요.`}}
 
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.a2==='wood'&&WK.includes(t.value)){A.wqW({id:t.value});render();return}if(t.dataset?.a2==='slot'&&ui.rd){const k=t.dataset.id,v=t.value;if(SLOTN[k]&&(!v||(IT[v]&&IT[v].slot===k&&has(v))))ui.rd[k]=v;render()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset?.wall!=null){chooseFile(t);return}
+ if(t.dataset?.scene&&isAdmin&&!working){
+  const k=t.dataset.scene,v=Number(t.value);
+  edit??=structuredClone(live);
+  if(k==='mode'||k==='e'||k==='n')edit[k]=v;
+  else if(/^[bm][012]$/.test(k)&&v<5)edit[k[0]][+k[1]]=v;
+  if(edit.e>=edit.n){if(k==='n')edit.e=1;else edit.n=3}
+  sceneMsg='아직 저장하지 않은 변경 사항이 있습니다.';render();return
+ }if(t.dataset?.a2==='wood'&&WK.includes(t.value)){A.wqW({id:t.value});render();return}if(t.dataset?.a2==='slot'&&ui.rd){const k=t.dataset.id,v=t.value;if(SLOTN[k]&&(!v||(IT[v]&&IT[v].slot===k&&has(v))))ui.rd[k]=v;render()}});
 document.addEventListener('click',async e=>{if(ui.sending)return;const pin=e.target.closest('[data-pin]');if(pin){const el=$('#slot-'+pin.dataset.pin);el?.focus();el?.scrollIntoView({block:'center'});return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(!f)return;const task=f(b.dataset);if(task?.then)await task;if(S.name&&!ui.gate){checkTitles();save()}render()});
 document.addEventListener('submit',e=>{e.preventDefault();if(!uid&&sb)doAuth('in')});
 document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(k&&!ui.sending)ui[k]=e.target.value});

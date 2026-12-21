@@ -105,3 +105,22 @@ nav[hidden]{display:none!important}
  .launchers{grid-row:1/3}
  .dispatch{grid-area:2/2/3/4}
 }
+.playing #bg{background-image:var(--school-scene,url(hall.webp))}
+.playing .sound{font-family:inherit;font-size:13px;background:none;border:1px solid #96754b;border-radius:16px;color:#d7c6ae;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.sound[aria-pressed=true]{color:#ffdf8e;background:#502f20}
+.ambience{grid-column:1/-1}
+.ambience fieldset{border:0;margin:0;min-width:0;padding:0}
+.phaseGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:16px 0}
+.phaseGrid section{background:#130e0eb3;border:1px solid #87653e;padding:14px;min-width:0}
+.phaseGrid h4{margin:0 0 10px;color:#ffda9e}
+.phaseGrid img{width:100%;object-fit:cover;aspect-ratio:16/9}
+.phaseGrid input,.phaseGrid select,.phaseGrid .b{width:100%;margin-top:6px;min-width:0}
+.phaseGrid input{font-size:12px}
+.phaseGrid .b{margin-top:16px}
+.ambience [role=status]{color:#fed78a;margin-top:12px}
+@media(max-width:850px){.phaseGrid{grid-template-columns:1fr}.playing #where{display:none}}
+@media(max-width:510px){.playing .brand{font-size:0}.playing .brand:before{content:'✧';font-size:22px}.playing .sound{padding:4px;font-size:12px}.playing #stat{gap:5px}}
+.officeMenu{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.officeMenu button{min-height:44px;background:#180f0c;border:1px solid #866139;color:#e9d7b6;font:700 15px 'Gowun Batang',serif;cursor:pointer}
+.officeMenu button[aria-pressed=true]{background:#71321f;color:#fff1c3;border-color:#edbe73}
+@media(max-width:600px){.officeMenu{grid-template-columns:1fr 1fr}}
