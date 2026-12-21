@@ -124,3 +124,43 @@ nav[hidden]{display:none!important}
 .officeMenu button{min-height:44px;background:#180f0c;border:1px solid #866139;color:#e9d7b6;font:700 15px 'Gowun Batang',serif;cursor:pointer}
 .officeMenu button[aria-pressed=true]{background:#71321f;color:#fff1c3;border-color:#edbe73}
 @media(max-width:600px){.officeMenu{grid-template-columns:1fr 1fr}}
+
+/* Headmaster's office */
+.office{max-width:1270px;margin:auto;padding:16px clamp(12px,3vw,42px) 42px;color:#f6e8c9}
+.officeTitle{display:flex;gap:20px;align-items:center;margin:0 0 20px}
+.officeTitle small{font:13px Cinzel,serif;letter-spacing:.25em;color:#d5ac70}
+.officeTitle h2{font:700 36px 'Gowun Batang',serif;margin:0}
+.office .officeMenu{display:flex;gap:0;border-bottom:1px solid #c2975d;margin-bottom:32px}
+.officeMenu button{padding:15px 24px;text-align:left;min-width:0;min-height:62px;border-bottom:none}
+.officeMenu button+button{border-left:0}
+.officeMenu button b{font-size:18px}
+.officeMenu small{display:block;margin-top:6px;font:13px 'Gowun Dodum',sans-serif;opacity:.78}
+.officeMenu button[aria-pressed=true]{background:#ebcc93;color:#271b12}
+.officeBody{display:grid;grid-template-columns:minmax(200px,24%) minmax(0,1fr);gap:clamp(14px,2vw,32px);align-items:start}
+.officeBody aside button{cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;border:1px solid #856339;background:#241915;padding:12px 14px;color:#f1dcaf;text-align:left;font:700 15px 'Gowun Batang',serif;margin-bottom:7px}
+.officeBody aside button[aria-expanded=true],.officeBody aside>button[aria-pressed=true]{background:#71311e;border-color:#d3a963}
+.officeBody .branch>div{margin:0 0 16px 10px;border-left:1px solid #bc935a}
+.officeBody .branch>div button{margin:0;padding:9px 13px;background:none;border:none;min-height:40px;font:14px 'Gowun Dodum',sans-serif}
+.officeBody .branch>div button[aria-pressed=true]{color:#ffda89;box-shadow:inset 3px 0 #e9b949;background:#d69a421c}
+.officeBody button:hover{filter:brightness(1.25)}
+.officeBody aside em{font:12px sans-serif;color:#fff1d1;background:#8b3125;padding:3px 6px}
+.officeMain,.officeMain fieldset,.officeBody aside{min-width:0}
+.officeMain fieldset{border:0;padding:0;margin:0}
+.settingsEditor small{display:block;margin:5px 0;color:#c5ac83;overflow-wrap:anywhere}
+.settingsEditor :is(input,select){width:100%;min-height:43px;margin-top:5px}
+.settingsEditor label{display:block;margin-top:16px}
+.officeMain .phaseGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+@media(max-width:720px){
+ .officeTitle h2{font-size:26px}.officeTitle .sp{width:40px;height:40px}
+ .officeBody{grid-template-columns:minmax(0,1fr)}
+ .office .officeMenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
+ .officeMenu button{padding:8px 3px;text-align:center;min-height:46px}
+ .officeMenu button b{font-size:13px;word-break:keep-all}
+ .officeMenu small{display:none}
+ .officeBody aside{display:flex;gap:5px;overflow-x:auto;padding-bottom:5px;flex-wrap:wrap}
+ .officeBody aside>button{width:auto;flex:1;white-space:nowrap}
+ .officeBody aside .branch{width:100%}
+ .officeBody .branch>button{margin:0;min-height:38px;padding:7px 12px}
+ .officeBody .branch>div{display:grid;grid-template-columns:1fr 1fr;margin-bottom:6px}
+ .officeMain .phaseGrid{grid-template-columns:1fr}
+}

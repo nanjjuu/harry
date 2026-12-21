@@ -776,7 +776,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  const ft=o.fort&&typeof o.fort==='object'?o.fort:{};s.fort={d:ft.d|0,i:Math.abs(ft.i|0)%FORT.length,sub:SUB[ft.sub]?ft.sub:'spell'};
  for(const k of['energy','jobN','bets','tea','focus2'])delete s[k];return s};
 let S=fresh();
-const initialUI={adminPage:0,journal:false,minimized:false,expanded:false,gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
+const initialUI={officeTab:1,category:'배경과 음악',fold:5,rowKey:'',adminPage:0,journal:false,minimized:false,expanded:false,gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
 const ui={...initialUI};
 const KEY='asterin-save-v1';
 const loadLocal=()=>{try{return fix(JSON.parse(localStorage.getItem(lkey())))}catch(e){return fresh()}};
@@ -946,7 +946,7 @@ async function poll(){if(!sb||!uid)return;const me=uid;
   S.got=S.got.slice(-200);S.inbox=S.inbox.slice(0,30);save();
   sb.from('letters').delete().in('id',l.data.map(x=>x.id)).then(()=>{},()=>{})}
 
- if(me!==uid)return;await readScenes(me);if(me!==uid)return;const n=await sb.from('notices').select('*').not('body','like',marker+'%').order('created_at',{ascending:false}).limit(5);
+ if(me!==uid)return;await Promise.all([readScenes(me),readRecords(me)]);if(me!==uid)return;const n=await sb.from('notices').select('*').not('body','like',marker+'%').not('body','like',recordTag+'%').order('created_at',{ascending:false}).limit(5);
  if(!n.error&&me===uid)notices=n.data.map(x=>({id:x.id,body:str(x.body,300)}));
  soft()}
 async function signedIn(u){uid=u.id;S=loadLocal();
@@ -965,7 +965,7 @@ async function doAuth(mode){const email=ui.email.trim(),pw=ui.pw;
  if(!r.data.session){ui.busy=false;ui.err='확인 메일을 보냈어요. 메일 속 링크를 누른 다음 로그인해 주세요.';render();return}
  await signedIn(r.data.user)}
 async function logout(){clearInterval(pollT);clearTimeout(saveT);if(saveDirty)await pushSave();try{await sb.auth.signOut()}catch(e){}
- releaseMedia();uid=null;others={};lastCard='';isAdmin=false;notices=[];S=fresh();Object.assign(ui,initialUI);for(const k in looks)ui[k]=0;render()}
+ releaseMedia();resetRecords();uid=null;others={};lastCard='';isAdmin=false;notices=[];S=fresh();Object.assign(ui,initialUI);for(const k in looks)ui[k]=0;render()}
 async function boot(){
  if(!SUPABASE_URL||!SUPABASE_KEY||!window.supabase){ui.setup=true;S=loadLocal();render();return}
  try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){sb=null;ui.setup=true;S=loadLocal();render();return}
@@ -1241,9 +1241,122 @@ function vRace(){const od=raceOdds(),dn=S.d.race;
  ${dn?'<p class="sub" style="margin-top:8px">오늘 경기는 끝났어요. 내일 다음 경기가 열려요.</p>':`<label>걸 포인트</label><div class="btns">${[0,10,30,50,100].map(n=>`<button class="b g" data-a="amt" data-id="${n}" aria-pressed="${ui.amt==n}" ${S.pp<n?'disabled':''}>${n?n+'포인트':'안 걸고 응원만'}</button>`).join('')}</div>`}
  ${fixture().map((h,i)=>`<div class="row">${gi('broom',HOUSES[h].c,54)}<div class="g"><b>${HOUSES[h].n}${h===S.house?' <span class="sub">(우리 기숙사)</span>':''}</b><span class="sub">배당 ${od[i].o.toFixed(1)}배${ui.amt?` · 맞히면 ${Math.min(999-S.pp+ui.amt,Math.round(ui.amt*od[i].o))}포인트`:''}</span></div><button class="b a" data-a="bet" data-id="${i}" ${dn||S.pp<ui.amt?'disabled':''}>응원하기</button></div>`).join('')}</div>
  </div></div>`}
+// Editable school records use the existing administrator-only notice write policy.
+// Record keys, field types and ranges are local. Never evaluate saved code or markup.
+const registry=new Map(),groups=new Map(),recordTag='[school-edit-v1]';
+const rules=Array.from({length:7},(_,i)=>{
+ const count=Math.min(6,3+Math.floor((i+1)/2));
+ return {count,ms:1500+500*count,win:40,miss:25}
+});
+const textField=(label,max=32)=>({label,max}),numberField=(label,min,max)=>({label,min,max});
+function register(group,id,label,obj,spec){
+ const keys=Object.keys(spec),fields=Object.values(spec);
+ const get=()=>keys.map(k=>obj[k]),set=v=>keys.forEach((k,i)=>obj[k]=v[i]);
+ const row={id,label,get,set,fields,original:get()};
+ registry.set(id,row);
+ if(!groups.has(group))groups.set(group,[]);
+ groups.get(group).push(row);
+}
+for(const [id,item] of Object.entries(IT)){
+ const group=({pet:'반려동물',acc:'반려동물',food:'반려동물',wear:'의상과 장비',broom:'의상과 장비',fur:'기숙사 가구',mat:'약초와 재료',potion:'마법약'})[item.c]||'상점 아이템';
+ const spec={n:textField('아이템 이름')};
+ if(item.p>0)spec.p=numberField('가격 (크넛)',1,99999);
+ if(item.c==='broom')spec.x=numberField('비행 수업 추가 경험치',0,100);
+ register(group,id,id+' · '+item.n,item,spec)
+}
+SPOTS.forEach((s,i)=>register('학교 탐사','spot'+i,s[1]+' · '+s[2],s,{1:textField('장소'),2:textField('조사 대상')}));
+EV.forEach((e,i)=>register('오늘의 사건','event'+i,e.t,e,{t:textField('사건 이름',45),b:textField('사건 설명',160)}));
+Object.entries(SUB).forEach(([id,v])=>register('수업과 교수','sub'+id,v.n,v,{prof:textField('담당 교수'),line:textField('수업 대사',130)}));
+DQ.forEach((d,i)=>register('일일 과제','quest'+i,d[1],d,{3:numberField('보상 (크넛)',1,5000)}));
+REC.forEach((r,i)=>register('제작 실습',r.id,IT[r.out].n,r,{sk:numberField('필요한 마법약 수업 레벨',0,30)}));
+NEWS.forEach((n,i)=>register('학교 소식','news'+i,'소식 '+(i+1),NEWS,{[i]:textField('소식 내용',160)}));
+FORT.forEach((n,i)=>register('오늘의 운세','fortune'+i,'운세 '+(i+1),FORT,{[i]:textField('카드 문구',120)}));
+rules.forEach((r,i)=>register('학년별 난이도','year'+i,(i+1)+'학년',r,{count:numberField('기억할 룬 개수',2,9),ms:numberField('룬 표시 시간 (밀리초)',1000,15000),win:numberField('성공 경험치',1,300),miss:numberField('실패 경험치',0,300)}));
+function validValues(row,v){
+ return row&&Array.isArray(v)&&row.fields.length===v.length&&row.fields.every(({min,max},i)=>min===undefined?
+ typeof v[i]==='string'&&v[i].trim().length>0&&v[i].length<=max&&!/[<>\x00-\x1f]/.test(v[i]):
+ Number.isInteger(v[i])&&v[i]>=min&&v[i]<=max)&&(!row.id.startsWith('year')||v[3]<=v[2])
+}
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+let versions=new Map(),recordEpoch=0,recordsReady=false,recordBusy=false;
+const drafts=new Map();
+function applyRecords(rows){
+ const seen=new Map();
+ for(const rec of rows){
+  try{
+   if(!rec.body.startsWith(recordTag))continue;
+   const [id,v]=JSON.parse(rec.body.slice(recordTag.length)),row=registry.get(id);
+   if(!seen.has(id)&&validValues(row,v)){seen.set(id,rec.id);row.set(v)}
+  }catch{}
+ }
+ for(const [id,row] of registry)if(!seen.has(id))row.set(row.original);
+ versions=seen;
+}
+async function readRecords(me){
+ const seq=++recordEpoch;
+ try{
+  const r=await sb.from('notices').select('id,body').like('body',recordTag+'%').order('created_at',{ascending:false}).limit(1000);
+  if(seq!==recordEpoch||uid!==me||r.error)return;
+  applyRecords(r.data);recordsReady=true
+ }catch{}
+}
+function resetRecords(){recordEpoch++;applyRecords([]);drafts.clear();recordsReady=recordBusy=false}
+function draftFor(row){
+ if(!drafts.has(row.id))drafts.set(row.id,{before:row.get(),values:row.get()});
+ return drafts.get(row.id)
+}
+async function saveRecord(d){
+ const row=registry.get(d.id);
+ if(!isAdmin||!uid||!sb||!row||recordBusy||!recordsReady)return;
+ const draft=drafts.get(row.id);if(!draft){ui.msg="변경한 내용이 없습니다.";return}
+ const v=draft.values.slice(),me=uid;
+ if(!validValues(row,v)){ui.msg='입력 범위와 빈칸을 확인해 주세요. 실패 경험치는 성공 경험치 이하여야 합니다.';return}
+ const body=recordTag+JSON.stringify([row.id,v]);
+ if(body.length>300){ui.msg='입력한 문구를 조금 줄여 주세요.';return}
+ recordBusy=true;render();
+ try{
+  const result=await sb.from('notices').select('id,body').like('body',recordTag+'["'+row.id+'",%').order('created_at',{ascending:false}).limit(1);
+  if(me!==uid)return;
+  if(result.error)throw result.error;
+  const old=result.data[0];
+  if(old?.id!==versions.get(row.id)||!same(draft.before,row.get())){
+   await readRecords(me);ui.msg='다른 관리자가 변경했습니다. 편집 취소 후 최신 값을 확인해 주세요.';return
+  }
+  const r=await sb.from('notices').insert({body}).select('id').single();
+  if(me!==uid)return;
+  if(r.error)throw r.error;
+  recordEpoch++;versions.set(row.id,r.data.id);row.set(v);drafts.delete(row.id);
+  ui.msg=row.label+' 저장 완료 · 학생 화면은 다음 동기화 때 반영됩니다.';
+  if(old)sb.from('notices').delete().eq('id',old.id).then(()=>{},()=>{});
+ }catch{if(uid===me)ui.msg='저장하지 못했습니다. 연결과 관리자 권한을 확인해 주세요.'}
+ finally{if(uid===me)recordBusy=false}
+}
+const categories=[
+ ['아이템 · 반려동물',['상점 아이템','약초와 재료','마법약','반려동물','의상과 장비','기숙사 가구']],
+ ['탐사',['학교 탐사','오늘의 사건']],
+ ['규칙 · 수치',['일일 과제','제작 실습']],
+ ['학교 · 교수',['수업과 교수']],
+ ['문구 · 안내',['학교 소식','오늘의 운세']],
+ ['화면 · 소리',['배경과 음악']]
+];
+const offices=[['학생 관리','명부 · 조정 · 공지'],['게임 내용 편집','아이템 · 탐사 · 문구'],['학년별 난이도','수업 규칙 · 경험치']];
+function edited(r){return !same(r.get(),r.original)}
+function fieldPanel(group){
+ const rows=groups.get(group)||[],row=rows.find(x=>x.id===ui.rowKey)||rows[0];
+ if(!row)return '<p>왼쪽에서 편집할 항목을 선택해 주세요.</p>';
+ const v=drafts.get(row.id)?.values||row.get();
+ return `<section class="card settingsEditor"><h3>${group}</h3>
+ <label>편집할 항목<select data-record-choice>${rows.map(r=>`<option value="${r.id}" ${row===r?'selected':''}>${esc(r.label)}${edited(r)?' · 수정됨':''}${drafts.has(r.id)?' · 작성 중':''}</option>`).join('')}</select></label>
+ <fieldset ${recordBusy?'disabled':''}>
+ ${row.fields.map(({label,min,max},i)=>`<label>${label} ${min===undefined?`<input type="text" data-record="${row.id}" data-index="${i}" maxlength="${max}" value="${esc(v[i])}">`:`<input type="number" data-record="${row.id}" data-index="${i}" min="${min}" max="${max}" value="${esc(v[i])}">`}
+ <small>기본값　${esc(row.original[i])}${min===undefined?'':'　·　범위 '+min+' ~ '+max}</small></label>`).join('')}
+ <div class="btns"><button class="b a" data-a="saveRecord" data-id="${row.id}" ${recordsReady?'':'disabled'}>변경 저장</button>
+ <button class="b g" data-a="revertRecord" data-id="${row.id}">편집 취소</button><button class="b g" data-a="baseRecord" data-id="${row.id}">기본값 불러오기</button></div></fieldset>
+ <p class="sub">${!recordsReady?'학교 설정을 불러오는 중입니다. 연결을 확인해 주세요.':group==='학년별 난이도'?'새로 시작한 수업부터 적용됩니다. 1,000밀리초는 1초입니다.':'선택한 항목만 저장합니다. 모든 학생에게 약 30초 안에 적용됩니다.'}</p></section>`
+}
+
 const adminLabels=['배경과 음악','학교 공지','보상과 벌점','학생 명부'];
 function vAdmin(){if(!isAdmin)return vHome();const ps=people().filter(p=>!p.npc);
- const menu=adminLabels.map((label,i)=>`<button data-a="adminPage" data-id="${i}" aria-pressed="${ui.adminPage===i}">${label}</button>`).join('');
  const pages=[scenePanel,()=>`<div class="card"><h3>교장실 공지</h3><p class="sub">올리면 모든 학생의 학교 소식 맨 위에 떠요. 최근 다섯 개까지 보여요.</p>
  <label for="nt">공지 내용 (300자까지)</label><textarea id="nt" data-k="nt" maxlength="300">${esc(ui.nt)}</textarea><div class="btns"><button class="b a" data-a="ntAdd">공지 올리기</button></div>
  ${notices.map(x=>`<div class="row"><div class="g">${esc(x.body)}</div><button class="b g" data-a="ntDel" data-id="${esc(x.id)}">내리기</button></div>`).join('')}</div>
@@ -1256,7 +1369,30 @@ function vAdmin(){if(!isAdmin)return vHome();const ps=people().filter(p=>!p.npc)
  <div class="btns"><button class="b a" data-a="admSend">보내기</button></div></div>
  `,()=>`<div class="card wide"><h3>학생 명부</h3><p class="sub">가입해서 캐릭터를 만든 학생 ${ps.length}명</p>${ps.map(p=>`<div class="rank">${av(p,44)}<div><b>${esc(p.name)}${p.me?' (나)':''}</b> ${tag(p.house)}${p.title?` <span class="ttl">${esc(p.title)}</span>`:''}<br><span class="sub">${p.year}학년 · ${p.day}일째${p.pet?' · '+esc(p.pet):''}</span></div><b>${p.pts}점</b></div>`).join('')}</div>
  `];
- return `<div class="wrap office"><div class="officeMenu" aria-label="교장실 메뉴">${menu}</div>${note()}${pages[ui.adminPage]()}</div>`}
+ const tab=ui.officeTab;
+ const top=offices.map(([title,desc],i)=>`<button data-a="office" data-id="${i}" aria-pressed="${tab===i}"><b>${title}</b><small>${desc}</small></button>`).join('');
+ const link=(a,id,title,active,badge='')=>`<button data-a="${a}" data-id="${id}" aria-pressed="${active}">${title}${badge?'<em>'+badge+'</em>':''}</button>`;
+ let list,main;
+ if(tab===0){
+  list=[3,2,1].map(i=>link('adminPage',i,adminLabels[i],ui.adminPage===i)).join('');
+  main=pages[ui.adminPage]();
+ }else if(tab===2){
+  list=groups.get('학년별 난이도').map(row=>link('chooseRow',row.id,row.label,ui.rowKey===row.id,drafts.has(row.id)?'작성 중':edited(row)?'고침':'')).join('');
+  main=fieldPanel('학년별 난이도');
+ }else{
+  list=categories.map(([title,items],i)=>{
+   const opened=ui.fold===i;
+   const links=items.map(name=>{
+    const rows=groups.get(name)||[];
+    const badge=rows.some(r=>drafts.has(r.id))?'작성 중':rows.some(edited)||(name==='배경과 음악'&&!same(live,defaults()))?'고침':'';
+    return link('category',name,name,ui.category===name,badge)
+   }).join('');
+   return `<div class="branch"><button data-a="fold" data-id="${i}" aria-expanded="${opened}">${title}<span>${items.length}</span></button>${opened?'<div>'+links+'</div>':''}</div>`
+  }).join('');
+  main=ui.category==='배경과 음악'?pages[0]():fieldPanel(ui.category);
+ }
+ return `<div class="office"><div class="officeTitle">${gi('key','#eec889',58)}<div><small>ADMIN</small><h2>관리자실</h2></div></div>
+ <div class="officeMenu">${top}</div><div class="officeBody"><aside>${list}</aside><div class="officeMain">${note()}${main}</div></div></div>`}
  
 function vMail(){const ps=people().filter(p=>!p.me);
  const gifts=Object.keys(S.inv).filter(id=>free(id)>0&&IT[id].c!=='post'),papers=Object.keys(S.inv).filter(id=>IT[id].c==='post'),seals=Object.keys(S.inv).filter(id=>IT[id].c==='seal');
@@ -1374,7 +1510,14 @@ function canLeave(){
  return true;
 }
 const A={
- adminPage(d){if(!isAdmin||!adminLabels[+d.id])return;ui.adminPage=+d.id;preview=-1;scrollTo(0,0)},
+ office(d){if(!isAdmin||!offices[+d.id])return;ui.officeTab=+d.id;ui.adminPage=ui.officeTab===0?3:0;ui.rowKey=ui.officeTab===2?'year0':'';ui.msg='';preview=-1},
+ adminPage(d){if(!isAdmin||!adminLabels[+d.id])return;ui.adminPage=+d.id;ui.officeTab=ui.adminPage?0:1;if(!ui.adminPage){ui.category='배경과 음악';ui.fold=5}ui.msg='';preview=-1},
+ fold(d){if(isAdmin&&categories[+d.id])ui.fold=ui.fold===+d.id?-1:+d.id},
+ category(d){if(!isAdmin||!categories.some(x=>x[1].includes(d.id)))return;ui.category=d.id;ui.rowKey='';ui.msg='';preview=-1},
+ chooseRow(d){if(isAdmin&&registry.has(d.id)){ui.rowKey=d.id;ui.msg=''}},
+ saveRecord,
+ revertRecord(d){if(isAdmin){drafts.delete(d.id);ui.msg='편집을 취소했습니다.'}},
+ baseRecord(d){const r=registry.get(d.id);if(isAdmin&&r){draftFor(r).values=r.original.slice();ui.msg='기본값을 불러왔습니다. 변경 저장 버튼을 눌러 적용하세요.'}},
  sound(){if(showPreview()){preview=-1;music=false}else music=!music},
  listen(d){if(!isAdmin||working)return;edit??=structuredClone(live);preview=preview===+d.id?-1:+d.id},
  sceneSave(){return publishScenes()},
@@ -1442,9 +1585,9 @@ const A={
   const rep=S.reply;S.reply=[];rep.forEach(id=>{const p=NPC.find(x=>x.id===id);if(p)S.inbox.unshift({id:'r'+S.day+id,from:p.name,fid:p.id,text:p.say,gift:Math.random()<.5?pick(['H002','S011','S020','S001']):null,day:S.day,read:false})});
   if(S.day%3===2){const p=NPC[(S.day/3|0)%NPC.length];S.inbox.unshift({id:'d'+S.day,from:p.name,fid:p.id,text:pick(['오늘 식당 스튜 봤어? 노래하더라. 진짜로.','복도에서 주웠는데 너 줄게. 잘 써!','시험 범위 들었어? 온실 화분이 다 불고 다닌대.']),gift:pick(['H002','S013','S014']),day:S.day,read:false})}
   S.inbox=S.inbox.slice(0,40);S.tab='home';ui.msg=`푹 잤어요. ${S.day}일째 아침이에요.`+(S.inbox.some(l=>l.day===S.day)?' 밤사이 편지가 왔어요.':'')+pm;scrollTo(0,0)},
- cls(d){const s=SUB[d.id];if(!s||S.d.cls>=3||S.d.subs.includes(d.id)||(s.yr&&S.year<s.yr))return;S.d.cls++;S.d.subs.push(d.id);ui.msg='';const n=Math.min(6,3+Math.floor(S.year/2));
-  ui.cls={sub:d.id,seq:Array.from({length:n},()=>rnd(RUNES.length)),phase:'show',inp:[]};const c=ui.cls;
-  setTimeout(()=>{if(ui.cls===c&&c.phase==='show'){c.phase='in';render()}},1500+n*500)},
+ cls(d){const s=SUB[d.id];if(!s||S.d.cls>=3||S.d.subs.includes(d.id)||(s.yr&&S.year<s.yr))return;S.d.cls++;S.d.subs.push(d.id);ui.msg='';const level=rules[S.year-1],n=level.count;
+  ui.cls={level:{...level},sub:d.id,seq:Array.from({length:n},()=>rnd(RUNES.length)),phase:'show',inp:[]};const c=ui.cls;
+  setTimeout(()=>{if(ui.cls===c&&c.phase==='show'){c.phase='in';render()}},level.ms)},
  rune(d){const c=ui.cls;if(!c||c.phase!=='in')return;c.inp.push(+d.id);const i=c.inp.length-1;
   if(c.seq[i]!==c.inp[i])endClass(false);else if(c.inp.length===c.seq.length)endClass(true)},
  clsEnd(){ui.cls=null},
@@ -1611,7 +1754,7 @@ const A={
   ui.pop={t:'지팡이를 골랐어요',b:`${WOOD[q.w].n}에 ${CORE[q.c].n}, ${q.l}, ${q.f}. 점원이 "제 눈으로 고르는 녀석은 오랜만이군" 하며 웃었어요.`}},
  fac(d){if(!FAC[d.id]||S.year<2||S.fac===d.id)return;if(S.fac){if(S.coin<100)return;S.coin-=100}S.fac=d.id;
   ui.msg=`${FAC[d.id].n}에 들어갔어요. 전용 주문은 수업을 들으면 주문 노트에 열려요.`},
- ntAdd(){const t=ui.nt.trim();if(t.startsWith(marker)){ui.msg='다른 문구로 시작해 주세요.';return}if(!t||!isAdmin||!sb)return;ui.nt='';
+ ntAdd(){const t=ui.nt.trim();if(t.startsWith(marker)||t.startsWith(recordTag)){ui.msg='다른 문구로 시작해 주세요.';return}if(!t||!isAdmin||!sb)return;ui.nt='';
   sb.from('notices').insert({body:str(t,300)}).then(r=>{if(r.error){ui.nt=t;ui.msg='공지를 올리지 못했어요. 관리자 설정(SQL)이 끝났는지 확인해 주세요.';render()}else{ui.msg='공지를 올렸어요.';poll()}})},
  ntDel(d){if(!isAdmin||!sb)return;sb.from('notices').delete().eq('id',d.id).then(r=>{ui.msg=r.error?'공지를 내리지 못했어요.':'공지를 내렸어요.';poll()})},
  admSend(){if(!isAdmin||!sb)return;const k=ui.akind,v=ui.aval.trim();let gift=null;
@@ -1625,13 +1768,14 @@ function endClass(ok){const c=ui.cls,s=SUB[c.sub],x=S.focus?2:1,si=statOf(c.sub)
  const items={};for(let i=0;i<(ok?2:1);i++){const d=pick(s.drop);items[d]=(items[d]||0)+1}
  if(c.sub==='hist'||c.sub==='star')S.d[c.sub+'Complete']=1;S.clsN++;S.dq.c++;S.clsBy[c.sub]=(S.clsBy[c.sub]|0)+1;addU('yrSubs',c.sub);
  const p=cp(),fb=c.sub==='fly'&&BROOM[S.broom];if(fb&&S.fl.firstBroom&&S.broom==='H0'+S.fl.firstBroom)inc('firstBroomFly');
- const wb=(S.wand&&WOOD[S.wand.w].sub===c.sub?10:0)+(S.fort.d===S.day&&S.fort.sub===c.sub?10:0)+(fb?BROOM[S.broom].x:0);c.ok=ok;c.phase='done';c.res=gain({exp:(ok?40:25)*x+wb,items})+`, ${STAT[si][0]} ${before[si]} → ${stat(si)}`;
+ const wb=(S.wand&&WOOD[S.wand.w].sub===c.sub?10:0)+(S.fort.d===S.day&&S.fort.sub===c.sub?10:0)+(fb?BROOM[S.broom].x:0);c.ok=ok;c.phase='done';c.res=gain({exp:(ok?c.level.win:c.level.miss)*x+wb,items})+`, ${STAT[si][0]} ${before[si]} → ${stat(si)}`;
  const now=STAT.map((_,i)=>stat(i)),mn=Math.min(...before);if(before.filter(v=>v===mn).length===1)addU('lowEver',String(before.indexOf(mn)));
  const mx=Math.max(...now);if(now.filter(v=>v===mx).length===1&&S.lowEver.includes(String(now.indexOf(mx))))flag('T020');
  const nw=SPELLS.filter(q=>q.sk===c.sub&&S.sk[c.sub]===q.lv&&(!q.fac||q.fac===S.fac));
  if(nw.length&&!ui.pop)ui.pop={t:`새 주문 ${nw.map(q=>q.n).join(', ')}`,b:`${nw[0].d}. 주문 노트에 적어뒀어요. 연습실에서 익히고 결투나 사건에서 써먹을 수 있어요.`}}
 
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset?.recordChoice!=null&&isAdmin){A.chooseRow({id:t.value});render();return}
  if(t.dataset?.wall!=null){chooseFile(t);return}
  if(t.dataset?.scene&&isAdmin&&!working){
   const k=t.dataset.scene,v=Number(t.value);
@@ -1643,7 +1787,9 @@ document.addEventListener('change',e=>{const t=e.target;
  }if(t.dataset?.a2==='wood'&&WK.includes(t.value)){A.wqW({id:t.value});render();return}if(t.dataset?.a2==='slot'&&ui.rd){const k=t.dataset.id,v=t.value;if(SLOTN[k]&&(!v||(IT[v]&&IT[v].slot===k&&has(v))))ui.rd[k]=v;render()}});
 document.addEventListener('click',async e=>{if(ui.sending)return;const pin=e.target.closest('[data-pin]');if(pin){const el=$('#slot-'+pin.dataset.pin);el?.focus();el?.scrollIntoView({block:'center'});return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(!f)return;const task=f(b.dataset);if(task?.then)await task;if(S.name&&!ui.gate){checkTitles();save()}render()});
 document.addEventListener('submit',e=>{e.preventDefault();if(!uid&&sb)doAuth('in')});
-document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(k&&!ui.sending)ui[k]=e.target.value});
+document.addEventListener('input',e=>{const t=e.target,r=registry.get(t.dataset?.record);
+ if(r&&isAdmin&&!recordBusy){const i=+t.dataset.index;draftFor(r).values[i]=r.fields[i].min===undefined?t.value.trim():t.value===''?'':Number(t.value);return}
+ const k=e.target.dataset?.k;if(k&&!ui.sending)ui[k]=e.target.value});
 
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||ui.gate||ui.sending||!S.name||typing())return;

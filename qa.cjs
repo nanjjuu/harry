@@ -68,5 +68,31 @@ ctx.test(`
  live=defaults();isAdmin=false;await readScenes(uid);assert.equal(phase(),1);
  A.sound();render();assert.equal(playing,'embers.mp3');A.sound();render();assert(!audio);
  console.log('scene permissions, playback, sync and phase tests passed')
+ isAdmin=true;A.go({id:'admin'});
+ for(const [id,r] of registry)assert(validValues(r,r.original),id);
+ for(const id of [0,1,2]){A.office({id});render();assert($('#m').innerHTML.includes(offices[id][0]))}
+ A.office({id:1});
+ for(const [i,[title,links]] of categories.entries()){
+  ui.fold=i;
+  for(const id of links){A.category({id});render();assert($('#m').innerHTML.includes(id));}
+ }
+ let db=[],seq=0;recordsReady=true;
+ sb={from:()=>({
+ select:()=>({like:(k,p)=>({order:()=>({limit:async n=>({data:db.filter(x=>x.body.startsWith(p.slice(0,-1))).slice(0,n)})})})}),
+ insert:({body})=>({select:()=>({single:async()=>{db.unshift({body,id:String(++seq)});return {data:db[0]}}})}),
+ delete:()=>({eq:async(k,id)=>{db=db.filter(x=>x.id!==id)}})
+ })};
+ const editField=(record,index,value)=>events.input({target:{dataset:{record,index},value}});
+ const id='S001',orig=IT[id].p;
+ A.category({id:'상점 아이템'});editField(id,1,'17');await A.saveRecord({id});assert.equal(IT[id].p,17);
+ render();assert($('#m').innerHTML.includes('고침'));applyRecords([]);assert.equal(IT[id].p,orig);
+ isAdmin=false;await readRecords(uid);assert.equal(IT[id].p,17);S.coin=200;A.buy({id});assert.equal(S.coin,183);
+ editField(id,1,'22');await A.saveRecord({id});assert.equal(db.length,1);assert.equal(IT[id].p,17);
+ isAdmin=true;A.baseRecord({id});await A.saveRecord({id});assert.equal(IT[id].p,orig);
+ A.office({id:2});editField('year0',0,'5');editField('year0',1,'1000');await A.saveRecord({id:'year0'});
+ S.year=1;S.d=freshD();A.cls({id:'spell'});assert.equal(ui.cls.seq.length,5);assert.equal(ui.cls.level.ms,1000);
+ editField('year0',0,'-2');await A.saveRecord({id:'year0'});assert.equal(rules[0].count,5);
+ editField('S001',0,'<script>');await A.saveRecord({id:'S001'});assert.equal(IT.S001.n,'양피지 한 장');
+ console.log('office sync, default restore, validation and grade rules passed',registry.size,'records')
 })()
 `).catch(e=>{console.error(e);process.exitCode=1})
