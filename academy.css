@@ -235,12 +235,8 @@ nav[hidden]{display:none!important}
 @media(max-width:900px){.roomui{grid-template-columns:1fr}.rbody{min-height:0}.slots{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}}
 .bigav{width:max-content;height:auto;margin:8px auto 14px;padding:14px 34px 8px;border-radius:0;background:radial-gradient(ellipse at 50% 92%,#00000066 0 22%,transparent 23%),linear-gradient(#2a1b17,#150d0b);box-shadow:0 0 0 1px #8a6d3b inset,0 0 0 4px #0b0706 inset,0 0 0 5px #8a6d3b66 inset}
 .avf{display:block;max-width:100%;height:auto}
-.ltabs{display:flex;gap:0;margin-top:16px;border-bottom:1px solid #8a6d3b}
-.ltabs button{flex:1;min-height:40px;padding:8px 0;border:0;background:none;color:#a8926a;font:400 14px 'Gowun Batang',serif;cursor:pointer}
-.ltabs button[aria-selected=true]{background:#2a1712;color:#ffe08a;box-shadow:inset 0 -2px 0 #e9b949}
-.ltabs button:hover{color:#f3e6c4}.ltabs button:focus-visible{outline:2px solid #e8c283;outline-offset:-2px}
-.ltabs .lrand{flex:none;padding:8px 14px;color:#e9b949;border-left:1px solid #8a6d3b66}
-.ltabs{flex-wrap:wrap}.ltabs button{flex:1 0 auto;padding:8px 10px}
-.tg.dg{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}.tg.dg>*{min-height:38px;padding:6px 4px;font-size:13px}
 label small{color:#a8926a;font-size:11px;margin-left:6px}
-.decoOn{margin-top:10px;line-height:1.7}.decoOn .b{margin:0 0 0 8px;padding:2px 10px;min-height:28px;font-size:12px}
+
+/* 그림 → 도트 */
+.dotup{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}.dotup .sub{flex-basis:100%;margin:0}.dotimg{image-rendering:pixelated;image-rendering:crisp-edges}
+.avnone{display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed #8a6d3b;color:#a8926a;font-size:13px;line-height:1.6}
