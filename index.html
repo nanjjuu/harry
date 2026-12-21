@@ -759,7 +759,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  if(!TABS.some(t=>t[0]===s.tab)||s.tab==='admin')s.tab='home';
  s.ev=Math.abs(s.ev|0)%EV.length;
  for(const [key,list] of Object.entries({...looks,hair:HAIR,skin:SKIN,mood:moods}))s[key]=Math.abs(s[key]|0)%list.length;
- if(!Array.isArray(o.furn))[s.furn,s.bedding]=oldRoom(s.room,s.rpos,s.inv);[s.furn,s.bedding]=cleanFurn(s.furn,s.bedding,s.inv);s.room=slotsOf(s);delete s.rpos;delete s.flip;s.wallp=Math.abs(s.wallp|0)%WALLP.length;s.floorp=Math.abs(s.floorp|0)%FLOORP.length;
+ if(!Array.isArray(o.furn))[s.furn,s.bedding]=oldRoom(s.room,s.rpos,s.inv,s.house);[s.furn,s.bedding]=cleanFurn(s.furn,s.bedding,s.inv,s.house);s.room=slotsOf(s);delete s.rpos;delete s.flip;s.wallp=Math.abs(s.wallp|0)%WALLP.length;s.floorp=Math.abs(s.floorp|0)%FLOORP.length;
  if(!s.wand||!Object.hasOwn(WOOD,s.wand.w)||!CK.includes(s.wand.c))s.wand=null;else s.wand={w:s.wand.w,c:s.wand.c,l:str(s.wand.l,8)||'28cm',f:FLEX.includes(s.wand.f)?s.wand.f:FLEX[1]};if(!FAC[s.fac])s.fac='';
  s.pets=s.pets.filter(x=>x&&PETS[x.k]).slice(0,6).map(x=>({item:IT[x.item]?.c==='pet'&&IT[x.item].k===x.k?x.item:(x.k==='owl'&&x.n==='흰올빼미'?'H038':''),k:x.k,n:str(x.n,8)||PETS[x.k].n,love:Math.max(0,x.love|0),care:x.care|0,pat:x.pat|0,fed:x.fed|0,brush:x.brush|0,fs:x.fs|0,fsMax:x.fsMax|0,named:x.named?1:0,acc:IT[x.acc]&&IT[x.acc].c==='acc'?x.acc:''}));delete s.pet;
  s.comp=Math.max(0,Math.min(s.pets.length-1,s.comp|0));s.owl=s.pets[s.owl]&&s.pets[s.owl].k==='owl'?s.owl|0:-1;
@@ -1049,10 +1049,8 @@ function petArt(k){
 const petDot=k=>blockArt(...petArt(k));
 function dormScene(r,ed){
  const [place,palette,detail]=bedrooms[S.house];
- return `<div class="roomLore"><b>${place}　·　${palette}</b><span>${detail}</span></div>
- <div class="myroom${ed?' ed':''}"><canvas id="roomcv" width="${RW*TS*3}" height="${RLH*3}" role="img" aria-label="${place}의 내 방. 도트로 그린 방 안에서 학생과 반려동물이 걸어 다녀요."></canvas>${ed?'':`<span id="roomname" class="rname">${esc(S.name)}</span>`}</div>
- ${ed?'<p class="sub" id="roomhint">가구를 끌면 초록색일 때 놓을 수 있어요. 소품은 책상 위에 올릴 수 있고, 러그 위에는 다른 가구를 놓아도 돼요. 고른 가구는 방향키로 한 칸씩, R 키로 뒤집기, Delete 키로 도로 넣기.</p>'
- :'<p class="sub">바닥을 누르면 그 자리로 걸어가요. 방향키나 W A S D 키로도 움직일 수 있어요.</p>'}`
+ return `${ed?'':`<div class="roomLore"><b>${place}　·　${palette}</b><span>${detail}</span></div>`}
+ <div class="myroom${ed?' ed':''}"><canvas id="roomcv" width="${RW*TS*3}" height="${RLH*3}" role="img" aria-label="${place}의 내 방. 도트로 그린 방 안에서 학생과 반려동물이 걸어 다녀요."></canvas>${ed?'':`<span id="roomname" class="rname">${esc(S.name)}</span>`}</div>`
 }
 const scene=snow=>{const c=snow?'#dfe8f5':(HOUSES[S.house]||{c:'#8c1c1c'}).c;let st='';
  if(snow)for(let i=0;i<70;i++)st+=`<circle class="sn" style="animation-duration:${5+seeded(i+5)*7}s;animation-delay:-${seeded(i+9)*10}s" cx="${Math.floor(seeded(i+300)*1640-400)}" cy="${Math.floor(seeded(i+400)*640-340)}" r="${1.5+seeded(i+2)*2}" fill="#fff" opacity=".8"/>`;
@@ -1241,8 +1239,8 @@ function vShop(){return `<div class="wrap">${note()}<div class="grid">
    방은 가로 20칸, 세로 11칸(한 칸 16픽셀). 위 4줄은 벽, 아래 7줄은 바닥이에요.
    놓은 가구는 S.furn에 [{id,x,y,f}]로, 침대에 입힌 침구는 S.bedding에 저장해요.
    S.room(종류별 대표 가구)은 저장할 때 S.furn에서 뽑아내서 칭호 판정에 그대로 써요. */
-const RW=20,RH=11,TS=16,RLH=180,WR=4,WINX=9,BED='BED';
-const WALLP=['돌벽','기숙사 벽지','나무 판벽','별무늬 벽지'],FLOORP=['나무 마루','돌바닥','체크 타일','양탄자'];
+const RW=20,RH=11,TS=16,RLH=180,WR=4,BED='BED';
+const WALLP=['기숙사 기본','줄무늬 벽지','나무 판벽','별무늬 벽지'],FLOORP=['기숙사 기본','돌바닥','체크 타일','양탄자'];
 const KIND={bedf:[2,3,1],desk:[3,1,1],deco:[1,1,1],light:[1,1,1],wall:[2,2,0],floor:[4,2,0],pet:[1,1,0]};
 const BEDSET={S041:'pil',H021:'pil',S042:'duv',S043:'duv',H022:'duv',H023:'cur'};
 const RPOS0={bed:[17,5],desk:[1,4],deco:[5,4],light:[15,4],wall:[3,1],floor:[8,7],pet:[14,9]};
@@ -1251,7 +1249,7 @@ const furnName=id=>id===BED?'기숙사 침대':IT[id].n;
 const furnIcon=(id,sz)=>id===BED?gi('bed','#8d7bb8',sz):ic(id,sz);
 const cover=(a,b)=>{const [aw,ah]=KIND[kindOf(a.id)],[bw,bh]=KIND[kindOf(b.id)];return a.x<b.x+bw&&b.x<a.x+aw&&a.y<b.y+bh&&b.y<a.y+ah};
 function okAt(list,it,skip=-1){const k=kindOf(it.id);if(!k)return false;const [w,h,solid]=KIND[k],{x,y}=it;
- if(k==='wall'){if(x<0||y<0||x+w>RW||y+h>WR||(x<WINX+2&&WINX<x+w))return false}
+ if(k==='wall'){if(x<0||y<0||x+w>RW||y+h>WR||HB[roomHouse()].some(([a,b])=>x<b&&a<x+w))return false}
  else if(x<0||y<WR||x+w>RW||y+h>RH)return false;
  for(let i=0;i<list.length;i++){if(i===skip)continue;const o=list[i],ok=kindOf(o.id);if(!cover(it,o))continue;
   if(k==='wall'||ok==='wall'){if(k===ok)return false;continue}
@@ -1266,16 +1264,120 @@ const roomValid=r=>r.furn.every((f,i)=>okAt(r.furn,f,i)&&usedIn(r,f.id)<=ownedOf
 const slotsOf=r=>{const o={};for(const [k] of SLOTS){const ids=k==='bed'?r.bedding:r.furn.map(f=>f.id).filter(id=>kindOf(id)===k);o[k]=ids.slice().sort((a,b)=>IT[b].p-IT[a].p)[0]||''}return o};
 const syncSlots=r=>Object.assign(r,slotsOf(r));
 function findSpot(list,id,px,py){let best=null,bd=1e9;const wall=kindOf(id)==='wall';for(let y=wall?0:WR;y<(wall?WR:RH);y++)for(let x=0;x<RW;x++){const it={id,x,y,f:0};if(okAt(list,it)){const d=Math.abs(x-px)+Math.abs(y-py);if(d<bd){bd=d;best=it}}}return best}
-function cleanFurn(list,bedding,inv){const out=[],n={};
+function cleanFurn(list,bedding,inv,house){const out=[],n={};RHOUSE=house||'';
  for(const f of Array.isArray(list)?list:[]){if(!f||typeof f!=='object'||!kindOf(f.id))continue;n[f.id]=(n[f.id]|0)+1;if(n[f.id]>(f.id===BED?1:(inv[f.id]|0)))continue;
   const it={id:f.id,x:f.x|0,y:f.y|0,f:f.f?1:0};if(okAt(out,it))out.push(it);else{const s=findSpot(out,f.id,it.x,it.y);if(s){s.f=it.f;out.push(s)}}if(out.length>=60)break}
  const bd=[],seen={};for(const id of Array.isArray(bedding)?bedding:[])if(BEDSET[id]&&!seen[BEDSET[id]]&&(inv[id]|0)>0){seen[BEDSET[id]]=1;bd.push(id)}
- return [out,bd]}
+ RHOUSE='';return [out,bd]}
 // 예전 방(종류마다 하나씩, S.room과 S.rpos)을 새 방식으로 옮겨요
-function oldRoom(room,rpos,inv){const list=[{id:BED,x:17,y:5,f:0}],bd=[];
+function oldRoom(room,rpos,inv,house){RHOUSE=house||'';const list=[{id:BED,x:17,y:5,f:0}],bd=[];
  for(const [k] of SLOTS){const id=room&&room[k];if(!IT[id]||IT[id].slot!==k||!(inv[id]>0))continue;if(k==='bed'){bd.push(id);continue}
   const p=rpos&&Array.isArray(rpos[k])?rpos[k]:RPOS0[k],s=findSpot(list,id,p[0]|0,p[1]|0);if(s)list.push(s)}
- return [list,bd]}
+ RHOUSE='';return [list,bd]}
+// 기숙사별 빈 방. 벽에 붙박이로 그려진 창문·벽난로·문이 차지한 칸(HB)에는 벽 장식을 걸 수 없어요.
+const HB={sol:[[6,16]],ver:[[5,7],[8,12],[14,16]],tem:[[5,7],[9,11],[13,15]],noc:[[5,15]]};
+const FLAGC={sol:['#8a1f2c','#e8b83a','#f3d27a'],ver:['#e9b021','#1d1a17','#f6e7b0'],tem:['#21408f','#eef2f8','#9fb8e8'],noc:['#1f6a45','#e6ebe8','#9fd0b4']};
+let RHOUSE='';
+const roomHouse=()=>HB[RHOUSE]?RHOUSE:HB[S.house]?S.house:'sol';
+// 움직이지 않는 벽과 바닥. 한 번 그려서 저장해 두고 써요.
+function paintRoom(g,hs,wp,fp,hc){const W=RW*TS,H=RLH,wy=WR*TS;
+ const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+ const disc=(cx,cy,r,c)=>{g.fillStyle=c;for(let j=-r;j<r;j++){const hw=Math.round(Math.sqrt(r*r-(j+.5)*(j+.5)));g.fillRect(cx-hw,cy+j,hw*2,1)}};
+ const bricks=(y0,y1,bw,bh,base,mortar,hi,lo)=>{R(0,y0,W,y1-y0,base);for(let y=y0,n=0;y<y1;y+=bh,n++){R(0,y+bh-1,W,1,mortar);for(let x=(n%2)*bw/2-bw;x<W;x+=bw){R(x,y,1,bh-1,mortar);const s=seeded(x*13+y*7+hs.length);if(s>.74)R(x+1,y,bw-1,bh-1,hi);else if(s<.16)R(x+1,y,bw-1,bh-1,lo)}}};
+ // 뾰족 아치 창: 유리 영역을 줄 단위로 채워요
+ const arch=(x,y,w,h,fn)=>{for(let j=0;j<h;j++){const cut=j<w/2?Math.round((w/2)*(1-Math.sqrt(1-((w/2-j)/(w/2))**2))*.8):0;fn(x+cut,y+j,w-cut*2,j)}};
+ // 벽면
+ if(wp===1){R(0,0,W,wy,shade(hc,-.45));for(let x=0;x<W;x+=8)R(x,0,3,wy,shade(hc,-.3));for(let x=4;x<W;x+=16)for(let y=8;y<wy-8;y+=12)R(x,y,1,1,'#e2b665')}
+ else if(wp===2){R(0,0,W,wy,'#6b4a32');for(let x=0;x<W;x+=10){R(x,0,1,wy,'#4f3423');R(x+1,0,1,wy,'#7d583c')}R(0,30,W,2,'#4f3423')}
+ else if(wp===3){R(0,0,W,wy,'#1f2747');for(let i=0;i<70;i++){const x=Math.floor(seeded(i+11)*W),y=Math.floor(seeded(i+77)*(wy-8))+2;R(x,y,1,1,'#cdbb8a');if(i%7===0){R(x-1,y,3,1,'#cdbb8a');R(x,y-1,1,3,'#cdbb8a')}}}
+ else if(hs==='ver')bricks(0,wy,12,6,'#d8b684','#b99363','#e6c998','#cba873');
+ else if(hs==='tem')bricks(0,wy,16,8,'#b9a5ae','#9a8791','#c8b6bd','#ad99a3');
+ else if(hs==='noc')bricks(0,wy,16,8,'#3b3f45','#282b30','#474c53','#33363c');
+ else bricks(0,wy,16,8,'#6d5349','#49352f','#7c6055','#614940');
+ if(hs==='sol'){
+  R(0,wy-6,W,6,'#58423a');R(0,wy-6,W,1,'#7c6055');R(0,0,W,2,'#2b1c18');
+  for(const x of [0,34,262,312]){R(x,0,7,wy,'#8b6b59');R(x,0,2,wy,'#a5836e');R(x+6,0,1,wy,'#5e463b');R(x-1,2,9,4,'#c9973a');R(x-1,2,9,1,'#f0cc6e');R(x-1,wy-8,9,8,'#7a5c4d');R(x-1,wy-8,9,1,'#c9973a')}
+  // 창문과 커튼
+  R(112,2,68,54,'#3a2620');arch(116,5,60,47,(x,y,w,j)=>{R(x,y,w,1,j<18?'#6c9bd8':j<28?'#8fb6e4':'#dfe8f5')});
+  R(120,30,14,8,'#c3d0e6');R(150,27,18,10,'#c3d0e6');R(134,33,18,6,'#b3c2dc');
+  for(const [x,h] of [[126,14],[143,20],[160,12]]){R(x,40-h,6,h+10,'#6b5a6e');R(x-1,38-h,8,3,'#f3f6fb');R(x+1,35-h,4,3,'#f3f6fb');R(x+2,33-h,2,2,'#b32139');R(x+2,44-h,2,3,'#f0c860')}
+  R(116,46,60,6,'#eef3f9');R(116,45,60,1,'#fff');
+  for(const x of [135,155]){R(x,5,2,47,'#5a3a22')}for(let y=14;y<52;y+=10)R(116,y,60,1,'rgba(60,36,24,.55)');
+  R(110,52,72,5,'#8b6b59');R(110,52,72,1,'#a5836e');
+  for(const [x,d] of [[98,1],[178,-1]]){R(x,0,18,60,'#8f1d2b');for(let i=0;i<18;i+=4)R(x+i,0,2,60,'#b32a3a');R(x+(d>0?15:0),0,3,60,'#6c1420');R(x,58,18,2,'#e2b33a');for(let i=0;i<18;i+=3)R(x+i,60,2,2,'#e2b33a');R(x+(d>0?2:10),27,6,3,'#e2b33a');R(x+(d>0?3:12),30,2,6,'#c9973a')}
+  R(96,0,104,3,'#c9973a');R(96,0,104,1,'#f0cc6e');
+  // 벽난로
+  R(196,22,58,6,'#a5836e');R(196,22,58,1,'#c7a58e');R(196,27,58,1,'#5e463b');R(200,28,50,38,'#8b6b59');R(200,28,2,38,'#a5836e');R(248,28,2,38,'#5e463b');
+  R(204,30,42,6,'#7a5c4d');R(206,32,10,1,'#c9973a');R(234,32,10,1,'#c9973a');disc(225,33,4,'#e2b33a');disc(225,33,2,'#f6dc8a');R(224,33,2,1,'#c9973a');
+  arch(210,38,30,26,(x,y,w)=>R(x,y,w,1,'#1a0f0c'));R(196,64,58,4,'#9a7866');R(196,64,58,1,'#c7a58e');R(196,68,58,1,'#3d1414');
+  for(const x of [200,206]){R(x+1,14,2,8,'#c9973a');R(x,13,4,1,'#e2b33a');R(x+1,8,2,5,'#f6edd2')}R(199,20,10,2,'#c9973a');
+  R(46,18,6,2,'#c9973a');R(48,20,2,5,'#c9973a');for(const x of [44,48,52]){R(x,13,2,5,'#f6edd2')}R(43,18,12,1,'#e2b33a')}
+ else if(hs==='ver'){
+  R(0,38,W,3,'#a3672c');R(0,38,W,1,'#c58238');R(0,41,W,19,'#8f5524');for(let x=0;x<W;x+=7)R(x,41,1,19,'#6f3f17');R(0,60,W,4,'#7a4519');R(0,60,W,1,'#a3672c');
+  R(0,0,W,6,'#8a4f1f');R(0,5,W,1,'#5e3413');R(0,0,W,1,'#b06a2c');
+  for(const x of [0,44,270,314]){R(x,0,6,wy,'#9a5c24');R(x,0,1,wy,'#c58238');R(x+5,0,1,wy,'#5e3413');for(let i=0;i<7;i++){R(x+6+i,6+6-i,1,2,'#8a4f1f');R(x-1-i,6+6-i,1,2,'#8a4f1f')}}
+  for(const cx of [96,240]){disc(cx,24,16,'#5e3413');disc(cx,24,15,'#9a5c24');disc(cx,24,12,'#8fd0f0');
+   for(let j=0;j<12;j++){const hw=Math.round(Math.sqrt(144-(j+.5)*(j+.5)));R(cx-hw,24+j,hw*2,1,j<3?'#8fca5a':'#6fb648')}
+   R(cx-9,19,6,3,'#fff');R(cx+3,16,7,3,'#fff');for(const [dx,dy,c] of [[-8,28,'#fff'],[-4,31,'#f0b93a'],[2,27,'#e85aa0'],[6,30,'#b98ae8'],[8,26,'#fff'],[-1,33,'#e85aa0'],[4,33,'#fff']]){R(cx+dx,24+dy-24,2,2,c)}
+   R(cx-1,12,2,24,'#8a4f1f');R(cx-12,23,24,2,'#8a4f1f')}
+  // 둥근 문
+  for(let j=0;j<50;j++){const y=14+j,d=j-24,hw=j<24?Math.round(Math.sqrt(576-d*d)):Math.round(24-(j-24)*.25);R(160-hw,y,hw*2,1,'#6f3f17');if(hw>4)R(160-hw+4,y,hw*2-8,1,'#cc8630')}
+  for(let x=142;x<180;x+=6)R(x,20,1,44,'#a86a22');
+  for(const y of [30,48]){R(141,y,14,2,'#2a2422');R(153,y-1,3,4,'#2a2422')}disc(170,40,4,'#2a2422');disc(170,40,2,'#cc8630');R(169,35,2,2,'#2a2422');
+  for(const x of [129,185]){R(x+2,6,2,5,'#2a2422');R(x,11,6,2,'#2a2422');R(x,13,6,9,'#f2b63a');R(x+2,15,2,5,'#fff2b0');R(x,13,1,9,'#2a2422');R(x+5,13,1,9,'#2a2422');R(x,22,6,2,'#2a2422')}}
+ else if(hs==='tem'){
+  R(0,0,W,10,'#1c2766');for(let i=0;i<60;i++)R(Math.floor(seeded(i+3)*W),1+Math.floor(seeded(i+40)*8),1,1,i%5?'#b99a5a':'#f6dc8a');
+  g.strokeStyle='#c9973a';g.lineWidth=1;for(const pts of [[[60,6],[72,3],[86,5],[98,2],[112,6]],[[206,5],[220,2],[236,6],[250,3],[262,6]]]){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x+.5,y+.5):g.moveTo(x+.5,y+.5));g.stroke();pts.forEach(([x,y])=>{R(x-1,y,3,1,'#f6dc8a');R(x,y-1,1,3,'#f6dc8a')})}
+  for(const x of [22,292]){disc(x,5,3,'#e2b33a');disc(x+2,4,3,'#1c2766')}disc(160,5,4,'#c9973a');disc(160,5,3,'#1c2766');R(156,5,9,1,'#f6dc8a');R(160,1,1,9,'#f6dc8a');
+  R(0,10,W,2,'#c08a3e');R(0,10,W,1,'#e9bd6c');R(0,56,W,8,'#c8b6bd');R(0,56,W,1,'#ddd0d5');R(0,63,W,1,'#9a8791');
+  for(const cx of [96,160,224]){R(cx-15,12,30,42,'#c08a3e');R(cx-14,13,28,40,'#8e6426');
+   arch(cx-12,15,24,37,(x,y,w,j)=>{R(x,y,w,1,j<14?'#6fa3ea':j<22?'#93bdf2':j<29?'#4f66ad':'#4f9a58')});
+   R(cx-9,24,7,2,'#fff');R(cx+2,21,8,3,'#fff');for(let j=0;j<9;j++){R(cx-5-j,27+j,j*2+1,1,j<3?'#f3f6fb':'#4f66ad');if(j>3)R(cx+6-(j-4),27+j,(j-4)*2+1,1,j<6?'#f3f6fb':'#5b72b8')}R(cx-11,40,9,2,'#fff');R(cx+3,43,8,2,'#fff');
+   R(cx-1,15,2,37,'#c08a3e');R(cx-12,30,24,1,'#c08a3e');R(cx-18,53,36,4,'#d8c9cf');R(cx-18,53,36,1,'#efe5e9')}
+  for(const x of [40,124,188,272]){R(x,10,8,wy-10,'#cdbcc3');R(x,10,2,wy-10,'#e3d6db');R(x+7,10,1,wy-10,'#9a8791');for(const y of [12,54]){R(x-1,y,10,4,'#c08a3e');R(x-1,y,10,1,'#e9bd6c')}}
+  for(const x of [18,296]){R(x+2,20,2,3,'#6b4a22');R(x,23,6,2,'#6b4a22');R(x,25,6,9,'#f6c860');R(x+2,27,2,5,'#fff6d0');R(x,25,1,9,'#6b4a22');R(x+5,25,1,9,'#6b4a22');R(x+1,34,4,2,'#6b4a22')}}
+ else{
+  R(0,58,W,6,'#2f3238');R(0,58,W,1,'#565b63');R(0,0,W,2,'#1d1f23');
+  for(const x of [12,268]){for(let j=0;j<46;j++){const cut=j<20?Math.round(20*(1-Math.sqrt(1-((20-j)/20)**2))*.8):0;R(x+cut,12+j,40-cut*2,1,'#2d3035');R(x+cut,12+j,1,1,'#565b63');R(x+39-cut,12+j,1,1,'#1d1f23')}}
+  for(const x of [76,238]){R(x,0,6,wy,'#4a4e55');R(x,0,1,wy,'#6a6f77');R(x+5,0,1,wy,'#282b30');R(x-1,10,8,3,'#6a6f77');R(x-1,wy-8,8,8,'#565b63')}
+  // 호수 속이 보이는 창
+  R(94,12,132,36,'#565b63');R(94,12,132,1,'#7d838c');for(let i=0;i<5;i++){const x=97+i*26;arch(x,15,22,31,(px,y,w,j)=>R(px,y,w,1,j<8?'#2fc4a2':j<16?'#1fa08c':j<24?'#157a76':'#0f5a60'));R(x+2,40,7,6,'#0c4a50');R(x+12,42,8,4,'#0c4a50')}
+  R(92,48,136,10,'#4a4e55');R(92,48,136,1,'#7d838c');R(92,57,136,1,'#1d1f23');
+  for(const [x0,d] of [[104,1],[216,-1]])for(let i=0;i<34;i++)R(x0+d*i,53+Math.round(Math.sin(i/3.2)*2),1,1,'#9aa1aa');
+  R(157,50,6,6,'#9aa1aa');R(158,51,4,4,'#1fb46e');R(159,52,1,1,'#b6f5d0');
+  for(const [x0,d] of [[150,-1],[170,1]])for(let i=0;i<30;i++)R(x0+d*i,6+Math.round(Math.sin(i/2.6)*2.4),2,1,'#9aa1aa');
+  R(157,2,6,8,'#9aa1aa');R(158,3,4,6,'#1fb46e');R(159,4,1,2,'#b6f5d0');
+  for(const x of [83,231]){R(x+2,14,2,4,'#1d1f23');R(x,18,6,2,'#1d1f23');R(x,20,6,10,'#2fe08a');R(x+2,22,2,6,'#d6ffe6');R(x,20,1,10,'#1d1f23');R(x+5,20,1,10,'#1d1f23');R(x+1,30,4,2,'#1d1f23')}}
+ // 바닥
+ if(fp===1){for(let y=wy;y<H;y+=TS)for(let x=0;x<W;x+=TS){R(x,y,TS,TS,(x+y)/TS%2?'#77717c':'#6d6772');R(x,y,TS,1,'#595460');R(x,y,1,TS,'#595460')}}
+ else if(fp===2){for(let y=wy;y<H;y+=TS)for(let x=0;x<W;x+=TS)R(x,y,TS,TS,(x+y)/TS%2?shade(hc,-.25):'#d9c9a3')}
+ else if(fp===3){R(0,wy,W,H-wy,shade(hc,-.5));for(let y=wy+4;y<H;y+=8)for(let x=(y/8%2)*4+2;x<W;x+=8)R(x,y,1,1,shade(hc,-.2));R(2,wy+2,W-4,1,'#b8892f');R(2,H-3,W-4,1,'#b8892f');R(2,wy+2,1,H-wy-4,'#b8892f');R(W-3,wy+2,1,H-wy-4,'#b8892f')}
+ else if(hs==='tem'){for(let y=wy,n=0;y<H;y+=12,n++)for(let x=0,m=0;x<W;x+=16,m++){R(x,y,16,12,(n+m)%2?'#bda9ae':'#b29da3');R(x,y,16,1,'#c9b8bc');R(x,y+11,16,1,'#9c8890');R(x+15,y,1,12,'#9c8890')}}
+ else if(hs==='noc'){for(let y=wy,n=0;y<H;y+=12,n++)for(let x=(n%2)*12-24;x<W;x+=24){const s=seeded(x*5+y*3);R(x,y,24,12,s>.6?'#353a41':s<.2?'#2a2e34':'#30343a');R(x,y,24,1,'#3e434b');R(x,y+11,24,1,'#1e2125');R(x+23,y,1,12,'#1e2125');if(s>.8){R(x+6,y+4,5,1,'#3e434b');R(x+10,y+5,4,1,'#3e434b')}}
+  for(const x of [108,134,160,186,212])for(let y=wy+2;y<wy+70;y++){g.fillStyle=`rgba(47,224,138,${(.16*(1-(y-wy)/70)).toFixed(3)})`;g.fillRect(x-2+(seeded(x+(y>>2))>.5?1:0),y,5,1)}}
+ else{const P=hs==='ver'?['#cf8a33','#c67f2c','#a5631f','#dc9a40',8]:['#5c2220','#541d1c','#3a1212','#6a2a26',6],ph=P[4];
+  for(let y=wy,n=0;y<H;y+=ph,n++){R(0,y,W,ph,n%2?P[0]:P[1]);R(0,y+ph-1,W,1,P[2]);for(let x=Math.floor(seeded(n+9)*40);x<W;x+=34+Math.floor(seeded(n*7+x)*24)){R(x,y,1,ph-1,P[2]);R(x+1,y,6,1,P[3])}}
+  if(hs==='ver')for(const cx of [96,240])for(let j=0;j<14;j++)for(let i=0;i<4;i++){if(j%7>5)continue;g.fillStyle='rgba(255,226,120,.38)';g.fillRect(cx-12+i*6-Math.round(j*.5),wy+6+j,5,1)}}
+ g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,wy,W,3)}
+function roomBack(hs,wp,fp,hc){const key=hs+wp+fp+hc;if(RM.bgKey===key)return RM.bg;if(typeof document.createElement!=='function')return null;
+ const c=document.createElement('canvas');c.width=RW*TS;c.height=RLH;paintRoom(c.getContext('2d'),hs,wp,fp,hc);RM.bg=c;RM.bgKey=key;return c}
+// 움직이는 부분: 불꽃, 눈, 물고기, 별빛. 불빛 목록을 돌려줘요
+function animRoom(g,hs,t){const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)},fl=Math.floor(t/6),wy=WR*TS,glows=[];
+ if(hs==='sol'){
+  for(let i=0;i<9;i++)R(117+Math.floor(seeded(i+90)*58),8+((Math.floor(t/5)+Math.floor(seeded(i+3)*44))%44),1,1,'#fff');for(const x of [135,155])R(x,5,2,47,'#5a3a22');
+  for(let i=0;i<11;i++){const h=5+Math.floor(seeded(i*31+fl)*13),x=213+i*2+(i>5?2:0);R(x,62-h,2,h,'#e8541e');R(x,62-Math.floor(h*.62),2,Math.floor(h*.62),'#f79a1f');if(i>2&&i<9)R(x,62-Math.floor(h*.3),2,Math.floor(h*.3),'#ffe07a')}
+  R(212,60,26,3,'#3a1a10');for(let i=0;i<6;i++)R(214+i*4,56,1,5,'#c9973a');
+  for(const x of [201,207,44,48,52]){const y=x<60?13:8;R(x<60?x:x,y-3-(fl+x)%2,2,3,'#ffb52e');R(x,y-1,2,1,'#fff2a0')}
+  glows.push([225,60,58,'255,140,50'],[205,10,22,'255,190,80'],[49,12,24,'255,190,80'])}
+ else if(hs==='ver'){for(const x of [129,185])R(x+2,15+(fl+x)%2,2,4,'#fffbe0');glows.push([132,18,26,'255,200,90'],[188,18,26,'255,200,90'])}
+ else if(hs==='tem'){for(let i=0;i<8;i++){const x=Math.floor(seeded(i+3+Math.floor(t/40))*320),y=1+Math.floor(seeded(i+40+Math.floor(t/40))*8);R(x,y,1,1,'#fff')}glows.push([21,29,26,'255,205,110'],[299,29,26,'255,205,110'])}
+ else{// 수초가 흔들리고 물고기가 지나가요
+  for(let i=0;i<5;i++){const x0=101+i*26+(i%2)*9;for(let j=0;j<18+i%3*4;j++){const y=45-j,sw=Math.round(Math.sin(t/26+j/4+i)*1.6);if(y>18)R(x0+sw,y,2,1,j%4?'#3fbf5a':'#2f9a4a')}}
+  for(let i=0;i<3;i++){const x=96+((t*(.22+i*.07)+i*50)%140),y=24+i*5+Math.round(Math.sin(t/30+i)*1.5);if(x<218){R(x,y,6,3,'#0b3d44');R(x+1,y-1,4,1,'#0b3d44');R(x-2,y,2,3,'#0b3d44');R(x-3,y-1,1,5,'#0b3d44');R(x+4,y,1,1,'#2fc4a2')}}
+  for(let i=0;i<4;i++)R(104+i*30,44-((t/3+i*11)%28),1,1,'#b6f5d0');
+  for(let i=0;i<=5;i++)R(95+i*26,13,2,35,'#565b63');R(92,48,5,1,'#7d838c');
+  glows.push([86,25,30,'60,230,140'],[234,25,30,'60,230,140'],[160,30,60,'30,160,130'])}
+ return glows}
 const viewRoom=()=>ui.rd||{furn:S.furn,bedding:S.bedding,mood:S.mood,wallp:S.wallp,floorp:S.floorp};
 const solidMap=r=>{const m=new Uint8Array(RW*RH);for(let y=0;y<WR;y++)for(let x=0;x<RW;x++)m[y*RW+x]=1;
  for(const f of r.furn){const [w,h,solid]=KIND[kindOf(f.id)];if(!solid)continue;for(let j=0;j<h;j++)for(let i=0;i<w;i++)m[(f.y+j)*RW+f.x+i]=1}return m};
@@ -1293,23 +1395,7 @@ function drawRoom(g0,r,ed){let g=g0;const t=RM.t,hc=(HOUSES[S.house]||{}).c||'#8
   bg.drawImage(a,0,0);bg.globalCompositeOperation='source-in';bg.fillStyle='#24161a';bg.fillRect(0,0,128,128);
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(b,-ox+dx,-oy+dy);g.drawImage(a,-ox,-oy)};
  const wp=r.wallp|0,fp=r.floorp|0,glows=[];
- // 벽
- if(wp===1){R(0,0,W,wy,shade(hc,-.45));for(let x=0;x<W;x+=8)R(x,0,3,wy,shade(hc,-.3));for(let x=4;x<W;x+=16)for(let y=8;y<wy-8;y+=12)R(x,y,1,1,'#e2b665')}
- else if(wp===2){R(0,0,W,wy,'#6b4a32');for(let x=0;x<W;x+=10){R(x,0,1,wy,'#4f3423');R(x+1,0,1,wy,'#7d583c')}R(0,30,W,2,'#4f3423')}
- else if(wp===3){R(0,0,W,wy,'#1f2747');for(let i=0;i<70;i++){const x=Math.floor(seeded(i+11)*W),y=Math.floor(seeded(i+77)*(wy-8))+2;R(x,y,1,1,(i+Math.floor(t/30))%9?'#cdbb8a':'#fff6d0');if(i%7===0){R(x-1,y,3,1,'#cdbb8a');R(x,y-1,1,3,'#cdbb8a')}}}
- else{R(0,0,W,wy,'#5d5762');for(let y=0;y<wy;y+=8){R(0,y+7,W,1,'#46414b');for(let x=(y/8%2)*8-8;x<W;x+=16){R(x,y,1,7,'#46414b');if(seeded(x*7+y)>.72)R(x+1,y,15,7,'#69636f');else if(seeded(x*3+y)>.8)R(x+1,y,15,7,'#544e59')}}}
- R(0,0,W,3,'#231820');R(0,wy-5,W,5,'#3a2620');R(0,wy-5,W,1,'#5a3c30');
- {const x=WINX*TS,y=8;R(x-2,y-2,36,44,'#2b1c18');R(x,y,32,40,'#16224a');for(let i=0;i<10;i++)R(x+1+Math.floor(seeded(i+5)*30),y+1+Math.floor(seeded(i+50)*20),1,1,'#e8ecff');
-  R(x,y+30,32,10,'#dfe8f5');R(x+3,y+26,10,5,'#c3d0e6');R(x+17,y+24,13,7,'#c3d0e6');
-  for(let i=0;i<8;i++)R(x+1+Math.floor(seeded(i+90)*30),y+((Math.floor(t/4)+Math.floor(seeded(i+3)*40))%40),1,1,'#fff');
-  R(x+15,y,2,40,'#2b1c18');R(x,y+19,32,2,'#2b1c18');R(x-4,y+40,40,3,'#4a3028');
-  R(x-6,y-4,6,46,shade(hc,-.1));R(x+32,y-4,6,46,shade(hc,-.1));R(x-6,y-4,2,46,shade(hc,.2));R(x+36,y-4,2,46,shade(hc,-.35));R(x-8,y-6,48,3,'#b8892f')}
- // 바닥
- if(fp===1){for(let y=wy;y<H;y+=TS)for(let x=0;x<W;x+=TS){R(x,y,TS,TS,(x+y)/TS%2?'#77717c':'#6d6772');R(x,y,TS,1,'#595460');R(x,y,1,TS,'#595460')}}
- else if(fp===2){for(let y=wy;y<H;y+=TS)for(let x=0;x<W;x+=TS)R(x,y,TS,TS,(x+y)/TS%2?shade(hc,-.25):'#d9c9a3')}
- else if(fp===3){R(0,wy,W,H-wy,shade(hc,-.5));for(let y=wy+4;y<H;y+=8)for(let x=(y/8%2)*4+2;x<W;x+=8)R(x,y,1,1,shade(hc,-.2));R(2,wy+2,W-4,1,'#b8892f');R(2,H-3,W-4,1,'#b8892f');R(2,wy+2,1,H-wy-4,'#b8892f');R(W-3,wy+2,1,H-wy-4,'#b8892f')}
- else{for(let y=wy;y<H;y+=8){R(0,y,W,8,(y/8)%2?'#8a5a3c':'#825438');R(0,y+7,W,1,'#6b432c');for(let x=((y/8)%3)*14+6;x<W;x+=40)R(x,y,1,7,'#6b432c')}}
- g.fillStyle='rgba(0,0,0,.28)';g.fillRect(0,wy,W,3);
+ const hs=roomHouse();if(!r.thumb){const back=roomBack(hs,wp,fp,hc);if(back)g.drawImage(back,0,0);else paintRoom(g,hs,wp,fp,hc);glows.push(...animRoom(g,hs,t))}
  if(ed){g.fillStyle='rgba(255,236,170,.3)';for(let y=wy;y<RH*TS;y+=TS)for(let x=0;x<W;x+=TS)g.fillRect(x,y,1,1)}
  // 가구 하나 그리기. x,y는 가구가 차지한 칸의 왼쪽 위(픽셀)
  const art=(id,x,y,desk)=>{const k=kindOf(id);
@@ -1318,7 +1404,10 @@ function drawRoom(g0,r,ed){let g=g0;const t=RM.t,hc=(HOUSES[S.house]||{}).c||'#8
    else if(id==='S048'){R(x+5,y+1,22,24,'#b8892f');R(x+6,y+2,20,1,'#e2b665');R(x+7,y+3,18,20,'#f3ead2');[[11,9,'#e85aa0'],[19,8,'#8f6ad8'],[15,13,'#f0b93a']].forEach(([a,b,c])=>{R(x+a,y+b,3,3,c);R(x+a+1,y+b+1,1,1,'#fff4cf');R(x+a+1,y+b+3,1,7,'#4fae6e')})}
    else if(id==='H027'){R(x,y+1,32,24,'#b8892f');R(x+1,y+2,30,1,'#e2b665');R(x+2,y+3,28,20,'#8fc3e8');const sx=(t/20)%28;R(x+2+sx,y+5,4,4,'#ffe58a');R(x+2+(t/9)%24,y+8,6,2,'#fff');R(x+2,y+16,28,7,'#4f9a58');R(x+8,y+13,10,4,'#3f7a4a');R(x+20,y+14,8,3,'#3f7a4a');R(x+14,y+18,2,5,'#8fc3e8')}
    else if(id==='H028'){R(x-1,y,34,2,'#b8892f');R(x+2,y+2,28,24,'#1f2a5c');const st=[[6,6],[12,10],[18,7],[24,12],[10,18],[20,20]];g.strokeStyle='#5d6aa8';g.lineWidth=1;g.beginPath();st.forEach(([a,b],i)=>i?g.lineTo(x+a+.5,y+b+.5):g.moveTo(x+a+.5,y+b+.5));g.stroke();st.forEach(([a,b],i)=>R(x+a,y+b,(i+Math.floor(t/25))%3?1:2,(i+Math.floor(t/25))%3?1:2,'#fff3c4'));for(let i=0;i<7;i++)R(x+3+i*4,y+26,2,2,'#b8892f')}
-   else{R(x+3,y,26,2,'#b8892f');R(x+6,y+2,20,20,hc);R(x+6,y+2,20,1,shade(hc,.3));for(let i=0;i<5;i++)R(x+6+i,y+22+i,20-i*2,1,hc);R(x+7,y+3,1,18,'#e2b665');R(x+24,y+3,1,18,'#e2b665');for(let i=0;i<4;i++){R(x+16-i,y+8+i,i*2+1,1,'#e2b665');R(x+16-i,y+15-i,i*2+1,1,'#e2b665')}}}
+   else{const [fc,sc,ec]=FLAGC[hs];R(x+15,y,2,1,'#e9dfc8');R(x+13,y+1,2,1,'#e9dfc8');R(x+17,y+1,2,1,'#e9dfc8');R(x+10,y+2,3,1,'#e9dfc8');R(x+19,y+2,3,1,'#e9dfc8');R(x+7,y+3,3,1,'#e9dfc8');R(x+22,y+3,3,1,'#e9dfc8');
+    for(let j=0;j<27;j++){const n=j<20?0:j-19;if(n){R(x+6,y+4+j,13-n*1.5|0,1,fc);R(x+26-(13-n*1.5|0),y+4+j,13-n*1.5|0,1,fc)}else R(x+6,y+4+j,20,1,fc)}
+    R(x+6,y+4,20,1,shade(fc,.25));R(x+8,y+5,1,20,sc);R(x+23,y+5,1,20,sc);for(let i=0;i<8;i++){R(x+8+i,y+21+i,2,1,sc);R(x+22-i,y+21+i,2,1,sc)}
+    R(x+12,y+8,8,7,ec);R(x+13,y+15,6,2,ec);R(x+15,y+17,2,1,ec);for(let i=0;i<3;i++){R(x+15-i,y+10+i,2+i*2,1,fc);R(x+15-i,y+15-i,2+i*2,1,fc)}}}
   else if(k==='floor'){const cx=x+32,cy=y+16;
    if(id==='H031'){oval(cx,cy,31,15,'#182547');oval(cx,cy,27,12,'#27356b');oval(cx,cy,9,9,'#fff4cf');R(cx-3,cy-3,2,2,'#e3d3a0');R(cx+2,cy+1,3,2,'#e3d3a0');[[-18,-4],[-14,5],[15,-5],[19,3]].forEach(([a,b])=>R(cx+a,cy+b,1,1,'#fff4cf'))}
    else{oval(cx,cy,31,15,'#e2b665');oval(cx,cy,29,13,hc);oval(cx,cy,22,9,shade(hc,-.25));oval(cx,cy,14,5,hc)}}
@@ -1353,7 +1442,7 @@ function drawRoom(g0,r,ed){let g=g0;const t=RM.t,hc=(HOUSES[S.house]||{}).c||'#8
     else if(id==='H026'){oval(x+8,y-12,7,7,'#e3d3a0');oval(x+8,y-12,6,6,'#fdf3c4');R(x+5,y-15,2,2,'#e3d3a0');R(x+9,y-11,3,2,'#e3d3a0');R(x+6,y-9,1,1,'#e3d3a0')}
     else{R(x+6,y-13,4,8,'#f6edd2');R(x+7,y-17-fl,2,4,'#ffb52e');R(x+7,y-15,2,2,'#fff2a0')}}}};
  const item=(f,alpha)=>{const k=kindOf(f.id),[w,h]=KIND[k],x=f.x*TS,y=f.y*TS,dk=onDesk(r.furn,f);if(alpha)g.globalAlpha=alpha;
-  if(KIND[k][2]&&!dk||k==='pet'){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x+1,y+h*TS-2,w*TS-2,3)}
+  if(!r.thumb&&(KIND[k][2]&&!dk||k==='pet')){g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x+1,y+h*TS-2,w*TS-2,3)}
   inked(x+w*TS/2,y+h*TS,f.f,()=>art(f.id,x,y,dk));g.globalAlpha=1;
   if(k==='light')glows.push([x+8,y-10,f.id==='H026'?52:f.id==='H025'?46:40,f.id==='H026'?'200,210,255':'255,190,80'])};
  const ents=[],flat=k=>k==='wall'||k==='floor'||k==='pet';
@@ -1361,18 +1450,18 @@ function drawRoom(g0,r,ed){let g=g0;const t=RM.t,hc=(HOUSES[S.house]||{}).c||'#8
  r.furn.forEach((f,i)=>{const k=kindOf(f.id);if(k==='wall'||(k==='pet'&&(f.id==='S050'||f.id==='H033')))item(f)});
  r.furn.forEach((f,i)=>{const k=kindOf(f.id);if(k==='floor'||k==='wall'||(k==='pet'&&(f.id==='S050'||f.id==='H033')))return;ents.push([(f.y+KIND[k][1])*TS+(onDesk(r.furn,f)?.4:0)-(k==='pet'?2:0),()=>item(f)])});
  // 반려동물과 학생
- const pets=S.pets||[],pb=r.furn.find(f=>kindOf(f.id)==='pet');
+ const pets=r.thumb?[]:S.pets||[],pb=r.furn.find(f=>kindOf(f.id)==='pet');
  pets.slice(0,6).forEach((p,i)=>{let x,y,fl=false,hop=0;
   if(i===S.comp&&RM.pet&&!ed){x=RM.pet.x;y=RM.pet.y;fl=RM.pet.f;hop=RM.pet.m&&Math.floor(t/8)%2?1:0}
   else if(i===S.comp){x=pb?pb.x*TS+8:RM.x+14;y=pb?pb.y*TS+(pb.id==='H032'?4:10):RM.y}
   else{const j=i>S.comp?i-1:i;x=104+j*22;y=RLH-7;hop=Math.floor((t+j*37)/50)%6===0?1:0}
   const a=petArt(p.k);ents.push([y+.5,()=>{oval(Math.round(x),Math.round(y),4,1,'rgba(0,0,0,.22)');rows(a,Math.round(x)-(a[0][0].length>>1),Math.round(y)-a[0].length-hop,fl)}])});
- ents.push([RM.y,()=>{const x=Math.round(RM.x),y=Math.round(RM.y),a=pupilArt(),bob=RM.moving&&Math.floor(RM.step/7)%2?1:0;let rw=a[0].slice();
+ if(!r.thumb)ents.push([RM.y,()=>{const x=Math.round(RM.x),y=Math.round(RM.y),a=pupilArt(),bob=RM.moving&&Math.floor(RM.step/7)%2?1:0;let rw=a[0].slice();
   if(RM.dir===1)for(let j=5;j<12;j++)rw[j]=rw[j].replace(/[febw]/g,'h');
   else if(RM.dir>1)for(let j=6;j<11;j++){const s=rw[j],m=s.slice(4,11);rw[j]=s.slice(0,4)+(RM.dir===2?m.slice(1)+'h':'h'+m.slice(0,-1))+s.slice(11)}
   if(bob){rw[20]=RM.step%28<14?'....xwx........':'........xwx....';rw[22]=RM.step%28<14?'...xxxx.xrx....':'....xrx.xxxx...'}
   oval(x,y,6,2,'rgba(0,0,0,.28)');rows([rw,a[1]],x-7,y-22-bob,false)}]);
- ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
+ ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());if(r.thumb)return;
  // 분위기와 불빛
  g.fillStyle=['rgba(255,160,60,.06)','rgba(18,24,70,.36)','rgba(255,110,150,.13)','rgba(120,80,30,.28)'][r.mood|0];g.fillRect(0,0,W,H);
  g.globalCompositeOperation='lighter';for(const [x,y,rad,c] of glows){const gr=g.createRadialGradient(x,y,2,x,y,rad+Math.sin(t/9)*2);gr.addColorStop(0,`rgba(${c},.42)`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(x-rad-4,y-rad-4,rad*2+8,rad*2+8)}g.globalCompositeOperation='source-over';
@@ -1381,6 +1470,14 @@ function drawRoom(g0,r,ed){let g=g0;const t=RM.t,hc=(HOUSES[S.house]||{}).c||'#8
  if(ed&&r.furn[RM.sel]&&!RM.held)box(r.furn[RM.sel],Math.floor(t/15)%2?'#ffe08a':'#fff');
  if(ed&&RM.held&&RM.held.x>-50){const hd=RM.held,[w,h]=KIND[kindOf(hd.id)];g.fillStyle=hd.ok?'rgba(120,230,140,.3)':'rgba(240,80,80,.35)';g.fillRect(hd.x*TS,hd.y*TS,w*TS,h*TS);item(hd,.8);box(hd,hd.ok?'#9df0a8':'#ff8a8a')}}
 
+// 가구함에 보여줄 작은 그림. 방에 놓이는 그림을 그대로 잘라 써요
+const TH={};
+function furnThumb(id,sz=48){const key=id+roomHouse();if(TH[key]===undefined){TH[key]='';if(typeof document.createElement==='function')try{
+  const c=document.createElement('canvas');c.width=RW*TS;c.height=RLH;const k=BEDSET[id]?'bedf':kindOf(id),[w,h]=KIND[k],f={id:BEDSET[id]?BED:id,x:8,y:k==='wall'?1:6,f:0};
+  drawRoom(c.getContext('2d'),{furn:[f],bedding:BEDSET[id]?[id]:[],thumb:1},false);
+  const top=k==='bedf'?26:k==='wall'||k==='floor'||(k==='pet'&&id!=='H032')?3:22,bx=f.x*TS-3,by=f.y*TS-top,bw=w*TS+6,bh=h*TS+top+4,m=Math.max(bw,bh),o=document.createElement('canvas');
+  o.width=o.height=m;o.getContext('2d').drawImage(c,bx,by,bw,bh,(m-bw)>>1,(m-bh)>>1,bw,bh);TH[key]=o.toDataURL()}catch(e){}}
+ return TH[key]?`<img class="fth" src="${TH[key]}" width="${sz}" height="${sz}" alt="">`:furnIcon(id,sz)}
 const walkable=(m,x,y)=>{for(const [dx,dy] of [[-4,0],[4,0],[-4,-3],[4,-3]]){const px=x+dx,py=y+dy;if(px<1||py<WR*TS+2||px>RW*TS-1||py>RH*TS-1||m[Math.floor(py/TS)*RW+Math.floor(px/TS)])return false}return true};
 function roomPath(m,tx,ty){const sx=Math.floor(RM.x/TS),sy=Math.floor((RM.y-1)/TS);if(tx<0||ty<WR||tx>=RW||ty>=RH)return [];
  const prev=new Int16Array(RW*RH).fill(-1),q=[sy*RW+sx];prev[q[0]]=q[0];let best=-1,bd=1e9;
@@ -1435,22 +1532,24 @@ function roomKey(e){if(S.tab!=='room'||ui.minimized||ui.gate||ui.pop||typing()||
   return false}
  if(!k)return false;e.preventDefault();RM.keys.add(k);return true}
 
-function vRoom(){const ed=!!ui.rd,R=ed?ui.rd:{furn:S.furn,bedding:S.bedding,mood:S.mood,wallp:S.wallp,floorp:S.floorp},sel=ed&&R.furn[RM.sel],hasBed=R.furn.some(f=>f.id===BED);
- const own=[BED,...Object.keys(S.inv).filter(id=>IT[id].c==='fur'&&kindOf(id))],beds=Object.keys(S.inv).filter(id=>BEDSET[id]);
- const KN={bedf:'침대',desk:'책상',deco:'소품',light:'조명',wall:'벽 장식',floor:'러그',pet:'반려동물 자리'};
- return `<div class="wrap">${note()}<div class="grid">
- <div class="card wide"><h3>${HOUSES[S.house].n} 기숙사, ${esc(S.name)}의 방</h3><p class="sub">놓은 가구 ${R.furn.length}개 · ${ed?'아래 가구함에서 가구를 누르면 방에 놓여요. 놓은 가구는 끌어서 옮기세요.':'꾸미기를 누르면 가구를 꺼내 마음대로 놓을 수 있어요.'}</p>
- ${dormScene(R,ed)}
- ${ed?`<div class="selbar">${sel?`<b>${furnName(sel.id)}</b><button class="b g" data-a="fflip">뒤집기</button><button class="b g" data-a="fput">가구함에 넣기</button>`:'<span>놓은 가구를 누르면 여기서 뒤집거나 도로 넣을 수 있어요.</span>'}</div>
- <div class="h4">가구함</div>
- <div class="tray">${own.map(id=>{const left=ownedOf(id)-usedIn(R,id);return `<button class="tb" data-a="take" data-id="${id}" ${left>0?'':'disabled'}>${furnIcon(id,40)}<b>${furnName(id)}</b><small>${KN[kindOf(id)]} · ${left>0?'남은 '+left+'개':'모두 놓음'}</small></button>`}).join('')}</div>
- ${own.length<2?'<p class="sub">가구가 아직 없어요. 상점에서 가구를 사면 여기에 들어와요.</p>':''}
- ${beds.length?`<div class="h4">침구 ${hasBed?'':'(침대를 놓아야 보여요)'}</div><div class="tray">${beds.map(id=>`<button class="tb${R.bedding.includes(id)?' on':''}" data-a="bedset" data-id="${id}" aria-pressed="${R.bedding.includes(id)}">${ic(id,40)}<b>${IT[id].n}</b><small>${R.bedding.includes(id)?'침대에 입힘':'눌러서 입히기'}</small></button>`).join('')}</div>`:''}
- <div class="rm4"><label>벽</label>${choices('wallp',WALLP,R.wallp|0,'wallp')}</div>
- <div class="rm4"><label>바닥</label>${choices('floorp',FLOORP,R.floorp|0,'floorp')}</div>
- <div class="rm4"><label>분위기</label>${choices('mood',moods,R.mood,'mood')}</div>
- <div class="btns"><button class="b g" data-a="mirror">방 좌우 바꾸기</button><button class="b g" data-a="furnish">알아서 놓아줘</button><button class="b g" data-a="roomClear">모두 가구함에 넣기</button></div>`:''}
- <div class="btns">${ed?'<button class="b a" data-a="roomSave">저장하기</button><button class="b g" data-a="roomCancel">취소</button>':'<button class="b a" data-a="roomEdit">꾸미기</button>'}</div>
+const RTABS=[['big','가구',['bedf','desk']],['small','소품',['deco','light']],['wall','벽',['wall']],['floor','바닥',['floor','pet']],['bed','침구',[]],['set','방',[]]];
+function vRoom(){const ed=!!ui.rd,R=ed?ui.rd:{furn:S.furn,bedding:S.bedding,mood:S.mood,wallp:S.wallp,floorp:S.floorp};
+ if(!ed)return `<div class="wrap">${note()}<div class="grid"><div class="card wide roomcard"><div class="rhead"><h3>${esc(S.name)}의 방</h3><button class="b a" data-a="roomEdit">꾸미기</button></div>
+ ${dormScene(R,false)}<p class="sub rtip">바닥을 누르면 그 자리로 걸어가요. 방향키나 W A S D 키로도 움직여요.</p></div></div></div>`;
+ const sel=R.furn[RM.sel],tab=RTABS.find(t=>t[0]===ui.rtab)||RTABS[0],hasBed=R.furn.some(f=>f.id===BED);
+ const ids=tab[0]==='bed'?Object.keys(S.inv).filter(id=>BEDSET[id]):[BED,...Object.keys(S.inv).filter(id=>IT[id].c==='fur')].filter(id=>tab[2].includes(kindOf(id)));
+ const slot=id=>{if(BEDSET[id]){const on=R.bedding.includes(id);return `<button class="slot${on?' on':''}" data-a="bedset" data-id="${id}" aria-pressed="${on}" title="${IT[id].n}">${furnThumb(id)}<span class="nm">${IT[id].n}</span>${on?'<span class="cnt">입힘</span>':''}</button>`}
+  const left=ownedOf(id)-usedIn(R,id);return `<button class="slot" data-a="take" data-id="${id}" title="${furnName(id)}" aria-label="${furnName(id)}, 남은 ${left}개" ${left>0?'':'disabled'}>${furnThumb(id)}<span class="nm">${furnName(id)}</span><span class="cnt">${left>0?left:'놓음'}</span></button>`};
+ const body=tab[0]==='set'?`<div class="rset"><label>벽</label>${choices('wallp',WALLP,R.wallp|0,'wallp')}<label>바닥</label>${choices('floorp',FLOORP,R.floorp|0,'floorp')}<label>분위기</label>${choices('mood',moods,R.mood,'mood')}
+   <div class="rmore"><button class="b g" data-a="mirror">좌우 바꾸기</button><button class="b g" data-a="furnish">알아서 놓기</button><button class="b g" data-a="roomClear">모두 넣기</button></div></div>`
+  :`${tab[0]==='bed'&&!hasBed?'<p class="sub">침대를 놓아야 침구가 보여요.</p>':''}<div class="slots">${ids.map(slot).join('')}${'<span class="slot none"></span>'.repeat(Math.max(0,9-ids.length)+(ids.length>9?(3-ids.length%3)%3:0))}</div>${ids.length?'':'<p class="sub">아직 없어요. 상점에서 사면 여기에 들어와요.</p>'}`;
+ return `<div class="wrap">${note()}<div class="grid"><div class="card wide roomcard"><div class="rhead"><h3>방 꾸미기</h3><span class="sub">놓은 가구 ${R.furn.length}개</span></div>
+ <div class="roomui"><div class="rmain">${dormScene(R,true)}
+  <div class="selbar">${sel?`<b>${furnName(sel.id)}</b><button class="b g" data-a="fflip">뒤집기</button><button class="b g" data-a="fput">넣기</button>`:'<span>가구함에서 가구를 눌러 꺼내고, 방 안에서 끌어 옮기세요.</span>'}</div>
+  <details class="rhelp"><summary>조작법</summary><p>초록색일 때 놓을 수 있어요. 소품은 책상 위에 올라가고, 러그 위에는 다른 가구를 놓아도 돼요. 고른 가구는 방향키로 한 칸씩 옮기고, R 키로 뒤집고, Delete 키로 도로 넣어요.</p></details></div>
+ <aside class="rside"><div class="rtabs" role="tablist">${RTABS.map(([k,n])=>`<button role="tab" aria-selected="${k===tab[0]}" data-a="rtab" data-id="${k}">${n}</button>`).join('')}</div>
+  <div class="rbody">${body}</div>
+  <div class="rfoot"><button class="b a" data-a="roomSave">저장하기</button><button class="b g" data-a="roomCancel">취소</button></div></aside></div>
  </div></div></div>`}
 
 function vTown(){if(S.year>=3&&!canVisit())return `<div class="wrap">${note()}<div class="card"><h3>호그스미드 외출증</h3>
@@ -1899,6 +1998,7 @@ const A={
  furnish(){const r=ui.rd;if(!r)return;r.furn=[{id:BED,x:17,y:5,f:0}];r.bedding=[];RM.sel=-1;
   for(const [k] of SLOTS){if(k==='bed')continue;const id=pick(Object.keys(S.inv).filter(i=>kindOf(i)===k&&has(i)));if(!id)continue;const s=findSpot(r.furn,id,...RPOS0[k==='deco'?'desk':k]);if(s)r.furn.push(s)}
   for(const t of ['pil','duv','cur']){const id=pick(Object.keys(S.inv).filter(i=>BEDSET[i]===t&&has(i)));if(id)r.bedding.push(id)}syncSlots(r)},
+ rtab(d){if(RTABS.some(t=>t[0]===d.id))ui.rtab=d.id},
  take(d){const r=ui.rd,id=d.id;if(!r||!kindOf(id))return;if(ownedOf(id)-usedIn(r,id)<1){ui.msg='그 가구는 이미 다 놓았어요.';return}if(r.furn.length>=60){ui.msg='방이 꽉 찼어요. 가구는 60개까지 놓을 수 있어요.';return}
   const wall=kindOf(id)==='wall',s=findSpot(r.furn,id,wall?3:Math.floor(RM.x/TS),wall?1:Math.floor(RM.y/TS)-1);if(!s){ui.msg='놓을 자리가 없어요. 다른 가구를 조금 치워주세요.';return}r.furn.push(s);RM.sel=r.furn.length-1;syncSlots(r)},
  fflip(){const f=ui.rd&&ui.rd.furn[RM.sel];if(f)f.f=f.f?0:1},

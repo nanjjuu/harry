@@ -202,11 +202,34 @@ nav[hidden]{display:none!important}
 .myroom .rname{position:absolute;transform:translate(-50%,-100%);padding:1px 8px;border:1px solid #cea969;background:#1d1116ed;border-radius:3px;font-size:clamp(10px,1.6vw,14px);line-height:1.4;color:#ffe5a6;white-space:nowrap;pointer-events:none}
 .rm4 .tg{grid-template-columns:repeat(4,1fr);margin-top:6px}
 @media(max-width:560px){.rm4 .tg{grid-template-columns:1fr 1fr}}
-.selbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;margin:0 auto 12px;max-width:960px;padding:6px 10px;border:1px solid #95703b;background:#1d1116cc;border-radius:4px;color:#e9d9b4}
-.selbar b{margin-right:auto;color:#ffe08a}.selbar .b{margin:0}
-.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:6px 0 14px}
-.tb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;border:1px solid #95703b;border-radius:4px;background:#2a191ecc;color:#f1e4c4;font:inherit;cursor:pointer;text-align:center;line-height:1.3}
-.tb b{font-size:13px;font-weight:600}.tb small{font-size:11px;color:#cdb98a}
-.tb:hover:not(:disabled){background:#4a2a2c;border-color:#e8c283}.tb:focus-visible{outline:2px solid #e8c283;outline-offset:1px}
-.tb:disabled{opacity:.45;cursor:default}.tb.on{background:#5a3a22;border-color:#ffe08a;box-shadow:inset 0 0 0 1px #ffe08a}
+.roomcard .rhead{display:flex;align-items:center;gap:12px;border-bottom:1px solid #8a6d3b66;padding-bottom:9px;margin-bottom:12px}
+.roomcard .rhead h3{flex:1;border:0;margin:0;padding:0}.roomcard .rhead .b{margin:0}
+.roomcard .roomLore{margin:0 auto 8px}.roomcard .rtip{text-align:center}
+.roomui{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.roomui .myroom{margin-bottom:8px}
+.selbar{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;box-shadow:0 0 0 1px #8a6d3b66 inset;background:#17100c;color:#cdb685;font-size:14px}
+.selbar b{margin-right:auto;color:#ffe08a}.selbar .b{margin:0;min-height:34px;padding:4px 14px}
+.rhelp{margin-top:8px;color:#cdb685;font-size:13px}.rhelp summary{cursor:pointer;color:#e9b949}.rhelp p{margin-top:6px;line-height:1.6}
+.rside{display:flex;flex-direction:column;box-shadow:0 0 0 1px #8a6d3b inset;background:#120b09}
+.rtabs{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid #8a6d3b}
+.rtabs button{padding:10px 0;border:0;background:none;color:#a8926a;font:400 13px 'Gowun Batang',serif;cursor:pointer;min-height:40px}
+.rtabs button+button{border-left:1px solid #8a6d3b44}
+.rtabs button[aria-selected=true]{background:#2a1712;color:#ffe08a;box-shadow:inset 0 -2px 0 #e9b949}
+.rtabs button:hover{color:#f3e6c4}.rtabs button:focus-visible,.slot:focus-visible{outline:2px solid #e8c283;outline-offset:-2px}
+.rbody{padding:10px;min-height:300px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;aspect-ratio:1;padding:4px;border:0;background:#1d1310;box-shadow:0 0 0 1px #8a6d3b66 inset;color:#e9d9b4;font:400 11.5px 'Gowun Batang',serif;cursor:pointer;min-width:0}
+.slot.none{cursor:default;background:#150e0b;box-shadow:0 0 0 1px #8a6d3b33 inset}
+.slot .fth{image-rendering:pixelated;image-rendering:crisp-edges}
+.slot .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .cnt{position:absolute;right:4px;top:3px;min-width:16px;padding:0 4px;background:#0b0706cc;color:#ffe08a;font:700 11px/16px sans-serif;text-align:center;border-radius:2px}
+.slot:hover:not(:disabled):not(.none){background:#3a2018;box-shadow:0 0 0 1px #e9b949 inset}
+.slot:disabled{cursor:default}.slot:disabled .fth,.slot:disabled .nm,.slot:disabled svg{opacity:.35}.slot:disabled .cnt{color:#a8926a}
+.slot.on{background:#3a2018;box-shadow:0 0 0 2px #e9b949 inset}
+.rset label{display:block;margin:10px 0 0;color:#e9b949;font-size:12px;letter-spacing:.15em}.rset label:first-child{margin-top:0}
+.rset .tg{margin-top:6px;gap:6px}.rset .tg>*{min-height:36px;padding:6px;font-size:13px}
+.rmore{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid #8a6d3b44}
+.rmore .b{margin:0;padding:6px 2px;font-size:12.5px;min-height:36px}
+.rfoot{display:grid;grid-template-columns:2fr 1fr;gap:6px;margin-top:auto;padding:10px;border-top:1px solid #8a6d3b66}.rfoot .b{margin:0}
 .myroom.ed canvas:active{cursor:grabbing}
+@media(max-width:900px){.roomui{grid-template-columns:1fr}.rbody{min-height:0}.slots{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}}

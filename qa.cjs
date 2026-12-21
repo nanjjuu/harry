@@ -130,8 +130,8 @@ ctx.test(`
   for(const cut of [0,1,2,3]){S.cut=cut;S.trim=cut;render(); const markup=$('#m').innerHTML;
    assert(markup.includes('id="roomcv"'));assert(!markup.includes('undefined'));assert(markup.includes('data-a="take"'));assert(roomValid(ui.rd))}
   A.mirror();assert(roomValid(ui.rd));const di=ui.rd.furn.findIndex(f=>kindOf(f.id)==='desk'),desk=ui.rd.furn[di],bed=ui.rd.furn.find(f=>f.id===BED);
-  assert(!okAt(ui.rd.furn,{...desk,x:bed.x,y:bed.y},di));assert(!okAt(ui.rd.furn,{id:'S047',x:0,y:WR}));assert(!okAt(ui.rd.furn,{id:'S047',x:WINX,y:1}));assert(okAt(ui.rd.furn.filter(f=>kindOf(f.id)!=='deco'),{id:'S045',x:desk.x+1,y:desk.y}));assert(!okAt(ui.rd.furn,{id:'S046',x:desk.x,y:desk.y}));
-  A.bedset({id:'H022'});assert(ui.rd.bedding.includes('H022')&&ui.rd.bedding.filter(i=>BEDSET[i]==='duv').length===1);RM.sel=di;A.fput();assert(!ui.rd.furn.some(f=>kindOf(f.id)==='desk'));A.take({id:desk.id});assert(roomValid(ui.rd));
+  assert(!okAt(ui.rd.furn,{...desk,x:bed.x,y:bed.y},di));assert(!okAt(ui.rd.furn,{id:'S047',x:0,y:WR}));assert(!okAt(ui.rd.furn,{id:'S047',x:HB[house][0][0],y:1}));assert(okAt(ui.rd.furn.filter(f=>kindOf(f.id)!=='deco'),{id:'S045',x:desk.x+1,y:desk.y}));assert(!okAt(ui.rd.furn,{id:'S046',x:desk.x,y:desk.y}));
+  ui.rd.bedding=[];A.bedset({id:'H022'});assert(ui.rd.bedding.includes('H022')&&ui.rd.bedding.filter(i=>BEDSET[i]==='duv').length===1);RM.sel=di;A.fput();assert(!ui.rd.furn.some(f=>kindOf(f.id)==='desk'));A.take({id:desk.id});assert(roomValid(ui.rd));
   A.wallp({id:2});A.floorp({id:3});A.roomSave();render();assert($('#m').innerHTML.includes('id="roomname"'));assert.equal(S.wallp,2);assert.equal(S.floorp,3);assert(roomValid(S));assert.equal(S.room.desk,desk.id);
   const m=solidMap(S);const free=[...m.keys()].filter(i=>!m[i]);RM.x=free[0]%RW*TS+8;RM.y=Math.floor(free[0]/RW)*TS+11;const goal=free[free.length-1],path=roomPath(m,goal%RW,Math.floor(goal/RW));assert(path.length>3&&path.every(([x,y])=>!m[Math.floor(y/TS)*RW+Math.floor(x/TS)]));
 
