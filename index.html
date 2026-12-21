@@ -403,7 +403,7 @@ const TITLES=[
  {id:'broke',n:'빈털터리 낭만파',d:'내기로 예측 포인트 다 날리기',f:()=>S.broke>0},
  {id:'pet',n:'털뭉치 집사',d:'펫 애정 15',f:()=>S.pets.some(x=>x.love>=15)},
  {id:'pen',n:'부엉이 단골',d:'편지 10통 보내기',f:()=>S.sent>=10},
- {id:'owl',n:'부엉이 과로의 원인',h:1,f:()=>S.sent>=30},
+ {id:'owl',n:'부엉이 과로의 원인',h:1,f:()=>S.sent>=100},
  {id:'pay',n:'첫 월급의 기쁨',d:'마을에서 첫 급여 받기',f:()=>S.jobs>=1},
  {id:'alch',n:'손끝의 연금술사',d:'처음으로 물건 만들기',f:()=>S.made>=1},
  {id:'lampbed',n:'침대보다 비싼 조명',h:1,f:()=>S.room.includes('bed')&&S.room.some(x=>['lamp','firefly','orb','win'].includes(x)&&IT[x].p>IT.bed.p)},
