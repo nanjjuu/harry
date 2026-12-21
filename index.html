@@ -200,6 +200,12 @@ main{padding-bottom:150px}
 @media(max-width:1080px){.cols{grid-template-columns:1fr}}
 @media(max-width:980px){.lobby{grid-template-columns:1fr}.cta{min-height:0;padding-top:10px}}
 @media(max-width:760px){.shop{grid-template-columns:1fr}.shop .npc{width:150px;margin:0 auto}.ch{padding-bottom:50px}.ch.two{grid-template-columns:1fr}.path{grid-template-columns:1fr}.half{padding:60px 20px 24px}.half.dusk{padding-top:30px}}
+.sortq{max-width:760px;margin:20px auto 0;padding:0 16px}
+.sortq .ch{max-width:none;padding-bottom:0;margin-top:16px}
+.sres{max-width:640px;margin:20px auto 0;padding:40px 30px;text-align:center}
+.sres .em{font-size:64px;line-height:1}.sres .en{font:700 15px Cinzel,serif;letter-spacing:.34em;margin-top:10px}
+.sres h2{font-size:40px;margin-top:4px}.sres .qt{font:700 19px/1.6 'Gowun Batang',serif;color:#e9b949;margin:16px 0 20px}
+.sres p{font:400 17px/1.8 'Gowun Batang',serif;margin-top:14px}.sres .tags{color:#cdb685;font-size:14px;margin-top:20px}
 </style>
 </head>
 <body>
@@ -351,6 +357,23 @@ const NPCSVG='<svg class="npc" viewBox="0 0 300 520" aria-hidden="true"><path d=
 const WHERE={home:['THE GREAT HALL','대연회장'],me:['CHARACTER','캐릭터 페이지'],class:['CLASSROOMS','수업'],spell:['SPELLBOOK','주문과 진영'],craft:['THE CAULDRON','제작'],shop:['SCHOOL STORE','상점'],room:['DORMITORY','내 방'],inq:['INVESTIGATION','학교 조사'],town:['MORENDELL','마을 외출과 아르바이트'],race:['BROOM RACE','빗자루 경주 내기'],mail:['OWL POST','부엉이 편지'],rank:['HOUSE CUP','랭킹'],admin:['HEADMASTER','관리']};
 const DQ=[['c','수업 2번 듣기',2,30],['l','친구에게 편지 1통 보내기',1,20],['m','물건 1개 만들기',1,25],['q','학교 조사 1번 하기',1,20]];
 const FORT=['빗자루에서 떨어져도 푹신한 덤불 위.','잃어버린 양말 한 짝이 엉뚱한 데서 나와요.','교수님이 질문할 때 눈을 마주치면 지는 날.','가마솥이 넘치기 직전에 누가 불을 줄여줘요.','계단이 오늘은 당신 편이에요. 지각은 면해요.','모르는 부엉이가 아는 척을 해요. 받아주세요.','푸딩은 마지막 한 개가 제일 맛있는 법.','오늘 주운 깃털이 내일 숙제를 도와요.','분홍색을 조심하세요. 아니, 즐기세요.','도서관에서 재채기하면 책이 대답해요.','세 번째로 마주친 사람이 간식을 나눠줘요.','오늘은 지팡이보다 말 한마디가 잘 통해요.'];
+const SORTQ=[
+ {q:'수업 첫날, 교수님이 "누가 먼저 해볼래?" 하고 물어요.',o:[['sol','일단 손부터 든다. 틀리면 그때 생각한다'],['noc','남들이 하는 걸 한 번 보고, 더 잘할 수 있을 때 나선다'],['tem','왜 그 순서로 하는지 원리부터 물어본다'],['ver','옆자리 친구가 떨고 있길래 같이 하자고 한다']]},
+ {q:'복도에서 주인 없는 낡은 지도를 주웠어요.',o:[['tem','표시된 곳이 진짜 있는지 궁금해서 밤새 들여다본다'],['ver','잃어버린 사람이 찾고 있을 테니 게시판에 붙인다'],['sol','표시된 곳으로 당장 가본다'],['noc','일단 챙겨둔다. 언젠가 쓸모가 있을 것이다']]},
+ {q:'조별 과제에서 한 명이 아무것도 안 해요.',o:[['noc','역할을 다시 나눠서 빠져나갈 틈을 없앤다'],['sol','대놓고 말한다. 뒤에서 수군대는 건 질색이다'],['ver','무슨 사정이 있는지 먼저 물어본다'],['tem','그 몫까지 내 방식대로 해버리는 게 더 재밌다']]},
+ {q:'시험 전날 밤, 가장 그럴듯한 내 모습은?',o:[['ver','친구들을 모아서 서로 문제를 내준다'],['tem','시험 범위 밖의 흥미로운 각주에 빠져 있다'],['noc','나올 문제만 골라 정확히 외운다'],['sol','벼락치기. 내일의 나는 해낼 것이다']]},
+ {q:'친구가 규칙을 어기고 몰래 나가려 해요.',o:[['sol','위험해 보이면 같이 간다. 혼자 보낼 순 없다'],['ver','말려본다. 안 되면 돌아올 때까지 깨어 있는다'],['noc','들키지 않을 방법을 알려준다. 빚은 나중에 받는다'],['tem','어디에 왜 가는지가 더 궁금하다']]},
+ {q:'처음 보는 주문서를 얻었어요. 어떻게 익힐까요?',o:[['tem','주문이 왜 그렇게 생겼는지부터 뜯어본다'],['noc','가장 쓸모 있는 주문 하나만 완벽하게 판다'],['sol','일단 써본다. 터지면 터지는 거다'],['ver','될 때까지 매일 조금씩 연습한다']]},
+ {q:'졸업할 때 듣고 싶은 말은?',o:[['noc','"쟤는 결국 해내더라"'],['ver','"쟤 옆에 있으면 든든했어"'],['tem','"쟤 생각은 아무도 못 따라갔지"'],['sol','"쟤는 한 번도 물러서지 않았어"']]},
+ {q:'식당에서 누가 놀림을 당하고 있어요.',o:[['ver','조용히 그 애 옆자리에 가서 앉는다'],['sol','그만하라고 바로 일어선다'],['tem','놀리는 애가 할 말이 없어지게 한마디 던진다'],['noc','놀리는 애가 다시는 못 그러게 판을 짠다']]}];
+// 배정 결과 문구. 기숙사 이름은 HOUSES와 HE에서 가져온다.
+const SORTR={
+ sol:{em:'🦁',v:'용기',q:'진정한 용기는 두려움 속에서도 한 걸음 내딛는 것이다.',p:['흠… 네 안에 타오르는 불꽃이 보이는구나.<br>위험이 도사리고 있음을 알면서도 소중한 사람을 위해 기꺼이 앞으로 나설 수 있는 마음이 말이야.','때로는 무모하고, 때로는 서툴겠지만<br>네 용기가 누군가에게는 희망이 될 테지.','자, 더 고민할 필요도 없겠구나!'],t:'#용기 #정의감 #대담함 #모험심',b:'나의 모험 시작하기'},
+ noc:{em:'🐍',v:'야망',q:'운명은 스스로 쟁취하는 자의 것이다.',p:['오호… 아주 흥미로운 아이가 왔구나.<br>남다른 야망과 예리한 판단력, 그리고 원하는 것을 반드시 손에 넣겠다는 강한 의지가 느껴지는군.','네 안에는 아직 너조차 알지 못하는<br>위대한 잠재력이 숨어 있단다.','그 힘을 어디에 사용할지는 오직 네 선택에 달려 있지.'],t:'#야망 #지략 #결단력 #리더십',b:'나의 운명 개척하기'},
+ tem:{em:'🦅',v:'호기심',q:'세상의 모든 마법은 하나의 의문에서 시작된다.',p:['이런, 네 머릿속은 참으로 분주하구나!<br>끝없이 이어지는 질문과 기발한 상상들로 가득 차 있어.','모두가 당연하게 여기는 것에도 의문을 품고,<br>아무도 발견하지 못한 답을 찾아내는 재능이 있군.','언젠가 네 호기심이 마법 세계의 새로운 비밀을 밝혀낼지도 모르겠구나.'],t:'#지혜 #창의력 #호기심 #독창성',b:'숨겨진 비밀 탐구하기'},
+ ver:{em:'🦡',v:'다정함',q:'가장 위대한 마법은 누군가의 곁을 끝까지 지켜주는 마음이다.',p:['아아… 참으로 따뜻한 마음을 가졌구나.<br>남들이 지나치는 작은 슬픔까지도 알아차릴 줄 아는 아이로구나.','누구도 지켜보지 않는 순간에도 정직하고,<br>어떤 어려움 속에서도 친구의 손을 놓지 않을 테지.','네가 가진 다정함이 얼마나 강한 힘인지 언젠가 깨닫게 될 거란다.'],t:'#다정함 #성실함 #인내심 #의리',b:'새로운 친구들 만나기'}};
+const sortScore=a=>{const sc={sol:0,noc:0,ver:0,tem:0};a.forEach((x,i)=>{const o=SORTQ[i]&&SORTQ[i].o[x];if(o)sc[o[0]]++});return sc};
+const HELP=[['sign','교수님 책에 대신 사인 도장 찍기','도장을 백 번쯤 찍었더니 손목이 얼얼해요.',0],['prep','수업 준비 돕기','재료를 종류별로 나누고 교재를 가지런히 쌓아뒀어요.',1]];
 const FAC={dawn:{n:'새벽의 길',c:'#c98a1e',d:'지키고 고치는 마법을 파고드는 모임. 모토는 "먼저 손 내밀기".'},dusk:{n:'황혼의 길',c:'#5a3fb8',d:'속이고 꺾는 마법을 파고드는 모임. 모토는 "들키지만 않으면 실력".'}};
 const WOOD={birch:{n:'자작나무',sub:'star',d:'밤하늘 아래서 은은하게 빛나요'},ash:{n:'물푸레나무',sub:'spell',d:'주인 말을 제일 잘 알아들어요'},oak:{n:'참나무',sub:'guard',d:'고집은 세도 든든해요'},walnut:{n:'호두나무',sub:'beast',d:'동물들이 냄새를 좋아해요'},yew:{n:'주목',sub:'potion',d:'오래 끓이는 일에 강해요'},willow:{n:'버드나무',sub:'herb',d:'낭창낭창, 식물과 잘 통해요'}};
 const CORE={ember:{n:'불씨 깃털 심',ty:'a'},moon:{n:'달빛 실 심',ty:'d'},wind:{n:'바람 수염 심',ty:'t'}};
@@ -373,6 +396,11 @@ const TITLES=[
  {id:'broke',n:'빈털터리 낭만파',d:'내기로 루멘 다 날리기',f:()=>S.broke>0},
  {id:'pet',n:'털뭉치 집사',d:'펫 애정 15',f:()=>!!S.pet&&S.pet.love>=15},
  {id:'pen',n:'부엉이 단골',d:'편지 10통 보내기',f:()=>S.sent>=10},
+ {id:'owl',n:'부엉이 과로의 원인',h:1,f:()=>S.sent>=30},
+ {id:'pay',n:'첫 월급의 기쁨',d:'마을에서 첫 급여 받기',f:()=>S.jobs>=1},
+ {id:'alch',n:'손끝의 연금술사',d:'처음으로 물건 만들기',f:()=>S.made>=1},
+ {id:'lampbed',n:'침대보다 비싼 조명',h:1,f:()=>S.room.includes('bed')&&S.room.some(x=>['lamp','firefly','orb','win'].includes(x)&&IT[x].p>IT.bed.p)},
+ {id:'aide',n:'교수님의 오른팔',d:'교수님 한 분과 친밀도 10',f:()=>Object.values(S.aff).some(v=>v>=10)},
  {id:'dawn',n:'새벽을 걷는 자',d:'새벽의 길 가입',f:()=>S.fac==='dawn'},
  {id:'dusk',n:'황혼을 걷는 자',d:'황혼의 길 가입',f:()=>S.fac==='dusk'},
  {id:'senior',n:'졸업반의 여유',d:'7학년 되기',f:()=>S.year>=7}];
@@ -422,21 +450,21 @@ const EV=[
  {t:'분실물 상자',b:'현관 분실물 상자에 주인 없는 주머니가 한 달째 있대요. 관리인은 "가져갈 사람 가져가" 하는데.',c:[
   {l:'주머니를 열어본다',r:'동전 몇 닢이랑 유리병이 나왔어요. 소소한 횡재!',fx:{coin:25,items:{glass:1}}},
   {l:'게시판에 주인 찾는 글을 붙인다',r:'다음 날 주인이 나타나 고맙다며 간식을 사줬어요.',fx:{pts:7,items:{jelly:1}}}]}];
-const NEWS=['식당 호박 스튜에서 노래 소리가 난다는 제보가 들어왔어요. 주방은 "원래 그렇다"는 입장.','3층 계단이 오늘은 왼쪽으로 돕니다. 어제는 오른쪽이었고요.','잔소리 괘종시계가 지각생 명단을 직접 읊기 시작했어요.','온실 수다쟁이 화분이 시험 범위를 떠들고 다녀 교수진이 긴급 회의를 열었어요.','도서관 사서 선생님이 연체자를 꿈에서까지 쫓아간다는 소문이 돌아요.','결투 클럽 신입 모집 중! 준비물은 지팡이랑 배짱.','모렌델 찻집 "졸린 주전자"에 신메뉴가 나왔대요. 4학년부터 맛볼 수 있어요.','별자리학 야간 수업 날, 담요 지참은 필수예요.','마법생물 우리에서 탈출한 솜털뭉치가 빨래 바구니에서 발견됐어요.','기숙사 대항 점수판이 밤새 혼자 계산을 다시 했다고 해요.'];
+const NEWS=['식당 호박 스튜에서 노래 소리가 난다는 제보가 들어왔어요. 주방은 "원래 그렇다"는 입장.','3층 계단이 오늘은 왼쪽으로 돕니다. 어제는 오른쪽이었고요.','잔소리 괘종시계가 지각생 명단을 직접 읊기 시작했어요.','온실 수다쟁이 화분이 시험 범위를 떠들고 다녀 교수진이 긴급 회의를 열었어요.','도서관 사서 선생님이 연체자를 꿈에서까지 쫓아간다는 소문이 돌아요.','결투 클럽 신입 모집 중! 준비물은 지팡이랑 배짱.','모렌델 찻집 "졸린 주전자"에 신메뉴가 나왔대요. 3학년부터 맛볼 수 있어요.','별자리학 야간 수업 날, 담요 지참은 필수예요.','마법생물 우리에서 탈출한 솜털뭉치가 빨래 바구니에서 발견됐어요.','기숙사 대항 점수판이 밤새 혼자 계산을 다시 했다고 해요.'];
 const NPC=[
  {id:'n1',name:'아린',house:'sol',hair:3,skin:0,base:40,rate:9,say:'편지 받고 하루 종일 싱글벙글이었어! 다음 결투 클럽 같이 가자.'},
  {id:'n2',name:'테오',house:'noc',hair:0,skin:1,base:55,rate:8,say:'흠, 답장은 원래 잘 안 쓰는데. 너니까 쓴다.'},
  {id:'n3',name:'세라핀',house:'ver',hair:2,skin:0,base:35,rate:10,say:'온실에서 딴 열매 조금 넣었어. 잘 챙겨 먹고 다녀!'},
  {id:'n4',name:'하벨',house:'tem',hair:4,skin:2,base:60,rate:7,say:'네 편지에 맞춤법 틀린 데가 두 군데 있더라. 그래도 반가웠어.'},
  {id:'n5',name:'미르',house:'sol',hair:1,skin:1,base:25,rate:11,say:'나 오늘 복도에서 넘어졌는데 네 편지 보고 기분 풀렸어.'},
- {id:'n6',name:'노아',house:'ver',hair:0,skin:0,base:45,rate:8,say:'주말에 숲 산책 갈래? 4학년 되면 마을도 같이 가자.'}];
+ {id:'n6',name:'노아',house:'ver',hair:0,skin:0,base:45,rate:8,say:'주말에 숲 산책 갈래? 3학년 되면 마을도 같이 가자.'}];
 const RUNES=['○','△','□','◇','☆','♡'];
 
 /* ───────── 상태 ───────── */
 const fresh=()=>({v:1,pid:Math.random().toString(36).slice(2,10),name:'',house:'',hair:0,skin:0,year:1,exp:0,coin:120,energy:5,day:1,pts:0,
  sk:{spell:0,herb:0,potion:0,star:0,beast:0,guard:0},inv:{moonleaf:2,glass:1,honey:1,bed:1},room:[null,null,null,null,null,null,null,'bed',null,null],
  focus:0,ev:0,evDone:false,evRes:'',inbox:[],got:[],friends:[],reply:[],tea:0,tab:'home',savedAt:0,
- wand:null,fac:'',pet:null,titles:[],title:'',clue:0,solved:0,jobs:0,jobN:0,bets:0,betWin:0,broke:0,duelWin:0,made:0,sent:0,pink:0,raceRes:'',clsN:0,dq:{c:0,l:0,m:0,q:0,got:[]},fort:{d:0,i:0,sub:'spell'}});
+ wand:null,fac:'',pet:null,titles:[],title:'',clue:0,solved:0,jobs:0,jobN:0,bets:0,betWin:0,broke:0,duelWin:0,made:0,sent:0,pink:0,raceRes:'',clsN:0,aff:{},dq:{c:0,l:0,m:0,q:0,got:[]},fort:{d:0,i:0,sub:'spell'}});
 const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;const s={...f,...o};s.sk={...f.sk,...o.sk};s.inv={...o.inv};
  for(const k in s.inv)if(!IT[k])delete s.inv[k];
  s.room=(Array.isArray(o.room)?o.room:f.room).slice(0,10).map(x=>IT[x]?x:null);while(s.room.length<10)s.room.push(null);
@@ -447,10 +475,11 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;const s=
  s.titles=(Array.isArray(o.titles)?o.titles:[]).filter(t=>typeof t==='string'&&(TITLES.some(x=>x.id===t)||(t.startsWith('c:')&&t.length>2&&t.length<=16))).slice(0,60);if(!s.titles.includes(s.title))s.title='';
  for(const k of['clue','solved','jobs','jobN','bets','betWin','broke','duelWin','made','sent','pink','clsN'])s[k]=Math.max(0,s[k]|0);s.raceRes=str(s.raceRes,300);
  s.inbox=s.inbox.filter(l=>l&&typeof l==='object');
+ s.aff={};for(const k in SUB)s.aff[k]=Math.max(0,(o.aff&&o.aff[k])|0);
  const q=o.dq&&typeof o.dq==='object'?o.dq:{};s.dq={c:q.c|0,l:q.l|0,m:q.m|0,q:q.q|0,got:Array.isArray(q.got)?q.got.filter(x=>DQ.some(d=>d[0]===x)):[]};
  const ft=o.fort&&typeof o.fort==='object'?o.fort:{};s.fort={d:ft.d|0,i:Math.abs(ft.i|0)%FORT.length,sub:SUB[ft.sub]?ft.sub:'spell'};return s};
 let S=fresh();
-const ui={gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,pick:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:10,evOpen:false,nt:'',ato:'',akind:'coin',aval:'',aitem:'jelly',amemo:''};
+const ui={gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,pick:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:10,evOpen:false,sort:null,prof:'spell',nt:'',ato:'',akind:'coin',aval:'',aitem:'jelly',amemo:''};
 const KEY='asterin-save-v1';
 const loadLocal=()=>{try{return fix(JSON.parse(localStorage.getItem(lkey())))}catch(e){return fresh()}};
 
@@ -470,7 +499,7 @@ const myId=()=>uid||S.pid;
 function gain(fx){const out=[];
  if(fx.exp){S.exp+=fx.exp;out.push(`경험치 +${fx.exp}`);
   while(S.year<7&&S.exp>=need(S.year)){S.exp-=need(S.year);S.year++;S.coin+=50;
-   ui.pop={t:`${S.year}학년으로 진급했어요`,b:S.year===4?'외출증이 나왔어요! 이제 모렌델 마을에 나갈 수 있어요. 진급 축하금 50루멘도 들어왔어요.':'진급 축하금 50루멘이 들어왔어요. 수업 룬도 조금 더 길어져요.'}}}
+   ui.pop={t:`${S.year}학년으로 진급했어요`,b:S.year===3?'외출증이 나왔어요! 이제 마을에 나가 상점과 찻집에 들를 수 있어요. 진급 축하금 50루멘도 들어왔어요.':S.year===4?'이제 마을에서 아르바이트를 할 수 있어요. 교수님 일 돕기는 후배들에게 넘겨줬어요. 진급 축하금 50루멘도 들어왔어요.':'진급 축하금 50루멘이 들어왔어요. 수업 룬도 조금 더 길어져요.'}}}
  if(fx.coin){S.coin=Math.max(0,S.coin+fx.coin);out.push(`루멘 ${fx.coin>0?'+':''}${fx.coin}`)}
  if(fx.pts){S.pts=Math.max(0,S.pts+fx.pts);out.push(`기숙사 점수 ${fx.pts>0?'+':''}${fx.pts}`)}
  if(fx.energy){S.energy=Math.max(0,Math.min(maxE(),S.energy+fx.energy));out.push(`기력 ${fx.energy>0?'+':''}${fx.energy}`)}
@@ -584,16 +613,24 @@ function vTitle(){const on=!!S.name;let mid;
  return `<div class="title">${scene(1)}<div class="box"><h2>호그와트 마법학원<small>ASTERIN ACADEMY OF MAGIC</small></h2><div class="sp8"></div>${mid}</div>
  <div class="side">${uid&&on?'<button data-a="reset">새 캐릭터 만들기</button>':''}${uid?'<button data-a="logout">로그아웃</button>':''}<button data-a="about">게임 소개</button></div>
  <p class="foot">친구들과 즐기는 팬메이드 프로토타입</p></div>`}
-function vCreate(){const h=ui.hs;
- return `<div class="scene">${scene()}<div class="cap"><div class="wrap"><h2>입학을 축하해요</h2><p>별빛 등불이 켜진 성, 호그와트. 이름을 적고 기숙사를 고르면 오늘부터 1학년이에요.</p></div></div></div>
- <div class="wrap"><div class="grid"><div class="card wide">
- <h3>입학 원서</h3>
+function vCreate(){const st=ui.sort;
+ if(st&&st.res){const k=st.res,R=SORTR[k],H=HOUSES[k];
+  return `<div class="card sres" style="box-shadow:0 0 0 1px ${H.c} inset,0 0 60px ${H.c}55"><div class="em" aria-hidden="true">${R.em}</div><div class="en" style="color:${H.c}">${HE[k]}</div><h2>${H.n}</h2>
+  <div class="qt">“${R.q}”</div>${R.p.map(x=>`<p>${x}</p>`).join('')}<p><b>${H.n}에 온 것을 환영한다!</b></p><div class="tags">${R.t}</div>
+  <div class="btns" style="justify-content:center;margin-top:24px"><button class="b a" data-a="enroll">${R.b}</button></div></div>`}
+ if(st&&st.tie){return `<div class="sortq"><div class="card"><div class="h4">THE SORTING · 마지막 질문</div><p style="font:400 19px/1.6 'Gowun Batang',serif;margin-top:12px">흠, 어렵구나. 아주 어려워. 그렇다면 네가 가장 소중하게 여기는 건 무엇이냐?</p>
+  <div class="ch">${st.tie.map(k=>`<button data-a="sortTie" data-id="${k}"><b>${SORTR[k].v}</b></button>`).join('')}</div></div></div>`}
+ if(st){const i=st.a.length,Q=SORTQ[i];
+  return `<div class="sortq"><div class="card"><div class="h4">THE SORTING · ${i+1} / ${SORTQ.length}</div><div class="bar" style="margin-top:10px"><i style="width:${i/SORTQ.length*100}%"></i></div>
+  <p style="font:400 19px/1.6 'Gowun Batang',serif;margin-top:14px">${Q.q}</p>
+  <div class="ch">${Q.o.map((o,j)=>`<button data-a="sortAns" data-id="${j}"><b style="font-weight:400;font-size:17px">${o[1]}</b></button>`).join('')}</div>
+  <div class="btns"><button class="b g" data-a="sortBack">${i?'이전 질문으로':'원서로 돌아가기'}</button></div></div></div>`}
+ return `<div class="wrap"><div class="grid"><div class="card wide">
+ <h3>입학 원서</h3><p>이름을 적고 모습을 고른 다음 배정식에 들어가요. 질문 여덟 개에 답하면 기숙사가 정해져요.</p>
  <label for="nm">학생 이름 (12자까지)</label><input id="nm" data-k="nm" maxlength="12" value="${esc(ui.nm)}" placeholder="예: 서리">
- <label>기숙사</label><div class="houses">${Object.keys(HOUSES).map(k=>`<button data-a="hs" data-id="${k}" aria-pressed="${h===k}" style="--c:${HOUSES[k].c}"><b>${HOUSES[k].n}</b>${HOUSES[k].d}</button>`).join('')}</div>
- <div class="btns"><button class="b g" data-a="hsRand">별빛 등불에게 맡기기</button></div>
  <label>머리색</label><div class="sw">${HAIR.map((c,i)=>`<button data-a="hair" data-id="${i}" aria-pressed="${ui.hair==i}" aria-label="머리색 ${i+1}" style="background:${c}"></button>`).join('')}</div>
  <label>피부색</label><div class="sw">${SKIN.map((c,i)=>`<button data-a="skin" data-id="${i}" aria-pressed="${ui.skin==i}" aria-label="피부색 ${i+1}" style="background:${c}"></button>`).join('')}</div>
- <div class="row" style="margin-top:14px">${av({house:h,hair:ui.hair,skin:ui.skin},84)}<div class="g"><b>${esc(ui.nm)||'이름을 적어주세요'}</b>${h?tag(h):'<span class="sub">기숙사를 골라주세요</span>'}</div><button class="b a" data-a="enroll">입학하기</button></div>
+ <div class="row" style="margin-top:14px">${av({house:'',hair:ui.hair,skin:ui.skin},84)}<div class="g"><b>${esc(ui.nm)||'이름을 적어주세요'}</b><span class="sub">기숙사는 배정식에서 정해져요</span></div><button class="b a" data-a="sortStart">배정식 시작하기</button></div>
  </div></div></div>`}
 
 function vHome(){const t=houseTotals(),top=Object.keys(t).sort((a,b)=>t[b]-t[a])[0];
@@ -627,7 +664,7 @@ function vMe(){if(ui.wq&&!S.wand)return vWand();const nu=S.inbox.filter(l=>giftK
  <div class="h4" style="margin-top:26px">PART-TIME · 마을 아르바이트</div>
  <div class="c2">${gi('sign','#e9b949',56)}<div><b>모렌델 아르바이트</b><span>${S.year<4?'4학년부터 할 수 있어요':`지금까지 ${S.jobs}번 일했어요 · 오늘 ${S.jobN} / 3번`}</span></div></div>
  <div class="c2">${gi('broom','#e9b949',56)}<div><b>빗자루 경주 내기 전적</b><span>맞힌 횟수 ${S.betWin}번 · 오늘 ${S.bets} / 3번 걸었어요</span></div></div></div>
- <div class="card"><div class="h4">TITLES · 칭호 ${S.titles.length}개</div><div class="tg">${S.titles.map((t,i)=>`<button data-a="ttl" data-id="${i}" aria-pressed="${S.title===t}">${esc(titleName(t))}</button>`).join('')}${TITLES.filter(t=>!S.titles.includes(t.id)).map(t=>`<div class="lk">???<br>${t.d}</div>`).join('')}</div>
+ <div class="card"><div class="h4">TITLES · 칭호 ${S.titles.length}개</div><div class="tg">${S.titles.map((t,i)=>`<button data-a="ttl" data-id="${i}" aria-pressed="${S.title===t}">${esc(titleName(t))}</button>`).join('')}${TITLES.filter(t=>!S.titles.includes(t.id)).map(t=>`<div class="lk">???<br>${t.h?'숨겨진 칭호':t.d}</div>`).join('')}</div>
  <div class="h4" style="margin-top:26px">OWL POST · 부엉이 편지</div>
  <div class="c2">${gi('mail','#e9b949',56)}<div><b>${S.inbox.length?`${esc(S.inbox[0].from)}의 편지`:'편지함이 비었어요'}</b><span>${nu?`아직 안 받은 선물 ${nu}개`:'새 선물은 없어요'}</span></div><div class="btns"><button class="b" data-a="go" data-id="mail">편지함 열기</button></div></div>
  <div class="h4" style="margin-top:26px">RECORD · 기록</div>
@@ -651,6 +688,10 @@ function vClass(){const c=ui.cls;
   :`<p style="margin-top:10px"><b>${c.ok?'완벽해요! 교수님이 고개를 끄덕였어요.':'순서가 꼬였네요. 그래도 수업은 끝까지 들었어요.'}</b></p><div class="runes">${c.seq.map(i=>`<span>${RUNES[i]}</span>`).join('')}</div><p>${c.res}</p><div class="btns" style="justify-content:center"><button class="b a" data-a="clsEnd">교실 나가기</button></div>`}
   </div></div></div>`}
  return `<div class="wrap">${note()}<div class="grid">
+ <div class="card wide"><h3>교수님 일 돕기</h3>${S.year>=4?`<p>4학년부터는 마을 아르바이트로 용돈을 벌어요. 그동안 쌓은 친밀도는 그대로 남아 있어요.</p>`:`<p class="sub">1~3학년만 할 수 있어요. 한 번에 기력 1칸이고, 도와드린 교수님과 친밀도가 올라요.</p>
+ <label for="prof">도울 교수님</label><select id="prof" data-k="prof">${Object.keys(SUB).map(k=>`<option value="${k}" ${ui.prof===k?'selected':''}>${SUB[k].prof} · ${SUB[k].n} (친밀도 ${S.aff[k]})</option>`).join('')}</select>
+ <div class="btns">${HELP.map(h=>`<button class="b" data-a="help" data-id="${h[0]}" ${S.energy<1?'disabled':''}>${h[1]}</button>`).join('')}</div>`}
+ <p class="sub" style="margin-top:10px">친밀도: ${Object.keys(SUB).map(k=>`${SUB[k].prof} ${S.aff[k]}`).join(' · ')}</p></div>
  <div class="card wide"><h3>오늘의 시간표</h3><p>수업 하나에 기력 1칸. 룬 순서를 맞히면 경험치랑 재료를 더 받아요. 숙련도가 오르면 새 주문이 열려요.${S.focus?' <b>집중 물약 효과로 다음 수업 경험치가 2배예요.</b>':''}</p></div>
  ${Object.keys(SUB).map(k=>{const s=SUB[k],nx=SPELLS.filter(x=>x.sk===k&&S.sk[k]<x.lv)[0];
   return `<div class="card"><h3>${s.n}</h3><p class="sub">${s.prof} · 숙련도 ${S.sk[k]}</p><p>"${s.line}"</p><p class="sub">얻는 재료: ${s.drop.map(d=>IT[d].n).join(', ')}${nx?` · 숙련도 ${nx.lv}에 ${nx.n} 습득`:''}</p><div class="btns"><button class="b a" data-a="cls" data-id="${k}" ${S.energy<1?'disabled':''}>수업 듣기</button></div></div>`}).join('')}
@@ -693,14 +734,14 @@ function vRoom(){const fur=Object.keys(S.inv).filter(id=>IT[id].k==='f'&&has(id)
  <div class="tray">${fur.length?fur.map(id=>`<button data-a="pick" data-id="${id}" aria-pressed="${ui.pick===id}">${ic(id,28)}${IT[id].n} × ${has(id)-placed(id)}</button>`).join(''):'<span class="sub">넣어둔 가구가 없어요. 매점이나 제작 노트에서 가구를 구해봐요.</span>'}</div>
  </div></div></div>`}
 
-function vTown(){if(S.year<4)return `<div class="wrap">${note()}<div class="grid"><div class="card wide"><h3>외출증이 아직 없어요</h3><p>모렌델 마을은 4학년부터 나갈 수 있어요. 지금 ${S.year}학년이니까 조금만 더 힘내요. 수업을 꾸준히 들으면 금방이에요.</p><div class="btns"><button class="b a" data-a="go" data-id="class">수업 들으러 가기</button></div></div></div></div>`;
+function vTown(){if(S.year<3)return `<div class="wrap">${note()}<div class="grid"><div class="card wide"><h3>외출증이 아직 없어요</h3><p>모렌델 마을은 3학년부터 나갈 수 있어요. 지금 ${S.year}학년이니까 조금만 더 힘내요. 수업을 꾸준히 들으면 금방이에요.</p><div class="btns"><button class="b a" data-a="go" data-id="class">수업 들으러 가기</button></div></div></div></div>`;
  return `<div class="wrap">${note()}<div class="grid">
  <div class="card wide"><h3>모렌델 마을</h3><p>성 아래 언덕길을 내려오면 굴뚝 연기가 꼬불꼬불 올라가는 마을이 나와요. 지금 ${S.coin}루멘, 기력 ${S.energy}칸 있어요.</p></div>
  <div class="card"><h3>잡화점 "세 번째 서랍"</h3><p class="sub">학원 매점엔 없는 귀한 물건을 팔아요.</p>${shopList(SHOP2)}</div>
  <div class="card"><h3>찻집 "졸린 주전자"</h3><p>주전자가 졸다가 깨면 그때 차가 나와요. 한 잔 마시면 기력이 2칸 차요. 하루에 한 잔만 팔아요.</p><div class="btns"><button class="b a" data-a="teaHouse" ${S.tea||S.coin<25?'disabled':''}>${S.tea?'오늘은 다 마셨어요':'25루멘에 한 잔'}</button></div>
  <h3 style="margin-top:18px">속삭임 숲 산책</h3><p>마을 뒤편 숲길이에요. 나무들이 소곤대는 쪽으로 가면 뭔가 주울 때가 많아요.</p><p class="sub">기력 1칸</p><div class="btns"><button class="b a" data-a="forest" ${S.energy<1?'disabled':''}>숲길 걷기</button></div></div>
- <div class="card wide"><h3>아르바이트</h3><p class="sub">한 번에 기력 1칸, 하루 세 번까지 할 수 있어요. 관련 과목 숙련도가 높을수록 일당이 올라요. 오늘 ${S.jobN}/3번 했어요.</p>
- ${JOBS.map(([id,n,sk,pay])=>`<div class="row">${gi('coin','#e9b949',54)}<div class="g"><b>${n}</b><span class="sub">기본 ${pay}루멘 · ${SUB[sk].n} 숙련도 덕에 +${Math.min(20,S.sk[sk]*2)}루멘</span></div><button class="b a" data-a="job" data-id="${id}" ${S.energy<1||S.jobN>=3?'disabled':''}>일하기</button></div>`).join('')}</div>
+ <div class="card wide"><h3>아르바이트</h3><p class="sub">${S.year<4?'아르바이트는 4학년부터 지원할 수 있어요. 지금은 상점과 찻집만 이용할 수 있어요.':`한 번에 기력 1칸, 하루 세 번까지 할 수 있어요. 관련 과목 숙련도가 높을수록 일당이 올라요. 오늘 ${S.jobN}/3번 했어요.`}</p>
+ ${JOBS.map(([id,n,sk,pay])=>`<div class="row">${gi('coin','#e9b949',54)}<div class="g"><b>${n}</b><span class="sub">기본 ${pay}루멘 · ${SUB[sk].n} 숙련도 덕에 +${Math.min(20,S.sk[sk]*2)}루멘</span></div><button class="b a" data-a="job" data-id="${id}" ${S.year<4||S.energy<1||S.jobN>=3?'disabled':''}>일하기</button></div>`).join('')}</div>
  </div></div>`}
 function vInq(){const c=CASES[S.solved%CASES.length];
  return `<div class="wrap">${note()}<div class="grid">
@@ -756,7 +797,7 @@ const VIEWS={home:vHome,me:vMe,class:vClass,spell:vSpell,craft:vCraft,shop:vShop
 function render(){
  const on=!!S.name;document.documentElement.style.setProperty('--hc',(HOUSES[S.house]||{c:'#8c1c1c'}).c);
  const g=ui.gate;$('#nav').hidden=!on||g;$('header').hidden=g;
- document.body.className=g?'gate':on&&S.tab==='home'?'inlobby':'';const W=!on?['ENROLLMENT','입학 원서']:S.tab==='me'&&ui.wq&&!S.wand?['THE WANDMAKER','지팡이 고르기']:WHERE[S.tab];
+ document.body.className=g?'gate':on&&S.tab==='home'?'inlobby':'';const W=!on?(ui.sort?['THE SORTING','기숙사 배정식']:['ENROLLMENT','입학 원서']):S.tab==='me'&&ui.wq&&!S.wand?['THE WANDMAKER','지팡이 고르기']:WHERE[S.tab];
  $('#plate').innerHTML=on?`${av(meP(),72)}<div><div class="nm">${esc(S.name)}</div><div class="yr">${HOUSES[S.house].n} · ${S.year}학년</div><div class="xp"><i style="width:${S.year<7?Math.min(100,S.exp/need(S.year)*100):100}%"></i></div>${S.title?`<span class="ttl">칭호 · ${esc(titleName(S.title))}</span>`:''}</div>`:'';
  $('#where').innerHTML=`<div class="e">${W[0]}</div><div class="k">${W[1]}${on&&S.tab==='home'?` · ${S.day}일째 아침`:''}</div>`;
  $('#stat').innerHTML=on?`<span class="chip" title="기력">${gi('flask','#4fae6e',26)}기력 <b>${S.energy}</b>/${maxE()}</span><span class="chip" title="루멘">${gi('coin','#e9b949',26)}<b>${S.coin}</b> 루멘</span>`:'';
@@ -774,6 +815,8 @@ function render(){
 const A={
  go(d){S.tab=d.id;ui.msg='';ui.pick=null;ui.wq=null;ui.evOpen=false;scrollTo(0,0)},
  evOpen(){ui.evOpen=true},
+ help(d){const h=HELP.find(x=>x[0]===d.id),k=SUB[ui.prof]?ui.prof:'spell';if(!h||S.year>=4||S.energy<1)return;S.energy--;S.aff[k]++;
+  ui.msg=`${h[2]} ${SUB[k].prof}와(과) 친밀도 +1.`+(h[3]?' '+gain({items:{[pick(SUB[k].drop)]:1}}):'')},
  evClose(){ui.evOpen=false},
  wqIntro(){ui.wq={mode:'intro'};scrollTo(0,0)},
  dq(d){const q=DQ.find(x=>x[0]===d.id);if(!q||S.dq.got.includes(q[0])||S.dq[q[0]]<q[2])return;S.dq.got.push(q[0]);ui.msg=`퀘스트 완료! `+gain({coin:q[3]});
@@ -784,16 +827,19 @@ const A={
  login(){doAuth('in')},
  signup(){doAuth('up')},
  logout(){logout()},
- about(){ui.pop={t:'게임 소개',b:'지팡이를 고르고, 수업을 듣고, 주문을 배우고, 가마솥으로 물건을 만들고, 방을 꾸미고, 펫을 돌보고, 친구에게 부엉이 편지를 보내는 마법학교 생활 게임이에요. 4학년이 되면 마을 외출과 아르바이트도 열려요.'}},
+ about(){ui.pop={t:'게임 소개',b:'지팡이를 고르고, 수업을 듣고, 주문을 배우고, 가마솥으로 물건을 만들고, 방을 꾸미고, 펫을 돌보고, 친구에게 부엉이 편지를 보내는 마법학교 생활 게임이에요. 3학년이 되면 마을 외출이, 4학년이 되면 아르바이트가 열려요.'}},
  reset(){ui.pop={t:'새 캐릭터를 만들까요?',b:'지금 캐릭터의 학년, 가방, 방, 편지가 모두 사라지고 되돌릴 수 없어요.',act:'doReset'}},
- doReset(){const pid=S.pid;S=fresh();S.pid=pid;S.savedAt=Date.now();ui.pop=null;ui.gate=false;ui.nm='';ui.hs='';try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}
+ doReset(){const pid=S.pid;S=fresh();S.pid=pid;S.savedAt=Date.now();ui.pop=null;ui.gate=false;ui.nm='';ui.hs='';ui.sort=null;try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}
   saveDirty=true;pushSave()},
- hs(d){ui.hs=d.id},
- hsRand(){ui.hs=pick(Object.keys(HOUSES));ui.msg=''},
+ sortStart(){if(S.name)return;if(!ui.nm.trim()){ui.pop={t:'원서가 덜 채워졌어요',b:'이름을 먼저 적어주세요.'};return}ui.sort={a:[]};scrollTo(0,0)},
+ sortBack(){const st=ui.sort;if(!st)return;if(st.a.length)st.a.pop();else ui.sort=null},
+ sortAns(d){const st=ui.sort;if(!st||st.res||st.tie||!SORTQ[st.a.length]||!SORTQ[st.a.length].o[+d.id])return;st.a.push(+d.id);if(st.a.length<SORTQ.length)return;
+  const sc=sortScore(st.a),mx=Math.max(...Object.values(sc)),top=Object.keys(sc).filter(k=>sc[k]===mx);if(top.length===1)st.res=top[0];else st.tie=top;scrollTo(0,0)},
+ sortTie(d){const st=ui.sort;if(!st||!st.tie||!st.tie.includes(d.id))return;st.res=d.id;st.tie=null;scrollTo(0,0)},
  hair(d){if(S.name)S.hair=+d.id;else ui.hair=+d.id},
  skin(d){if(S.name)S.skin=+d.id;else ui.skin=+d.id},
- enroll(){const n=ui.nm.trim();if(!n||!ui.hs){ui.pop={t:'원서가 덜 채워졌어요',b:'이름을 적고 기숙사를 골라주세요.'};return}
-  S.name=str(n,12);S.house=ui.hs;S.hair=ui.hair;S.skin=ui.skin;S.ev=rnd(EV.length);S.inv.flag=1;
+ enroll(){const n=ui.nm.trim(),h=ui.sort&&ui.sort.res;if(S.name||!n||!HOUSES[h])return;
+  S.name=str(n,12);S.house=h;ui.sort=null;S.hair=ui.hair;S.skin=ui.skin;S.ev=rnd(EV.length);S.inv.flag=1;
   ui.pop={t:`${HOUSES[S.house].n}에 오신 걸 환영해요`,b:'입학 선물로 120루멘, 기숙사 깃발, 재료 몇 가지를 가방에 넣어뒀어요. 먼저 캐릭터 화면에서 지팡이부터 골라봐요.'}},
  ev(d){const e=EV[S.ev],c=e.c[+d.id];if(S.evDone||!c)return;let r=c.r,fx=c.fx;
   if(c.gamble){const w=Math.random()<.5;r=w?'마지막 한 숟갈 차이로 이겼어요! 판돈은 내 거.':'푸딩이 생각보다 뜨거웠어요. 20루멘이 날아갔네요.';fx={coin:w?20:-20}}
