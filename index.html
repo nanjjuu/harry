@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>아스테린 마법학원</title>
+<title>호그와트 마법학원</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -100,7 +100,7 @@ code{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>아스테린 마법학원<small>ASTERIN ACADEMY OF MAGIC</small></h1><div class="stat" id="stat"></div></div></header>
+<header><div class="wrap"><h1>호그와트 마법학원<small>ASTERIN ACADEMY OF MAGIC</small></h1><div class="stat" id="stat"></div></div></header>
 <nav hidden id="nav"><div class="wrap" id="tabs"></div></nav>
 <main id="m"></main>
 <div id="pop" hidden></div>
@@ -442,7 +442,7 @@ const scene=snow=>{const c=snow?'#dfe8f5':(HOUSES[S.house]||{c:'#8c1c1c'}).c;let
  const win=(x,y,f)=>`<rect x="${x}" y="${y}" width="7" height="12" rx="3.5" fill="${f||'#f0b93a'}"/>`;
  let cd='';for(let i=0;i<(snow?0:18);i++){const x=-380+i*88+seeded(i+60)*30,y=92+seeded(i+70)*70;if(x>540&&x<650)continue;cd+=`<g class="cd"><rect x="${x}" y="${y}" width="6" height="20" rx="1" fill="#f3e6c4"/><path d="M${x+3} ${y-10}q5 6 0 10q-5-4 0-10z" fill="#e9b949"/><circle cx="${x+3}" cy="${y-4}" r="11" fill="#e9b949" opacity=".16"/></g>`}
  let tr='';for(let i=0;i<43;i++){const x=-400+i*38+seeded(i+7)*20,h=30+seeded(i+31)*34;if(x>285&&x<560)continue;tr+=`<path d="M${x} 300L${x+13} ${300-h}L${x+26} 300z" fill="#05060b"/>`}
- return `<svg viewBox="-400 0 1600 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="밤하늘 아래 아스테린 마법학원">
+ return `<svg viewBox="-400 0 1600 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="밤하늘 아래 호그와트 마법학원">
  <rect x="-400" width="1600" height="300" fill="#141b33"/>${st}
  <circle cx="596" cy="66" r="40" fill="#f3e6c4"/><circle cx="584" cy="56" r="7" fill="#e3d3b4"/><circle cx="608" cy="80" r="5" fill="#e3d3b4"/>
  <path d="M-400 230q200-50 400 6q200-70 400-14t400-26q200-30 400 30v84H-400z" fill="#0c1020"/>
@@ -468,11 +468,11 @@ function vTitle(){const on=!!S.name;let mid;
   <button class="b a" data-a="login">로그인</button><button class="b" data-a="signup">처음이에요, 가입하기</button>`;
  else mid=`${on?`<div class="who">${av(meP(),56)}<div><b>${esc(S.name)}</b><br><span class="sub">${HOUSES[S.house].n} ${S.year}학년 · ${S.day}일째</span></div></div>`:''}
   <button class="b a" data-a="enter">${on?'이어서 등교하기':'입학하기'}</button><p class="who" style="font-size:14px">${esc(ui.who)} 계정으로 들어왔어요.</p>`;
- return `<div class="title">${scene(1)}<div class="box"><h2>아스테린 마법학원<small>ASTERIN ACADEMY OF MAGIC</small></h2><div class="sp8"></div>${mid}</div>
+ return `<div class="title">${scene(1)}<div class="box"><h2>호그와트 마법학원<small>ASTERIN ACADEMY OF MAGIC</small></h2><div class="sp8"></div>${mid}</div>
  <div class="side">${uid&&on?'<button data-a="reset">새 캐릭터 만들기</button>':''}${uid?'<button data-a="logout">로그아웃</button>':''}<button data-a="about">게임 소개</button></div>
  <p class="foot">친구들과 즐기는 팬메이드 프로토타입</p></div>`}
 function vCreate(){const h=ui.hs;
- return `<div class="scene">${scene()}<div class="cap"><div class="wrap"><h2>입학을 축하해요</h2><p>별빛 등불이 켜진 성, 아스테린. 이름을 적고 기숙사를 고르면 오늘부터 1학년이에요.</p></div></div></div>
+ return `<div class="scene">${scene()}<div class="cap"><div class="wrap"><h2>입학을 축하해요</h2><p>별빛 등불이 켜진 성, 호그와트. 이름을 적고 기숙사를 고르면 오늘부터 1학년이에요.</p></div></div></div>
  <div class="wrap"><div class="grid"><div class="card wide">
  <h3>입학 원서</h3>
  <label for="nm">학생 이름 (12자까지)</label><input id="nm" data-k="nm" maxlength="12" value="${esc(ui.nm)}" placeholder="예: 서리">
