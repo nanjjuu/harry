@@ -14,7 +14,8 @@ console.log('tabs',TABS.length,'years 1-7'); A.gateBack();render();assert(ui.gat
 ctx.test(`
 A.popOk();A.go({id:'me'});A.wqIntro();render();A.wqPick();A.wqC({id:CK[0]});A.wqDone();assert(S.wand);
 A.pat();A.feed();A.brush();assert(cp().love>0);
-A.hair({id:7});A.skin({id:4});save();S=loadLocal();assert(avFull(S).includes('avnone'));assert(av(S).includes('<text'));assert.equal(fix({...S,deco:['e_cat'],dotImg:{p:'x'}}).dotImg,undefined);{const d={p:'data:image/png;base64,AAAA',r:'data:image/png;base64,AAAA',w:48,h:72,rw:28,rh:40};S.dotImg=d;assert(avFull(S).includes('dotimg'));assert(av(S).includes('<image'));save();S=loadLocal();assert.equal(S.dotImg.rh,40);A.dotOff();assert(!S.dotImg);save();S=loadLocal()}assert.equal(S.skin,4);
+for(const key in looks)for(const i in looks[key]){A.style({key,id:i});render()}
+A.hair({id:7});A.skin({id:4});save();S=loadLocal();assert.equal(S.cut,looks.cut.length-1);for(const k in looks)for(const i in looks[k])assert(avFull({...S,[k]:+i}).includes('<rect'));assert.equal(S.skin,4);
 A.go({id:'room'});A.roomEdit();A.furnish();render();A.roomCancel();
 const balance=S.coin;A.buy({id:'S041'});assert.equal(S.coin,balance-IT.S041.p);
 A.roomEdit();A.mirror();A.mood({id:2});A.furnish();assert.equal(ui.rd.bed,'S041');A.roomCancel();assert(!S.room.bed);
