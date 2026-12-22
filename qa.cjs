@@ -91,7 +91,8 @@ ctx.test(`
  change('mode',2);await A.sceneSave();assert.equal(calls,1);assert.equal(phase(),1);
  live=defaults();isAdmin=false;await readScenes(uid);assert.equal(phase(),1);
  A.sound();render();assert.equal(playing,'embers.mp3');A.sound();render();assert(!audio);
- console.log('scene permissions, playback, sync and phase tests passed')
+ assert.equal(String(defaults().b),'5,5,5');assert.equal(sceneSource(defaults(),1),'castle.webp');assert(validScene({...defaults(),b:[5,0,2]}));assert(!validScene({...defaults(),b:[6,0,2]}));
+console.log('scene permissions, playback, sync and phase tests passed')
  isAdmin=true;A.go({id:'admin'});
  for(const [id,r] of registry)assert(validValues(r,r.original),id);
  for(const id of [0,1,2]){A.office({id});render();assert($('#m').innerHTML.includes(offices[id][0]))}

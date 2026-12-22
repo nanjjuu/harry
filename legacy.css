@@ -262,3 +262,10 @@ body .card.dayend{grid-column:1/-1;display:flex;align-items:center;justify-conte
 #pop .card .sub,#pop .card .e{color:var(--fg-soft)}
 #pop .op{color:var(--fg-paper)}#pop .op span{color:var(--fg-soft)}
 #pop .op{background:#0b121c99;box-shadow:inset 0 0 0 1px var(--fg-line)}
+
+/* 바탕화면: 성과 노을 사진(5번 배경). 사진이 보이게 덮개를 얇게 하고, 시간대는 빛으로만 달리해요 */
+:root[data-scene="5"] .playing:not(.viewing) #bg{background-position:70% 50%}
+:root[data-scene="5"] .playing:not(.viewing) #bg:after{background:linear-gradient(#0b121ca6,#0b121c1f 24% 52%,#0b121cd9)}
+:root[data-scene="5"][data-phase="0"] .playing:not(.viewing) #bg:after{background:linear-gradient(#0b121c8c,#fff1d014 26% 52%,#0b121cc7)}
+:root[data-scene="5"][data-phase="2"] .playing:not(.viewing) #bg:after{background:linear-gradient(#050a16d9,#0a1532a8 26% 56%,#050a16eb)}
+@media(max-width:767px){:root[data-scene="5"] .playing:not(.viewing) #bg{background-position:76% 50%}}

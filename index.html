@@ -845,16 +845,17 @@ async function pushSave(){if(saveBusy||!saveDirty||!sb||!uid)return;saveBusy=tru
   if(ui.net){ui.net='';soft()}}
  catch(e){saveDirty=true;wait=10000;if(!ui.net){ui.net=ui.localFail?'저장하지 못했어요. 진행한 내용은 화면에 그대로 두었어요.':'이 기기에 저장됨 · 서버 동기화는 아직이에요.';soft()}}
  saveBusy=false;if(saveDirty&&uid===me)saveT=setTimeout(pushSave,wait)}
-const phases=['아침','저녁','밤'],scenes=['dawn.webp','dusk.webp','hall.webp','winter.webp','dorm.webp'];
+const phases=['아침','저녁','밤'],scenes=['dawn.webp','dusk.webp','hall.webp','winter.webp','dorm.webp','castle.webp'];
 const tracks=['sunrise.mp3','embers.mp3','stars.mp3',''];
-const defaults=()=>({mode:0,e:1,n:3,b:[0,1,2],m:[0,1,2]});
+// 기본 바탕화면은 성과 노을 사진(5번). v는 설정 판 번호예요
+const defaults=()=>({mode:0,e:1,n:3,b:[5,5,5],m:[0,1,2],v:2});
 const marker='[school-scene-v1]',bucket='school-wallpapers';
 const wallpaper=x=>typeof x==='string'&&/^[a-f0-9-]{36}\.(jpg|webp|png)$/.test(x);
 let live=defaults(),edit=null,preview=-1,configId='',syncSeq=0,working=false,sceneMsg='',loaded=false;
 let music=false,audio=null,playing='',assets=new Map(),files=new Map();
 function validScene(v){
  return v&&[0,1,2,3].includes(v.mode)&&[1,2].includes(v.e)&&[2,3].includes(v.n)&&v.e<v.n&&
- Array.isArray(v.b)&&v.b.length===3&&v.b.every(x=>[0,1,2,3,4].includes(x)||wallpaper(x))&&
+ Array.isArray(v.b)&&v.b.length===3&&v.b.every(x=>[0,1,2,3,4,5].includes(x)||wallpaper(x))&&
  Array.isArray(v.m)&&v.m.length===3&&v.m.every(x=>[0,1,2,3].includes(x));
 }
 function gamePhase(c=live){
@@ -872,6 +873,7 @@ function applyScene(){
  const active=S.name&&!ui.gate, demo=showPreview(),i=phase(),cfg=demo?edit:live;
  const img=active?sceneSource(cfg,i):'';
  document.documentElement.style.setProperty('--school-scene',img?'url("'+img+'")':'none');
+ const root=document.documentElement;if(root.dataset){root.dataset.scene=active?String(cfg.b[i]):'';root.dataset.phase=String(i)}
  const src=active&&(music||demo)?tracks[cfg.m[i]]:'';
  if(src===playing)return;
  stopMusic();
@@ -892,6 +894,8 @@ async function readScenes(me){
  if(seq!==syncSeq||uid!==me||r.error)return;
  const item=r.data[0],next=item?JSON.parse(item.body.slice(marker.length)):defaults();
  if(!validScene(next))return;
+ // 예전 기본값(아침·저녁·밤 그림)을 그대로 쓰던 학교는 새 기본 바탕화면으로 넘겨요. 직접 고른 설정은 건드리지 않아요
+ if(!next.v&&String(next.b)==='0,1,2')next.b=[5,5,5];
  live=next;loaded=true;configId=item?.id||'';
  await Promise.all(next.b.filter(wallpaper).map(async x=>{
   if(assets.has(x))return;
@@ -913,7 +917,7 @@ function chooseFile(input){
 }
 async function publishScenes(){
  if(!uid||!sb||!isAdmin||working||!loaded||!edit||!validScene(edit))return;
- const me=uid,cfg=structuredClone(edit),old=configId;
+ const me=uid,cfg=structuredClone(edit),old=configId;cfg.v=2;
  working=true;preview=-1;sceneMsg='학교 설정을 저장하고 있습니다.';render();
  let upload=false;
  try{
@@ -942,7 +946,7 @@ function scenePanel(){
  ${field('저녁 시작','e',['첫 수업 후','두 번째 수업 후'],c.e,1)}
  ${field('밤 시작','n',['두 번째 수업 후','세 번째 수업 후'],c.n,2)}</div>
  <div class="phaseGrid">${phases.map((p,i)=>`<section><h4>${p}</h4><img src="${sceneSource(c,i)}" alt="${p} 배경">
- ${field('배경','b'+i,['아침 햇살','붉은 노을','푸른 달밤','눈 내리는 길','기숙사',...(wallpaper(c.b[i])?['직접 선택한 이미지']:[])],wallpaper(c.b[i])?5:c.b[i])}
+ ${field('배경','b'+i,['아침 햇살','붉은 노을','푸른 달밤','눈 내리는 길','기숙사','성과 노을',...(wallpaper(c.b[i])?['직접 선택한 이미지']:[])],wallpaper(c.b[i])?6:c.b[i])}
  <label>내 이미지 선택<input type="file" accept="image/png,image/jpeg,image/webp" data-wall="${i}"></label>
  ${field('배경음악','m'+i,['첫 햇살','난롯가의 왈츠','별빛 오르골','음악 없음'],c.m[i])}
  <button class="b g" data-a="listen" data-id="${i}">${preview===i?'미리보기 종료':'배경과 음악 미리보기'}</button></section>`).join('')}</div>
@@ -2376,7 +2380,7 @@ document.addEventListener('change',e=>{const t=e.target;
   const k=t.dataset.scene,v=Number(t.value);
   edit??=structuredClone(live);
   if(k==='mode'||k==='e'||k==='n')edit[k]=v;
-  else if(/^[bm][012]$/.test(k)&&v<5)edit[k[0]][+k[1]]=v;
+  else if(/^[bm][012]$/.test(k)&&v<(k[0]==='b'?6:5))edit[k[0]][+k[1]]=v;
   if(edit.e>=edit.n){if(k==='n')edit.e=1;else edit.n=3}
   sceneMsg='아직 저장하지 않은 변경 사항이 있습니다.';render();return
  }if(t.dataset?.a2==='wood'&&WK.includes(t.value)){A.wqW({id:t.value});render();return}});
