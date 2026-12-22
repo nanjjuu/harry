@@ -1239,7 +1239,7 @@ function vTitle(){const on=!!S.name;let mid;
   <label for="pw" style="color:#b9c6e0">비밀번호 (6자 이상)</label><input id="pw" type="password" autocomplete="current-password" data-k="pw"><button type="submit" hidden>로그인</button></form>
   ${ui.err?`<p class="who" role="alert">${esc(ui.err)}</p>`:''}
   <button class="b a" data-a="login">로그인</button><button class="b" data-a="signup">처음이에요, 가입하기</button>`;
- else mid=`${on?`<div class="who">${av(meP(),56)}<div><b>${esc(S.name)}</b><br><span class="sub">${HOUSES[S.house].n} ${S.year}학년 · ${S.day}일째</span></div></div>`:''}
+ else mid=`${on?`<div class="who gprofile">${avFull(meP(),150)}<div><small>MY STUDENT</small><b>${esc(S.name)}</b><span>${li('shield',14)}${HOUSES[S.house].n} · ${S.year}학년</span><span>${li('star',14)}${S.title?esc(titleName(S.title)):'칭호 없음'}</span><span>${li('clock',14)}${S.day}일째 · 수업 ${S.clsN|0}번 들음</span><span>${li('coin',14)}${money(S.coin)}</span></div></div>`:''}
   <button class="b a" data-a="enter">${on?'이어서 등교하기':'입학하기'}</button><p class="who" style="font-size:14px">${esc(ui.who)} 계정으로 들어왔어요.</p>`;
  return `<div class="title">${openingArt()}<div class="box"><p class="otop">FAN-MADE PROTOTYPE</p><h2>Hogwarts<small>호그와트 마법학교</small></h2><div class="sp8"></div>${mid}</div>
  <div class="side">${uid&&on?'<button data-a="reset">새 캐릭터 만들기</button>':''}${uid?'<button data-a="logout">로그아웃</button>':''}<button data-a="about">게임 소개</button></div>
@@ -2000,6 +2000,39 @@ const AREAS={school:['home','class','inq','shop','town','race','rank'],room:['ro
 const areaOf=t=>Object.keys(AREAS).find(a=>AREAS[a].includes(t))||'school';
 // 갈 곳 찾기: 묶음마다 [화면, 장소, 할 일]
 const GOTO=[['교실',[['class','교실','수업 듣기']]],['학교 안',[['inq','복도','학교 조사'],['shop','매점','물건 사기'],['rank','트로피 진열장','기숙사 순위 보기']]],['학교 밖',[['town','마을','외출 조건 확인']]],['경기장',[['race','경기장','퀴디치']]]];
+// 선 아이콘: 24칸 격자에 직접 그린 한 줄짜리 그림. 색은 글자색을 따라가요
+const LI={
+ castle:'<path d="M4 21V10l2-1V6h2v3l2 1V7l2-3 2 3v3l2-1V6h2v3l2 1v11z"/><path d="M10 21v-4a2 2 0 014 0v4"/>',
+ cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5M22 9v6"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
+ shop:'<path d="M4 9l1.5-5h13L20 9M5 12v8h14v-8M9.5 20v-5h5v5"/><path d="M4 9a2.67 2.67 0 005.33 0 2.67 2.67 0 005.34 0A2.67 2.67 0 0020 9"/>',
+ pin:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+ flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',
+ trophy:'<path d="M8 4h8v5a4 4 0 01-8 0zM8 5H5v2a3 3 0 003 3M16 5h3v2a3 3 0 01-3 3M12 13v4M8 20h8M9.5 17h5"/>',
+ bed:'<path d="M3 19V6M3 15h18v4M11 15V9h7a3 3 0 013 3v3"/><circle cx="7" cy="11.5" r="1.8"/>',
+ user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>',
+ wand:'<path d="M4 20L15 9M13.5 7.5l3 3M18 3v3M16.5 4.5h3M20 9v2M19 10h2M10 4v2M9 5h2"/>',
+ flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 001.8 3h10.4a2 2 0 001.8-3l-5-9V3M7.5 15h9"/>',
+ book:'<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+ journal:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 9h16M8 13h3M8 17h6"/>',
+ sliders:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+ check:'<path d="M9 11l3 3 8-8M20 12v6a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/>',
+ users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.2a3 3 0 010 5.6M17.5 14.8c2 .6 3.5 2.4 3.5 5.2"/>',
+ coin:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ gift:'<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-3-5-3.5-5-1.5S9.5 7 12 7zM12 7c1.5-3 5-3.5 5-1.5S14.5 7 12 7z"/>',
+ star:'<path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.4l6-.8z"/>',
+ shield:'<path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z"/>',
+ note:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+ door:'<path d="M14 4h4a1 1 0 011 1v14a1 1 0 01-1 1h-4M10 16l4-4-4-4M14 12H4"/>',
+ moon:'<path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/>',
+ next:'<path d="M9 6l6 6-6 6"/>'
+};
+const li=(n,sz=20)=>`<svg class="li" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LI[n]||''}</svg>`;
+const LIOF={home:'castle',class:'cap',inq:'search',shop:'shop',town:'pin',race:'flag',rank:'trophy',room:'bed',me:'user',spell:'wand',craft:'flask',handbook:'book',mail:'mail',admin:'sliders'};
+// 칸 제목 앞에 붙는 선 아이콘. 제목 글자를 보고 골라요
+const HEADI=[[/시간표|수업|교수님|과목/,'cap'],[/주문|결투|지팡이/,'wand'],[/제작|만드는|가마솥/,'flask'],[/가방|보관|물건/,'gift'],[/매점|상점|구매|목표/,'shop'],[/호그스미드|외출|산책/,'pin'],[/아르바이트|판돈|크넛/,'coin'],[/반려|이름/,'star'],[/방/,'bed'],[/조사|수수께끼|단서/,'search'],[/퀴디치|경기/,'flag'],[/대항전|순위|기숙사/,'trophy'],[/편지|부엉이/,'mail'],[/친구|명부|학생 명/,'users'],[/수첩|안내|원서|학생증/,'book'],[/배경|음악/,'note'],[/이벤트|일정|하루/,'clock'],[/공지|보상|벌점|관리/,'sliders']];
 const hasMail=()=>S.inbox.some(l=>!l.read&&giftKind(l.gift));
 const newMail=()=>S.inbox.filter(l=>l.seen===0).length;
 // 홈 추천 행동: 위에서부터 처음 맞는 것 하나만 보여줘요
@@ -2009,14 +2042,46 @@ function nextStep(){const left=3-S.d.cls;
  if(left>0)return ['go','class',`오늘 수업이 ${left===1?'한':left===2?'두':'세'} 번 남았어요`,'시간표에서 듣고 싶은 과목을 골라 보세요.','시간표 열기'];
  if(S.dq.q<1)return ['go','inq','수업을 모두 마쳤어요','학교 구석구석에 아직 못 본 곳이 남아 있어요.','학교 조사하기'];
  return ['go','room','오늘 할 일을 다 했어요','방에서 쉬거나 가구를 옮겨 보세요.','내 방으로']}
+// 홈 메뉴판: [화면, 이름, 영문 꼬리표]
+const TILES=[['inq','학교 조사','EXPLORE'],['room','내 방','MY ROOM'],['shop','상점','MARKET'],['town','외출','VILLAGE'],['race','퀴디치','MATCH'],['rank','기숙사컵','HOUSE CUP'],['me','학생증','PROFILE'],['spell','주문서','SPELLS'],['craft','제작 노트','CRAFT'],['handbook','안내서','GUIDE'],['mail','편지','OWL POST']];
 function desktop(){
- const ready=DQ.filter(([k,,n])=>S.dq[k]>=n&&!S.dq.got.includes(k)).length,evs=activeEvents();
- const [a,id,t,d,l]=nextStep();
- return `<section class="schooldesk hall">
- <div class="hallplace"><small>THE GREAT HALL</small><h2>대연회장</h2><button class="placesBtn" data-a="places" aria-expanded="${!!ui.places}">장소 보기</button></div>
- <button class="bookmark" data-a="journal" aria-label="학교 일지 펼치기"><b>학교 일지</b><span>오늘의 과제 ${S.dq.got.length} / ${DQ.length}</span>${ready?`<em>받을 보상 ${ready}개</em>`:''}${evs.slice(0,2).map(e=>`<span class="bev">행사 · ${esc(e.title)}</span>`).join('')}<i aria-hidden="true">펼치기 ›</i></button>
- <div class="hallcta">${note()}<h3>${t}</h3><p>${d}</p><button class="b a" data-a="${a}" data-id="${id}">${l}</button></div>
- ${ui.places?`<div class="places" role="dialog" aria-label="갈 곳 찾기"><div class="phead"><b>갈 곳 찾기</b><button data-a="places" aria-label="닫기">닫기</button></div>${GOTO.map(([g,list])=>`<div class="pgroup"><small>${g}</small>${list.map(([pid,place,verb])=>`<button class="place" data-a="go" data-id="${pid}"><b>${place}</b><span>${verb}</span></button>`).join('')}</div>`).join('')}</div>`:''}
+ const ready=DQ.filter(([k,,n])=>S.dq[k]>=n&&!S.dq.got.includes(k)).length,evs=activeEvents(),left=3-S.d.cls;
+ const [a,id,t,d,l]=nextStep(),xp=S.year===7?100:Math.min(100,S.exp/need(S.year)*100),nm=newMail();
+ const fr=people().filter(p=>!p.me),real=fr.filter(p=>!p.npc),shown=[...real,...fr.filter(p=>p.npc)].slice(0,4);
+ const head=(icon,ko,en,side='')=>`<h4><i>${li(icon,16)}</i><b>${ko}</b><small>/ ${en}</small>${side?`<em>${side}</em>`:''}</h4>`;
+ const tile=([k,n,en],cls='')=>`<button class="dtile ${cls}" data-a="go" data-id="${k}">${li(LIOF[k],22)}<b>${n}</b><small>${en}</small>${k==='mail'&&(hasMail()||nm)?`<u>${nm||'선물'}</u>`:''}</button>`;
+ return `<section class="schooldesk dash">
+ <div class="dcol dleft">
+  <div class="dcard dprofile">${head('user','내 캐릭터','Profile')}
+   <div class="dpwho"><button class="dpface" data-a="go" data-id="me" aria-label="${esc(S.name)} 학생증 열기">${avFull(meP(),132)}</button>
+    <div class="dpinfo"><b>${esc(S.name)}</b><span>${li('shield',14)}${HOUSES[S.house].n} · ${S.year}학년</span><span>${li('star',14)}${S.title?esc(titleName(S.title)):'칭호 없음'}</span><span>${li('wand',14)}${S.wand?`${WOOD[S.wand.w].n} 지팡이`:'지팡이 없음'}</span><span>${li('clock',14)}${S.day}일째 등교</span></div></div>
+   <div class="dlv"><span>${S.year}학년</span><div class="bar"><i style="width:${xp.toFixed(1)}%"></i></div><span>${S.year===7?'최고 학년':`${S.exp} / ${need(S.year)}`}</span></div>
+   <div class="dstats">${STAT.map((x,i)=>`<span><small>${x[0]}</small><b>${stat(i)}</b></span>`).join('')}</div>
+   <div class="dlinks"><button data-a="go" data-id="me">학생증 ›</button><button data-a="go" data-id="room">내 방 ›</button></div>
+  </div>
+  <div class="dcard dtasks">${head('check','오늘의 과제','Today',`${S.dq.got.length} / ${DQ.length}`)}
+   ${DQ.map(([k,n,nd])=>{const dn=S.dq.got.includes(k),ok=S.dq[k]>=nd&&!dn;return `<button class="dtask${dn?' done':''}" data-a="${ok?'dq':'go'}" data-id="${ok?k:({c:'class',l:'mail',m:'craft',q:'inq'})[k]}"><i>${dn?'✓':''}</i><span>${n}</span>${ok?'<em>받기</em>':`<small>${Math.min(nd,S.dq[k])} / ${nd}</small>`}</button>`}).join('')}
+   ${evs.slice(0,2).map(e=>`<p class="dev">${li('star',14)}행사 · ${esc(e.title)}</p>`).join('')}
+   <div class="dlinks"><button data-a="journal">학교 일지 ›</button></div>
+  </div>
+ </div>
+ <div class="dcol dmid">
+  <div class="hallplace"><small>THE GREAT HALL</small><h2>대연회장</h2></div>
+  <div class="hallcta">${note()}<div class="h4">NEXT · 지금 할 일</div><h3>${t}</h3><p>${d}</p><button class="b a" data-a="${a}" data-id="${id}">${l}</button></div>
+ </div>
+ <div class="dcol dright">
+  <div class="dcard dmenu">${head('castle','갈 곳','Places')}
+   <button class="dtile big" data-a="go" data-id="class">${li('cap',26)}<b>수업</b><small>CLASS · ${left>0?`오늘 ${left}회 남음`:'오늘 수업 끝'}</small>${li('next',18)}</button>
+   <div class="dgrid two">${TILES.slice(0,2).map(x=>tile(x)).join('')}</div>
+   <div class="dgrid">${TILES.slice(2).map(x=>tile(x)).join('')}</div>
+   <button class="dtile wide" data-a="journal">${li('journal',22)}<b>학교 일지</b><small>JOURNAL${ready?` · 받을 보상 ${ready}개`:''}</small></button>
+   ${isAdmin?`<button class="dtile wide" data-a="go" data-id="admin">${li('sliders',22)}<b>관리</b><small>OFFICE</small></button>`:''}
+  </div>
+  <div class="dcard dfriends">${head('users','학교 친구','Friends',`${real.length?`함께 ${real.length}명`:`${fr.length}명`}`)}
+   ${shown.map(p=>`<div class="dfr">${av(p,32)}<b>${esc(p.name)}</b><span>${HOUSES[p.house].n} ${p.year}학년</span>${p.npc?'':'<i title="같이 다니는 친구"></i>'}</div>`).join('')}
+   <div class="dlinks"><button data-a="go" data-id="mail">편지 쓰기 ›</button><button data-a="go" data-id="rank">순위 ›</button></div>
+  </div>
+ </div>
  </section>`;
 }
 function schoolShell(W){
@@ -2025,14 +2090,13 @@ function schoolShell(W){
  document.body.className='playing'+(opened?' viewing':'');
  $('#plate').innerHTML=`<button class="idcard" data-a="go" data-id="me" aria-label="${esc(S.name)} 학생증 열기">${av(meP(),40)}<span><strong>${esc(S.name)}</strong><small>${HOUSES[S.house].n} · ${S.year}학년</small></span></button>`;
  $('#where').innerHTML=`<span>${season()} 학기 · ${termDay()}일째 · ${phases[phase()]}</span>`;
- $('#stat').innerHTML+=`<button class="sound" data-a="sound" aria-pressed="${music||!!showPreview()}" aria-label="배경음악 켜기 또는 끄기">♫ ${music||showPreview()?"켜짐":"꺼짐"}</button>${isAdmin?'<button class="exitDesk" data-a="go" data-id="admin">관리</button>':''}<button class="exitDesk" data-a="gateBack">첫 화면</button>`;
- const home=!opened;
- const dock=[[home?'places':'go',home?'':'home','학교','castle','school'],['go','room','내 방','bed','room'],['go','me','학생 수첩','scroll','book'],['go','mail','편지','mail','mail']];
- $('#tabs').innerHTML=dock.map(([a,id,label,icon,ar])=>`<button data-a="${a}" data-id="${id}" aria-current="${area===ar}"${a==='places'?` aria-expanded="${!!ui.places}"`:''}>${gi(icon,'#eaca91',24)}<span>${label}${a==='places'?' ▴':''}</span>${ar==='mail'&&(hasMail()||newMail())?'<i aria-label="새 편지나 받을 선물"></i>':''}</button>`).join('')+
+ $('#stat').innerHTML+=`<button class="sound" data-a="sound" aria-pressed="${music||!!showPreview()}" aria-label="배경음악 켜기 또는 끄기">${li('note',14)}${music||showPreview()?"켜짐":"꺼짐"}</button>${isAdmin?`<button class="exitDesk" data-a="go" data-id="admin">${li('sliders',15)}관리</button>`:''}<button class="exitDesk" data-a="gateBack">${li('door',15)}첫 화면</button>`;
+ const dock=[['go','home','학교','castle','school'],['go','room','내 방','bed','room'],['go','me','학생 수첩','user','book'],['go','mail','편지','mail','mail']];
+ $('#tabs').innerHTML=dock.map(([a,id,label,icon,ar])=>`<button data-a="${a}" data-id="${id}" aria-current="${area===ar}">${li(icon,22)}<span>${label}</span>${ar==='mail'&&(hasMail()||newMail())?'<i aria-label="새 편지나 받을 선물"></i>':''}</button>`).join('')+
  (active&&ui.minimized?`<button class="resume" data-a="resume" title="${title} 다시 열기">${gi(ui.journal?'scroll':NI[S.tab],'#fff2be',24)}<span>복원</span></button>`:'');
  if(!opened)return desktop();
  const subs=AREAS[area].length>1?AREAS[area]:[];
- return `<section class="schoolwindow ${ui.expanded?'full':''} ${area==='book'||area==='mail'?'paper':''}">${subs.length?`<nav class="fgtabs" aria-label="${area==='book'?'학생 수첩':'학교'} 안의 화면">${subs.map(id=>`<button data-a="go" data-id="${id}" aria-current="${!ui.journal&&S.tab===id}">${names[id]}</button>${id==='home'?`<button data-a="journal" aria-current="${!!ui.journal}">학교 일지</button>`:''}`).join('')}</nav>`:''}<div class="caption"><span>${title}</span></div>
+ return `<section class="schoolwindow ${ui.expanded?'full':''} ${area==='book'||area==='mail'?'paper':''}">${subs.length?`<div class="fgtabs" role="navigation" aria-label="${area==='book'?'학생 수첩':'학교'} 안의 화면">${subs.map(id=>`<button data-a="go" data-id="${id}" aria-current="${!ui.journal&&S.tab===id}">${li(LIOF[id],16)}${names[id]}</button>${id==='home'?`<button data-a="journal" aria-current="${!!ui.journal}">${li('journal',16)}학교 일지</button>`:''}`).join('')}</div>`:''}<div class="caption"><span><i>${li(ui.journal?'journal':LIOF[S.tab],20)}</i>${title}</span></div>
  ${ui.journal?vHome():VIEWS[S.tab]()}</section>`;
 }
 
@@ -2048,6 +2112,7 @@ function render(){
  $('#stat').innerHTML=on?`<span class="chip" title="오늘 들은 수업">${gi('scroll','#4fae6e',26)}수업 <b>${S.d.cls}</b>/3</span><span class="chip" title="1갈레온 = 17시클 = 493크넛">${gi('coin','#e9b949',26)}<b>${money(S.coin)}</b></span>`:'';
  if(!g&&!on)$('#stat').innerHTML+='<button class="b g gateBack" data-a="gateBack">첫 화면</button>';
  $('#m').innerHTML=g?vTitle():on?schoolShell(W):vCreate();
+ {const m=$('#m');if(m.querySelectorAll)m.querySelectorAll('.card>h3,.card>div>h3,.rhead>h3').forEach(h=>{if(h.closest('.hallcta,.dcard')||h.querySelector('svg'))return;const k=HEADI.find(([re])=>re.test(h.textContent));h.insertAdjacentHTML('afterbegin',`<i class="hi">${li(k?k[1]:LIOF[S.tab]||'star',17)}</i>`)})}
  {const ft=$('.fgtabs'),cur=ft&&ft.querySelector&&ft.querySelector('[aria-current=true]');if(cur&&ft.scrollWidth>ft.clientWidth)ft.scrollLeft=cur.offsetLeft-(ft.clientWidth-cur.offsetWidth)/2}
  $('#m').inert=!!ui.sending;const pe=$('#pw');if(pe&&'value' in pe)pe.value=ui.pw;
  const p=$('#pop');
