@@ -185,3 +185,80 @@ body.gate .title{position:relative;overflow:hidden;background:#121a22;align-item
 .schoolwindow:not(.paper) .row button.b.a{background:none;color:var(--candle);box-shadow:inset 0 0 0 1px var(--candle);font-weight:600}
 .schoolwindow:not(.paper) .row button.b.a:hover:not(:disabled){background:#EDC98422;box-shadow:inset 0 0 0 1px var(--paperc)}
 .playing nav.fgtabs button{display:inline-flex;align-items:center;justify-content:center}
+
+/* ───── 설계안 2~5번: 수업, 편지, 제작, 방, 하루 마치기 ───── */
+.clsleft{margin:4px 0 6px;font-family:'Noto Serif KR',serif!important;font-size:24px;font-weight:600;color:var(--fg-paper);letter-spacing:.04em}
+.facts{list-style:none;margin:12px 0 4px;padding:0;display:grid;gap:7px}
+.facts li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;font-size:15px;line-height:1.55}
+.facts li b{font-weight:400;color:var(--brass)}
+.checks li{grid-template-columns:3.6em minmax(0,1fr);align-items:baseline}
+.checks li b{font-size:13px;font-weight:700;text-align:center;padding:1px 0;border:1px solid currentColor}
+.checks li.ok b{color:var(--focus)}.checks li.no b{color:#f0a48f;border-style:dashed}
+body .card.pickcard{border-top:2px solid var(--candle)}
+.pickcard h3{font-size:24px;border:0;padding:0;margin:4px 0 6px}
+.card.subj{padding:16px 18px}.card.subj h3{border:0;padding:0;margin:0 0 2px}.card.subj .btns{margin-top:10px}
+.card.subj.off{opacity:.6}
+.card.subj button.b[aria-pressed=true]{background:none;color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
+.lstep{margin:12px 0 0}.lstep b{font-family:'Noto Serif KR',serif!important;font-size:22px;font-weight:600}
+.lstep.ok b{color:var(--focus)}.lstep.no b{color:#f0a48f}
+.runes span,.runes button{width:60px;height:60px;font-size:28px}
+.runes .wait{opacity:.4}.runes .hit{box-shadow:inset 0 0 0 1px var(--focus)}
+.runes.pad button{position:relative}.runes.pad small{position:absolute;right:5px;bottom:1px;font-size:11px;color:var(--fg-soft)}
+.runes.pad button:disabled{opacity:.3;cursor:default}
+.runes.pad button:not(:disabled):hover{box-shadow:inset 0 0 0 1px var(--paperc)}
+.lack{font-weight:700;color:var(--candle)}
+.paper .lack{color:#8c1c1c}
+.backrow{margin:0 0 12px}
+body .card.backcard{border-top:2px solid var(--candle)}.backcard p{margin:0 0 10px}
+.note .b{min-height:36px;padding:2px 12px;margin-left:6px}
+body .card.dayend{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-top:6px}
+.dayend h3{border:0;padding:0;margin:0 0 2px}.dayend .sub{margin:0}
+.lobby .fort button.b.a{background:none;color:var(--candle);box-shadow:inset 0 0 0 1px var(--candle)}
+#pop .btns{flex-wrap:wrap;gap:8px}
+
+/* 부엉이 편지: 왼쪽 목록, 오른쪽 원문 */
+@media(min-width:1000px){.mailgrid{grid-template-columns:minmax(280px,1fr) minmax(0,1.25fr) minmax(220px,.75fr);align-items:start}}
+.mlist{display:grid}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 8px;border:0;border-top:1px solid #8a6d3b55;background:none;color:inherit;text-align:left;cursor:pointer;transition:background var(--t1)}
+.mrow:first-child{border-top:0}
+.mrow:hover{background:#30251d12}
+.mrow[aria-current=true]{background:#30251d1c;box-shadow:inset 3px 0 0 #30251D}
+.mrow .g{flex:1;min-width:0;display:grid;gap:1px}
+.mrow b{font-size:16px;font-weight:400}.mrow.new b{font-weight:700}
+.mrow b small{font-size:12px;font-weight:700;color:#8c1c1c;margin-left:4px}
+.mrow .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mst{flex:none;font-size:13px;color:#6a5239}
+.mst.gift{padding:3px 9px;background:#8c1c1c;color:#fff6dc;font-weight:700}
+.mst.done{padding:2px 8px;border:1px solid #8a6d3b}
+.menv{position:relative;flex:none;width:28px;height:19px;border:1.5px solid #30251D;background:#fffaf0;overflow:hidden}
+.menv::before{content:'';position:absolute;left:50%;top:-10px;width:16px;height:16px;border-right:1.5px solid #30251D;border-bottom:1.5px solid #30251D;transform:translateX(-50%) rotate(45deg)}
+.menv.open{overflow:visible;opacity:.55;margin-top:6px}
+.menv.open::before{top:-7px;border:0;border-left:1.5px solid #30251D;border-top:1.5px solid #30251D;background:#fffaf0}
+.mold{margin:14px 0 2px}
+.letter.big{margin-top:0}
+.letter.big .ltxt{margin-top:10px;font-size:18px;line-height:1.8;max-width:34em;white-space:pre-wrap;word-break:keep-all}
+.mgift{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 12px;border:1px dashed #8a6d3b}
+.mgift .b{margin:0}
+.mback{display:none;margin:0 0 10px}
+@media(max-width:767px){
+ .mailgrid.reading .mbox,.mailgrid.reading .mfriends{display:none}
+ .mback{display:flex}
+ .facts li{grid-template-columns:6.6em minmax(0,1fr);gap:8px}
+ .runes span,.runes button{width:48px;height:48px;font-size:24px}
+ .clsleft{font-size:21px}
+}
+
+/* 방 꾸미는 중: 위에 고정 */
+.roomcard .rhead.redit{position:sticky;top:58px;z-index:2;margin:-6px -6px 12px;padding:8px 6px 9px;background:#101925;border-bottom:1px solid var(--focus)}
+.roomcard .rhead.redit h3{flex:none;color:var(--focus)}
+.roomcard .rhead.redit .sub{flex:1}
+@media(max-width:767px){.roomcard .rhead.redit{top:0;flex-wrap:wrap;gap:4px 10px}.roomcard .rhead.redit .sub{flex-basis:100%;order:3}
+ .rfoot{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2;background:#101925;box-shadow:0 -8px 18px #000a}}
+/* 대화 상자: 어두운 면에는 종이색 글자 */
+#pop{background:#060a11d9}
+#pop .card{--ink:var(--fg-paper);--soft:var(--fg-soft);color:var(--fg-paper);border-top:2px solid var(--brass)}
+#pop .card h3{font-size:24px;font-weight:600;color:var(--fg-paper)}
+#pop .card p{font-size:16px;line-height:1.7;color:var(--fg-paper)}
+#pop .card .sub,#pop .card .e{color:var(--fg-soft)}
+#pop .op{color:var(--fg-paper)}#pop .op span{color:var(--fg-soft)}
+#pop .op{background:#0b121c99;box-shadow:inset 0 0 0 1px var(--fg-line)}

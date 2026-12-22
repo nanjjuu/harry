@@ -42,9 +42,33 @@ A.journal();render();assert(markup().includes('DAILY QUEST'));A.expand();render(
 A.go({id:'room'});A.roomEdit();A.mirror();A.take({id:BED});const current=JSON.stringify(ui.rd.furn);
 A.minimize();render();assert(markup().includes('schooldesk'));assert($('#tabs').innerHTML.includes('복원'));
 A.resume();render();assert.equal(JSON.stringify(ui.rd.furn),current);assert(markup().includes('data-a="roomSave"'));
-window.confirm=()=>false;A.go({id:'class'});assert.equal(S.tab,'room');A.rest();assert.equal(S.day,2);
-window.confirm=()=>true;A.go({id:'class'});assert(!ui.rd);assert.equal(S.tab,'class');
-A.rest();render();assert.equal(S.day,3);assert(markup().includes('schooldesk'));
+// 저장 안 한 방: 계속 꾸미기 / 저장하고 이동 / 변경 취소 후 이동
+A.go({id:'class'});assert.equal(S.tab,'room');assert.equal(ui.pop.opts.length,3);A.ask({id:0});assert(ui.rd);assert.equal(S.tab,'room');
+A.rest();assert(ui.pop.opts);A.popOk();assert.equal(S.day,2);
+const before=roomSig(ui.rd);A.mirror();render();assert(RM.undo);A.roomUndo();assert(!RM.undo);assert.equal(roomSig(ui.rd),before);
+A.go({id:'class'});A.ask({id:2});assert(!ui.rd);assert.equal(S.tab,'class');
+// 하루 마치기: 물어본 뒤 한 번만 넘어가요
+A.rest();assert.equal(S.day,2);const sleepAt=ui.pop.opts.findIndex(o=>o[0].includes('다음 날로'));A.ask({id:sleepAt});assert.equal(S.day,3);A.ask({id:sleepAt});assert.equal(S.day,3);render();assert(markup().includes('schooldesk'));
+// 받지 않은 보상이 있으면 보상 먼저 보기가 첫 선택지
+S.dq.c=2;A.rest();assert.equal(ui.pop.opts[0][0],'보상 먼저 보기');A.ask({id:0});assert(ui.journal);assert.equal(S.day,3);render();assert(markup().includes('하루 마치기'));S.dq.c=0;A.go({id:'home'});
+// 수업: 살펴보기만으로는 횟수가 줄지 않고, 도중에 나가면 물어봐요
+A.go({id:'class'});render();assert(markup().includes('오늘 0회 수강 · 3회 남음'));const sub0=Object.keys(SUB).find(k=>!SUB[k].yr);A.pick({id:sub0});render();assert.equal(S.d.cls,0);assert(markup().includes('수업 시작 · 1회 사용'));
+const sk0=S.sk[sub0];A.cls({id:sub0});assert.equal(S.d.cls,1);render();assert(markup().includes('순서를 기억하세요'));
+A.go({id:'home'});assert.equal(S.tab,'class');assert(ui.pop.b.includes('이미 수업 1회를 사용했어요'));A.ask({id:0});assert(ui.cls);
+A.go({id:'home'});A.ask({id:1});assert(!ui.cls);assert.equal(S.tab,'home');assert.equal(S.d.cls,1);assert.equal(S.sk[sub0],sk0+1);ui.pop=null;
+A.go({id:'class'});render();assert(markup().includes('오늘 1회 수강 · 2회 남음'));assert(markup().includes('오늘 수강 완료'));A.go({id:'home'});S.evDone=true;assert.equal(nextStep()[1],S.wand?'class':'me');if(S.wand)assert(nextStep()[2].includes('두 번 남았어요'));
+// 편지: 열어 봐도 선물은 남고, 받은 뒤에는 다시 켜지지 않아요
+S.inbox=[{id:'n1',day:3,from:'아린',fid:'x',text:'선물이야. 잘 써!',gift:'H002',read:false,seen:0},{id:'o1',day:1,from:'테오',text:'옛 편지',gift:'H002',read:true}];
+assert.equal(newMail(),1);assert(hasMail());A.go({id:'mail'});render();assert(markup().includes('이전 편지'));assert(markup().includes('선물 있음'));
+A.letter({id:0});render();assert.equal(newMail(),0);assert(S.inbox[0].seen>0);assert.equal(S.inbox[0].read,false);assert(hasMail());assert(markup().includes('× 1 받기'));
+A.letterBack();render();assert(markup().includes('선물 받기'));const jelly=has('H002');A.letter({id:0});A.claim({id:0});assert.equal(has('H002'),jelly+1);A.claim({id:0});assert.equal(has('H002'),jelly+1);render();assert(markup().includes('수령 완료'));
+A.claim({id:1});assert.equal(has('H002'),jelly+1);A.letter({id:1});assert.equal(S.inbox[1].seen,undefined);
+ui.to='';ui.draft='안녕';A.sendAsk();assert(!ui.pop);assert(ui.msg.includes('받는 사람'));ui.to='me';A.sendAsk();assert(ui.pop.b.includes('받는 사람 나'));A.popOk();ui.draft='';
+// 제작 노트에서 상점에 다녀오기
+A.go({id:'craft'});const ri=REC.findIndex(r=>S.sk.potion>=r.sk&&r.need.some(([k,n])=>has(k)<n&&SHOPS.s.some(([,ids])=>ids.includes(k))));
+if(ri>=0){render();assert(markup().includes('개 부족'));A.shopFor({id:ri});assert.equal(S.tab,'shop');render();assert(markup().includes('제작 노트로 돌아가기'));A.backTo();assert.equal(S.tab,'craft');assert.equal(ui.recSel,ri);assert(!ui.back);render();assert(markup().includes('재료를 다시 확인했어요'))}
+A.go({id:'room'});A.roomCraft();assert.equal(S.tab,'craft');render();assert(markup().includes('내 방으로 돌아가기'));A.backTo();assert.equal(S.tab,'room');
+A.go({id:'town'});render();assert(markup().includes('checks'));A.go({id:'home'});
 for(const [id] of sections()){A.go({id});render();assert(markup().includes('class="caption"'),id);assert(!markup().includes('undefined'),id);A.minimize();render();A.resume();render();assert.equal(S.tab,id)}
 console.log('desktop checks passed')
 `)
@@ -125,6 +149,7 @@ ctx.test(`
  assert(vMail().includes('온갖 맛이 나는 젤리를 받았어요.'));
  applyRecords([{id:'a',body:recordTag+JSON.stringify(['H002',['여러 맛 젤리',31]])}]);
  assert.equal(IT.H002.n,'온갖 맛이 나는 젤리');assert.equal(IT.H002.p,31);applyRecords([]);
+ ui.cls=null;ui.pop=null;
  for(const house in HOUSES){
   S.house=house;A.go({id:'room'});A.roomEdit();A.furnish();
   for(const cut of [0,1,2,3]){S.cut=cut;S.trim=cut;render(); const markup=$('#m').innerHTML;

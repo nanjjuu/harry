@@ -781,7 +781,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  const ft=o.fort&&typeof o.fort==='object'?o.fort:{};s.fort={d:ft.d|0,i:Math.abs(ft.i|0)%FORT.length,sub:SUB[ft.sub]?ft.sub:'spell'};
  for(const k of['energy','jobN','bets','tea','focus2'])delete s[k];return s};
 let S=fresh();
-const initialUI={places:false,officeTab:1,category:'배경과 음악',fold:5,rowKey:'',adminPage:0,journal:false,minimized:false,expanded:false,gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
+const initialUI={places:false,lsel:null,pick:'',back:null,recSel:-1,localFail:false,officeTab:1,category:'배경과 음악',fold:5,rowKey:'',adminPage:0,journal:false,minimized:false,expanded:false,gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
 const ui={...initialUI};
 const KEY='asterin-save-v1';
 const loadLocal=()=>{try{return fix(JSON.parse(localStorage.getItem(lkey())))}catch(e){return fresh()}};
@@ -835,7 +835,7 @@ let sb=null,uid=null,others={},saveT=0,saveBusy=false,saveDirty=false,lastCard='
 const lkey=()=>KEY+(uid?'-'+uid:'');
 const card=()=>({name:S.name,house:S.house,year:S.year,pts:S.pts,hair:S.hair,skin:S.skin,day:S.day,title:str(titleName(S.title),20),pet:cp()?str(PETS[cp().k].n+' '+cp().n,20):''});
 const cleanP=(x,id)=>({id,name:str(x?.name,12)||'이름 없는 학생',house:HOUSES[x?.house]?x.house:'sol',year:Math.max(1,Math.min(7,x?.year|0)),pts:Math.max(0,x?.pts|0),hair:x?.hair|0,skin:x?.skin|0,day:x?.day|0,title:str(x?.title,20),pet:str(x?.pet,20)});
-function save(){S.savedAt=Date.now();try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){}
+function save(){S.savedAt=Date.now();let local=true;try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){local=false}ui.localFail=!local;
  if(!sb||!uid)return;saveDirty=true;clearTimeout(saveT);saveT=setTimeout(pushSave,1500)}
 async function pushSave(){if(saveBusy||!saveDirty||!sb||!uid)return;saveBusy=true;saveDirty=false;const me=uid;let wait=1500;
  try{const r=await sb.from('saves').upsert({user_id:me,json:JSON.stringify(S),saved_at:S.savedAt});if(r.error)throw r.error;
@@ -843,7 +843,7 @@ async function pushSave(){if(saveBusy||!saveDirty||!sb||!uid)return;saveBusy=tru
   if(S.name&&c!==lastCard){const up=()=>{const cd=card();if(!ext){delete cd.title;delete cd.pet}return sb.from('players').upsert({user_id:me,...cd,updated_at:new Date().toISOString()})};
    let q=await up();if(q.error&&ext){ext=false;q=await up()}if(q.error)throw q.error;lastCard=c}
   if(ui.net){ui.net='';soft()}}
- catch(e){saveDirty=true;wait=10000;if(!ui.net){ui.net='서버에 저장하지 못했어요. 인터넷이 돌아오면 다시 시도할게요.';soft()}}
+ catch(e){saveDirty=true;wait=10000;if(!ui.net){ui.net=ui.localFail?'저장하지 못했어요. 진행한 내용은 화면에 그대로 두었어요.':'이 기기에 저장됨 · 서버 동기화는 아직이에요.';soft()}}
  saveBusy=false;if(saveDirty&&uid===me)saveT=setTimeout(pushSave,wait)}
 const phases=['아침','저녁','밤'],scenes=['dawn.webp','dusk.webp','hall.webp','winter.webp','dorm.webp'];
 const tracks=['sunrise.mp3','embers.mp3','stars.mp3',''];
@@ -957,7 +957,7 @@ async function poll(){if(!sb||!uid)return;const me=uid;
  const l=await sb.from('letters').select('*').eq('to_id',me);
  if(!l.error&&me===uid&&l.data.length){
   l.data.forEach(x=>{if(S.got.includes(x.id))return;S.got.push(x.id);const k=giftKind(x.gift),ok=k&&(k[0]==='item'||x.admin===true);
-   const L={id:x.id,from:str(x.from_name,12)||'누군가',fid:x.admin===true?null:str(x.from_id,64)||null,text:str(x.body,300),gift:ok?x.gift:null,day:S.day,read:false};
+   const L={id:x.id,from:str(x.from_name,12)||'누군가',fid:x.admin===true?null:str(x.from_id,64)||null,text:str(x.body,300),gift:ok?x.gift:null,day:S.day,read:false,seen:0};
    if(ok&&(k[0]==='coin'||k[0]==='pts')&&k[1]<0){gain({[k[0]]:k[1]});L.read=true}
    S.inbox.unshift(L)});
   S.got=S.got.slice(-200);S.inbox=S.inbox.slice(0,30);save();
@@ -1270,13 +1270,14 @@ function vHome(){const t=houseTotals(),top=Object.keys(t).sort((a,b)=>t[b]-t[a])
  ${DQ.map(([k,n,nd,rw])=>{const v=Math.min(nd,q[k]),dn=q.got.includes(k);return `<div class="it ${dn?'dn':''}"><i>${dn?'✓':''}</i><span>${n}<small>${dn?'완료':`${v} / ${nd}`}</small></span>${v>=nd&&!dn?`<button class="b a" data-a="dq" data-id="${k}">받기</button>`:`<em>+${money(rw)}</em>`}</div>`}).join('')}
  <p class="sub" style="margin-top:12px">${all?'오늘 퀘스트를 다 끝냈어요. 보너스 상자까지 챙겼어요.':'네 개를 다 끝내면 보너스 재료 상자가 열려요.'}</p></div>
  <div>${activeEvents().map(e=>eventCard(e)).join('')}<div class="cta">${note()}<p>${S.evDone?esc(S.evRes):`${esc(S.name)}, ${S.d.cls<3?'오늘은 '+(3-S.d.cls)+'과목을 더 들을 수 있어요.':'오늘 수업을 모두 마쳤어요.'} 대연회장이 웅성거리는 걸 보니 무슨 일이 생긴 모양이에요.`}</p>
- <div class="btns" style="justify-content:center;margin:0">${S.evDone?'<button class="b a" data-a="go" data-id="class">수업 들으러 가기</button>':'<button class="b a" data-a="evOpen">오늘의 사건 보기</button>'}<button class="b" data-a="rest">다음 날로</button></div></div>
+ <div class="btns" style="justify-content:center;margin:0">${S.evDone?'<button class="b a" data-a="go" data-id="class">수업 들으러 가기</button>':'<button class="b a" data-a="evOpen">오늘의 사건 보기</button>'}</div></div>
  <div class="card" style="margin-top:16px"><div class="h4">SCHOOL NEWS · 학교 소식</div><div style="height:10px"></div>${notices.map(x=>`<p><b style="color:#e9b949">교장실 공지</b> ${esc(x.body)}</p>`).join('')}
  <p>이번 학기 ${termDay()}/10일 · ${S.year<3?'3학년부터 호그스미드 외출':visitStatus()}</p>
  <div class="btns"><button class="b g" data-a="go" data-id="handbook">학교생활 안내서</button></div>
  <p>기숙사 대항전은 지금 ${tag(top)} 선두예요. <button class="b g" data-a="go" data-id="rank">기숙사 순위 보기</button></p>${fr.map(x=>`<p>${x}</p>`).join('')}${news.map(x=>`<p>${x}</p>`).join('')}</div></div>
  <div class="card fort"><div class="h4">TODAY'S FORTUNE</div><div class="tarot">${gi(f?'star':'moon','#e9b949',84)}</div>
  ${f?`<p>"${FORT[f.i]}"</p><p style="font-size:13px;color:#e9b949;margin-top:8px">행운의 과목 · ${SUB[f.sub].n}<br>오늘 이 수업 경험치 +10</p>`:`<p class="sub">오늘의 운세는 하루에 한 번 뽑을 수 있어요.</p><div class="btns" style="justify-content:center"><button class="b a" data-a="fort">카드 뽑기</button></div>`}</div>
+ <div class="card dayend"><div><h3>하루 마치기</h3><p class="sub">오늘 수업 ${S.d.cls} / 3 · 받지 않은 보상 ${DQ.filter(([k,,n])=>q[k]>=n&&!q.got.includes(k)).length}개 · 넘어가기 전에 한 번 더 확인해요</p></div><button class="b" data-a="rest">다음 날로</button></div>
  </div>`}
 
 const catTxt=id=>{const i=IT[id];return i.c==='fur'?`가구 · ${SLOTN[i.slot]} 칸`:i.c==='pet'?`반려동물 · ${PETS[i.k].n}`:i.c==='food'?`${PETS[i.k].n} 먹이`:i.c==='broom'?`빗자루 · 비행 실습 경험치 +${i.x}`:CATN[i.c]};
@@ -1326,21 +1327,28 @@ function vWand(){const q=ui.wq;let line,ch,two='';
  return `<div class="shop">${NPCSVG}<div class="ch${two}">${ch}</div><div class="dlg"><div class="who">올리밴더스 · 지팡이 추천</div><p>${line}</p></div></div>`}
 
 function vClass(){const c=ui.cls;
- if(c){const s=SUB[c.sub];
-  return `<div class="wrap"><div class="grid"><div class="card wide" style="text-align:center"><h3>${s.n} 수업 중</h3><p class="sub">${s.prof}: "${s.line}"</p>
-  ${c.phase==='show'?`<p style="margin-top:10px">룬 순서를 잘 봐두세요. 곧 사라져요!</p><div class="runes">${c.seq.map(i=>`<span>${RUNES[i]}</span>`).join('')}</div>`
-  :c.phase==='in'?`<p style="margin-top:10px">방금 본 순서대로 눌러요. (${c.inp.length} / ${c.seq.length})</p><div class="runes">${RUNES.map((r,i)=>`<button data-a="rune" data-id="${i}" aria-label="룬 ${i+1}">${r}</button>`).join('')}</div>`
-  :`<p style="margin-top:10px"><b>${c.ok?'완벽해요! 교수님이 고개를 끄덕였어요.':'순서가 꼬였네요. 그래도 수업은 끝까지 들었어요.'}</b></p><div class="runes">${c.seq.map(i=>`<span>${RUNES[i]}</span>`).join('')}</div><p>${c.res}</p><div class="btns" style="justify-content:center"><button class="b a" data-a="clsEnd">교실 나가기</button></div>`}
+ if(c){const s=SUB[c.sub],seq=`<div class="runes">${c.seq.map(i=>`<span>${RUNES[i]}</span>`).join('')}</div>`;
+  const pad=off=>`<div class="runes pad">${RUNES.map((r,i)=>`<button data-a="rune" data-id="${i}" aria-label="룬 ${i+1}" ${off?'disabled':''}>${r}<small>${i+1}</small></button>`).join('')}</div>`;
+  return `<div class="wrap"><div class="grid"><div class="card wide lesson" style="text-align:center"><h3>${s.n} 수업 중</h3><p class="sub">${s.prof}: "${s.line}"</p>
+  ${c.phase==='show'?`<p class="lstep"><b>순서를 기억하세요</b></p>${seq}<p class="sub">룬이 사라지면 아래 버튼이 켜져요.</p>${pad(true)}`
+  :c.phase==='in'?`<p class="lstep"><b>${c.inp.length} / ${c.seq.length} 입력</b></p><div class="runes">${c.seq.map((_,i)=>`<span class="${i<c.inp.length?'hit':'wait'}">${i<c.inp.length?RUNES[c.inp[i]]:'·'}</span>`).join('')}</div><p class="sub">방금 본 순서대로 눌러요. 숫자 키 1~${RUNES.length}로도 누를 수 있어요.</p>${pad(false)}`
+  :`<p class="lstep ${c.ok?'ok':'no'}"><b>${c.ok?'성공 · 순서를 모두 맞혔어요':'실패 · 순서가 꼬였어요'}</b></p>${seq}<p>${c.ok?'교수님이 고개를 끄덕였어요.':'그래도 수업은 끝까지 들었어요.'}</p><p>${c.res}</p><div class="btns" style="justify-content:center"><button class="b a" data-a="clsEnd">시간표로</button>${c.sub==='potion'?'<button class="b" data-a="go" data-id="craft">제작 노트 보기</button>':''}</div>`}
   </div></div></div>`}
- const left=3-S.d.cls;
+ const left=3-S.d.cls,st=k=>SUB[k].yr&&S.year<SUB[k].yr?2:S.d.subs.includes(k)?1:0,keys=Object.keys(SUB).sort((a,b)=>st(a)-st(b));
+ const pk=left>0?(SUB[ui.pick]&&!st(ui.pick)?ui.pick:keys.find(k=>!st(k))):'',level=rules[S.year-1];
+ const info=k=>{const s=SUB[k],nx=SPELLS.filter(x=>x.sk===k&&S.sk[k]<x.lv)[0];
+  return `<div class="card wide pickcard"><div class="h4">SELECTED · 고른 과목</div><h3>${s.n}</h3><p>${s.prof}: "${s.line}"</p>
+  <ul class="facts"><li><b>오르는 능력치</b>${STAT[statOf(k)][0]} +1 · 지금까지 ${S.sk[k]}번 들었어요</li><li><b>쓰는 횟수</b>오늘 수업 1회. 시작을 눌러야 줄어요</li><li><b>진행</b>룬 ${level.count}개를 ${+(level.ms/1000).toFixed(1)}초 동안 보여 줘요. 같은 순서로 누르면 재료를 하나 더 받아요</li><li><b>얻는 재료</b>${s.drop.map(d=>IT[d].n).join(', ')}</li>${nx?`<li><b>다음 주문</b>${nx.lv}번째 수업에 ${nx.n} 습득</li>`:''}${k==='star'?'<li><b>참고</b>들은 날 밤에는 천문탑을 조사할 수 있어요</li>':''}</ul>
+  <div class="btns"><button class="b a" data-a="cls" data-id="${k}">수업 시작 · 1회 사용</button></div></div>`};
  return `<div class="wrap">${lessonFactor()>1?'<p class="note">이벤트 · 수업 기본 경험치 ×'+lessonFactor()+'</p>':''}${note()}<div class="grid">
+ <div class="card wide"><h3>오늘의 시간표</h3><p class="clsleft">오늘 ${S.d.cls}회 수강 · ${left}회 남음</p><p class="sub">하루에 세 과목까지, 같은 과목은 하루에 한 번만 들을 수 있어요. 과목을 살펴보는 것만으로는 횟수가 줄지 않아요.${S.focus?' <b>박하 향 시약 효과로 다음 수업 경험치가 2배예요.</b>':''}</p></div>
+ ${pk?info(pk):left<1?'<div class="card wide"><h3>오늘 수업을 모두 마쳤어요</h3><p>남은 시간에는 학교를 둘러보거나 방에서 쉬어도 좋아요.</p><div class="btns"><button class="b a" data-a="go" data-id="inq">학교 조사하기</button></div></div>':''}
+ ${keys.map(k=>{const s=SUB[k],t=st(k);
+  return `<div class="card subj${t?' off':''}"><h3>${s.n}</h3><p class="sub">${s.prof} · ${STAT[statOf(k)][0]} 쪽 수업 ${S.sk[k]}번</p><div class="btns"><button class="b" data-a="pick" data-id="${k}" aria-pressed="${pk===k}" ${t||left<1?'disabled':''}>${t===2?`${s.yr}학년부터`:t===1?'오늘 수강 완료':left<1?'오늘 횟수를 다 썼어요':pk===k?'고른 과목':'살펴보기'}</button></div></div>`}).join('')}
  <div class="card wide"><h3>교수님 일 돕기</h3>${S.year>=4?`<p>4학년부터는 마을 아르바이트로 용돈을 벌어요. 그동안 쌓은 친밀도는 그대로 남아 있어요.</p>`:`<p class="sub">1~3학년만 할 수 있어요. 교수님 한 분당 하루 한 번, 도와드리면 친밀도가 2 올라요. 수업 준비를 도우면 재료도 하나 받아요.</p>
  <label for="prof">도울 교수님</label><select id="prof" data-k="prof">${Object.keys(SUB).filter(k=>!SUB[k].yr||S.year>=SUB[k].yr).map(k=>`<option value="${k}" ${ui.prof===k?'selected':''}>${SUB[k].prof} · ${SUB[k].n} (친밀도 ${S.aff[k]})${S.d.help.includes(k)?' · 오늘 도와드림':''}</option>`).join('')}</select>
  <div class="btns">${HELP.map(h=>`<button class="b" data-a="help" data-id="${h[0]}" ${S.d.help.includes(ui.prof)?'disabled':''}>${h[1]}</button>`).join('')}</div>`}
  <p class="sub" style="margin-top:10px">친밀도: ${Object.keys(SUB).map(k=>`${SUB[k].prof} ${S.aff[k]}`).join(' · ')}</p></div>
- <div class="card wide"><h3>오늘의 시간표</h3><p>하루에 세 과목까지 수강할 수 있어요. 같은 과목은 하루에 한 번만 들을 수 있어요. 수업을 마치면 그 과목 능력치가 1 오르고, 룬 순서를 맞히면 재료를 하나 더 받아요. ${left?'오늘은 '+left+'과목을 더 들을 수 있어요.':'오늘 수업을 모두 마쳤어요.'}${S.focus?' <b>박하 향 시약 효과로 다음 수업 경험치가 2배예요.</b>':''}</p></div>
- ${Object.keys(SUB).map(k=>{const s=SUB[k],nx=SPELLS.filter(x=>x.sk===k&&S.sk[k]<x.lv)[0],lock=s.yr&&S.year<s.yr,tdy=S.d.subs.includes(k);
-  return `<div class="card"><h3>${s.n}</h3><p class="sub">${s.prof} · ${STAT[statOf(k)][0]} 쪽 수업 ${S.sk[k]}번</p><p>"${s.line}"</p><p class="sub">${lock?`${s.yr}학년부터 들을 수 있는 선택과목이에요 · `:''}${k==='star'?'들은 날 밤에는 천문탑을 조사할 수 있어요 · ':''}얻는 재료: ${s.drop.map(d=>IT[d].n).join(', ')}${nx?` · ${nx.lv}번째 수업에 ${nx.n} 습득`:''}</p><div class="btns"><button class="b a" data-a="cls" data-id="${k}" ${left<1||lock||tdy?'disabled':''}>${tdy?'오늘 들었어요':'수업 듣기'}</button></div></div>`}).join('')}
  </div></div>`}
 
 const STAGE=n=>n>=5?'혼자서도 척척':n>=3?'손에 익는 중':n>=1?'따라 하는 중':'아직 안 해봄';
@@ -1364,25 +1372,26 @@ const bagAct=id=>{const i=IT[id];if(i.c==='snack')return `<button class="b" data
 function vCraft(){const inv=Object.keys(S.inv).sort(),b=ui.brew;
  if(b){const r=REC[b.i];
   return `<div class="wrap">${note()}<div class="grid"><div class="card wide" style="text-align:center">${cauldron()}<h3>${IT[r.out].n} 만드는 중</h3>
-  <p>${b.demo?'무료 연습 · 약초 잎 → 맑은 물 → 빈 병':'제작 노트에 적힌 순서대로 재료를 넣어요.'} 순서가 틀리면 재료는 그대로 두고 처음부터 다시 해요. (${b.step} / ${r.need.length})</p>
-  <div class="btns" style="justify-content:center">${b.order.map(k=>`<button class="b ${r.need.slice(0,b.step).some(x=>x[0]===k)?'g':''}" data-a="brewIn" data-id="${k}" ${r.need.slice(0,b.step).some(x=>x[0]===k)?'disabled':''}>${IT[k].n}</button>`).join('')}</div>
+  <p>${b.demo?'무료 연습 · 재료 넣는 순서<br>약초 잎 → 맑은 물 → 빈 병':'제작 노트에 적힌 순서대로 재료를 넣어요.'}</p><p class="sub">순서가 틀려도 재료는 사라지지 않아요. 처음부터 다시 넣어 보세요. (${b.step} / ${r.need.length})</p>
+  <div class="btns" style="justify-content:center">${b.order.map(k=>`<button class="b ${r.need.slice(0,b.step).some(x=>x[0]===k)?'g':''}" data-a="brewIn" data-id="${k}" ${r.need.slice(0,b.step).some(x=>x[0]===k)?'disabled':''}>${r.need.slice(0,b.step).some(x=>x[0]===k)?`✓ ${r.need.findIndex(x=>x[0]===k)+1}번째 · `:''}${IT[k].n}</button>`).join('')}</div>
   <div class="btns" style="justify-content:center"><button class="b g" data-a="brewStop">그만두기</button></div></div></div></div>`}
- return `<div class="wrap">${note()}<div class="grid">
+ const lack=r=>r.need.filter(([k,n])=>has(k)<n),sold=k=>SHOPS.s.some(([,ids])=>ids.includes(k)),rs=REC[ui.recSel];
+ return `<div class="wrap">${note()}${ui.back?.to==='room'?'<div class="btns backrow"><button class="b g" data-a="backTo">‹ 내 방으로 돌아가기</button></div>':''}${rs?`<p class="note" role="status">${IT[rs.out].n} 재료를 다시 확인했어요. ${lack(rs).length?lack(rs).map(([k,n])=>`${IT[k].n} ${n-has(k)}개 부족`).join(', ')+'.':'이제 만들 수 있어요. 재료는 만들기를 눌러야 쓰여요.'}</p>`:''}<div class="grid">
  <div class="card">${cauldron()}<h3>제작 노트</h3><div class="btns"><button class="b g" data-a="demo" ${S.d.demo?'disabled':''}>무료 연습 · 재료 소모 없음</button></div><p class="sub">마법약 수업을 들을수록 새 제조법이 열려요. 재료는 적힌 순서대로 넣어야 해요.</p>${REC.map((r,i)=>{const it=IT[r.out],lock=S.sk.potion<r.sk,ok=!lock&&r.need.every(([k,n])=>has(k)>=n);
-  return row(r.out,`<b>${it.n}</b><span class="sub">${it.t||''}${it.t?'<br>':''}${lock?`마법약 수업 ${r.sk}번 들으면 열려요`:`넣는 순서: ${r.need.map(([k,n])=>`${IT[k].n} ${n}`).join(', ')}<br>${needTxt(r.need)}`}</span>`,`<button class="b a" data-a="make" data-id="${i}" ${ok?'':'disabled'}>만들기</button>`)}).join('')}</div>
+  return row(r.out,`<b>${it.n}</b><span class="sub">${it.t||''}${it.t?'<br>':''}${lock?`마법약 수업 ${r.sk}번 들으면 열려요`:`넣는 순서: ${r.need.map(([k,n])=>`${IT[k].n} ${n}`).join(', ')}<br>${needTxt(r.need)}${!lock&&!ok?`<br><b class="lack">${lack(r).map(([k,n])=>`${IT[k].n} ${n-has(k)}개 부족`).join(' · ')}</b>${lack(r).some(([k])=>sold(k))?'':'<br>수업을 듣거나 학교를 조사하면 얻을 수 있어요'}`:''}`}</span>`,!lock&&!ok&&lack(r).some(([k])=>sold(k))?`<button class="b" data-a="shopFor" data-id="${i}">상점에서 찾기</button>`:`<button class="b a" data-a="make" data-id="${i}" ${ok?'':'disabled'}>만들기</button>`)}).join('')}</div>
  <div class="card"><h3>가방</h3>${inv.length?inv.map(id=>{const it=IT[id],u=placed(id);return row(id,`<b>${it.n} × ${S.inv[id]}</b><span class="sub">${catTxt(id)}${u?` · ${u}개 사용 중`:''}${it.t?` · ${it.t}`:''}</span>`,bagAct(id))}).join(''):'<p class="sub">가방이 텅 비었어요. 수업을 듣거나 매점에 들러봐요.</p>'}${inv.some(id=>PIX[id])?PIXC:''}
  ${S.snacks.length?`<div class="h4" style="margin-top:18px">SNACK BOOK · 간식 도감 ${S.snacks.length} / ${Object.keys(IT).filter(k=>IT[k].c==='snack').length}</div><p class="sub">${S.snacks.map(k=>IT[k].n).join(', ')}</p>`:''}</div>
  </div></div>`}
 
 const shopRow=id=>{const it=IT[id],q=it.q?` (${it.q}개 묶음)`:'',left=S.coin-it.p,pet=it.c==='pet',own=it.c==='broom'&&S.brooms.includes(id);
- return row(id,`<b>${it.n}${q}</b><span class="sub">${catTxt(id)} · ${own?'갖고 있어요':pet?`지금 ${S.pets.length}/6마리`:`가진 것 ${has(it.give||id)}개`}${S.goal===id?' · 구매 목표':''}</span>`,
+ return row(id,`<b>${it.n}${q}</b><span class="sub">${catTxt(id)} · ${own?'갖고 있어요':pet?`지금 ${S.pets.length}/6마리`:`가진 것 ${has(it.give||id)}개`}${S.goal===id?' · 구매 목표':''}${ui.back?.need?.includes(id)?' · <b class="lack">제조법에 필요</b>':''}<br>${own?'':left<0?`${money(-left)} 모자라요`:`사면 ${money(left)} 남아요`}</span>`,
  `<button class="b a" data-a="buy" data-id="${id}" ${left<0||own||(pet&&S.pets.length>=6)?'disabled':''} title="${left<0?`${money(-left)} 모자라요`:`사고 나면 ${money(left)}`}">${money(it.p)}</button>`)};
 const shopCard=(t,sub,secs)=>`<div class="card"><h3>${t}</h3><p class="sub">${sub} 현재 잔액은 ${money(S.coin)}입니다. 1갈레온 = 17시클 = 493크넛</p>${secs.map(([n,ids])=>`<div class="h4" style="margin-top:16px">${n}</div>${ids.map(shopRow).join('')}`).join('')}${secs.some(([n,ids])=>ids.some(id=>PIX[id]))?PIXC:''}</div>`;
 const goalCard=()=>{const g=IT[S.goal];return `<div class="card"><h3>구매 목표</h3><p class="sub">갖고 싶은 물건을 정해두면 얼마나 모였는지 보여줘요. 정한 뒤에 받은 급여도 따로 세어요.</p>
  ${g?`<p style="margin-top:8px"><b>${g.n}</b> · ${money(g.p)}</p><div class="bar"><i style="width:${Math.min(100,S.coin/g.p*100)}%"></i></div><p class="sub">${S.coin>=g.p?'이제 살 수 있어요!':`${money(g.p-S.coin)} 더 모으면 돼요`} · 정한 뒤 받은 급여 ${money(S.wage-S.goalWage)}</p>`:''}
  <label for="gp">목표 물건</label><select id="gp" data-k="goalPick"><option value="">고르기</option>${Object.keys(IT).filter(k=>IT[k].p>=100&&(k[0]==='S'||S.year>=3)).map(k=>`<option value="${k}" ${ui.goalPick===k?'selected':''}>${IT[k].n} · ${money(IT[k].p)}</option>`).join('')}</select>
  <div class="btns"><button class="b" data-a="goal">목표로 정하기</button>${g?'<button class="b g" data-a="goalOff">목표 지우기</button>':''}</div></div>`};
-function vShop(){return `<div class="wrap">${note()}<div class="grid">
+function vShop(){const bk=ui.back?.to==='craft'&&REC[ui.back.rec];return `<div class="wrap">${note()}<div class="grid">${bk?`<div class="card wide backcard"><p><b>${IT[bk.out].n}</b> 재료를 찾는 중이에요. ${needTxt(bk.need)}</p><div class="btns"><button class="b a" data-a="backTo">제작 노트로 돌아가기</button></div></div>`:''}
  ${shopCard('교내 매점','수업 재료와 학용품, 기본 가구를 팔아요. 산 물건은 다시 팔 수 없어요.',SHOPS.s)}
  <div>${goalCard()}<div class="card" style="margin-top:16px"><h3>호그스미드 상점</h3><p>${S.year<3?`간식, 방 꾸미기 가구, 반려동물, 빗자루는 3학년부터 마을에서 살 수 있어요. 지금 ${S.year}학년이에요.`:'간식, 방 꾸미기 가구, 반려동물, 빗자루는 외출 화면의 호그스미드 상점에 있어요.'}</p>${S.year>=3?'<div class="btns"><button class="b a" data-a="go" data-id="town">호그스미드 외출 확인</button></div>':''}</div></div>
  </div></div>`}
@@ -1607,7 +1616,7 @@ function roomKey(e){if(S.tab!=='room'||ui.minimized||ui.gate||ui.pop||typing()||
 
 const RTABS=[['big','가구',['bedf','desk']],['small','소품',['deco','light']],['wall','벽',['wall']],['floor','바닥',['floor','pet']],['bed','침구',[]],['set','방',[]]];
 function vRoom(){const ed=!!ui.rd,R=ed?ui.rd:{furn:S.furn,bedding:S.bedding,mood:S.mood,wallp:S.wallp,floorp:S.floorp};
- if(!ed)return `<div class="wrap">${note()}<div class="grid"><div class="card wide roomcard"><div class="rhead"><h3>${esc(S.name)}의 방</h3><button class="b a" data-a="roomEdit">꾸미기</button></div>
+ if(!ed)return `<div class="wrap">${note()}<div class="grid"><div class="card wide roomcard"><div class="rhead"><h3>${esc(S.name)}의 방</h3><button class="b g" data-a="roomCraft">작업대에서 제작</button><button class="b a" data-a="roomEdit">꾸미기</button></div>
  ${dormScene(R,false)}<p class="sub rtip">바닥을 누르면 그 자리로 걸어가요. 방향키나 W A S D 키로도 움직여요.</p><p class="sub rcredit">방 도트: Cosy Cabin 타일셋 · Marie Pepo</p></div></div></div>`;
  const sel=R.furn[RM.sel],tab=RTABS.find(t=>t[0]===ui.rtab)||RTABS[0],hasBed=R.furn.some(f=>f.id===BED);
  const ids=tab[0]==='bed'?Object.keys(S.inv).filter(id=>BEDSET[id]):[BED,...Object.keys(S.inv).filter(id=>IT[id].c==='fur')].filter(id=>tab[2].includes(kindOf(id)));
@@ -1616,19 +1625,21 @@ function vRoom(){const ed=!!ui.rd,R=ed?ui.rd:{furn:S.furn,bedding:S.bedding,mood
  const body=tab[0]==='set'?`<div class="rset"><label>벽</label>${choices('wallp',WALLP,R.wallp|0,'wallp')}<label>바닥</label>${choices('floorp',FLOORP,R.floorp|0,'floorp')}<label>분위기</label>${choices('mood',moods,R.mood,'mood')}
    <div class="rmore"><button class="b g" data-a="mirror">좌우 바꾸기</button><button class="b g" data-a="furnish">알아서 놓기</button><button class="b g" data-a="roomClear">모두 넣기</button></div></div>`
   :`${tab[0]==='bed'&&!hasBed?'<p class="sub">침대를 놓아야 침구가 보여요.</p>':''}<div class="slots">${ids.map(slot).join('')}${'<span class="slot none"></span>'.repeat(Math.max(0,9-ids.length)+(ids.length>9?(3-ids.length%3)%3:0))}</div>${ids.length?'':'<p class="sub">아직 없어요. 상점에서 사면 여기에 들어와요.</p>'}`;
- return `<div class="wrap">${note()}<div class="grid"><div class="card wide roomcard"><div class="rhead"><h3>방 꾸미기</h3><span class="sub">놓은 가구 ${R.furn.length}개</span></div>
+ return `<div class="wrap">${note()}<div class="grid"><div class="card wide roomcard"><div class="rhead redit"><h3>방 꾸미는 중</h3><span class="sub">놓은 가구 ${R.furn.length}개 · 저장하기 전에는 바뀌지 않아요</span><button class="b g" data-a="roomUndo" ${RM.undo?'':'disabled'}>한 번 되돌리기</button></div>
  <div class="roomui"><div class="rmain">${dormScene(R,true)}
   <div class="selbar">${sel?`<b>${furnName(sel.id)}</b><button class="b g" data-a="fflip">뒤집기</button><button class="b g" data-a="fput">넣기</button>`:'<span>가구함에서 가구를 눌러 꺼내고, 방 안에서 끌어 옮기세요.</span>'}</div>
   <details class="rhelp"><summary>조작법</summary><p>초록색일 때 놓을 수 있어요. 소품은 책상 위에 올라가고, 러그 위에는 다른 가구를 놓아도 돼요. 고른 가구는 방향키로 한 칸씩 옮기고, R 키로 뒤집고, Delete 키로 도로 넣어요.</p></details><p class="sub rcredit">방 도트: Cosy Cabin 타일셋 · Marie Pepo</p></div>
  <aside class="rside"><div class="rtabs" role="tablist">${RTABS.map(([k,n])=>`<button role="tab" aria-selected="${k===tab[0]}" data-a="rtab" data-id="${k}">${n}</button>`).join('')}</div>
   <div class="rbody">${body}</div>
-  <div class="rfoot"><button class="b a" data-a="roomSave">저장하기</button><button class="b g" data-a="roomCancel">취소</button></div></aside></div>
+  <div class="rfoot"><button class="b a" data-a="roomSave">방 저장</button><button class="b g" data-a="roomCancel">취소</button></div></aside></div>
  </div></div></div>`}
 
-function vTown(){if(S.year>=3&&!canVisit())return `<div class="wrap">${note()}<div class="card"><h3>호그스미드 외출증</h3>
- <p>오늘은 10일 학기 중 ${termDay()}일째예요. 매 학기 1·4·7일에 방문할 수 있어요.</p><p>${visitStatus()}</p>
+function vTown(){const td=termDay(),day=visitDays.includes(td),nx=visitDays.find(n=>n>td),ck=(ok,t)=>`<li class="${ok?'ok':'no'}"><b>${ok?'충족':'아직'}</b>${t}</li>`;
+ const work=`<p class="sub">${S.year>=4?'마을 아르바이트는 4학년부터 할 수 있고, 외출한 날 마을에서 구해요.':'용돈은 교실의 교수님 일 돕기로 벌 수 있어요. 마을 아르바이트는 4학년부터예요.'}</p>`;
+ if(S.year<3)return `<div class="wrap">${note()}<div class="grid"><div class="card wide"><h3>3학년부터 외출할 수 있어요</h3><p>지금 ${S.year}학년이에요. 수업을 꾸준히 들으면 금방이에요.</p><ul class="facts checks">${ck(false,`3학년 이상 · 지금 ${S.year}학년`)}${ck(!!S.fl.consent,'보호자 허가서 · 3학년이 되면 등록할 수 있어요')}${ck(day,`방문일 · 학기 1·4·7일 (오늘은 ${td}일째)`)}</ul>${work}<div class="btns"><button class="b a" data-a="go" data-id="class">시간표 열기</button></div></div></div></div>`;
+ if(!canVisit())return `<div class="wrap">${note()}<div class="card"><h3>호그스미드 외출증</h3>
+ <ul class="facts checks">${ck(true,`3학년 이상 · 지금 ${S.year}학년`)}${ck(!!S.fl.consent,S.fl.consent?'보호자 허가서 · 등록했어요':'보호자 허가서 · 아직 등록하지 않았어요')}${ck(day,`방문일 · 학기 1·4·7일 (오늘은 ${td}일째)${day?'':nx?` · 다음 방문일은 이번 학기 ${nx}일 (${nx-td}일 뒤)`:` · 다음 방문일은 다음 학기 1일 (${11-td}일 뒤)`}`)}</ul>${work}
  ${S.fl.consent?'':'<p class="sub">게임 속 보호자 허가서입니다. 실제 개인정보는 필요하지 않아요.</p><button class="b a" data-a="permit">보호자 허가서 등록</button>'}</div></div>`;
- if(S.year<3)return `<div class="wrap">${note()}<div class="grid"><div class="card wide"><h3>외출증이 아직 없어요</h3><p>호그스미드은 3학년부터 나갈 수 있어요. 지금 ${S.year}학년이니까 조금만 더 힘내요. 수업을 꾸준히 들으면 금방이에요.</p><div class="btns"><button class="b a" data-a="go" data-id="class">수업 들으러 가기</button></div></div></div></div>`;
  return `<div class="wrap">${note()}<div class="grid">
  <div class="card wide"><h3>호그스미드</h3><p>성 아래 언덕길을 내려오면 굴뚝 연기가 꼬불꼬불 올라가는 마을이 나와요. 현재 잔액은 ${money(S.coin)}입니다.</p></div>
  ${shopCard('호그스미드 상점','간식과 문구, 방 꾸미기 가구, 반려동물, 빗자루까지 다 있어요. 반려동물을 데려오면 바로 방에서 함께 지낼 수 있어요.',SHOPS.h)}
@@ -1922,21 +1933,31 @@ function vAdmin(){if(!isAdmin)return vHome();const ps=people().filter(p=>!p.npc)
  
 function vMail(){const ps=people().filter(p=>!p.me);
  const gifts=Object.keys(S.inv).filter(id=>free(id)>0&&IT[id].c!=='post'),papers=Object.keys(S.inv).filter(id=>IT[id].c==='post'),seals=Object.keys(S.inv).filter(id=>IT[id].c==='seal');
- const re=S.inbox[ui.re],mt=ui.mtab;
+ const re=S.inbox[ui.re],mt=ui.mtab,sel=mt==='in'&&S.inbox.includes(ui.lsel)?ui.lsel:null,nw=newMail();
+ const first=t=>{const a=String(t).split('\n')[0],m=a.match(/^.*?[.!?](\s|$)/),f=(m?m[0]:a).trim();return f.length>30?f.slice(0,30)+'…':f};
+ const old=S.inbox.findIndex(l=>l.seen===undefined);
+ const li=(l,i)=>{const k=giftKind(l.gift),fresh=l.seen===0;
+  return `${i===old&&old>0?'<div class="h4 mold">이전 편지</div>':''}<button class="mrow${fresh?' new':''}" data-a="letter" data-id="${i}" aria-current="${l===sel}"><span class="menv${fresh?'':' open'}" aria-hidden="true"></span><span class="g"><b>${esc(l.from)}${fresh?'<small> 새 편지</small>':''}</b><span class="sub">${esc(first(l.text))}</span></span>${k?(l.read?`<span class="mst done" title="${esc(giftReceipt(l.gift))}">수령 완료</span>`:`<span class="mst gift">${fresh?'선물 있음':'선물 받기'}</span>`):`<span class="mst">${l.day}일째</span>`}</button>`};
  const box=mt==='sent'?(S.sentBox.length?S.sentBox.map(l=>`<div class="letter" data-s="${esc([...l.to][0]||'?')}"><b>${esc(l.to)}에게</b> <span class="sub">${l.day}일째 · ${esc(l.paper)}${l.seal?` · ${esc(l.seal)}`:''}</span><p>${esc(l.text)}</p></div>`).join(''):'<p class="sub">아직 보낸 편지가 없어요.</p>')
   :mt==='draft'?(S.drafts.length?S.drafts.map((l,i)=>`<div class="letter" data-s="✎"><b>임시 저장 · ${l.day}일째</b><p>${esc(l.text)}</p><div class="btns"><button class="b" data-a="draftLoad" data-id="${i}">이어 쓰기</button></div></div>`).join(''):'<p class="sub">임시 저장한 편지가 없어요.</p>')
-  :(S.inbox.length?S.inbox.map((l,i)=>`<div class="letter" data-s="${esc([...l.from][0]||'?')}"><b>${esc(l.from)}</b> <span class="sub">${l.day}일째${l.replied?' · 답장함':''}</span><p>${esc(l.text)}</p><div class="btns">${giftKind(l.gift)?(l.read?`<span class="sub">${esc(giftReceipt(l.gift))}</span>`:`<button class="b a" data-a="claim" data-id="${i}">${esc(giftName(l.gift))} 받기</button>`):''}${l.fid&&!l.replied?`<button class="b g" data-a="reply" data-id="${i}">답장 쓰기</button>`:''}</div></div>`).join(''):'<p class="sub">아직 편지가 없어요. 먼저 한 통 보내보면 답장이 올지도 몰라요.</p>');
- return `<div class="wrap">${note()}<div class="grid">
- <div class="card"><h3>편지 쓰기</h3>${re?`<p class="note">${esc(re.from)}에게 답장을 쓰는 중이에요. <button class="b g" data-a="replyOff">답장 취소</button></p>`:''}
- <label for="to">받는 사람</label><select id="to" data-k="to" ${re?'disabled':''}><option value="me" ${ui.to==='me'?'selected':''}>나에게 보내기</option>${ps.map(p=>`<option value="${esc(p.id)}" ${ui.to===p.id?'selected':''}>${esc(p.name)} · ${HOUSES[p.house].n} (${p.src})</option>`).join('')}</select>
+  :(S.inbox.length?`<div class="mlist">${S.inbox.map(li).join('')}</div>`:'<p class="sub">아직 편지가 없어요. 먼저 한 통 보내보면 답장이 올지도 몰라요.</p>');
+ const detail=l=>{const k=giftKind(l.gift),i=S.inbox.indexOf(l),wait=k&&!l.read;
+  return `<div class="card mdetail"><div class="btns mback"><button class="b g" data-a="letterBack">‹ 받은 편지함</button></div>
+  <div class="letter big" data-s="${esc([...l.from][0]||'?')}"><b>${esc(l.from)}</b> <span class="sub">${l.day}일째${l.replied?' · 답장함':''}</span><p class="ltxt">${esc(l.text)}</p></div>
+  ${k?`<div class="mgift"><span>${l.read?'수령 완료 · '+esc(giftReceipt(l.gift)):'함께 온 선물 · '+esc(giftName(l.gift))}</span>${l.read?(k[0]==='item'?'<button class="b g" data-a="go" data-id="craft">가방에서 보기</button>':''):`<button class="b a" data-a="claim" data-id="${i}">${esc(giftName(l.gift))}${k[0]==='item'?' × 1':''} 받기</button>`}</div>`:''}
+  <div class="btns">${l.fid&&!l.replied?`<button class="b${wait?'':' a'}" data-a="reply" data-id="${i}">답장 쓰기</button>`:''}<button class="b g" data-a="compose">새 편지 쓰기</button></div></div>`};
+ const compose=`<div class="card mwrite"><h3>편지 쓰기</h3>${re?`<p class="note">${esc(re.from)}에게 답장을 쓰는 중이에요. <button class="b g" data-a="replyOff">답장 취소</button></p>`:''}
+ <label for="to">받는 사람</label><select id="to" data-k="to" ${re?'disabled':''}><option value="" ${ui.to?'':'selected'}>받는 사람 고르기</option><option value="me" ${ui.to==='me'?'selected':''}>나에게 보내기</option>${ps.map(p=>`<option value="${esc(p.id)}" ${ui.to===p.id?'selected':''}>${esc(p.name)} · ${HOUSES[p.house].n} (${p.src})</option>`).join('')}</select>
  <label for="draft">내용 (200자까지)</label><textarea id="draft" data-k="draft" maxlength="200" placeholder="오늘 수업 어땠어?">${esc(ui.draft)}</textarea>
  <label for="paper">편지지</label><select id="paper" data-k="paper"><option value="basic">기본 편지지 (무료)</option>${papers.map(id=>`<option value="${id}" ${ui.paper===id?'selected':''}>${IT[id].n.replace(/ \d매$/,'')} (${has(id)}장)</option>`).join('')}</select>
  <label for="seal">봉인</label><select id="seal" data-k="seal"><option value="">봉인 없이</option>${seals.map(id=>`<option value="${id}" ${ui.seal===id?'selected':''}>${IT[id].n}</option>`).join('')}</select>
  <label for="gift">같이 보낼 선물</label><select id="gift" data-k="gift"><option value="">선물 없이 보내기</option>${gifts.map(id=>`<option value="${id}" ${ui.gift===id?'selected':''}>${IT[id].n} (${free(id)}개)</option>`).join('')}</select>
- <div class="btns"><button class="b a" data-a="send">부엉이 편에 보내기</button><button class="b g" data-a="draftSave">임시 저장</button><button class="b g" data-a="owl">우편 담당: ${S.pets[S.owl]?esc(S.pets[S.owl].n):'학교 부엉이'}${owls().length?' (바꾸기)':''}</button></div><p class="sub" style="margin-top:8px">지금까지 보낸 편지 ${S.sent}통. 기본 편지지는 무료예요. 내 부엉이가 없으면 학교 부엉이가 배달해요.</p>
-</div>
- <div class="card"><div class="tabs3">${[['in',`받은 편지 ${S.inbox.length}`],['sent',`보낸 편지 ${S.sentBox.length}`],['draft',`임시 저장 ${S.drafts.length}`]].map(([k,n])=>`<button data-a="mtab" data-id="${k}" aria-pressed="${mt===k}">${n}</button>`).join('')}</div>${box}</div>
- <div class="card"><h3>친구 목록</h3><p class="sub">가입한 친구는 캐릭터를 만들면 30초 안에 여기에 나타나요.</p>${ps.map(p=>`<div class="row">${av(p,44)}<div class="g"><b>${esc(p.name)}</b>${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}<span class="sub">${HOUSES[p.house].n} ${p.year}학년 · ${p.src}${p.pet?' · '+esc(p.pet):''}</span></div></div>`).join('')}</div>
+ <div class="btns"><button class="b a" data-a="sendAsk">부엉이 편에 보내기</button><button class="b g" data-a="draftSave">임시 저장</button><button class="b g" data-a="owl">우편 담당: ${S.pets[S.owl]?esc(S.pets[S.owl].n):'학교 부엉이'}${owls().length?' (바꾸기)':''}</button></div><p class="sub" style="margin-top:8px">지금까지 보낸 편지 ${S.sent}통. 기본 편지지는 무료예요. 내 부엉이가 없으면 학교 부엉이가 배달해요.</p>
+</div>`;
+ return `<div class="wrap">${note()}<div class="grid mailgrid${sel?' reading':''}">
+ <div class="card mbox"><div class="tabs3">${[['in',`받은 편지 ${S.inbox.length}${nw?` · 새 편지 ${nw}`:''}`],['sent',`보낸 편지 ${S.sentBox.length}`],['draft',`임시 저장 ${S.drafts.length}`]].map(([k,n])=>`<button data-a="mtab" data-id="${k}" aria-pressed="${mt===k}">${n}</button>`).join('')}</div>${box}</div>
+ ${sel?detail(sel):compose}
+ <div class="card mfriends"><h3>친구 목록</h3><p class="sub">가입한 친구는 캐릭터를 만들면 30초 안에 여기에 나타나요.</p>${ps.map(p=>`<div class="row">${av(p,44)}<div class="g"><b>${esc(p.name)}</b>${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}<span class="sub">${HOUSES[p.house].n} ${p.year}학년 · ${p.src}${p.pet?' · '+esc(p.pet):''}</span></div></div>`).join('')}</div>
  </div></div>`}
 
 function vRank(){const t=houseTotals(),hs=Object.keys(t).sort((a,b)=>t[b]-t[a]),mx=t[hs[0]]||1,ps=people().sort((a,b)=>b.pts-a.pts);
@@ -1946,7 +1967,7 @@ function vRank(){const t=houseTotals(),hs=Object.keys(t).sort((a,b)=>t[b]-t[a]),
  <div class="card"><h3>개인 순위</h3>${ps.map((p,i)=>`<div class="rank"><b>${i+1}</b><div><b>${esc(p.name)}${p.me?' (나)':''}</b> ${tag(p.house)}${p.title?` <span class="ttl">${esc(p.title)}</span>`:''}<br><span class="sub">${p.year}학년 · ${p.src}</span></div><b>${p.pts}점</b></div>`).join('')}</div>
  </div></div>`}
 
-const note=()=>(ui.net?`<p class="note" role="alert">${esc(ui.net)}</p>`:'')+(ui.msg?`<p class="note" role="status">${esc(ui.msg)}</p>`:'');
+const note=()=>(ui.net?`<p class="note" role="alert">${esc(ui.net)} <button class="b g" data-a="syncNow">동기화 재시도</button></p>`:'')+(ui.msg?`<p class="note" role="status">${esc(ui.msg)}</p>`:'');
 // A spoiler-free reference, separate from equipment and learned spells.
 const handbook={"네 기숙사": [["그리핀도르 Gryffindor", "고드릭 그리핀도르", "사자 · 진홍과 금", "탑, 뚱보 여인 초상화에 암호를 말한다", "목이 달랑달랑한 닉"], ["슬리데린 Slytherin", "살라자르 슬리데린", "뱀 · 초록과 은", "지하, 암호를 말하면 돌벽에 입구가 열린다", "피투성이 남작"], ["래번클로 Ravenclaw", "로웨나 래번클로", "독수리 · 파랑과 청동", "탑, 독수리 모양 문고리가 내는 질문에 답한다", "회색 숙녀"], ["후플푸프 Hufflepuff", "헬가 후플푸프", "오소리 · 노랑과 검정", "주방 근처 지하, 정해진 통을 정확한 리듬으로 두드린다", "뚱보 수도사"]],
  "교통수단": [["플루 가루", "연결된 벽난로의 불꽃을 이용해 목적지를 발음한다", "발음이 부정확하면 엉뚱한 난로에 도착할 수 있다. 연결망에서 해제되거나 감시되는 난로도 있다"], ["포트키", "물건에 이동 마법을 걸어 접촉 또는 지정 시각에 이용자를 옮긴다", "단체 이동에 유용하다. 무단 제작은 문제가 되며 모든 낡은 물건이 포트키인 것은 아니다"], ["순간이동", "목적지에 대한 집중과 결단, 정확한 실행이 필요하다", "불완전한 이동은 신체 일부가 남는 사고를 일으킬 수 있다. 면허와 장소별 제한을 확인한다"], ["동반 순간이동", "숙련자가 다른 사람을 붙잡고 함께 이동한다", "동승자가 직접 이동할 자격을 얻는 것은 아니다"], ["구조 버스", "곤란에 처한 마법사가 길가에서 지팡이를 든 팔을 뻗어 부른다", "보라색 3층 버스이며 낮에는 의자, 밤에는 침대가 있다"], ["빗자루", "개인 비행과 스포츠에 이용한다", "날씨, 조종 실력, 머글 노출을 고려한다. 학교 소유와 개인 소유를 구별한다"], ["급행열차", "런던 킹스크로스역과 호그스미드역 사이의 학생 수송", "9번과 10번 승강장 사이 장벽을 통과한다. 일반 머글 승강장에서 바로 탑승하지 않는다"], ["배·마차", "신입생은 호수를 건너고 재학생은 통상 마차로 이동한다", "마차의 견인 생물이 보이지 않는 학생에게는 저절로 움직이는 것처럼 보인다"]],
@@ -1976,6 +1997,7 @@ const areaOf=t=>Object.keys(AREAS).find(a=>AREAS[a].includes(t))||'school';
 // 갈 곳 찾기: 묶음마다 [화면, 장소, 할 일]
 const GOTO=[['교실',[['class','교실','수업 듣기']]],['학교 안',[['inq','복도','학교 조사'],['shop','매점','물건 사기'],['rank','트로피 진열장','기숙사 순위 보기']]],['학교 밖',[['town','마을','외출 조건 확인']]],['경기장',[['race','경기장','퀴디치']]]];
 const hasMail=()=>S.inbox.some(l=>!l.read&&giftKind(l.gift));
+const newMail=()=>S.inbox.filter(l=>l.seen===0).length;
 // 홈 추천 행동: 위에서부터 처음 맞는 것 하나만 보여줘요
 function nextStep(){const left=3-S.d.cls;
  if(!S.evDone)return ['evOpen','',esc(EV[S.ev].t),'대연회장이 웅성거려요. 무슨 일인지 들어 봐요.','오늘의 사건 보기'];
@@ -2002,7 +2024,7 @@ function schoolShell(W){
  $('#stat').innerHTML+=`<button class="sound" data-a="sound" aria-pressed="${music||!!showPreview()}" aria-label="배경음악 켜기 또는 끄기">♫ ${music||showPreview()?"켜짐":"꺼짐"}</button>${isAdmin?'<button class="exitDesk" data-a="go" data-id="admin">관리</button>':''}<button class="exitDesk" data-a="gateBack">첫 화면</button>`;
  const home=!opened;
  const dock=[[home?'places':'go',home?'':'home','학교','castle','school'],['go','room','내 방','bed','room'],['go','me','학생 수첩','scroll','book'],['go','mail','편지','mail','mail']];
- $('#tabs').innerHTML=dock.map(([a,id,label,icon,ar])=>`<button data-a="${a}" data-id="${id}" aria-current="${area===ar}"${a==='places'?` aria-expanded="${!!ui.places}"`:''}>${gi(icon,'#eaca91',24)}<span>${label}${a==='places'?' ▴':''}</span>${ar==='mail'&&hasMail()?'<i aria-label="새 선물"></i>':''}</button>`).join('')+
+ $('#tabs').innerHTML=dock.map(([a,id,label,icon,ar])=>`<button data-a="${a}" data-id="${id}" aria-current="${area===ar}"${a==='places'?` aria-expanded="${!!ui.places}"`:''}>${gi(icon,'#eaca91',24)}<span>${label}${a==='places'?' ▴':''}</span>${ar==='mail'&&(hasMail()||newMail())?'<i aria-label="새 편지나 받을 선물"></i>':''}</button>`).join('')+
  (active&&ui.minimized?`<button class="resume" data-a="resume" title="${title} 다시 열기">${gi(ui.journal?'scroll':NI[S.tab],'#fff2be',24)}<span>복원</span></button>`:'');
  if(!opened)return desktop();
  const subs=AREAS[area].length>1?AREAS[area]:[];
@@ -2011,6 +2033,7 @@ function schoolShell(W){
 }
 
 function render(){
+ if(ui.rd&&!RM.held){const sg=roomSig(ui.rd);if(RM.sig!==sg){if(RM.sig!=null)RM.undo=RM.snap;RM.sig=sg;RM.snap=JSON.stringify(ui.rd)}}
  if(ui.adminPage!==0||ui.gate||S.tab!=='admin'||ui.minimized)preview=-1;
  applyScene();
  const on=!!S.name;document.documentElement.style.setProperty('--hc',(HOUSES[S.house]||{c:'#8c1c1c'}).c);
@@ -2028,16 +2051,20 @@ function render(){
   p.innerHTML=`<div class="card ev" role="dialog" aria-modal="true"><div class="evav">${av({...meP(),pink:e.c.some(c=>c.pink)||S.pink===S.day},104)}</div><div class="e">TODAY'S INCIDENT</div><h3>${e.t}</h3><p>${e.b}</p>
   <div class="opts">${e.c.map((c,i)=>{const lock=c.need&&!k.includes(c.need);return `<button class="op" data-a="ev" data-id="${i}" ${lock?'disabled':''}><b>${c.l}</b><span>${lock?`${SPELLS.find(s=>s.id===c.need).n} 주문이 필요해요`:c.gamble?'판돈 20크넛':c.clue?'단서 +1 · 머리는 분홍 그대로':Object.keys(c.fx).map(x=>HN[x]+(c.fx[x]<0?' 소모':'')).join(' · ')}</span></button>`}).join('')}</div>
   <div class="btns" style="justify-content:center;margin-top:18px"><button class="b g" data-a="evClose">나중에 고를게요</button></div></div>`;return}
- p.hidden=!ui.pop;p.innerHTML=ui.pop?`<div class="card" role="dialog" aria-modal="true"><h3>${esc(ui.pop.t)}</h3><p>${esc(ui.pop.b)}</p><div class="btns" style="justify-content:center">${ui.pop.act?`<button class="b g" data-a="popOk">아니요</button><button class="b a" data-a="${ui.pop.act}">네, 새로 만들게요</button>`:ui.pop.eq?'<button class="b g" data-a="popOk">나중에</button><button class="b a" data-a="popEq">바로 장착</button>':'<button class="b a" data-a="popOk">좋아요</button>'}</div></div>`:''}
+ p.hidden=!ui.pop;p.innerHTML=ui.pop?`<div class="card" role="dialog" aria-modal="true"><h3>${esc(ui.pop.t)}</h3><p>${esc(ui.pop.b)}</p><div class="btns" style="justify-content:center">${ui.pop.opts?ui.pop.opts.map((o,i)=>`<button class="b ${o[2]}" data-a="ask" data-id="${i}">${o[0]}</button>`).join(''):ui.pop.act?`<button class="b g" data-a="popOk">아니요</button><button class="b a" data-a="${ui.pop.act}">네, 새로 만들게요</button>`:ui.pop.eq?'<button class="b g" data-a="popOk">나중에</button><button class="b a" data-a="popEq">바로 장착</button>':'<button class="b a" data-a="popOk">좋아요</button>'}</div></div>`:''}
 
 /* ───────── 행동 ───────── */
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 function careFirst(p){if(p.care===S.day)return '';p.care=S.day;p.love++;return ' (오늘 첫 돌보기, 친밀도 +1)'}
 const roomSig=r=>JSON.stringify([r.furn,r.bedding,r.mood|0,r.wallp|0,r.floorp|0]);
-function canLeave(){
- if(ui.rd&&roomSig(ui.rd)!==roomSig(S))
-  return window.confirm('저장하지 않은 방 배치를 버리고 이동할까요?');
- return true;
+// 방 꾸미기나 수업 풀이 도중에 다른 곳으로 가려 하면 먼저 물어봐요. 물어봤으면 true
+function leaveGuard(next){
+ if(ui.rd&&roomSig(ui.rd)!==roomSig(S)){
+  ui.pop={t:'방 배치를 아직 저장하지 않았어요',b:'바꾼 배치를 어떻게 할까요?',opts:[['계속 꾸미기',null,'a'],['저장하고 이동',()=>{A.roomSave();return next()},''],['변경 취소 후 이동',()=>{A.roomCancel();return next()},'g']]};return true}
+ const c=ui.cls;
+ if(c&&c.phase!=='done'){
+  ui.pop={t:'수업을 그만둘까요?',b:'이미 수업 1회를 사용했어요. 나가면 이번 풀이를 마칠 수 없어요. 수업은 들은 것으로만 기록돼요.',opts:[['계속 풀기',null,'a'],['나가기',()=>{endClass(false);ui.cls=null;return next()},'g']]};return true}
+ return false;
 }
 const A={
  probe(){return checkAdminStorage(true)},
@@ -2064,7 +2091,10 @@ const A={
  expand(){ui.expanded=!ui.expanded},
  journal(){if(A.go({id:'home'})!==false)ui.journal=true},
  places(){ui.places=!ui.places},
- rest(){if(canLeave()&&window.confirm('오늘을 마치고 다음 날로 넘어갈까요?'))A.sleep()},
+ rest(){if(leaveGuard(()=>A.rest()))return;
+  const ready=DQ.filter(([k,,n])=>S.dq[k]>=n&&!S.dq.got.includes(k)).length,left=3-S.d.cls;
+  const b=(left>0?`오늘 수업이 ${left}번 남았어요.`:'오늘 수업은 모두 들었어요.')+(ready?` 받지 않은 일일 보상이 ${ready}개 있어요. 날이 바뀌면 사라져요.`:'')+' 다음 날로 넘어가면 되돌릴 수 없어요.';
+  ui.pop={t:'오늘을 마칠까요?',b,opts:ready?[['보상 먼저 보기',()=>{A.journal()},'a'],['그냥 다음 날로',()=>A.sleep(),''],['취소',null,'g']]:[['다음 날로',()=>A.sleep(),'a'],['취소',null,'g']]}},
  gateBack(){ui.gate=true;ui.evOpen=false;scrollTo(0,0)},
  reconnect(){location.reload()},
  style(d){if(looks[d.key]?.[+d.id])(S.name?S:ui)[d.key]=+d.id},
@@ -2089,8 +2119,9 @@ const A={
  go(d){
   if(!Object.hasOwn(VIEWS,d.id)||(d.id==='admin'&&!isAdmin))return false;
   if(d.id===S.tab&&S.tab!=='home'){A.resume();return}
-  if(!canLeave())return false;
-  ui.minimized=false;ui.journal=false;ui.expanded=false;ui.places=false;
+  if(leaveGuard(()=>A.go(d)))return false;
+  if(ui.cls?.phase==='done')ui.cls=null;
+  ui.minimized=false;ui.journal=false;ui.expanded=false;ui.places=false;ui.back=null;ui.recSel=-1;
   if(d.id==='town'&&canVisit()&&cp()?.k==='toad')flag('T074');S.tab=d.id;ui.msg='';ui.wq=null;ui.evOpen=false;ui.rd=null;ui.brew=null;scrollTo(0,0)},
  evOpen(){ui.evOpen=true},
  help(d){const h=HELP.find(x=>x[0]===d.id),k=SUB[ui.prof]?ui.prof:'spell';if(!h||SUB[k].yr>S.year||S.year>=4||S.d.help.includes(k))return;S.d.help.push(k);S.aff[k]+=2;
@@ -2102,6 +2133,8 @@ const A={
   if(DQ.every(x=>S.dq.got.includes(x[0])))ui.msg+=' 네 개를 다 끝내서 보너스 상자가 열렸어요. '+gain({items:{S021:1,S022:1}})},
  fort(){if(S.fort.d===S.day)return;S.fort={d:S.day,i:rnd(FORT.length),sub:pick(Object.keys(SUB).filter(k=>!SUB[k].yr||S.year>=SUB[k].yr))}},
  popOk(){ui.pop=null},
+ ask(d){const o=ui.pop?.opts?.[+d.id];ui.pop=null;if(o?.[1])return o[1]()},
+ syncNow(){saveDirty=true;clearTimeout(saveT);return pushSave()},
  popEq(){if(ui.pop&&S.titles.includes(ui.pop.eq))S.title=ui.pop.eq;ui.pop=null},
  enter(){if(uid||ui.setup){ui.minimized=S.tab!=='home'||ui.journal;ui.gate=false;scrollTo(0,0)}},
  login(){doAuth('in')},
@@ -2131,8 +2164,8 @@ const A={
   if(cp()&&cp().love>=5&&Math.random()<.5){const g=pick(PETS[cp().k].gift);add(g,1);pm=` ${cp().n} 녀석이 머리맡에 ${objectName(IT[g].n)} 물어다 놨어요.`}
   if(S.day%10===1){S.coin+=ALLOW;pm+=` 새 학기 용돈 ${money(ALLOW)}이 들어왔어요.`;if(S.coin===493)flag('T053')}
   S.evDone=false;S.evRes='';let n=rnd(EV.length);if(n===S.ev)n=(n+1)%EV.length;S.ev=n;
-  const rep=S.reply;S.reply=[];rep.forEach(id=>{const p=NPC.find(x=>x.id===id);if(p)S.inbox.unshift({id:'r'+S.day+id,from:p.name,fid:p.id,text:p.say,gift:Math.random()<.5?pick(['H002','S011','S020','S001']):null,day:S.day,read:false})});
-  if(S.day%3===2){const p=NPC[(S.day/3|0)%NPC.length];S.inbox.unshift({id:'d'+S.day,from:p.name,fid:p.id,text:pick(['오늘 대연회장에 나온 스튜 봤어? 노래하더라. 진짜로.','복도에서 주웠어. 네가 좋아할 것 같아서 보내!','시험 범위 들었어? 온실 화분이 다 떠벌리고 다닌대.']),gift:pick(['H002','S013','S014']),day:S.day,read:false})}
+  const rep=S.reply;S.reply=[];rep.forEach(id=>{const p=NPC.find(x=>x.id===id);if(p)S.inbox.unshift({id:'r'+S.day+id,from:p.name,fid:p.id,text:p.say,gift:Math.random()<.5?pick(['H002','S011','S020','S001']):null,day:S.day,read:false,seen:0})});
+  if(S.day%3===2){const p=NPC[(S.day/3|0)%NPC.length];S.inbox.unshift({id:'d'+S.day,from:p.name,fid:p.id,text:pick(['오늘 대연회장에 나온 스튜 봤어? 노래하더라. 진짜로.','복도에서 주웠어. 네가 좋아할 것 같아서 보내!','시험 범위 들었어? 온실 화분이 다 떠벌리고 다닌대.']),gift:pick(['H002','S013','S014']),day:S.day,read:false,seen:0})}
   S.inbox=S.inbox.slice(0,40);S.tab='home';ui.msg=`푹 잤어요. ${S.day}일째 아침이에요.`+(S.inbox.some(l=>l.day===S.day)?' 밤사이 편지가 왔어요.':'')+pm;scrollTo(0,0)},
  cls(d){const s=SUB[d.id];if(!s||S.d.cls>=3||S.d.subs.includes(d.id)||(s.yr&&S.year<s.yr))return;S.d.cls++;S.d.subs.push(d.id);ui.msg='';const level=rules[S.year-1],n=level.count;
   ui.cls={level:{...level},sub:d.id,seq:Array.from({length:n},()=>rnd(RUNES.length)),phase:'show',inp:[]};const c=ui.cls;
@@ -2140,6 +2173,7 @@ const A={
  rune(d){const c=ui.cls;if(!c||c.phase!=='in')return;c.inp.push(+d.id);const i=c.inp.length-1;
   if(c.seq[i]!==c.inp[i])endClass(false);else if(c.inp.length===c.seq.length)endClass(true)},
  clsEnd(){ui.cls=null},
+ pick(d){if(SUB[d.id])ui.pick=d.id},
  duel(){if(S.d.duel>=3||!known().length||!S.wand)return;S.d.duel++;ui.msg='';ui.duel={opp:pick(NPC).name,r:0,me:0,op:0,log:[],res:''}},
  cast(d){const u=ui.duel,s=SPELLS.find(x=>x.id===d.id);if(!u||u.r>=3||!s||!known().includes(s))return;const ot=pick(['a','d','t']),op=2+rnd(S.year+2);let w;
   if(BEAT[s.ty]===ot)w=1;else if(BEAT[ot]===s.ty)w=-1;else w=s.pw+(S.wand&&CORE[S.wand.c].ty===s.ty?1:0)+rnd(4)>=op+rnd(4)?1:-1;
@@ -2154,6 +2188,9 @@ const A={
  demo(){if(S.d.demo||ui.brew)return;ui.brew={i:0,demo:true,step:0,order:shuffle(REC[0].need.map(x=>x[0]))}},
  make(d){const i=+d.id,r=REC[i];if(!r||S.sk.potion<r.sk||!r.need.every(([k,n])=>has(k)>=n))return;ui.brew={i,step:0,order:shuffle(r.need.map(x=>x[0]))}},
  brewStop(){ui.brew=null},
+ shopFor(d){const i=+d.id,r=REC[i];if(!r)return;const prev=ui.back;if(A.go({id:'shop'})===false)return;ui.back={to:'craft',rec:i,need:r.need.map(x=>x[0]),prev}},
+ roomCraft(){if(A.go({id:'craft'})!==false)ui.back={to:'room'}},
+ backTo(){const b=ui.back;if(!b||A.go({id:b.to})===false)return;ui.back=b.prev||null;ui.recSel=b.rec??-1},
  brewIn(d){const b=ui.brew;if(!b)return;const r=REC[b.i];
   if(b.demo){
    if(r.need[b.step][0]!==d.id){b.step=0;ui.msg='약초 잎, 맑은 물, 빈 병 순서예요. 처음부터 다시 시도하세요.';return}
@@ -2186,7 +2223,8 @@ const A={
   ui.msg=`${it.n} 구입! ${money(S.coin)} 남았어요.`+(it.c==='pet'?' 학생증 화면에서 돌봐줄 수 있어요.':it.c==='broom'?' 바로 장착했어요.':it.c==='fur'?' 내 방에서 놓을 수 있어요.':'')},
  goal(){if(!IT[ui.goalPick])return;S.goal=ui.goalPick;S.goalDay=S.day;S.goalWage=S.wage;ui.msg=`${objectName(IT[S.goal].n)} 구매 목표로 정했어요.`},
  goalOff(){S.goal=''},
- roomEdit(){ui.rd=syncSlots({furn:S.furn.map(f=>({...f})),bedding:S.bedding.slice(),mood:S.mood||0,wallp:S.wallp|0,floorp:S.floorp|0});RM.sel=-1;RM.held=null;RM.path=[]},
+ roomEdit(){ui.rd=syncSlots({furn:S.furn.map(f=>({...f})),bedding:S.bedding.slice(),mood:S.mood||0,wallp:S.wallp|0,floorp:S.floorp|0});RM.sel=-1;RM.held=null;RM.path=[];RM.sig=RM.snap=RM.undo=null},
+ roomUndo(){if(!ui.rd||!RM.undo)return;ui.rd=JSON.parse(RM.undo);RM.undo=null;RM.sig=roomSig(ui.rd);RM.snap=JSON.stringify(ui.rd);RM.sel=-1;RM.held=null;syncSlots(ui.rd)},
  roomCancel(){ui.rd=null;RM.sel=-1;RM.held=null},
  roomClear(){if(ui.rd){ui.rd.furn=[];ui.rd.bedding=[];RM.sel=-1;syncSlots(ui.rd)}},
  roomSave(){const r=ui.rd;if(!r)return;if(RM.held&&RM.held.from){RM.held.ok=false;dropHeld()}RM.held=null;syncSlots(r);const prev=SLOTS.filter(([k])=>S.room[k]).length;
@@ -2248,8 +2286,16 @@ const A={
   else if(a&&S.pp===0)S.broke=1;
   S.raceRes=summary+HOUSES[pair[winner]].n+' 승리! '+(won?'예측 적중':'예측 실패')+(a?' · '+(won?'+':'')+(reward-a)+'포인트':'');
  },
- mtab(d){if(['in','sent','draft'].includes(d.id))ui.mtab=d.id},
- reply(d){const l=S.inbox[+d.id];if(!l||!l.fid)return;ui.re=+d.id;ui.to=l.fid;scrollTo(0,0)},
+ mtab(d){if(['in','sent','draft'].includes(d.id)){ui.mtab=d.id;ui.lsel=null}},
+ reply(d){const l=S.inbox[+d.id];if(!l||!l.fid)return;ui.re=+d.id;ui.to=l.fid;ui.lsel=null;scrollTo(0,0)},
+ letter(d){const l=S.inbox[+d.id];if(!l)return;ui.lsel=l;ui.mtab='in';if(l.seen===0)l.seen=Date.now()},
+ letterBack(){ui.lsel=null},
+ compose(){ui.lsel=null;scrollTo(0,0)},
+ sendAsk(){const ps=people().filter(p=>!p.me),re=S.inbox[ui.re],self=ui.to==='me',p=self?null:ps.find(x=>x.id===(re?re.fid:ui.to));
+  if(!re&&!ui.to){ui.msg='받는 사람을 먼저 골라주세요.';return}
+  if((!self&&!p)||!ui.draft.trim())return A.send();
+  const paper=ui.paper!=='basic'&&IT[ui.paper]&&has(ui.paper)?IT[ui.paper].n.replace(/ \d매$/,''):'기본 편지지',seal=IT[ui.seal]&&IT[ui.seal].c==='seal'&&has(ui.seal)?IT[ui.seal].n:'봉인 없이',gift=ui.gift&&free(ui.gift)>0&&IT[ui.gift].c!=='post'?'선물 '+IT[ui.gift].n:'선물 없이';
+  ui.pop={t:'이대로 보낼까요?',b:`받는 사람 ${self?'나':p.name} · ${paper} · ${seal} · ${gift}`,opts:[['보내기',()=>A.send(),'a'],['고치기',null,'g']]}},
  replyOff(){ui.re=-1},
  draftSave(){const t=ui.draft.trim();if(!t)return;S.drafts.unshift({text:str(t,200),to:ui.to,day:ui.dday||S.day});S.drafts=S.drafts.slice(0,5);ui.draft='';ui.dday=0;ui.msg='편지를 임시 저장했어요.'},
  draftLoad(d){const l=S.drafts[+d.id];if(!l)return;S.drafts.splice(+d.id,1);ui.draft=l.text;ui.to=l.to||'';ui.dday=l.day;ui.msg='임시 저장한 편지를 불러왔어요.'},
@@ -2278,7 +2324,7 @@ const A={
   if(ui.dday&&ui.dday<=S.day-7)flag('T010');ui.dday=0;
   if(re&&!re.replied){re.replied=1;if(re.day===S.day)inc('sameDayRe');if(S.d.unrep>=3&&!S.inbox.some(l=>l.fid&&!l.replied&&l.day<S.day))flag('T008')}ui.re=-1;
   S.sentBox.unshift({to:toName,text:body,day:S.day,paper:paper?IT[paper].n.replace(/ \d매$/,''):'기본 편지지',seal:seal?IT[seal].n:''});S.sentBox=S.sentBox.slice(0,20);
-  if(self){flag('T002');S.inbox.unshift({id:'s'+Date.now(),from:S.name,text:body,gift,day:S.day,read:false});ui.msg='부엉이가 방 안을 한 바퀴 돌더니 편지를 도로 내 책상에 놓고 갔어요.'}
+  if(self){flag('T002');S.inbox.unshift({id:'s'+Date.now(),from:S.name,text:body,gift,day:S.day,read:false,seen:0});ui.msg='부엉이가 방 안을 한 바퀴 돌더니 편지를 도로 내 책상에 놓고 갔어요.'}
   else if(p.npc){S.reply.push(p.id);ui.msg=`부엉이가 ${p.name}에게 날아갔어요. 내일쯤 답장이 올 거예요.`}
   else ui.msg=`부엉이가 ${p.name}에게 날아갔어요.`;
   ui.draft='';ui.gift='';S.sent++;S.dq.l++},
@@ -2343,13 +2389,14 @@ document.addEventListener('input',e=>{const t=e.target,r=registry.get(t.dataset?
 
 document.addEventListener('keydown',e=>{
  if(roomKey(e))return;
- if(e.key!=='Escape'||ui.gate||ui.sending||!S.name||typing())return;
- if(ui.pop)A.popOk();else if(ui.evOpen)A.evClose();else if(ui.minimized)A.resume();else A.minimize();
+ if(ui.gate||ui.sending||!S.name||typing())return;
+ if(/^[1-9]$/.test(e.key)&&+e.key<=RUNES.length&&S.tab==='class'&&ui.cls?.phase==='in'&&!ui.pop&&!ui.minimized&&!e.ctrlKey&&!e.metaKey&&!e.altKey){A.rune({id:String(+e.key-1)});checkTitles();save();render();return}
+ if(e.key!=='Escape')return;
+ if(ui.pop)A.popOk();else if(ui.evOpen)A.evClose();else if(ui.places)ui.places=false;else return;
  render()
 });
 let lastPhase='';
 if(window.setInterval)window.setInterval(()=>{const state=scheduled.map(e=>eventState(e)).join();if(lastPhase!==state){lastPhase=state;if(!ui.gate&&S.name)soft()}},1000);
-if(window.setInterval)window.setInterval(()=>{const clock=$('#wallclock');if(clock)clock.textContent=new Date().toTimeString().slice(0,5)},10000);
 render();boot();
 }
 </script>
