@@ -126,3 +126,25 @@ body .card{background:linear-gradient(165deg,#1c2636ee,#131a26f2);box-shadow:ins
 #pop .card,.pop .card{background:linear-gradient(165deg,#1f2a3d,#131a26);box-shadow:inset 0 0 0 1px var(--fg-brass),0 24px 70px #000c}
 .fgtabs{justify-content:safe center}
 @media(max-width:960px){.fgtabs{justify-content:flex-start;padding:0 4px}.fgtabs .fgback{position:static;margin-right:6px;padding-right:10px}.caption{padding-top:18px}.caption span{font-size:22px}}
+
+/* 오프닝: 안개 속 성과 금빛 제목 */
+body.gate .title{position:relative;overflow:hidden;background:#121a22;align-items:center;justify-content:center;padding:40px 20px 96px}
+.title .opening{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.title .box,.title .side,.title .foot{z-index:1}
+.title .box{position:relative;width:min(340px,100%);margin-top:clamp(110px,27vh,280px);gap:10px}
+.title .otop{margin:0;font-family:Cinzel,serif!important;font-size:12px;letter-spacing:.42em;padding-left:.42em;color:#f1dba8;text-shadow:0 1px 6px #0009}
+.title h2{font-family:'Cinzel Decorative',Cinzel,serif!important;font-size:clamp(44px,7.4vw,104px);line-height:1;letter-spacing:.02em;white-space:nowrap;margin:0 -200px;
+ background:linear-gradient(#fff3c4 8%,#e7c06a 38%,#a9782c 62%,#f0d48a 84%,#8a5f20);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 2px #1b1408cc) drop-shadow(0 0 26px #f6d58a55)}
+.title h2:before{content:none}
+.title h2 small{display:block;margin-top:14px;font-family:'Noto Serif KR',serif!important;font-size:clamp(14px,1.5vw,19px);font-weight:600;letter-spacing:.9em;padding-left:.9em;background:linear-gradient(#f6e2ad,#c79a4a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.title .sp8{min-height:clamp(6px,2vh,22px)}
+.title .box .who{color:var(--fg-paper)}
+.title #auth label{color:var(--fg-paper)!important;letter-spacing:.06em}
+.title #auth input{background:#0d131dbd;border-color:#c9a76a99;backdrop-filter:blur(3px)}
+.title button.b:not(.a),.title .side button{color:var(--fg-paper)}
+.title .side button:after{color:var(--fg-brass)}
+.title .foot{color:#d9d2bd}
+@keyframes ofog{from{transform:translateX(-50px)}to{transform:translateX(50px)}}
+.ofog{animation:ofog 26s ease-in-out infinite alternate}.ofog.f2{animation-duration:38s;animation-direction:alternate-reverse}.ofog.f3{animation-duration:31s}
+@media(prefers-reduced-motion:reduce){.ofog{animation:none}}
+@media(max-width:680px){body.gate .title{background-image:none;padding:28px 20px 140px}.title .box{margin-top:26vh}.title h2{margin:0 -40px}}

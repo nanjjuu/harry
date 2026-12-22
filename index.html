@@ -6,7 +6,7 @@
 <title>호그와트 마법학교</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{color-scheme:dark;--bg:#1c1410;--deep:#0f0a07;--card:#efdfb8;--ink:#2a1c12;--soft:#6e5a45;--line:#cdb685;--acc:#8c1c1c;--gold:#e9b949;--hc:#8c1c1c}
@@ -1204,6 +1204,30 @@ const tag=h=>`<span class="tag" style="background:${HOUSES[h]?.c||'#6e5a45'}">${
 const row=(id,body,btn)=>`<div class="row">${ic(id)}<div class="g">${body}</div>${btn||''}</div>`;
 const cauldron=()=>`<svg class="cauld" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="보글보글 끓는 가마솥"><rect width="400" height="200" fill="#1c1410"/><rect y="150" width="400" height="50" fill="#3a2a1c"/><rect x="20" y="96" width="70" height="54" fill="#5b3d22"/><rect x="28" y="84" width="54" height="12" fill="#8c1c1c"/><rect x="320" y="70" width="14" height="80" fill="#2c8f56"/><rect x="338" y="86" width="14" height="64" fill="#6a4fd0"/><rect x="356" y="78" width="14" height="72" fill="#e9b949"/><path d="M150 176q50 22 100 0l-8-14h-84z" fill="#e9b949" opacity=".5"/><path d="M110 84h180v30a90 62 0 0 1-180 0z" fill="#15110f"/><ellipse cx="200" cy="84" rx="96" ry="20" fill="#2b2420"/><ellipse cx="200" cy="84" rx="82" ry="14" fill="#a3202a"/><path d="M160 84q40-14 80 0" fill="none" stroke="#d4525a" stroke-width="3"/><path d="M236 80L286 22l10 8-48 56z" fill="#a87547"/><circle class="bub" cx="170" cy="78" r="6" fill="#d4525a"/><circle class="bub" style="animation-delay:.8s" cx="210" cy="80" r="4" fill="#d4525a"/><circle class="bub" style="animation-delay:1.5s" cx="192" cy="76" r="5" fill="#d4525a"/></svg>`;
 
+// 오프닝 배경: 안개 위로 솟은 성. 직접 그린 실루엣과 흐르는 안개 층이에요
+let OPEN='';
+function openingArt(){if(OPEN)return OPEN;const rnd=n=>seeded(n*7.31+3);
+ const tw=[[640,26,120,46],[672,40,84,30],[716,22,150,58],[742,54,96,0],[800,30,178,70],[834,44,118,34],[882,24,140,52],[910,60,88,0],[974,28,112,44],[1006,36,70,26],[596,30,60,26],[1046,22,84,36]];
+ const castle=tw.map(([x,w,h,r])=>`<rect x="${x}" y="${330-h}" width="${w}" height="${h+6}"/>${r?`<path d="M${x-4} ${330-h}L${x+w/2} ${330-h-r}L${x+w+4} ${330-h}Z"/>`:`<path d="M${x} ${330-h}${Array.from({length:Math.floor(w/8)},(_,i)=>`h4v-5h4v5`).join('')}"/>`}`).join('');
+ const lit=Array.from({length:34},(_,i)=>{const t=tw[i%tw.length],x=t[0]+3+rnd(i)*(t[1]-7),y=330-t[2]+8+rnd(i+50)*(t[2]-14);return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="2.2" height="${(3+rnd(i+9)*3).toFixed(1)}" opacity="${(.45+rnd(i+20)*.55).toFixed(2)}"/>`}).join('');
+ const pines=(x0,x1,base,n,sc,seed)=>Array.from({length:n},(_,i)=>{const x=x0+(x1-x0)*rnd(seed+i),h=(70+rnd(seed+i+40)*110)*sc,w=h*.32,y=base+rnd(seed+i+80)*40;return `<path d="M${x.toFixed(0)} ${(y-h).toFixed(0)}l${(w*.35).toFixed(0)} ${(h*.3).toFixed(0)}h-${(w*.14).toFixed(0)}l${(w*.42).toFixed(0)} ${(h*.3).toFixed(0)}h-${(w*.16).toFixed(0)}l${(w*.5).toFixed(0)} ${(h*.4).toFixed(0)}h-${(w*2.14).toFixed(0)}l${(w*.5).toFixed(0)} -${(h*.4).toFixed(0)}h-${(w*.16).toFixed(0)}l${(w*.42).toFixed(0)} -${(h*.3).toFixed(0)}h-${(w*.14).toFixed(0)}Z"/>`}).join('');
+ const fog=(cls,list)=>`<g class="${cls}" filter="url(#ofb)">${list.map(([cx,cy,rx,ry,o])=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#d3dad6" opacity="${o}"/>`).join('')}</g>`;
+ return OPEN=`<svg class="opening" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><linearGradient id="osky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a22"/><stop offset=".3" stop-color="#3e4b52"/><stop offset=".55" stop-color="#8f9690"/><stop offset=".8" stop-color="#4d5b5f"/><stop offset="1" stop-color="#172229"/></linearGradient>
+ <radialGradient id="osun" cx=".36" cy=".16" r=".6"><stop offset="0" stop-color="#ffe7b0" stop-opacity=".9"/><stop offset=".35" stop-color="#e8c98c" stop-opacity=".35"/><stop offset="1" stop-color="#e8c98c" stop-opacity="0"/></radialGradient>
+ <linearGradient id="orock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#39453f"/><stop offset="1" stop-color="#7d8a86" stop-opacity="0"/></linearGradient>
+ <filter id="ofb" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="34"/></filter><filter id="ofs"><feGaussianBlur stdDeviation=".9"/></filter><filter id="ofm"><feGaussianBlur stdDeviation="7"/></filter><linearGradient id="olow" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#0c1519" stop-opacity="0"/><stop offset=".78" stop-color="#0c1519" stop-opacity=".72"/><stop offset="1" stop-color="#0a1114" stop-opacity=".95"/></linearGradient>
+ <radialGradient id="ovig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#0b1218" stop-opacity="0"/><stop offset="1" stop-color="#0b1218" stop-opacity=".85"/></radialGradient></defs>
+ <rect width="1600" height="900" fill="url(#osky)"/><rect width="1600" height="900" fill="url(#osun)"/>
+ <g opacity=".5" fill="#fff3cf">${[[330,0,520,600],[420,0,760,560],[500,0,980,520]].map(([a,b,c,d])=>`<path d="M${a} ${b}L${a+70} ${b}L${c+160} ${d}L${c} ${d}Z" opacity=".1"/>`).join('')}</g>
+ <g filter="url(#ofm)"><path d="M0 520L160 380L300 470L470 330L640 480L800 420L1010 500L1180 350L1360 470L1600 360V900H0Z" fill="#55656b" opacity=".55"/>
+ <path d="M0 600L220 470L420 560L600 500L1040 540L1250 450L1600 560V900H0Z" fill="#3d4d53" opacity=".7"/></g>
+ ${fog('ofog f1',[[300,500,520,70,.45],[1150,480,560,80,.4],[760,540,700,60,.35]])}
+ <g filter="url(#ofs)" transform="translate(800 250) scale(.82) translate(-800 -335)"><path d="M560 336H1100L1050 400L1030 480L960 560L900 660L800 720L730 610L690 520L640 460L600 400Z" fill="url(#orock)"/><path d="M600 340H1060L1030 400L960 380L900 430L820 390L760 440L700 400L640 420Z" fill="#232d2f" opacity=".6"/><g fill="#313d40">${castle}<rect x="590" y="322" width="500" height="18"/></g><g fill="#ffdc92">${lit}</g></g>
+ ${fog('ofog f2',[[800,470,620,80,.62],[260,600,560,100,.5],[1340,580,600,100,.5],[800,640,900,90,.5]])}<rect width="1600" height="900" fill="url(#olow)"/>
+ <g fill="#0e171a">${pines(-40,430,880,16,1.5,1)}<path d="M0 900V690L90 700L180 660L300 720L430 800L520 900Z"/>${pines(1180,1640,880,16,1.5,60)}<path d="M1600 900V670L1500 690L1400 660L1280 730L1160 820L1090 900Z"/></g>
+ ${fog('ofog f3',[[500,880,700,70,.22],[1200,870,700,70,.2]])}
+ <rect width="1600" height="900" fill="url(#ovig)"/></svg>`}
 function vTitle(){const on=!!S.name;let mid;
  if(ui.busy)mid='<p class="who">학교 문을 두드리는 중이에요…</p>';
  else if(ui.setup)mid=`<p class="who">서버 연결을 사용할 수 없어 이 기기에만 저장됩니다.</p><button class="b a" data-a="enter">${on?"이어서 등교하기":"혼자 입학하기"}</button><button class="b" data-a="reconnect">다시 연결하기</button>`;
@@ -1213,7 +1237,7 @@ function vTitle(){const on=!!S.name;let mid;
   <button class="b a" data-a="login">로그인</button><button class="b" data-a="signup">처음이에요, 가입하기</button>`;
  else mid=`${on?`<div class="who">${av(meP(),56)}<div><b>${esc(S.name)}</b><br><span class="sub">${HOUSES[S.house].n} ${S.year}학년 · ${S.day}일째</span></div></div>`:''}
   <button class="b a" data-a="enter">${on?'이어서 등교하기':'입학하기'}</button><p class="who" style="font-size:14px">${esc(ui.who)} 계정으로 들어왔어요.</p>`;
- return `<div class="title"><div class="box"><h2>Hogwarts<small>호그와트 마법학교</small></h2><div class="sp8"></div>${mid}</div>
+ return `<div class="title">${openingArt()}<div class="box"><p class="otop">FAN-MADE PROTOTYPE</p><h2>Hogwarts<small>호그와트 마법학교</small></h2><div class="sp8"></div>${mid}</div>
  <div class="side">${uid&&on?'<button data-a="reset">새 캐릭터 만들기</button>':''}${uid?'<button data-a="logout">로그아웃</button>':''}<button data-a="about">게임 소개</button></div>
  <p class="foot">친구들과 즐기는 팬메이드 프로토타입</p></div>`}
 function vCreate(){const st=ui.sort;
