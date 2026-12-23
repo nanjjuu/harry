@@ -435,17 +435,33 @@ IT.P01.use={exp:15};IT.P01.t='마시면 경험치 +15';IT.P02.use={focus:1};IT.P
 const ACC={H043:'owl',H044:'cat',H045:'toad'};
 const WLEN=['23cm','25cm','28cm','30cm','33cm'];
 const SPOTS=[['restricted','도서관','제한 구역',[]],['lib','도서관','서가',[]],['green','온실','화분',['S011','S019','S020']],['common','휴게실','책상',['S013','S041']],['yard','안뜰','분수',['S012']],['tower','천문탑','관측대',['S021','S022']]];
-// 학교 조사판: 시계 방향으로 도는 스무 칸. [종류, 이름, 아이콘, 조사 장소 또는 단서 장소의 키]
-const BOARD=[['start','대연회장','castle'],['coin','중앙 현관','coin'],['spot','','sofa','common'],['clue','초상화 복도','search','hall'],['stairs','움직이는 계단','sign'],
- ['spot','','scroll','lib'],['spot','','key','restricted'],['event','3층 복도','hat'],['clock','잔소리 괘종시계','clock'],['spot','','leaf','green'],
- ['clue','온실 뒷문','search','green'],['food','주방','cup'],['event','지하 복도','hat'],['spot','','gem','yard'],['again','부엉이장','owl'],
- ['clue','시계탑 계단','search','tower'],['spot','','star','tower'],['event','교실 앞','hat'],['passage','비밀 통로','win'],['clue','지하 저장고','search','cellar']];
-const BKIND={start:['출발','지나거나 도착할 때마다 1시클을 받아요'],spot:['조사','재료나 옛 기록을 찾아요. 빈손일 때도 있어요'],clue:['단서','학교 수수께끼 단서를 하나 얻어요'],event:['사건','복도에서 무슨 일이 생길지 몰라요'],coin:['동전','떨어진 동전을 주워요'],food:['간식','집요정이 간식을 챙겨줘요'],again:['한 번 더','주사위를 한 번 더 굴릴 수 있어요'],stairs:['계단','앞이나 뒤로 1~3칸 옮겨져요'],passage:['통로','열려 있는 조사 장소로 바로 이어져요'],clock:['벌금','잔소리를 듣고 동전을 조금 내요']};
-const HALLEV=[['길 잃은 신입생을 교실까지 데려다줬어요.',{exp:8,pts:2}],['갑옷이 재채기를 하더니 투구 속에서 동전을 뱉었어요.',{coin:20}],['교수님 책 더미를 들어드렸더니 양피지를 나눠주셨어요.',{items:{S001:1},exp:4}],['초상화들이 카드놀이 심판을 봐달라고 붙잡았어요. 공정하게 판정했어요.',{exp:10}],['복도에서 뛰다가 반장에게 걸렸어요.',{pts:-1}],['사라지는 계단에 발이 빠졌어요. 빼내는 데 한참 걸렸지만 요령은 생겼어요.',{exp:5}],['창틀에 깃털 하나가 내려앉아 있었어요.',{items:{S015:1},exp:4}],['바닥에 흘린 잉크를 닦아줬더니 관리인이 웬일로 고개를 끄덕였어요.',{pts:3}]];
+// 학교 지도의 장소: [종류, 이름, 가로, 세로, 조사 장소 또는 단서 장소의 키]. 좌표는 art/map.png(216×288) 기준이고
+// 순서는 art/places.png의 그림 순서와 같아요. 길은 ROADS에 장소 번호 둘씩 적어요
+const BOARD=[['start','대연회장',126,246],['coin','중앙 현관',76,240],['stairs','움직이는 계단',66,164],['food','주방',40,216],['clue','지하 저장고',22,181,'cellar'],['event','지하 복도',24,130],
+ ['spot','',42,86,'green'],['clue','온실 뒷문',28,42,'green'],['clue','초상화 복도',86,141,'hall'],['spot','',108,86,'yard'],['spot','',136,124,'common'],['event','3층 복도',128,186],
+ ['spot','',184,113,'lib'],['spot','',192,71,'restricted'],['clock','잔소리 괘종시계',188,168],['again','부엉이장',176,216],['clue','시계탑 계단',140,48,'tower'],['spot','',182,30,'tower'],['passage','비밀 통로',78,46]];
+const ROADS=[[7,6],[6,5],[5,4],[4,3],[3,2],[2,1],[2,8],[8,9],[8,10],[8,11],[11,10],[10,12],[12,13],[12,14],[14,15],[15,0],[0,1],[0,11],[9,16],[16,17],[7,18],[18,9]];
+const nextTo=i=>ROADS.filter(e=>e.includes(i)).map(e=>e[0]===i?e[1]:e[0]);
+// 손으로 그은 듯 살짝 휜 길 위의 도트 좌표
+const roadDots=([a,b],k)=>{const [,,x,y]=BOARD[a],[,,X,Y]=BOARD[b],l=Math.hypot(X-x,Y-y),bend=(k%2?1:-1)*(5+k%3*2),cx=(x+X)/2+(y-Y)/l*bend,cy=(y+Y)/2+(X-x)/l*bend,n=Math.ceil(l);
+ return Array.from({length:n+1},(_,i)=>{const t=i/n,u=1-t;return [Math.round(u*u*x+2*u*t*cx+t*t*X),Math.round(u*u*y+2*u*t*cy+t*t*Y)]})};
+const ROADPT=ROADS.map(roadDots);
+const roadBetween=(a,b)=>{const i=ROADS.findIndex(e=>e.includes(a)&&e.includes(b));return i<0?null:ROADS[i][0]===a?ROADPT[i]:ROADPT[i].slice().reverse()};
+// 가장 짧은 길로 정확히 n칸 떨어진 곳과 가는 길. 그만큼 먼 곳이 없으면 가장 먼 곳에서 멈춰요
+function reach(from,n){const seen=new Set([from]);let ring=new Map([[from,[]]]);
+ for(let k=0;k<n;k++){const next=new Map();
+  for(const [at,path] of ring)for(const to of nextTo(at))if(!seen.has(to)){seen.add(to);next.set(to,[...path,to])}
+  if(!next.size)break;ring=next}
+ return ring}
+const LOOT=['exp','coin','pts','clue','S001','S011','S012','S013','S015','S019','S020','S021','S022','S041'];
+const BKIND={start:['출발','하루 한 번 1시클을 받아요'],spot:['조사','재료나 옛 기록을 찾아요. 빈손일 때도 있어요'],clue:['단서','학교 수수께끼 단서를 하나 얻어요'],event:['사건','복도에서 무슨 일이 생길지 몰라요'],coin:['동전','떨어진 동전을 주워요'],food:['간식','집요정이 간식을 챙겨줘요'],again:['한 번 더','주사위를 한 번 더 굴릴 수 있어요'],stairs:['계단','이어진 옆 장소로 멋대로 옮겨져요'],passage:['통로','열려 있는 조사 장소로 바로 이어져요'],clock:['벌금','잔소리를 듣고 동전을 조금 내요']};
+const HALLEV=[['길 잃은 신입생을 교실까지 데려다줬어요.',{exp:8,pts:2}],['갑옷이 재채기를 하더니 투구 속에서 동전을 뱉었어요.',{coin:20}],['교수님 책 더미를 들어드렸더니 양피지를 나눠주셨어요.',{items:{S001:1},exp:4}],['초상화들이 카드놀이 심판을 봐달라고 붙잡았어요. 공정하게 판정했어요.',{exp:10}],['복도에서 뛰다가 반장에게 걸렸어요.',{pts:-1}],['사라지는 계단에 발이 빠졌어요. 빼내는 데 한참 걸렸지만 요령은 생겼어요.',{exp:5}],['창틀에서 누가 두고 간 달팽이 표본을 찾았어요.',{items:{S015:1},exp:4}],['바닥에 흘린 잉크를 닦아줬더니 관리인이 웬일로 고개를 끄덕였어요.',{pts:3}]];
 const DICE=5,LAP=29;
 const rollsLeft=()=>Math.max(0,DICE+S.d.more-S.d.rolls);
 const spotLock=id=>id==='restricted'?!S.d.libPass:id==='tower'&&!S.d.starComplete;
-const cellName=c=>{if(c[0]!=='spot')return c[1];const s=SPOTS.find(x=>x[0]===c[3]);return s[1]+' '+s[2]};
+const cellName=c=>{if(c[0]!=='spot')return c[1];const s=SPOTS.find(x=>x[0]===c[4]);return s[1]+' '+s[2]};
+// 휴게실은 자기 기숙사 이름으로 보여줘요
+const cellLabel=c=>c[4]==='common'?(HOUSES[S.house]?.n||'')+' 기숙사':cellName(c);
 const JOBS=[['post','마을 우편 업무','목적지별로 소포를 분류해요','소포를 목적지별로 나눠 선반에 올렸어요.'],['pack','호그스미드 상점 업무','주문표에 맞춰 상품을 포장해요','주문표를 보며 상품을 하나씩 포장했어요.']];
 const WAGE=145,ALLOW=493; // Keep existing integer balances in Knuts.
 function money(value){
@@ -756,7 +772,7 @@ const RUNES=['○','△','□','◇','☆','♡'];
 
 /* ───────── 상태 ───────── */
 const LISTS=['inbox','got','friends','reply','titles','yrSubs','papers','recs','places','helpProfs','helpYears','bought','lights','catPlaces','snacks','sentBox','drafts','lowEver','brooms','pets'];
-const freshD=()=>({demo:0,libPass:0,histComplete:0,starComplete:0,rolls:0,more:0,cls:0,subs:[],help:[],jobs:[],duel:0,forest:0,spots:[],race:0,kit:0,owls:[],prac:0,unrep:0,greenLeaf:0});
+const freshD=()=>({demo:0,libPass:0,histComplete:0,starComplete:0,rolls:0,more:0,die:0,seen:[],cls:0,subs:[],help:[],jobs:[],duel:0,forest:0,spots:[],race:0,kit:0,owls:[],prac:0,unrep:0,greenLeaf:0});
 const fresh=()=>({v:2,pid:Math.random().toString(36).slice(2,10),name:'',house:'',hair:0,skin:0,year:1,exp:0,coin:ALLOW,day:1,pts:0,
  sk:Object.fromEntries(Object.keys(SUB).map(k=>[k,0])),inv:{S001:2,S002:3,S011:2,S012:1,S013:1},
  room:{bed:'',desk:'',deco:'',light:'',wall:'',floor:'',pet:''},furn:[{id:'BED',x:17,y:5,f:0}],bedding:[],
@@ -1693,29 +1709,28 @@ function vTown(){const td=termDay(),day=visitDays.includes(td),nx=visitDays.find
  <div class="card" style="margin-top:16px"><h3>속삭임 숲 산책</h3><p>마을 뒤편 숲길이에요. 나무들이 소곤대는 쪽으로 가면 뭔가 주울 때가 많아요.</p><p class="sub">하루 두 번 · 오늘 ${2-S.d.forest}번 남음</p><div class="btns"><button class="b a" data-a="forest" ${S.d.forest>=2?'disabled':''}>숲길 걷기</button></div></div>
  ${goalCard()}</div>
  </div></div>`}
-// 조사판 바깥 테두리의 i번째 칸 자리(가로 w칸, 세로 h칸, 왼쪽 위에서 시계 방향)
-function ringAt(i,w,h){
- if(i<w)return [i+1,1];
- if(i<w+h-1)return [w,i-w+2];
- if(i<2*w+h-2)return [2*w+h-2-i,h];
- return [1,2*w+2*h-3-i];
-}
 const PIPS=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
 const dieFace=n=>Array.from({length:9},(_,i)=>`<i${PIPS[n].includes(i+1)?' class="on"':''}></i>`).join('');
-const tokenHtml=()=>`<span id="btoken" class="btoken" role="img" aria-label="내 위치">${av(meP(),38)}</span>`;
-function vInq(){const c=CASES[S.solved%CASES.length],left=rollsLeft(),at=ui.rolling?ui.btok:S.bpos,ev=ui.rolling?null:ui.bev;
- const cells=BOARD.map((x,i)=>{const [dx,dy]=ringAt(i,7,5),[mx,my]=ringAt(i,5,7),lock=x[0]==='spot'&&spotLock(x[3]);
-  return `<li class="bcell k-${x[0]}${i===at?' here':''}${lock?' locked':''}" data-cell="${i}" style="--x:${dx};--y:${dy};--mx:${mx};--my:${my}" ${i===at?'aria-current="location"':''}><small>${lock?'잠김':BKIND[x[0]][0]}</small>${gi(x[2],'#cdb685',28)}<b>${esc(cellName(x))}</b>${i===at?tokenHtml():''}</li>`}).join('');
+const placeDot=(i,k=1)=>`<span class="pdot" style="--i:${BOARD[i][4]==='common'?19+Math.max(0,Object.keys(HOUSES).indexOf(S.house)):i};--k:${k}" aria-hidden="true"></span>`;
+const lootDot=([k,n])=>`<li><span class="ldot${PIX[k]?' px':''}" ${PIX[k]?'':`style="--i:${LOOT.indexOf(k)}"`} aria-hidden="true">${PIX[k]?ic(k,40):''}</span>${{exp:'경험치',coin:'동전',pts:'기숙사 점수',clue:'단서'}[k]||esc(IT[k].n)} <b>${n>0?'+':'−'}${k==='coin'?money(Math.abs(n)):Math.abs(n)}</b></li>`;
+const pathSvg=(pts,o)=>pts.map(([x,y])=>`M${x-1-o} ${y-1-o}h${2+2*o}v${2+2*o}h-${2+2*o}z`).join('');
+const ROADSVG=`<svg class="roads" viewBox="0 0 216 288" shape-rendering="crispEdges" aria-hidden="true"><path fill="#f8ecca" d="${pathSvg(ROADPT.flat(),1)}"/><path fill="#3a2618" d="${pathSvg(ROADPT.flat(),0)}"/></svg>`;
+const mapAt=(x,y)=>`left:${(x/2.16).toFixed(2)}%;top:${(y/2.88).toFixed(2)}%`;
+function vInq(){const c=CASES[S.solved%CASES.length],left=rollsLeft(),at=ui.rolling?ui.btok:S.bpos,ev=ui.rolling||S.d.die?null:ui.bev,die=S.d.die||ui.die,to=S.d.die&&!ui.rolling?reach(S.bpos,S.d.die):null;
+ const cells=BOARD.map((x,i)=>{const lock=x[0]==='spot'&&spotLock(x[4]),go=to?.has(i),seen=S.d.seen.includes(String(i)),tag=lock?'잠김':BKIND[x[0]][0],nm=esc(cellLabel(x)),
+   body=`${placeDot(i)}<b>${nm}</b>`;
+  return `<li class="mnode${i===at?' here':''}${lock?' locked':''}${seen?' seen':''}${go?' go':to?' dim':''}${x[2]>165?' er':x[2]<30?' el':''}" style="${mapAt(x[2],x[3])}" title="${tag}" ${i===at?'aria-current="location"':''}>${go?`<button data-a="step" data-id="${i}" aria-label="${nm}(${tag})으로 이동">${body}</button>`:`<div>${body}<span class="vh">${tag}${seen?', 오늘 다녀옴':''}</span></div>`}</li>`}).join('');
  const lockNote=[spotLock('restricted')&&!S.d.histComplete&&'제한 구역은 마법의 역사 수업을 들은 날 허가를 받으면 열려요.',spotLock('tower')&&'천문탑은 천문학 수업을 들은 날에만 열려요.'].filter(Boolean).join(' ');
+ const say=ui.rolling?'<p>주사위가 굴러가요…</p>':to?`<h4>${S.d.die}칸 이동</h4><p>지도에서 반짝이는 ${to.size}곳 중 갈 곳을 골라 주세요.</p>`:ev?`<h4>${esc(ev.t)}</h4>${ev.b.map(x=>`<p>${esc(x)}</p>`).join('')}${ev.loot.length?`<ul class="loot">${ev.loot.map(lootDot).join('')}</ul>`:''}`:`<h4>${esc(cellLabel(BOARD[at]))}</h4><p>${left?'지금 서 있는 곳이에요. 주사위를 굴려 출발하세요.':'오늘 조사는 여기까지예요.'}</p>`;
  return `<div class="wrap">${note()}<div class="grid">
- <div class="card wide"><h3>학교 조사판</h3><p class="sub">주사위를 굴려 나온 만큼 이동하고, 도착한 칸에서 일이 벌어져요. 하루 ${DICE}번 굴릴 수 있고 말의 위치는 다음 날에도 그대로예요.</p>
- <div class="board"><ol class="bcells" aria-label="학교 조사판 ${BOARD.length}칸">${cells}</ol>
- <div class="bmid"><div id="bdie" class="bdie" role="img" aria-label="${ui.rolling||!ui.die?'주사위':'주사위 눈 '+ui.die}">${dieFace(ui.rolling?1:ui.die||1)}</div>
- <div class="bsay" role="status">${ui.rolling?'<p>주사위가 굴러가요…</p>':ev?`<h4>${esc(ev.t)}</h4>${ev.b.map(x=>`<p>${esc(x)}</p>`).join('')}`:`<h4>${esc(cellName(BOARD[at]))}</h4><p>${left?'지금 서 있는 곳이에요. 주사위를 굴려 출발하세요.':'오늘 조사는 여기까지예요.'}</p>`}</div>
- <button class="b a" id="broll" data-a="roll" ${left&&!ui.rolling?'':'disabled'}>${left||ui.rolling?'주사위 굴리기':'오늘은 끝났어요'}</button><p class="sub">오늘 남은 횟수 ${left}번</p></div></div>
+ <div class="card wide"><h3>비밀 학교 지도</h3><p class="sub">주사위를 굴리고, 나온 칸 수만큼 떨어진 곳 중에서 갈 곳을 골라요. 하루 ${DICE}번 굴릴 수 있고 같은 장소의 일은 하루 한 번만 벌어져요.</p>
+ <div class="board"><div class="smap">${ROADSVG}<ul class="mnodes" aria-label="학교 지도 ${BOARD.length}곳">${cells}</ul><span id="btoken" class="btoken" style="${mapAt(BOARD[at][2],BOARD[at][3])}" role="img" aria-label="내 위치">${av(meP(),38)}</span></div>
+ <div class="bmid"><div class="bscene">${ui.rolling?'':placeDot(at,4)}<div id="bdie" class="bdie" role="img" aria-label="${ui.rolling||!die?'주사위':'주사위 눈 '+die}">${dieFace(ui.rolling?1:die||1)}</div></div>
+ <div class="bsay" role="status">${say}</div>
+ <button class="b a" id="broll" data-a="roll" ${left&&!ui.rolling&&!to?'':'disabled'}>${to?'갈 곳을 골라 주세요':left||ui.rolling?'주사위 굴리기':'오늘은 끝났어요'}</button><p class="sub">오늘 남은 횟수 ${left}번</p></div></div>
  ${S.d.histComplete&&!S.d.libPass?'<div class="btns"><button class="b a" data-a="libraryPass">제한 구역 열람 허가 받기</button></div>':''}
  ${lockNote?`<p class="sub">${lockNote}</p>`:''}
- <details class="bhelp"><summary>칸 안내 보기</summary><dl>${Object.entries(BKIND).map(([k,[n,d]])=>`<div><dt class="k-${k}">${n}</dt><dd>${d}</dd></div>`).join('')}</dl></details></div>
+ <details class="bhelp"><summary>장소 안내 보기</summary><dl>${BOARD.map((x,i)=>`<div><dt>${placeDot(i)}</dt><dd><b>${esc(cellLabel(x))}</b>${BKIND[x[0]][1]}</dd></div>`).join('')}</dl></details>${PIXC}</div>
  <div class="card wide"><h3>학교 수수께끼: ${c.t}</h3><p>${c.b}</p><p class="sub" style="margin-top:8px">단서 ${Math.min(4,S.clue)} / 4 · 지금까지 푼 수수께끼 ${S.solved}개</p><div class="bar"><i style="width:${Math.min(100,S.clue*25)}%"></i></div>
  ${S.clue>=4?'<div class="btns"><button class="b a" data-a="solve">단서를 모아 추리 발표하기</button></div>':''}</div>
  </div></div>`}
@@ -2316,11 +2331,13 @@ function searchSpot(id){const sp=SPOTS.find(x=>x[0]===id),first=!S.d.spots.inclu
  if(S.clue<4&&Math.random()<.25){S.clue++;m+=`${/[.]$/.test(m)?'':'.'} 그리고 ${pick(PLACES)[2]} 수수께끼 단서 +1`}
  return m}
 // 지금 서 있는 칸의 일을 처리해요. 문장은 b에 쌓고, 계단이나 통로로 더 옮겨진 칸을 돌려줘요
-function landOn(b){const [k,,,id]=BOARD[S.bpos],moved=to=>{S.bpos=to;return [to,...landOn(b)]};
- if(k==='stairs'){const step=(1+rnd(3))*(rnd(2)?1:-1);b.push(`계단이 멋대로 돌아가서 ${Math.abs(step)}칸 ${step>0?'앞으로':'뒤로'} 옮겨졌어요.`);return moved(S.bpos+step)}
- if(k==='passage'){const open=BOARD.map((x,i)=>i).filter(i=>BOARD[i][0]==='spot'&&!spotLock(BOARD[i][3])),fresh=open.filter(i=>!S.d.spots.includes(BOARD[i][3])),to=pick(fresh.length?fresh:open);
-  b.push(`태피스트리 뒤 비밀 통로가 ${cellName(BOARD[to])} 쪽으로 이어졌어요.`);return moved(to)}
- if(k==='start')b.push('따뜻한 수프를 한 그릇 먹고 숨을 돌렸어요.');
+function landOn(b){const [k,,,,id]=BOARD[S.bpos],me=String(S.bpos),moved=to=>{S.bpos=to;return [to,...landOn(b)]};
+ if(k==='stairs'){const to=pick(nextTo(S.bpos));b.push(`계단이 멋대로 돌아가서 ${cellLabel(BOARD[to])} 쪽에 내려줬어요.`);return moved(to)}
+ if(k==='passage'){const open=BOARD.map((x,i)=>i).filter(i=>BOARD[i][0]==='spot'&&!spotLock(BOARD[i][4])),fresh=open.filter(i=>!S.d.seen.includes(String(i))),to=pick(fresh.length?fresh:open);
+  b.push(`태피스트리 뒤 비밀 통로가 ${cellLabel(BOARD[to])} 쪽으로 이어졌어요.`);return moved(to)}
+ if(S.d.seen.includes(me)){b.push('오늘 이미 다녀간 곳이라 새로운 일은 없었어요. '+gain({exp:2}));return []}
+ if(k!=='spot'||!spotLock(id))S.d.seen.push(me);
+ if(k==='start')b.push('따뜻한 수프를 먹고 식탁 밑에서 동전도 주웠어요. '+gain({coin:LAP}));
  else if(k==='spot')b.push(spotLock(id)?(id==='restricted'?'열람 허가가 없어서 사서 선생님께 돌려보내졌어요. ':'오늘은 천문학 수업을 듣지 않아 관측대 문이 잠겨 있었어요. ')+gain({exp:3}):searchSpot(id));
  else if(k==='clue'){const pl=PLACES.find(x=>x[0]===id);if(S.clue<4){S.clue++;b.push(pl[2]+' 수수께끼 단서 +1')}else b.push('단서는 이미 다 모았어요. 아래에서 추리를 발표해 보세요. '+gain({exp:8}))}
  else if(k==='event'){const [t,fx]=pick(HALLEV);b.push(t+' '+gain(fx))}
@@ -2330,16 +2347,17 @@ function landOn(b){const [k,,,id]=BOARD[S.bpos],moved=to=>{S.bpos=to;return [to,
  else if(k==='clock'){const f=Math.min(S.coin,5+rnd(11));b.push(f?'지각했다며 한참 잔소리를 들었어요. '+gain({coin:-f}):'잔소리가 시작됐지만 빈 주머니를 보더니 그냥 보내줬어요.')}
  return []}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function walkBoard(n,path){
- try{
-  for(let i=0;i<8;i++){const d=$('#bdie');if(d){d.classList.add('tumble');d.innerHTML=dieFace(i<7?1+rnd(6):n)}await wait(80)}
-  $('#bdie')?.classList.remove('tumble');await wait(250);
-  for(const [i,to] of path.entries()){if(i===n)await wait(450);ui.btok=to;
-   const t=$('#btoken'),cell=$(`[data-cell="${to}"]`);if(t&&cell){$('.bcell.here')?.classList.remove('here');cell.classList.add('here');cell.append(t)}
-   await wait(230)}
-  await wait(200);
- }finally{ui.rolling=false;setTimeout(()=>$('#broll:not(:disabled)')?.focus({preventScroll:true}))}
-}
+const animated=()=>!!window.matchMedia?.('(prefers-reduced-motion:no-preference)').matches;
+const focusBoard=()=>setTimeout(()=>($('.mnode.go button')||$('#broll:not(:disabled)'))?.focus({preventScroll:true}));
+async function tumble(n){
+ for(let i=0;i<8;i++){const d=$('#bdie');if(d){d.classList.add('tumble');d.innerHTML=dieFace(i<7?1+rnd(6):n)}await wait(80)}
+ $('#bdie')?.classList.remove('tumble');await wait(300)}
+async function walkMap(from,path,n){
+ for(const [i,to] of path.entries()){if(i===n)await wait(450);
+  const pts=roadBetween(from,to)||[BOARD[to].slice(2,4)];
+  for(let k=0;k<pts.length;k+=4){const t=$('#btoken');if(t){t.style.left=pts[k][0]/2.16+'%';t.style.top=pts[k][1]/2.88+'%'}await wait(28)}
+  ui.btok=from=to;const t=$('#btoken');if(t){t.style.left=BOARD[to][2]/2.16+'%';t.style.top=BOARD[to][3]/2.88+'%'}await wait(90)}
+ await wait(200)}
 const A={
  probe(){return checkAdminStorage(true)},
  createEvent(d){return eventWrite(d)},
@@ -2513,17 +2531,21 @@ const A={
   const p=cp();if(p&&p.k==='toad')flag('T074')},
  job(d){const j=JOBS.find(x=>x[0]===d.id);if(!j||!canVisit()||S.year<4||S.d.jobs.includes(d.id)||S.d.jobs.length>=2)return;S.d.jobs.push(d.id);S.jobs++;S.wage+=WAGE;inc('job_'+d.id);
   ui.msg=j[3]+' 일당을 받았어요. '+gain({coin:WAGE,exp:8})},
- roll(){if(ui.rolling||rollsLeft()<1)return;
+ roll(){if(ui.rolling||S.d.die||rollsLeft()<1)return;
   if(morning()&&S.n.amDay!==S.day){inc('amDays');S.n.amDay=S.day}
-  // 결과는 먼저 정하고 저장해요. 움직임은 보여주기용이라 도중에 새로고침해도 다시 굴릴 수 없어요
-  const from=S.bpos,n=1+rnd(6),size=BOARD.length;S.d.rolls++;S.dq.q++;inc('inq');
-  ui.die=n;S.bpos=(from+n)%size;
-  const path=Array.from({length:n},(_,i)=>(from+i+1)%size),b=[];
-  if(from+n>=size){inc('laps');b.push('학교를 한 바퀴 돌았어요. '+gain({coin:LAP}))}
-  const hop=landOn(b);path.push(...hop);ui.bev={t:cellName(BOARD[S.bpos]),b};
-  if(!window.matchMedia?.('(prefers-reduced-motion:no-preference)').matches)return;
-  ui.rolling=true;ui.btok=from;save();render();
-  return walkBoard(n,path)},
+  // 눈은 바로 저장해요. 고르기 전에 새로고침해도 다시 굴릴 수 없어요
+  const n=1+rnd(6);S.d.rolls++;S.dq.q++;inc('inq');S.d.die=ui.die=n;ui.bev=null;
+  const only=reach(S.bpos,n);
+  if(!animated())return only.size===1?A.step({id:[...only.keys()][0]}):undefined;
+  ui.rolling=true;ui.btok=S.bpos;save();render();
+  return tumble(n).finally(()=>{ui.rolling=false;focusBoard()}).then(()=>only.size===1?A.step({id:[...only.keys()][0]}):undefined)},
+ step(d){if(ui.rolling||!S.d.die)return;const n=S.d.die,from=S.bpos,to=+d.id,path=reach(from,n).get(to);if(!path)return;
+  const was={exp:S.exp,coin:S.coin,pts:S.pts,clue:S.clue,...S.inv},b=[];
+  S.d.die=0;ui.die=n;S.bpos=to;const hop=landOn(b);
+  ui.bev={t:cellLabel(BOARD[S.bpos]),b,loot:[...LOOT,'H001','H002','S035'].map(k=>[k,(k in S&&!IT[k]?S[k]:has(k))-(was[k]||0)]).filter(x=>x[1])};
+  if(!animated())return;
+  ui.rolling=true;ui.btok=from;save();render();$('.bsay').innerHTML='<p>지도를 따라 걸어가요…</p>';$('#bdie').innerHTML=dieFace(n);
+  return walkMap(from,[...path,...hop],path.length).finally(()=>{ui.rolling=false;focusBoard()})},
  solve(){if(S.clue<4)return;const c=CASES[S.solved%CASES.length];S.clue=0;S.solved++;const g=gain({coin:60,pts:15,exp:40});
   ui.pop={t:`사건 해결: ${c.t}`,b:`${c.end} (${g})`}},
  amt(d){if([0,10,30,50,100].includes(+d.id))ui.amt=+d.id},
