@@ -12,6 +12,8 @@ body.school .board,body.school .board *{font-family:Galmuri11,var(--font-kr)!imp
 .mnode.seen .pdot{filter:sepia(.75) brightness(1.12)}
 .mnode.dim .pdot{filter:saturate(.35) brightness(1.15)}
 .mnode.locked .pdot{filter:grayscale(1) brightness(1.2)}
+.mnode.locked.go .pdot{animation:none;filter:grayscale(1) brightness(1.2) drop-shadow(var(--px) 0 #ffd95e) drop-shadow(calc(-1*var(--px)) 0 #ffd95e)}
+.lk{position:absolute;top:calc(6*var(--px));padding:0 4px;font-size:12px;line-height:1.4;font-style:normal;color:#fff2cf;background:#3a2618}
 .mnode.dim b{color:#675744}
 .mnode.go{z-index:2}
 .mnode.go button{cursor:pointer}

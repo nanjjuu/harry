@@ -1718,7 +1718,7 @@ const ROADSVG=`<svg class="roads" viewBox="0 0 216 288" shape-rendering="crispEd
 const mapAt=(x,y)=>`left:${(x/2.16).toFixed(2)}%;top:${(y/2.88).toFixed(2)}%`;
 function vInq(){const c=CASES[S.solved%CASES.length],left=rollsLeft(),at=ui.rolling?ui.btok:S.bpos,ev=ui.rolling||S.d.die?null:ui.bev,die=S.d.die||ui.die,to=S.d.die&&!ui.rolling?reach(S.bpos,S.d.die):null;
  const cells=BOARD.map((x,i)=>{const lock=x[0]==='spot'&&spotLock(x[4]),go=to?.has(i),seen=S.d.seen.includes(String(i)),tag=lock?'잠김':BKIND[x[0]][0],nm=esc(cellLabel(x)),
-   body=`${placeDot(i)}<b>${nm}</b>`;
+   body=`${placeDot(i)}${lock?'<i class="lk" aria-hidden="true">잠김</i>':''}<b>${nm}</b>`;
   return `<li class="mnode${i===at?' here':''}${lock?' locked':''}${seen?' seen':''}${go?' go':to?' dim':''}${x[2]>165?' er':x[2]<30?' el':''}" style="${mapAt(x[2],x[3])}" title="${tag}" ${i===at?'aria-current="location"':''}>${go?`<button data-a="step" data-id="${i}" aria-label="${nm}(${tag})으로 이동">${body}</button>`:`<div>${body}<span class="vh">${tag}${seen?', 오늘 다녀옴':''}</span></div>`}</li>`}).join('');
  const lockNote=[spotLock('restricted')&&!S.d.histComplete&&'제한 구역은 마법의 역사 수업을 들은 날 허가를 받으면 열려요.',spotLock('tower')&&'천문탑은 천문학 수업을 들은 날에만 열려요.'].filter(Boolean).join(' ');
  const say=ui.rolling?'<p>주사위가 굴러가요…</p>':to?`<h4>${S.d.die}칸 이동</h4><p>지도에서 반짝이는 ${to.size}곳 중 갈 곳을 골라 주세요.</p>`:ev?`<h4>${esc(ev.t)}</h4>${ev.b.map(x=>`<p>${esc(x)}</p>`).join('')}${ev.loot.length?`<ul class="loot">${ev.loot.map(lootDot).join('')}</ul>`:''}`:`<h4>${esc(cellLabel(BOARD[at]))}</h4><p>${left?'지금 서 있는 곳이에요. 주사위를 굴려 출발하세요.':'오늘 조사는 여기까지예요.'}</p>`;
