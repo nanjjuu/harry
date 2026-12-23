@@ -20,7 +20,7 @@
 .bsay{min-height:84px;max-width:34em}
 .bsay h4{margin:0 0 4px;font-size:18px;color:var(--c-title)}
 .bsay p,.bmid>.sub{margin:0}
-body.school .schoolwindow.paper #broll:disabled{background:none;color:var(--c-muted);border:1px solid var(--c-edge);box-shadow:none}
+body.school .schoolwindow.paper #broll:disabled{background:none!important;color:var(--c-muted)!important;border:1px solid var(--c-edge)!important;box-shadow:none!important}
 .bhelp{margin-top:12px}
 .bhelp summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .bhelp dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px 24px;margin:0}
