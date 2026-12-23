@@ -1,6 +1,6 @@
 /* ───── 디자인 시스템 v1.0 · 화면 명세 v2.0 ─────
    세로형 홈 「Aster Hall」 기준. 값은 디자인 시스템 문서의 토큰을 그대로 옮겼어요.
-   body.school 이 붙은 학교 안 화면에만 적용돼요. 첫 화면(로그인)과 입학 과정은 건드리지 않아요. */
+   학교 안은 body.school, 로그인과 입학은 하단의 전용 규칙을 적용합니다. */
 :root{
  --font-kr:"MaruBuri","AppleMyungjo","Noto Serif KR","Batang",serif;
  --font-letter:"Gowun Batang",var(--font-kr);
@@ -265,3 +265,169 @@ body.school{background-image:linear-gradient(90deg,rgba(96,78,52,.17),transparen
 .ah-qt{margin-top:calc(var(--s7) + var(--s4))}
 @media(width<768px){body.school{background-image:none}}
 .ah-scene{height:auto}
+
+/* Arrival: reuse the campus art, ink and paper before the first school day. */
+body.gate, body:has(.gateBack) {
+  color-scheme:light;
+  background:radial-gradient(ellipse at 50% 32%,#fffaf0 0%,var(--c-paper) 63%,#e3d3b4 100%) fixed;
+  color:var(--c-ink);
+  font-family:var(--font-kr);
+}
+body.gate #bg, body.gate .title .opening, body:has(.gateBack) #bg {display:none}
+body.gate .title {
+  flex-direction:column;
+  padding:clamp(22px,5vh,64px) 20px 20px;
+  background:none;
+  overflow:visible;
+  text-align:center;
+}
+body.gate .title .box {width:min(100%,378px);margin:0;gap:10px}
+body.gate .title .otop {color:var(--c-accent);font-size:11px;letter-spacing:.26em;text-shadow:none}
+body.gate .title h2 {
+  filter:none;
+  margin:0;
+  color:var(--c-title);
+  background:none;
+  -webkit-text-fill-color:currentColor;
+  text-shadow:none;
+  font:400 clamp(54px,8vw,86px)/1.08 var(--font-script)!important;
+  letter-spacing:0;
+}
+body.gate .title h2 small {
+  display:flex;align-items:center;justify-content:center;gap:14px;
+  color:var(--c-muted);background:none;
+  font:500 16px/1.5 var(--font-kr)!important;
+  letter-spacing:.18em;margin:4px 0 0;padding:0;
+}
+body.gate .title h2 small::before,body.gate .title h2 small::after {
+  content:"";width:13%;height:1px;background:var(--c-rule);
+}
+body.gate .title .sp8 {
+  width:min(98vw,76vh,760px);max-width:none;align-self:center;
+  aspect-ratio:1902/827;min-height:0;
+  background:center/contain no-repeat url("art/school.webp");
+  image-rendering:pixelated;mix-blend-mode:multiply;
+  mask-image:radial-gradient(ellipse 53% 54%,black 76%,transparent);
+}
+body.gate .title .box .who {
+  padding:0;color:var(--c-ink);background:none;box-shadow:none;
+  text-shadow:none;font:400 15px/1.6 var(--font-kr)!important;
+}
+body.gate .title #auth label {
+  display:block;color:var(--c-ink)!important;font:600 14px/1.6 var(--font-kr)!important;
+  margin:12px 0 5px;letter-spacing:0;
+}
+body.gate .title #auth input,body:has(.gateBack) #nm {
+  background:#fffaf0;color:var(--c-title);border:1px solid var(--c-edge);
+  border-radius:6px;min-height:46px;padding:9px 12px;font-size:16px;
+  box-shadow:inset 0 2px 3px #6348220c;
+}
+body.gate .title button.b,body.gate .title .side button {
+  font:600 16px/1.45 var(--font-kr)!important;
+  color:var(--c-ink);background:none;box-shadow:none;border:none;
+  text-shadow:none;min-height:44px;letter-spacing:0;border-radius:6px;
+}
+body.gate .title button.b.a,body:has(.gateBack) button.b.a {
+  color:var(--c-inverse);background:var(--c-action);min-height:48px;
+  margin-top:6px;border:1px solid var(--c-hover);
+  box-shadow:inset 0 0 0 3px var(--c-action),inset 0 0 0 4px #e4ce924f;
+}
+body.gate .title button.b.a:hover {background:var(--c-hover)}
+body.gate .title button.b:not(.a):hover,body.gate .title .side button:hover {text-decoration:underline;text-underline-offset:4px}
+body.gate .title .box .who[role=alert] {color:var(--c-danger);text-align:left}
+body.gate .title .box .who.gprofile {
+  background:var(--c-sheet);padding:16px;border:1px solid var(--c-rule);border-radius:8px;
+}
+body.gate .title .gprofile :is(small,b,span) {color:var(--c-ink)}
+body.gate .title .side,body.gate .title .foot {position:static;inset:auto}
+body.gate .title .side {
+  display:flex;flex-wrap:wrap;justify-content:center;
+  margin:12px 0 0;width:min(100%,378px);border-top:1px solid var(--c-rule);
+}
+body.gate .title .side button {font-size:14px!important;color:var(--c-accent)}
+body.gate .title .foot {color:var(--c-muted);margin:0;letter-spacing:0}
+@media(max-width:520px){
+  body.gate .title {padding:24px 24px 18px}
+  body.gate .title .box {gap:7px}
+  body.gate .title .sp8 {width:min(98vw,62vh)}
+}
+
+/* Enrollment and sorting. Preserve individually chosen swatch backgrounds. */
+body:has(.gateBack) {
+  --fg-paper:var(--c-ink);--fg-brass:var(--c-muted);--fg-ink:var(--c-title);
+}
+body:has(.gateBack) header {background:var(--c-paper);box-shadow:none;border-bottom:1px solid var(--c-rule)}
+body:has(.gateBack) :is(header .where .e,header .where .k,.card,.card h3,.card label,.card .sub,.h4,.card .qt) {
+  color:var(--c-ink);text-shadow:none;
+}
+body:has(.gateBack) #m :is(.wrap,.sortq,.sres) {max-width:830px;margin-inline:auto}
+body:has(.gateBack) #m .card {
+  background:var(--c-sheet);border:1px solid var(--c-rule);border-radius:10px;
+  padding:clamp(16px,3vw,32px);box-shadow:0 5px 18px #5939180d;
+}
+body:has(.gateBack) #m .card label {display:block;margin:18px 0 6px;font-weight:600}
+body:has(.gateBack) :is(.ltabs,.card .row) {background:none;color:var(--c-ink)}
+body:has(.gateBack) :is(.ltabs,.tg,.ch) button,body:has(.gateBack) button.b.g {
+  background:var(--c-paper);color:var(--c-ink);border:1px solid var(--c-rule);
+  box-shadow:none;border-radius:5px;min-height:44px;text-shadow:none;
+}
+body:has(.gateBack) :is(.tg,.ltabs,.ch) button:is([aria-selected=true],[aria-pressed=true],:hover) {
+  background:var(--c-action);color:var(--c-inverse);
+}
+body:has(.gateBack) .sw button[aria-pressed=true] {outline:2px solid var(--c-active);outline-offset:2px}
+body:is(.gate,.school,:has(.gateBack)) :is(button,input,summary,select,textarea):focus-visible {
+  outline:2px solid var(--c-focus);outline-offset:3px;
+}
+
+/* Keep the wordmark centered even when Mail carries a badge. */
+body.school header #where {display:flex;justify-content:center;align-items:center;justify-self:center;width:auto}
+body.school #nav button[aria-current=page] {font-weight:700;color:var(--c-title);text-decoration-thickness:2px}
+body.school .ah-cloud {background:var(--c-sheet);border:1px solid var(--c-rule);border-radius:12px}
+body.school .ah-next small {color:var(--c-muted);font-size:14px}
+body.school .schoolwindow.paper .card {border-radius:8px;box-shadow:0 3px 10px #5036170b}
+body.school .schoolwindow.paper .card h3 {margin-bottom:14px}
+@media(max-width:767px){
+  body.school header .wrap {padding-top:6px}
+  body.school header #where .t-logo {padding-block:0}
+  body.school #nav .wrap {margin-top:0;padding:4px 6px;clip-path:none;border-radius:9px}
+  body.school .ah-cloud {display:grid;grid-template-columns:auto 1fr;gap:10px 14px;margin-inline:10px;padding:14px}
+  body.school .ah-cloud .ah-next {text-align:left}
+  body.school .ah-cloud .btn {grid-column:1/-1}
+  body.school .ah-scene+.ah-sec {margin-top:12px}
+  body.school .schoolwindow.paper .fgtabs {gap:4px 16px}
+}
+/* Short Korean hints keep the illustrated English navigation easy to scan. */
+body.school #nav .t-nav {align-content:center;gap:2px;min-height:60px}
+body.school #nav .t-nav::after {
+  font:400 13px/1.4 var(--font-kr);letter-spacing:.02em;color:var(--c-muted);
+}
+body.school #nav [data-id="class"]::after {content:"수업"}
+body.school #nav [data-id="inq"]::after {content:"학교 조사"}
+body.school #nav [data-id="room"]::after {content:"기숙사"}
+body.school #nav [data-id="shop"]::after {content:"상점"}
+body.school #nav [data-a="journal"]::after {content:"학교 일지"}
+body.school #nav [data-id="mail"]::after {content:"편지 · 친구"}
+body.school #nav .t-nav[aria-current=page] {
+  background:#fff9e785;border-radius:6px;text-decoration:none;
+  box-shadow:inset 0 -3px var(--c-active);
+}
+body.school #nav .t-nav:focus-visible,body.school .stats .ticket:focus-visible {
+  outline-offset:-5px;
+}
+body.school .schoolwindow.paper button.b:disabled {opacity:1!important}
+body.school .schoolwindow.paper .row:has([data-a=buy]) {padding-block:14px}
+body.school .schoolwindow.paper .row [data-a=buy] {min-height:44px;font-variant-numeric:tabular-nums}
+body.school .schoolwindow.paper .row [data-a=buy]:not(:disabled):hover {text-decoration:underline}
+body.school .schoolwindow.paper .row .sub {line-height:1.6}
+body.school .schoolwindow.paper .crumb button {min-height:44px}
+body.school .schoolwindow.paper .fgtabs button {min-height:44px}
+body:has(.gateBack) #nm::placeholder {color:var(--c-muted);opacity:1}
+body:has(.gateBack) .card .tg button {padding:8px;line-height:1.45;word-break:keep-all}
+body:has(.gateBack) .ltabs {border:0;gap:4px;flex-wrap:wrap}
+body:has(.gateBack) .ltabs button {min-width:44px;flex:1}
+@media(max-width:420px){
+  body:has(.gateBack) .ltabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  body.gate .gprofile svg.avf {width:32%;height:auto}
+  body.gate .title .box .who.gprofile {padding:10px;gap:8px;overflow-wrap:anywhere}
+  body.school #nav .t-nav {min-height:54px}
+}
