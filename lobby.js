@@ -1,27 +1,100 @@
 (() => {
-const sheet=document.querySelector('#m'), prints=new Set();
-function decorate(){
- if(!sheet.querySelector('.lobby-scroll')||sheet.querySelector('.lobby-corner'))return;
-for(let i=0;i<4;i++)sheet.insertAdjacentHTML('beforeend','<svg aria-hidden="true" class="lobby-corner" style="'+(i%2?'right':'left')+':17px;'+(i>1?'bottom':'top')+':17px;transform:scale('+(i%2?-1:1)+','+(i>1?-1:1)+')" viewBox="0 0 50 50"><path d="M5 45Q5 5 45 5M10 35Q15 15 35 10M2 2L24 24" fill="none" stroke="currentColor"/><path d="M21 10L24 20L34 23L24 25L21 35L19 25L10 23L19 20Z" fill="currentColor"/></svg>')
-for(let [x,y,s] of [[8,39,23],[19,47,12],[23,9,22],[31,21,11],[75,17,24],[89,49,14],[74,63,19],[20,63,32],[16,60,12],[79,55,11],[69,10,12],[7,42,10]])sheet.insertAdjacentHTML('beforeend','<span aria-hidden="true" class="lobby-star" style="left:'+x+'%;top:'+y+'%;font-size:'+s+'px"></span>')
-
-}
-decorate();
-new MutationObserver(decorate).observe(sheet,{childList:true});
-sheet.addEventListener('animationend',e=>{if(e.animationName==='unfoldPage')sheet.classList.remove('lobby-arrival')});
-let last,side=1
-function trail(e){
- if(!document.body.classList.contains('gate')||!sheet.contains(e.target)||matchMedia('(prefers-reduced-motion:reduce)').matches||e.target.closest('input,button,a,label,summary')){last=null;return}
- let x=e.clientX,y=e.clientY;if(!last){last=[x,y];return}
- let dx=x-last[0],dy=y-last[1],d=Math.hypot(dx,dy),a=Math.atan2(dy,dx)
- if(d>450){last=[x,y];return}
- while(d>=36){d-=36;side*=-1;last=[x-d*Math.cos(a),y-d*Math.sin(a)]
- let el=document.createElement('div');el.className='lobby-step';el.setAttribute('aria-hidden','true');el.innerHTML='<svg viewBox="0 0 14 32"><path fill="#2b1c14" d="M2 20Q-2 4 4 1C13 -3 16 10 12 20ZM2 22H12V27Q7 35 2 28Z"/></svg>'
- el.style.cssText='left:'+(last[0]-7-side*10*Math.sin(a))+'px;top:'+(last[1]-15+side*10*Math.cos(a))+'px;transform:rotate('+(a+Math.PI/2+side*.1)+'rad) scaleX('+side+')'
- document.body.append(el);prints.add(el);el.onanimationend=el.onanimationcancel=()=>{prints.delete(el);el.remove()};if(prints.size>42){const first=prints.values().next().value;prints.delete(first);first.remove()}
- }}
-
-sheet.addEventListener('pointermove',trail,{passive:true});
-sheet.addEventListener('pointerdown',e=>{last=null;trail(e)},{passive:true});
-sheet.addEventListener('pointerleave',()=>{last=null});
+ const page = document.getElementById('m');
+ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+ let layer, last, untilNext, side, activePointer;
+ const reset = () => { last = null; untilNext = 0; side = -1; activePointer = null };
+ const compact = () => layer.clientWidth < 640;
+ function stamp(parent, x, y, angle, foot, size) {
+   const ink = document.createElement('i');
+   ink.className = 'lobby-step';
+   const offset = foot * size * .34;
+   ink.style.left = (x - offset * Math.sin(angle)) + 'px';
+   ink.style.top = (y + offset * Math.cos(angle)) + 'px';
+   ink.style.height = size + 'px';
+   ink.style.transform = 'translate(-50%,-50%) rotate(' + (angle + Math.PI/2 + foot*.08) + 'rad) scaleX(' + foot + ')';
+   parent.append(ink);
+   return ink;
+ }
+ // Two old tracks on the open map hint at the interaction before the first move.
+ function examples() {
+   if (!layer) return;
+   const w = layer.clientWidth, h = layer.clientHeight;
+   page.classList.toggle('ink-fits', page.scrollHeight <= window.innerHeight + 1);
+   const ghost = layer.querySelector('.ink-example');
+   if (!ghost) return;
+   ghost.replaceChildren();
+   const size = compact() ? 12 : 17;
+   const lines = compact() ?
+     ['M 0 57 C 14 51 7 43 14 38', 'M 82 3 C 97 7 87 20 100 24'] :
+     ['M -1 53 C 13 60 9 45 19 43 S 26 32 21 28', 'M 101 66 C 89 68 94 56 83 55 S 80 42 73 40'];
+   const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+   for (const line of lines) {
+     let axis=0, foot=1;
+     path.setAttribute('d',line.replace(/-?\d+/g,n=>String(n*(axis++%2 ? h : w)/100)));
+     const length=path.getTotalLength();
+     for(let i=6;i<length;i+=size*1.22){
+       const a=path.getPointAtLength(i), b=path.getPointAtLength(i+1);
+       const print=stamp(ghost,a.x,a.y,Math.atan2(b.y-a.y,b.x-a.x),foot,size);
+       print.style.opacity=.47+.40*i/length;
+       foot*=-1;
+     }
+   }
+ }
+ const observeSize = new ResizeObserver(() => { reset(); examples() });
+ function bind() {
+   const next = page.querySelector('.ink-trail');
+   if (layer === next) return;
+   reset();
+   observeSize.disconnect();
+   layer = next;
+   page.classList.remove('ink-fits');
+   if (!layer) return;
+   const ghost = document.createElement('div');
+   ghost.className='ink-example';
+   layer.append(ghost);
+   observeSize.observe(layer);
+ }
+ bind();
+ new MutationObserver(bind).observe(page,{childList:true});
+ page.addEventListener('animationend',e=>{
+   if(e.animationName==='unfoldPage') page.classList.remove('lobby-arrival');
+ });
+ function walk(event) {
+   if (!layer || !event.isPrimary) return;
+   if(event.target.closest('button,input,a,summary,details,.lobby-panel')){
+     reset();
+     return;
+   }
+   const touch = event.pointerType==='touch';
+   const rect = layer.getBoundingClientRect();
+   const x = event.clientX-rect.left, y = event.clientY-rect.top;
+   const size=compact()?18:25, stride=size*1.22;
+   if (event.type==='pointerdown' || activePointer !== event.pointerId) reset();
+   activePointer=event.pointerId;
+   if(!last) {
+     last={x,y};
+     if(!touch && event.type==="pointerdown") return;
+   }
+   const dx=x-last.x, dy=y-last.y, distance=Math.hypot(dx,dy);
+   if(!distance && untilNext) return;
+   const angle=distance ? Math.atan2(dy,dx) : (event.movementX || event.movementY) ? Math.atan2(event.movementY,event.movementX) : -Math.PI/2;
+   // Carry leftover distance across samples, even when the mouse moves very fast.
+   while(untilNext<=distance){
+     const px=last.x+untilNext*Math.cos(angle), py=last.y+untilNext*Math.sin(angle);
+     layer.classList.add('walking');
+     const ink=stamp(layer,px,py,angle,side,size);
+     side*=-1;
+     untilNext+=stride;
+     ink.onanimationend=ink.onanimationcancel=()=>ink.remove();
+     setTimeout(()=>ink.remove(),reduced.matches?1400:4200);
+     if(layer.childElementCount>53) layer.children[1].remove();
+   }
+   untilNext-=distance;
+   last={x,y};
+ }
+ page.addEventListener('pointermove', walk, {passive:true});
+ page.addEventListener('pointerdown', walk, {passive:true});
+ for(const ev of ['pointerleave','pointercancel','pointerup']) page.addEventListener(ev,reset);
+ window.addEventListener('blur',reset);
+ window.addEventListener('scroll',reset,{passive:true});
 })();

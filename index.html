@@ -224,9 +224,11 @@ main{padding-bottom:150px}
 <link rel="stylesheet" href="aster.css">
 <link rel="stylesheet" href="engraving.css">
 <link rel="stylesheet" href="owl-post.css">
-<link rel="stylesheet" href="lobby.css?v=8">
-<script defer src="lobby.js"></script>
-<link rel="stylesheet" href="storybook.css">
+<link rel="preload" href="art/lobby/map.webp" as="image" fetchpriority="high">
+<link rel="preload" href="art/lobby/frontispiece.webp" as="image">
+<link rel="stylesheet" href="lobby.css?v=10">
+<script defer src="lobby.js?v=10"></script>
+<link rel="stylesheet" href="storybook.css?v=10">
 </head>
 <body>
 <div class="folio-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -1265,12 +1267,22 @@ function vTitle(){const on=!!S.name;let mid;
   <label for="pw">비밀번호</label><input id="pw" placeholder="비밀번호 (6자 이상)" type="password" autocomplete="${joinMode?'new-password':'current-password'}" data-k="pw"><button type="submit" hidden>${joinMode?'가입하기':'로그인'}</button></form>
   ${ui.err?`<p role="alert">${esc(ui.err)}</p>`:''}
   <button class="gate-submit" data-a="${joinMode?'signup':'login'}">${joinMode?'가입하기':'로그인'}</button><button data-a="authMode">${joinMode?'로그인으로 돌아가기':'회원가입'}</button>`;
- else mid=`${on?`<div id="lobby-signature">${esc(S.name)}</div><details><summary>${HOUSES[S.house].n} · ${S.year}학년  ·  학생 정보</summary><div>${avFull(meP(),150)}<div><small>MY STUDENT</small><b>${esc(S.name)}</b><span>${li('shield',14)}${HOUSES[S.house].n} · ${S.year}학년</span><span>${li('star',14)}${S.title?esc(titleName(S.title)):'칭호 없음'}</span><span>${li('clock',14)}${S.day}일째 · 수업 ${S.clsN|0}번 들음</span><span>${li('coin',14)}${money(S.coin)}</span></div></div></details>`:''}
+ else mid=`${on?`<div class="name-scroll">
+    <svg viewBox="0 0 320 82" aria-hidden="true">
+      <g stroke="#502410" stroke-linejoin="round" fill="#f3deb9" stroke-width="1.65">
+        <path d="M45 26Q12 0 7 14Q4 23 20 36L5 52Q34 49 56 61L50 29Z M275 26Q308 0 313 14Q316 23 300 36L315 52Q286 49 264 61L270 29Z"/>
+        <path fill="#925e40" d="M38 18L55 61Q32 58 35 35ZM282 18L265 61Q288 58 285 35Z"/>
+        <path d="M37 18Q160 44 283 18L291 65Q160 94 29 65Z"/>
+        <path fill="none" stroke-width=".85" d="M38 22Q160 48 282 22M31 61Q160 90 289 61M39 30l8-2m-9 6 12-3m-13 7 9-2m-10 6 7-2m238-10-8-2m9 6-12-3m13 7-9-2m10 6-7-2"/>
+      </g>
+    </svg><span id="lobby-signature">${esc(S.name)}</span></div><details><summary>${HOUSES[S.house].n} · ${S.year}학년  ·  학생 정보</summary><div>${avFull(meP(),150)}<div><small>MY STUDENT</small><b>${esc(S.name)}</b><span>${li('shield',14)}${HOUSES[S.house].n} · ${S.year}학년</span><span>${li('star',14)}${S.title?esc(titleName(S.title)):'칭호 없음'}</span><span>${li('clock',14)}${S.day}일째 · 수업 ${S.clsN|0}번 들음</span><span>${li('coin',14)}${money(S.coin)}</span></div></div></details>`:''}
   <button data-a="enter">${on?'이어서 등교하기':'입학하기'}</button><p style="font-size:14px">${esc(ui.who)} 계정으로 들어왔어요.</p>`;
  return `
-<div class="lake" aria-hidden="true"></div>
-<section><img class="lobby-crest" src="art/lobby/crest.webp" alt=""><h1 lang="en">Hogwarts</h1><div class="lobby-sub">School of Witchcraft &amp; Wizardry</div>
-<div class="lobby-scroll"><div class="lobby-oath"><img src="art/lobby/oath.webp" alt="I solemnly swear I am up to no good."></div><div class="lobby-feet"><img src="art/lobby/feet.webp" alt=""></div></div>
+<div class="map-field" aria-hidden="true"></div>
+<div class="ink-trail" aria-hidden="true"></div>
+<section aria-label="호그와트 비밀지도">
+  <h1 lang="en" class="map-title"><img src="art/lobby/frontispiece.webp" width="512" height="1017" alt="The Marauder’s Map"></h1>
+  <div class="swear" lang="en">I solemnly swear that I am up to no good.</div>
 <div class="lobby-panel">${!uid&&!ui.busy&&!ui.setup?`<h2 class="gate-label">${joinMode?'신입생 가입':'학생 로그인'}</h2>`:''}${mid}
  <div class="lobby-actions">${uid&&on?'<button data-a="reset">새 캐릭터 만들기</button>':''}${uid?'<button data-a="logout">로그아웃</button>':''}<button data-a="about">게임 소개</button></div>
  </div></section>`}
