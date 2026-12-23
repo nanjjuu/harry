@@ -1,0 +1,313 @@
+/* The lake, the bookplate, and the school register. */
+:root{
+ --soot:#34251c;--brown:#62432c;--red:#79292e;--ruby:#5c1a20;--brass:#987139;
+ --line:#8c633856;--leaf:linear-gradient(112deg,#fffdf4df,#fff8e6d9),var(--rag) center/810px;
+ --text:MaruBuri,"Gowun Batang","Noto Serif KR",serif;--script:Ephesis,"Great Vibes",cursive;
+}
+body.gate,body.school,body:has(.gateBack){color:var(--soot);font-family:var(--text);--c-ink:var(--soot);--c-title:var(--soot);--c-muted:var(--brown);--wine:var(--red);--c-active:var(--red)}
+body:is(.gate,.school) button{touch-action:manipulation}
+body:is(.gate,.school) :is(button,summary,input,textarea,select):focus-visible{outline:2px solid var(--red);outline-offset:3px}
+body:is(.gate,.school) :is(p,h2,h3,button){word-break:keep-all;overflow-wrap:anywhere}
+.vignette{display:block;aspect-ratio:1;width:64px;flex:none;pointer-events:none;background:url(art/plates.webp) 0 0/300% 300% no-repeat;mix-blend-mode:multiply}
+.art-1{background-position:50% 0}.art-2{background-position:100% 0}
+.art-3{background-position:0 50%}.art-4{background-position:50% 50%}.art-5{background-position:100% 50%}
+.art-6{background-position:0 100%}.art-7{background-position:50% 100%}.art-8{background-position:100% 100%}
+
+body #pop:not([hidden]){background:rgba(38,25,17,.53);backdrop-filter:blur(4px);padding:15px}
+body #pop .card[role=dialog]{
+ color:var(--soot);background:var(--leaf);outline:3px double #a5744482;outline-offset:-10px;
+ border:1px solid #754b2d7d;box-shadow:0 16px 80px #2d160651;border-radius:2px;
+ padding:clamp(25px,5vw,42px);font:16px/1.75 var(--text);max-width:min(100%,480px)
+}
+body #pop .card[role=dialog] :is(h3,p,.sub){color:var(--soot);font-family:var(--text)!important}
+body #pop .card[role=dialog] h3{font-size:23px!important}
+body #pop .card[role=dialog] p{white-space:pre-line}
+body #pop .card.introduction:before{content:"";display:block;width:100px;aspect-ratio:1;margin:0 auto 12px;background:url(art/plates.webp) 100% 50%/300% 300% no-repeat;mix-blend-mode:multiply}
+body #pop .card.introduction p{text-align:left}
+body #pop .card[role=dialog] .b{min-height:42px;min-width:106px;padding:9px 18px;color:var(--brown);border:1px solid #967554;border-radius:2px;background:#fff8e8;box-shadow:none}
+body #pop .card[role=dialog] .b.a{color:#fff8e8;border:1px solid #612123;background:var(--red)}
+
+/* Endpapers and running head */
+body.school,body:has(.gateBack){
+ --col:min(1100px,92%);--c-ink:#31231a;--c-title:#38271a;
+ background:linear-gradient(#fff8e7b5,#fffaebc4),var(--rag) center top/1020px;
+}
+body.school:before,body.school:after{display:none}
+body.school .folio-frame,body:has(.gateBack) .folio-frame{z-index:0;inset:16px;opacity:.65}
+body.school header,body.school #nav{background:none;box-shadow:none;border:0}
+body.school header .wrap,body.school #nav .wrap,body.school.viewing header .wrap{
+ width:var(--col);max-width:1100px;margin-inline:auto;box-sizing:border-box
+}
+body.school header .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:10px 0 7px;gap:20px}
+body.school header #plate,body.school header #stat{display:flex;gap:9px;align-items:center;justify-content:flex-start}
+body.school header #stat{justify-content:flex-end}
+body.school header #where .t-logo,body.school:not(.viewing) header #where .t-logo{
+ font:400 64px/1.17 var(--script)!important;display:inline-flex;align-items:center;gap:10px;padding:3px 14px;letter-spacing:-.03em
+}
+body.school header #where .t-logo:before{content:"";display:inline-block;width:44px;height:51px;flex:none;background:url(art/lobby/crest.webp) center/contain no-repeat;mix-blend-mode:multiply;filter:sepia(.7) saturate(.6)}
+body.school header :is(#stat,#plate) .t-utility{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;
+ color:var(--brown);font:500 15px/1.25 var(--text)!important;
+ padding:6px 10px;letter-spacing:0;position:relative;cursor:pointer;text-decoration:none
+}
+body.school header .t-utility::before{content:"";width:20px;height:20px;background:currentColor;mask:var(--symbol) center/contain no-repeat}
+body.school header .t-utility[data-id=me]{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Ccircle cx='9' cy='10' r='2.4'/%3E%3Cpath d='M5 16q4-6 8 0M15 10h4m-4 4h3'/%3E%3C/svg%3E")}
+body.school header .t-utility[data-id=craft]{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6'%3E%3Crect x='2' y='7' width='20' height='14' rx='2'/%3E%3Cpath d='M8 7V4h8v3M2 12q10 5 20 0M12 13v4'/%3E%3C/svg%3E")}
+body.school header .t-utility[data-id=mail]{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6'%3E%3Crect x='2' y='5' width='20' height='14' rx='1.6'/%3E%3Cpath d='m2 6 10 8 10-8'/%3E%3C/svg%3E")}
+body.school header summary.t-utility{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M10 2h4l.7 3 2.3 1 3-1 2 4-2.5 2v2l2.5 2-2 4-3-1-2.3 1-.7 3h-4l-.7-3L7 18l-3 1-2-4 2.5-2v-2L2 9l2-4 3 1 2.3-1z'/%3E%3C/svg%3E")}
+body.school header :is(#stat,#plate) .t-utility:is(:hover,[aria-current=true]){color:var(--red);background:#ab763614}
+body.school #nav .wrap{
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:0;gap:0;background:#fcf6e794;
+ border:1px solid #ab804c80;border-width:1px 0;clip-path:none;overflow:visible
+}
+body.school #nav button.t-nav{
+ display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;
+ justify-content:center;align-items:center;align-content:center;column-gap:9px;row-gap:0;
+ min-width:0;min-height:72px;padding:7px 4px;color:var(--soot);border:0;box-shadow:none;text-align:left;position:relative;
+ background:none;transition:background .18s ease
+}
+body.school #nav button.t-nav .vignette{width:45px;grid-row:1/3}
+body.school #nav button.t-nav span{font:400 24px/1.1 var(--script)!important;letter-spacing:0;justify-self:start;color:var(--brown)}
+body.school #nav button.t-nav small{font:600 14px/1.3 var(--text)!important;letter-spacing:0;justify-self:start;color:var(--soot)}
+body.school #nav button.t-nav:before{content:"";position:absolute;inset:19% auto 19% 0;border-left:1px solid var(--line)}
+body.school #nav button.t-nav:first-child:before{display:none}
+body.school #nav button.t-nav:is([aria-current=page],:hover){
+ background:linear-gradient(0deg,#b5813d24,transparent);box-shadow:inset 0 -3px var(--red);text-decoration:none;outline-offset:0
+}
+body.school #nav button.t-nav[aria-current=page] :is(span,small){color:var(--red)!important}
+body.school #nav .resume{grid-column:1/-1}
+body.school .ah-set{z-index:8}
+body.school .ah-set>div{background:var(--leaf);border:1px solid var(--line);box-shadow:0 8px 22px #51300f22}
+body.school :is(#m,#pop) :is(.btn,.b.a:not(:disabled)){border-radius:2px}
+body.school #m :is(.btn,.schoolwindow.paper .b.a:not(:disabled)){
+ background:linear-gradient(180deg,#852e34,#702328);color:#fff8ea;
+ border:1px solid #662122;box-shadow:inset 0 0 0 3px #702328,inset 0 0 0 4px #d1a45c8f,0 2px 4px #3f1c091c;
+ padding:10px 17px;font:600 15px/1.55 var(--text)!important;letter-spacing:0;min-height:44px;
+}
+body.school #m :is(.btn,.schoolwindow.paper .b.a:not(:disabled)):hover{background:#5a1c22;box-shadow:inset 0 0 0 3px #5a1c22,inset 0 0 0 4px #ebc479}
+body.school #m .btn:focus-visible{outline:2px solid #422313;outline-offset:2px}
+body.school #m .schoolwindow.paper .b:not(.a):not(:disabled){color:#563923;background:#f7ebd571;border:1px solid #ae8a57a8;border-radius:2px;box-shadow:none;min-height:40px}
+body.school #m .schoolwindow.paper .b.g:not(:disabled){background:none;border-color:transparent;color:#70252c}
+body.school #m .schoolwindow.paper .b:disabled{opacity:1;color:#796850;border-color:#cabc9f;background:#eae1cc;box-shadow:none}
+body.school .ahome{width:var(--col);max-width:1100px;padding:0 0 26px;margin:auto}
+body.school .landscape{
+ margin:22px auto 20px;position:relative;isolation:isolate;min-height:310px;
+ background:var(--leaf);display:flex;align-items:center;justify-content:flex-end;
+ box-shadow:0 3px 12px #653c1311;border:1px solid #8059377d;outline:1px solid #b8915b9c;outline-offset:-7px;
+}
+.landscape:before{content:"";position:absolute;inset:0;z-index:-1;
+ background:url(art/lakeside.webp) left 32%/100% auto no-repeat;
+ width:62%;mask-image:linear-gradient(90deg,#000 68%,transparent 100%)}
+.landscape-text{width:43%;padding:26px 40px 29px 0;position:relative}
+.dateline{font:600 14px/1.5 var(--text);color:#78492a}
+.landscape h2[lang]{font:400 clamp(38px,4.1vw,57px)/1.2 var(--script)!important;letter-spacing:-.02em;color:var(--soot);margin:4px 0 15px;position:relative}
+body.school .landscape h3{font:700 22px/1.5 var(--text)!important;color:var(--soot);margin:0;letter-spacing:-.035em}
+body.school .landscape p{font:15px/1.7 var(--text)!important;color:var(--brown);margin:4px 0 19px;max-width:34em}
+body.school #m .landscape .btn{padding:11px 24px;min-width:175px}
+.landscape .btn span{display:inline-block;margin-left:15px}
+body.school .register,body.school .ah-sheet.torn,body.school .schoolwindow.paper,body:has(.gateBack) #m .card{
+ background:var(--leaf);border:1px solid #8b603c6b;outline:1px solid #97673242;outline-offset:-7px;border-radius:0;
+ box-shadow:0 4px 14px #55300e10
+}
+body.school .register{grid-template-columns:36% minmax(0,1fr);padding:27px 34px 30px;gap:34px}
+body.school .student-leaf{padding-right:34px}
+body.school .register .pupil{gap:15px;min-height:125px;margin:0 0 10px}
+body.school .pupil svg.avf{width:100px;height:auto;max-width:42%;background:radial-gradient(ellipse at center,#d5ac5f36 1%,transparent 68%)}
+body.school .pupil strong{font-size:22px;color:var(--soot)}
+body.school .register .t-section,body.school .ahome .t-section{
+ font:400 clamp(35px,3.4vw,43px)/1.12 var(--script)!important;letter-spacing:-.012em;margin:0 0 10px
+}
+body.school .register .record-line{font-size:15px}
+body.school .register .lesson-line{gap:14px;border:0;background:linear-gradient(95deg,#bc8a4816,transparent);justify-content:flex-start;padding:8px 11px}
+.lesson-line .vignette{width:50px}
+.lesson-line>b{margin-left:auto}
+.lesson-line span b{margin-left:6px}
+.class-ticks{display:flex;gap:6px}
+.class-ticks i{height:6px;width:26px;border-radius:1px;background:#dfd1b4}
+.class-ticks .filled{background:#7a2e2b}
+body.school .register .daily-leaf #ah-no{margin:22px 0 8px}
+body.school .register .daily-leaf .ah-list p{font:15px/1.65 var(--text)!important;color:var(--soot);padding:9px 0;display:flex;gap:14px}
+body.school .register .daily-leaf .ah-list i{font:600 13px/1.6 var(--text)!important;min-width:42px;color:#734226;background:#bf8c501f;text-align:center;align-self:flex-start;padding:2px}
+body.school .register .daily-leaf .inline-link{display:block;margin:7px 0 0 auto;font-size:14px;padding:8px}
+body.school .ahome .ah-potion{margin:24px 0 0;position:relative}
+body.school .ahome .ah-potion .t-section{margin:0 0 -75px;padding:24px 20px 0 32px;z-index:1;position:relative;pointer-events:none}
+body.school .ah-potion .t-section:before,body.school .ah-potion .t-section:after{display:none}
+body.school .ah-potion .ah-sheet{padding:88px 26% 24px 32px}
+body.school .ah-potion .vignette{width:clamp(140px,18vw,210px);position:absolute;right:4%;top:50%;transform:translateY(-50%)}
+body.school .ahome .ah-points{margin-top:22px;padding:26px 32px;grid-template-columns:1fr 130px 1fr;gap:18px}
+body.school .ah-glass{width:100%;height:auto}
+body.school .ah-glass .vignette{width:100%;margin:auto}
+body.school .guide-links,body.school .imprint{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;background:none;position:static;width:100%;margin:18px auto 0;padding:8px;border:0}
+body.school .guide-links{border-block:1px solid var(--line)}
+body.school :is(.guide-links,.imprint) button{padding:8px 12px;min-height:40px;background:none;border:0;color:#5d3825;font:15px/1.5 var(--text)}
+body.school :is(.guide-links,.imprint) button:hover{color:var(--ruby);text-decoration:underline}
+body.school .imprint{margin-top:5px;font:13px/1.5 var(--text);color:var(--brown)}
+body.school .imprint .t-logo{font:36px/1.1 var(--script)!important}
+
+/* Inside the register */
+body.school.viewing .schoolwindow.paper{width:var(--col);max-width:1100px;margin:22px auto 55px;padding:23px 34px 35px}
+body.school.viewing .schoolwindow.paper.roomy{max-width:1160px}
+body.school.viewing .schoolwindow.paper.full{max-width:none}
+body.school .schoolwindow.paper .crumb{margin:0;line-height:1.5;color:var(--brown)}
+body.school .schoolwindow.paper .crumb button{min-height:30px}
+body.school .schoolwindow.paper .caption{gap:15px;margin:-7px auto 16px}
+body.school .schoolwindow.paper .caption .vignette{width:78px}
+body.school .schoolwindow.paper .ink-heading{
+ font:700 29px/1.3 var(--text)!important;letter-spacing:-.035em;color:#412619
+}
+body.school .ink-heading:before,body.school .ink-heading:after{display:none}
+body.school .schoolwindow.paper .fgtabs{display:flex;flex-wrap:wrap;gap:4px 12px;overflow:visible;justify-content:center;margin:0 auto 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:3px 0;background:transparent}
+body.school .schoolwindow.paper .fgtabs button{
+ padding:7px 14px;border:1px solid transparent;border-radius:2px;font:500 15px/1.5 var(--text)!important;
+ color:var(--brown);min-height:40px;white-space:nowrap
+}
+body.school .schoolwindow.paper .fgtabs button[aria-current=true]{color:var(--red);background:#aa79451a;border:1px solid #95734360}
+body.school .schoolwindow.paper .fgtabs button:hover{color:var(--red);background:#aa794525}
+body.school .schoolwindow.paper .card:not(.roomcard){padding:20px 6px 15px}
+body.school .schoolwindow.paper .card h3:not(.owl-name){color:#732a2e;font:700 19px/1.5 var(--text)!important;letter-spacing:-.02em;margin:0 0 14px;padding:0 0 9px}
+body.school .schoolwindow.paper .card .h4{color:#4f3825;font-size:16px!important;padding:9px 0}
+body.school .schoolwindow.paper .card p.sub{line-height:1.8;word-break:normal;overflow-wrap:anywhere;color:var(--brown)}
+body.school .schoolwindow.paper .card .row{gap:12px;padding-block:12px;border-top-color:var(--line)}
+body.school .schoolwindow.paper .card .row .g{min-width:0;overflow-wrap:anywhere}
+body.school .schoolwindow.paper .card .row .sub{line-height:1.6;color:var(--brown)}
+body.school .schoolwindow.paper .card .row .g>b{font-size:16px;line-height:1.7}
+body.school .schoolwindow.paper :is(select,input:not([type=range],[type=checkbox],[type=color],[type=radio]),textarea),body:has(.gateBack) #m #nm{
+ border:1px solid #9d724678;background:#fffdf59e;color:var(--soot);border-radius:2px;box-shadow:inset 0 1px 4px #6335100a;line-height:1.6;min-height:44px;max-width:100%;font-size:16px
+}
+body.school .schoolwindow.paper .balance{
+ display:flex;align-items:center;justify-content:space-between;
+ border:1px solid #9a713b54;background:#cfa7691c;padding:9px 15px;margin:8px auto 10px;color:#674024;font-size:15px
+}
+.balance strong{font-size:17px}
+.departments{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}
+body.school #m .departments button{
+ padding:8px 12px;min-height:40px;border:1px solid var(--line);border-radius:2px;color:#53361f;
+ background:#fff9e97d;font:500 14px/1.45 var(--text)!important;box-shadow:none
+}
+body.school #m .departments button[aria-pressed=true]{background:#29483e;color:#fff6df;border-color:#29483e}
+body.school #m .departments button:hover{border-color:#29483e}
+body.school .stock[hidden]{display:none}
+body.school .stock .h4{margin-top:8px;letter-spacing:0}
+body.school .schoolwindow.paper .card .row button[data-a=buy]{min-width:86px;max-width:10em;font-variant-numeric:tabular-nums}
+body.school .schoolwindow.paper .card .row button[data-a=buy]:not(:disabled){padding-inline:14px}
+body.school .schoolwindow.paper .roomcard .rhead{border-bottom:1px solid var(--line);padding-bottom:10px}
+body.school .schoolwindow.paper .roomcard .rhead h3{border:0;margin:0;padding:0}
+body.school .schoolwindow.paper .roomcard .roomLore{padding:10px 0}
+body.school .schoolwindow.paper .roomcard canvas{max-width:100%;image-rendering:pixelated}
+body.school .schoolwindow.paper .post-desk{gap:20px}
+body.school .schoolwindow.paper .card .mdetail .letter.big{color:var(--soot)}
+body:has(.gateBack) #m .card{padding:26px}
+body:has(.gateBack) #m .card button{min-height:43px;word-break:keep-all}
+body:has(.gateBack) #m .card h3{color:var(--red)}
+body:has(.gateBack) .folio-frame,body.school .folio-frame{pointer-events:none}
+@media(max-width:1080px){
+ body.school{--col:92%}
+ body.school .register{padding:24px;gap:24px}
+ body.school .student-leaf{padding-right:20px}
+ body.school #nav button.t-nav{column-gap:5px;padding-inline:2px}
+ body.school #nav button.t-nav .vignette{width:37px}
+ body.school #nav button.t-nav span{font-size:22px!important}
+ body.school .landscape-text{padding-right:24px}
+ body.school .landscape{min-height:272px}
+ body.school .class-ticks i{width:18px}
+ body.school .pupil svg.avf{max-width:38%}
+ body.school .ahome .ah-points{grid-template-columns:1fr 90px 1fr}
+ body.school .register .daily-leaf .ah-list p{font-size:14px!important}
+ body.school.viewing .schoolwindow.paper{padding:19px 22px 28px}
+}
+@media(max-width:940px){
+ body.school #nav button.t-nav span{display:none}
+ body.school #nav button.t-nav{min-height:55px;display:flex;justify-content:center;align-items:center;gap:7px}
+ body.school #nav button.t-nav .vignette{width:34px}
+ body.school #nav button.t-nav small{font-size:15px!important}
+ body.school header .wrap{grid-template-columns:1fr auto 1fr;gap:8px}
+ body.school header #where .t-logo,body.school:not(.viewing) header #where .t-logo{font-size:50px!important}
+ body.school header #where .t-logo:before{width:30px;height:36px}
+ body.school header :is(#stat,#plate) .t-utility{padding-inline:6px;font-size:14px!important}
+ body.school .class-ticks{display:none}
+ body.school .ahome .ah-points{padding:23px}
+ body.school.viewing .schoolwindow.paper .grid{gap:14px}
+}
+@media(max-width:760px){
+ body.school{--col:94%}
+ body.school .folio-frame{display:none}
+ body.school header .wrap,body.school.viewing header .wrap{
+ display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto;grid-template-areas:"left center right";align-items:center;gap:0;padding:10px 0 8px}
+ body.school header #plate{grid-area:left;gap:0}
+ body.school header #where{grid-area:center}
+ body.school header #stat{grid-area:right;gap:0}
+ body.school header #where .t-logo,body.school:not(.viewing) header #where .t-logo{font-size:clamp(39px,9.4vw,52px)!important;padding:0 2px;letter-spacing:-.038em}
+ body.school header #where .t-logo:before{display:none}
+ body.school header :is(#stat,#plate) .t-utility{flex-direction:column;gap:4px;font-size:12px!important;min-width:44px;min-height:46px;padding:3px 4px}
+ body.school header .t-utility::before{width:18px;height:18px}
+ body.school #nav .wrap{grid-template-columns:repeat(6,minmax(0,1fr));padding:0}
+ body.school #nav button.t-nav:nth-child(n){display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:0;min-height:74px;padding:6px 0}
+ body.school #nav button.t-nav .vignette{width:clamp(32px,8.8vw,41px)}
+ body.school #nav button.t-nav small{font-size:clamp(12px,3.38vw,14px)!important;line-height:1.3;letter-spacing:-.035em}
+ body.school .landscape{display:block;min-height:0;margin:13px 0 14px}
+ body.school .landscape:before{display:block;position:relative;width:100%;height:clamp(160px,47vw,290px);background-size:114% auto;background-position:left 20%;mask-image:linear-gradient(#000 75%,transparent)}
+ body.school .landscape-text{width:100%;padding:0 23px 22px;margin-top:-13px}
+ body.school .landscape h2[lang]{font-size:37px!important;margin:4px 0}
+ body.school .landscape h3{font-size:19px!important}
+ body.school .landscape p{margin:3px 0 12px;font-size:14px!important}
+ .dateline{font-size:13px}
+ body.school #m .landscape .btn{width:100%}
+ body.school .register{display:flex;flex-direction:column;padding:20px;gap:18px}
+ body.school .student-leaf{border:0;padding:0}
+ body.school .register .pupil{min-height:0;margin-bottom:7px}
+ body.school .pupil svg.avf{width:75px}
+ body.school .register .lesson-line{gap:8px;padding:7px 6px;font-size:14px;flex-wrap:nowrap}
+ .lesson-line .vignette{width:40px}
+ .lesson-line>b{white-space:nowrap}
+ body.school .register .daily-leaf .ah-list p{gap:9px}
+ body.school .register .daily-leaf #ah-no{margin-top:17px}
+ body.school .ahome .ah-potion .t-section{padding:21px 18px 0;margin:0 0 -68px;font-size:32px!important;display:block;text-align:left}
+ body.school .ah-potion .ah-sheet{padding:84px 18px 19px}
+ body.school .ah-potion .vignette{top:13px;right:20px;transform:none;width:60px}
+ body.school .ahome .ah-points{padding:22px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px;position:relative}
+ body.school .ahome .ah-points .ah-glass{display:block;position:absolute;right:21px;top:11px;width:47px;height:auto;inset-inline-start:auto;transform:none}
+ body.school .ahome .ah-points .ah-glass .vignette{width:100%}
+ body.school .guide-links{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+ body.school .guide-links button{font-size:14px;padding:6px 2px}
+ body.school .imprint{gap:6px;padding:4px 0}
+ body.school .imprint button{font-size:13px;padding:5px}
+ body.school .imprint .t-logo{font-size:28px!important}
+ body.school .imprint span:last-child{display:none}
+ body.school.viewing .schoolwindow.paper{width:var(--col);margin-top:12px;padding:13px 16px 22px}
+ body.school .schoolwindow.paper .caption{margin:4px auto 14px;gap:12px}
+ body.school .schoolwindow.paper .caption .vignette{width:55px}
+ body.school .schoolwindow.paper .ink-heading{font-size:22px!important}
+ body.school .schoolwindow.paper .card:not(.roomcard){padding:12px 0}
+ body.school .schoolwindow.paper .card .row{gap:9px}
+ body.school .schoolwindow.paper .fgtabs{gap:0;justify-content:space-around}
+ body.school .schoolwindow.paper .fgtabs button{font-size:14px!important;padding:6px 9px;min-height:42px}
+ body.school .schoolwindow.paper .card h3:not(.owl-name){font-size:18px!important}
+ body.school .schoolwindow.paper .card .row button[data-a=buy]{min-width:72px;max-width:30%;padding-inline:9px}
+ body.school #m .departments button{font-size:13px!important;padding:8px 10px}
+ body.school .schoolwindow.paper .card .row .g>b{font-size:15px}
+ body.school .schoolwindow.paper .roomcard .rhead h3{font-size:17px!important}
+ body:has(.gateBack) #m .card{padding:16px}
+}
+@media(max-width:380px){
+ body.school .register,body.school .ahome .ah-points{padding:18px 15px}
+ body.school header :is(#stat,#plate) .t-utility{min-width:40px;padding-inline:2px}
+ body.school header #where .t-logo,body.school:not(.viewing) header #where .t-logo{font-size:36px!important}
+ body.school .register .lesson-line{font-size:13px}
+ body.school .ah-potion .vignette{width:44px;top:17px}
+ body.school .ahome .ah-potion .t-section{font-size:28px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.school #nav button.t-nav{transition:none}
+}
+
+/* Carry the stationery palette through interactive choices and focus. */
+body #pop .card[role=dialog] h3{
+ display:block;text-align:center;color:var(--soot)!important;letter-spacing:.025em;
+ font-weight:700;margin:0 0 12px;padding:0;border:0;line-height:1.4
+}
+body #pop .card[role=dialog] h3::before,body #pop .card[role=dialog] h3::after{content:none}
+body #pop .card[role=dialog] :is(.op,.b):not(:disabled):is(:hover,:focus-visible){
+ background:#6b2528!important;color:#fff9e8!important;
+ box-shadow:inset 0 0 0 3px #6b2528,inset 0 0 0 4px #d1ad77
+}
+body #pop .card[role=dialog] .op:not(:disabled):is(:hover,:focus-visible) :is(span,b){color:#fff9e8!important}
