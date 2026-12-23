@@ -69,3 +69,144 @@ body.gate #m h1{font-family:Ephesis,"Great Vibes",cursive!important;color:#35231
 .lobby-star{width:.8em;height:.8em;background:#91662d;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);pointer-events:none;opacity:.65}
 @media(max-width:760px){.lobby-star{display:none}}
 body.gate #m input::placeholder{color:#765d48}
+
+/* Shared stationery — the lobby, register and subject pages */
+body.gate #m .lobby-panel{
+ position:relative;width:min(388px,80vw);padding:16px 24px 12px;
+ background:linear-gradient(100deg,#fffdf486,#fff9e75c);border-block:1px solid #89633e88;
+ outline:1px solid #91673733;outline-offset:4px;
+}
+body.gate #m .gate-label{font:700 17px/1.5 MaruBuri,serif!important;color:#50261e;letter-spacing:.1em;margin:0 0 6px}
+.gate-label:before,.gate-label:after{content:"";display:inline-block;width:5px;height:5px;background:#804833;transform:rotate(45deg);margin:0 12px 4px}
+body.gate #m #auth{gap:4px 14px}
+body.gate #m #auth input{height:41px;border-color:#9d785a}
+body.gate #m button:is([data-a=login],[data-a=enter]){margin:14px auto 2px;padding:8px;min-height:46px}
+body.gate #m .lobby-actions button,body.gate #m button[data-a=signup]{font-size:14px;min-height:40px;padding-inline:12px}
+body.gate #m [data-a=reset]{color:#7d382b}
+body.gate #m #lobby-signature{font-family:Ephesis,MaruBuri,serif!important}
+body.gate #m .lobby-scroll{width:min(85vw,49svh,540px);margin-top:12px}
+body.gate #m .lobby-feet{top:92%;height:36%}
+body.gate #m .lobby-panel{margin-top:clamp(52px,7svh,89px)}
+body.gate #m .lobby-art{pointer-events:none}
+body.gate #m .lobby-mountain{opacity:.35}
+body.gate #m .lobby-tree{left:6%}
+body.gate #m .lobby-wizard{width:min(20vw,340px)}
+body.gate #m .lobby-cloud{opacity:.48}
+body.gate #m .lobby-crest{filter:sepia(.7) contrast(1.06)}
+body.gate #m h1{margin-top:0}
+body.gate #m .lobby-sub{margin-top:5px}
+@media(min-width:761px) and (max-height:800px){
+ body.gate #m .lobby-crest{width:49px}
+ body.gate #m h1{font-size:68px}
+ body.gate #m .lobby-scroll{width:min(46svh,370px)}
+ body.gate #m .lobby-panel{padding:10px 22px 4px}
+}
+@media(max-width:760px){
+ body.gate #m .lobby-panel{padding:13px 14px 5px}
+ body.gate #m .lobby-scroll{width:min(86vw,390px);margin-top:24px}
+ body.gate #m .lobby-panel{margin-top:58px}
+ body.gate #m .lobby-sub{margin-top:8px}
+ body.gate #m .lobby-east{top:15%;right:-11%}
+ body.gate #m .lobby-cloud:not(.lobby-east){top:9%}
+ body.gate #m .lobby-wizard{width:min(22vw,96px)}
+ body.gate #m .lobby-mountain{width:min(34vw,150px)}
+ body.gate #m .lobby-tree{width:min(14vw,72px)}
+}
+body.school,body:has(.gateBack){
+ background:linear-gradient(#fffaefba,#fff9e9b0),var(--rag) center top/900px auto;
+ --wine:#74292b;--c-title:#42291e;--c-ink:#382318;--c-muted:#624631;
+ --c-edge:#a3845a88;--c-rule:#92633f55;--font-script:Ephesis,"Great Vibes",cursive;
+}
+body.school:before,body.school:after{content:"";position:fixed;top:0;bottom:0;width:max(0px,calc((100vw - 1010px)/2));max-width:350px;z-index:0;opacity:.72;mix-blend-mode:multiply;pointer-events:none}
+body.school:before{left:0;background:url(art/lobby/birds.webp) 90% 16%/72% auto no-repeat,url(art/lobby/cloud.webp) right 24%/130% auto no-repeat,url(art/lobby/tree.webp) 52% 96%/65% auto no-repeat}
+body.school:after{right:0;background:url(art/lobby/dragon.webp) 44% 12%/59% auto no-repeat,url(art/lobby/wizard.webp) 0 94%/105% auto no-repeat}
+body.school .folio-frame i{width:60px}
+body.school #m{position:relative}
+body.school header #where .t-logo,body.school:not(.viewing) header #where .t-logo{
+ font:400 clamp(48px,5vw,70px)/1.26 Ephesis,cursive!important;letter-spacing:-.025em;width:auto;margin:0;padding:0 12px;color:#392115
+}
+body.school header .wrap{min-height:0;padding-block:10px}
+body.school header .t-utility,body.school #nav .t-nav span{font-family:Ephesis,cursive!important}
+body.school #nav .wrap{background:#f4e1be52;border-block:1px solid #926a4180;padding-block:3px;box-shadow:none}
+body.school #nav button.t-nav{min-height:58px;border-radius:0}
+body.school #nav button.t-nav[aria-current=page]{background:#72282b;color:#ffefd0;border:none}
+body.school #nav .t-nav[aria-current=page] :is(small,span){color:#fff6df!important}
+body.school .ahome{width:min(89%,930px);padding-top:0}
+.atlas-view{position:relative;width:min(100%,790px);margin:4px auto -12px;pointer-events:none}
+body.school .atlas-view img{width:100%;filter:saturate(.78) sepia(.19)}
+body.school .register,body.school .ah-sheet.torn,body.school .schoolwindow.paper,body:has(.gateBack) #m .card{
+ position:relative;background:linear-gradient(108deg,#fffdf4dc,#fff7e4d4),var(--rag) center/800px;border:1px solid #a78253a1;
+ outline:1px solid #9b754452;outline-offset:-6px;box-shadow:0 4px 16px #62391314;border-radius:1px;clip-path:none
+}
+.register{display:grid;grid-template-columns:32% minmax(0,1fr);padding:26px 30px;gap:26px}
+.student-leaf{border-right:1px solid #ad896b88;padding-right:24px}
+body.school .register :is(.t-section,h2),body.school .ahome .t-section{font:400 40px/1.2 Ephesis,cursive!important;color:#412619;margin:0 0 10px;text-align:left;letter-spacing:0}
+body.school .register .t-section:before,body.school .register .t-section:after{display:none}
+body.school .register button:not(.btn){background:none;border:0;border-radius:0;color:#43281c;font:15px/1.6 var(--font-kr);padding:0;box-shadow:none}
+body.school .register button:not(.btn):hover{background:#e7c79645;color:#772323}
+body.school .register .pupil{display:flex;width:100%;align-items:center;text-align:left;gap:12px;overflow-wrap:anywhere}
+.pupil svg.avf{width:40%;height:auto;flex:none}
+.pupil strong{display:block;font-size:20px;margin-bottom:3px}
+body.school .register .record-line{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;border-top:1px dotted #966d49a3;gap:5px;flex-wrap:wrap}
+.record-line b{color:#772e2a;font-weight:600}
+.shortcuts{display:grid;grid-template-columns:1fr 1fr;margin-top:10px;border-block:1px solid #966d4966}
+.shortcuts button{min-height:43px}
+.day-heading,.next-action{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.day-heading span{color:#664529;font-size:14px}
+.next-action{padding:12px 0 16px;border-top:1px solid #ad896b88}
+.next-action b{font-size:19px}
+.next-action p{margin:4px 0 0;font-size:15px}
+body.school .register .daily-leaf #ah-no{margin:16px 0 4px}
+.daily-leaf .ah-list{overflow-wrap:anywhere}
+body.school .ahome .ah-potion,body.school .ahome .ah-points{margin-top:36px}
+body.school .ahome .ah-house{background:linear-gradient(to right,color-mix(in srgb,var(--tone) 16%,transparent) var(--score),transparent var(--score)) left bottom/100% 5px no-repeat}
+body.school .schoolwindow.paper{margin:20px auto 48px;padding:22px 30px}
+body.school .schoolwindow.paper .card:not(.roomcard){background:transparent;border:0;border-top:1px solid #a6805566;box-shadow:none;outline:0;border-radius:0;padding:20px 4px;margin-block:0}
+body.school .schoolwindow.paper .caption{margin:0 auto 12px;display:flex;justify-content:center;align-items:center}
+body.school .schoolwindow.paper .ink-heading{display:flex;align-items:center;gap:16px;font:700 clamp(21px,2vw,28px)/1.45 var(--font-kr)!important;color:#4a291f;margin:0;text-align:center}
+.ink-heading:before,.ink-heading:after{content:"";width:clamp(25px,6vw,84px);height:18px;background:url(art/flourish.svg) left top/100% auto no-repeat;opacity:.8}
+.ink-heading:after{transform:scaleX(-1)}
+body.school .schoolwindow.paper .card h3{font-weight:700!important}
+body.school .schoolwindow.paper .fgtabs button[aria-current=true]{border-bottom:2px solid var(--wine)}
+body.school .register button:focus-visible,body.school #nav button:focus-visible{outline:2px solid #843322;outline-offset:2px}
+@media(max-width:1050px){
+ .register{grid-template-columns:33% minmax(0,1fr);gap:16px;padding:22px}
+ .student-leaf{padding-right:14px}
+ body.school .register .pupil{gap:4px;font-size:14px}
+}
+@media(max-width:760px){
+ body.school header .wrap{padding-block:3px}
+ body.school header #where .t-logo,body.school:not(.viewing) header #where .t-logo{font-size:47px!important}
+ body.school #nav button.t-nav{min-height:48px}
+ body.school #nav button.t-nav span{font-size:22px!important;line-height:1}
+ body.school .ahome{width:94%}
+ .atlas-view{margin:0 auto -3px}
+ .register{display:flex;flex-direction:column-reverse;padding:18px;gap:12px}
+ .student-leaf{border:0;border-top:1px solid #ad896b88;padding:12px 0 0}
+ .pupil svg.avf{max-width:96px}
+ body.school .register .t-section,body.school .ahome .t-section{font-size:34px!important}
+ .day-heading{display:block;margin-bottom:10px}
+ .next-action .btn{width:100%}
+ body.school.viewing .schoolwindow.paper{width:96%;padding:15px 14px;margin-top:12px}
+ body.school .schoolwindow.paper .caption{margin-top:10px}
+ body.school .schoolwindow.paper .card:not(.roomcard){padding:14px 1px}
+ body.school .schoolwindow.paper.roomy{padding-inline:9px}
+}
+body.school .register .daily-leaf .ah-list p{padding:7px 0}
+body.school .register .daily-leaf .inline-link{padding:8px 0;text-decoration:underline;text-underline-offset:4px}
+body.school .register .daily-leaf .inline-link:hover{background:none}
+body.school .register .daily-leaf .ah-list i{color:#7a2b26}
+body.school .ahome .ah-qt{margin-top:32px}
+body.school .ahome .ah-foot .t-logo{font-family:Ephesis,cursive!important}
+body.school .ahome .ah-quick button{font-size:26px!important}
+@media(max-width:760px){
+ body.school .register .daily-leaf .ah-list p{font-size:14px!important}
+ body.school .ahome .ah-quick button{font-size:22px!important}
+}
+body.school .schoolwindow.paper .roomcard{background:transparent;border:none;box-shadow:none;outline:0;padding:8px 2px}
+@media(max-width:600px){
+ body.school .roomcard .rhead{display:flex;flex-wrap:wrap;gap:6px}
+ body.school .roomcard .rhead h3{flex:1 0 100%;overflow-wrap:anywhere}
+ body.school .roomcard .rhead button{flex:1 1 auto;min-height:44px}
+ body.school .schoolwindow.paper .row:has([data-a=buy]){padding-block:10px}
+}
