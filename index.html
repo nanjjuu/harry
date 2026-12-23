@@ -224,6 +224,8 @@ main{padding-bottom:150px}
 <link rel="stylesheet" href="aster.css">
 <link rel="stylesheet" href="engraving.css">
 <link rel="stylesheet" href="owl-post.css">
+<link rel="stylesheet" href="lobby.css">
+<script defer src="lobby.js"></script>
 </head>
 <body>
 <div class="folio-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -1255,20 +1257,21 @@ function scrollHeading(text,key){
  <text style="font-size:${size}px"><textPath href="#curve-${key}" startOffset="50%" text-anchor="middle">${esc(text)}</textPath></text></svg>`;
 }
 function vTitle(){const on=!!S.name;let mid;
- if(ui.busy)mid='<p class="who">학교 문을 두드리는 중이에요…</p>';
- else if(ui.setup)mid=`<p class="who">서버 연결을 사용할 수 없어 이 기기에만 저장됩니다.</p><button class="b a" data-a="enter">${on?"이어서 등교하기":"혼자 입학하기"}</button><button class="b" data-a="reconnect">다시 연결하기</button>`;
- else if(!uid)mid=`<form class="who" style="display:block" id="auth"><label for="email" style="color:#b9c6e0;margin-top:0">이메일</label><input id="email" type="email" autocomplete="email" data-k="email" value="${esc(ui.email)}">
-  <label for="pw" style="color:#b9c6e0">비밀번호 (6자 이상)</label><input id="pw" type="password" autocomplete="current-password" data-k="pw"><button type="submit" hidden>로그인</button></form>
-  ${ui.err?`<p class="who" role="alert">${esc(ui.err)}</p>`:''}
-  <button class="b a" data-a="login">로그인</button><button class="b" data-a="signup">처음이에요, 가입하기</button>`;
- else mid=`${on?`<div class="who gprofile">${avFull(meP(),150)}<div><small>MY STUDENT</small><b>${esc(S.name)}</b><span>${li('shield',14)}${HOUSES[S.house].n} · ${S.year}학년</span><span>${li('star',14)}${S.title?esc(titleName(S.title)):'칭호 없음'}</span><span>${li('clock',14)}${S.day}일째 · 수업 ${S.clsN|0}번 들음</span><span>${li('coin',14)}${money(S.coin)}</span></div></div>`:''}
-  <button class="b a" data-a="enter">${on?'이어서 등교하기':'입학하기'}</button><p class="who" style="font-size:14px">${esc(ui.who)} 계정으로 들어왔어요.</p>`;
- return `<div class="title"><div class="box"><h2 class="entry-heading">${scrollHeading('Hogwarts','entry')}</h2>
- <div class="sp8" aria-hidden="true"></div>
- <p class="entry-kicker">호그와트 마법학교</p>
- <div class="entry-fields">${mid}</div></div>
- <div class="side">${uid&&on?'<button data-a="reset">새 캐릭터 만들기</button>':''}${uid?'<button data-a="logout">로그아웃</button>':''}<button data-a="about">게임 소개</button></div>
- <p class="foot">친구들과 즐기는 팬메이드 프로토타입</p></div>`}
+ if(ui.busy)mid='<p>학교 문을 두드리는 중이에요…</p>';
+ else if(ui.setup)mid=`<p>서버 연결을 사용할 수 없어 이 기기에만 저장됩니다.</p><button data-a="enter">${on?"이어서 등교하기":"혼자 입학하기"}</button><button data-a="reconnect">다시 연결하기</button>`;
+ else if(!uid)mid=`<form id="auth"><label for="email">이메일</label><input id="email" type="email" autocomplete="email" data-k="email" value="${esc(ui.email)}">
+  <label for="pw">비밀번호</label><input id="pw" placeholder="6자 이상" type="password" autocomplete="current-password" data-k="pw"><button type="submit" hidden>로그인</button></form>
+  ${ui.err?`<p role="alert">${esc(ui.err)}</p>`:''}
+  <button data-a="login">로그인</button><button data-a="signup">처음이에요, 가입하기</button>`;
+ else mid=`${on?`<div id="lobby-signature">${esc(S.name)}</div><details><summary>${HOUSES[S.house].n} · ${S.year}학년  ·  학생 정보</summary><div>${avFull(meP(),150)}<div><small>MY STUDENT</small><b>${esc(S.name)}</b><span>${li('shield',14)}${HOUSES[S.house].n} · ${S.year}학년</span><span>${li('star',14)}${S.title?esc(titleName(S.title)):'칭호 없음'}</span><span>${li('clock',14)}${S.day}일째 · 수업 ${S.clsN|0}번 들음</span><span>${li('coin',14)}${money(S.coin)}</span></div></div></details>`:''}
+  <button data-a="enter">${on?'이어서 등교하기':'입학하기'}</button><p style="font-size:14px">${esc(ui.who)} 계정으로 들어왔어요.</p>`;
+ return `
+<img class="lobby-art lobby-cloud" src="art/lobby/cloud.webp" alt=""><img class="lobby-art lobby-cloud lobby-east" src="art/lobby/cloud.webp" alt=""><img class="lobby-art lobby-birds" src="art/lobby/birds.webp" alt=""><img class="lobby-art lobby-dragon" src="art/lobby/dragon.webp" alt=""><img class="lobby-art lobby-mountain" src="art/lobby/mountain.webp" alt=""><img class="lobby-art lobby-tree" src="art/lobby/tree.webp" alt=""><img class="lobby-art lobby-wizard" src="art/lobby/wizard.webp" alt="">
+<section><img class="lobby-crest" src="art/lobby/crest.webp" alt=""><h1 lang="en">Hogwarts</h1><div class="lobby-sub">School of Witchcraft &amp; Wizardry</div>
+<div class="lobby-scroll"><div class="lobby-oath"><img src="art/lobby/oath.webp" alt="I solemnly swear I am up to no good."></div><div class="lobby-feet"><img src="art/lobby/feet.webp" alt=""></div></div>
+<div class="lobby-panel">${mid}
+ <div class="lobby-actions">${uid&&on?'<button data-a="reset">새 캐릭터 만들기</button>':''}${uid?'<button data-a="logout">로그아웃</button>':''}<button data-a="about">게임 소개</button></div>
+ </div></section>`}
 function vCreate(){const st=ui.sort;
  if(st&&st.res){const k=st.res,R=SORTR[k],H=HOUSES[k];
   return `<div class="card sres" style="box-shadow:0 0 0 1px ${H.c} inset,0 0 60px ${H.c}55"><div class="em" aria-hidden="true">${R.em}</div><div class="en" style="color:${H.c}">${HE[k]}</div><h2>${H.n}</h2>
@@ -2216,7 +2219,7 @@ function render(){
  if(ui.adminPage!==0||ui.gate||S.tab!=='admin'||ui.minimized)preview=-1;
  applyScene();
  const on=!!S.name;document.documentElement.style.setProperty('--hc',(HOUSES[S.house]||{c:'#8c1c1c'}).c);
- const g=ui.gate;$('#nav').hidden=!on||g;$('header').hidden=g;
+ const g=ui.gate;if(g)$('#m').classList.remove('lobby-arrival');$('#nav').hidden=!on||g;$('header').hidden=g;
  document.body.className=g?'gate':on&&S.tab==='home'?'inlobby':'';const W=!on?(ui.sort?['THE SORTING','기숙사 배정식']:['ENROLLMENT','입학 원서']):S.tab==='me'&&ui.wq&&!S.wand?['THE WANDMAKER','지팡이 고르기']:WHERE[S.tab];
  $('#plate').innerHTML='';
  $('#where').innerHTML=`<div class="e">${W[0]}</div><div class="k">${!on&&!g?scrollHeading(W[1],'admit'):W[1]}${on&&S.tab==='home'?` · ${season()} ${termDay()}일 · ${phases[phase()]}`:''}</div>`;
@@ -2337,7 +2340,7 @@ const A={
  ask(d){const o=ui.pop?.opts?.[+d.id];ui.pop=null;if(o?.[1])return o[1]()},
  syncNow(){saveDirty=true;clearTimeout(saveT);return pushSave()},
  popEq(){if(ui.pop&&S.titles.includes(ui.pop.eq))S.title=ui.pop.eq;ui.pop=null},
- enter(){if(uid||ui.setup){ui.minimized=S.tab!=='home'||ui.journal;ui.gate=false;syncDay();scrollTo(0,0)}},
+ enter(){if(uid||ui.setup){ui.minimized=S.tab!=='home'||ui.journal;ui.gate=false;syncDay();scrollTo(0,0);if(S.name&&window.matchMedia?.("(prefers-reduced-motion:no-preference)").matches)$("#m").classList.add("lobby-arrival")}},
  login(){doAuth('in')},
  signup(){doAuth('up')},
  logout(){logout()},

@@ -1,0 +1,71 @@
+body.gate #m{color:#352317;font:16px/1.5 MaruBuri,"Gowun Batang",serif;max-width:none;margin:0;min-height:100svh;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(#fffdf4a6,#fffaf09e),var(--rag) center/cover;display:grid;place-items:center;padding:34px 0}
+body.gate #m:before,body.gate #m:after{content:"";position:absolute;inset:21px;border:1px solid #7850218c;pointer-events:none}body.gate #m:after{inset:26px;border-color:#78502140}
+.lobby-corner{position:absolute;width:48px;height:48px;color:#755531}
+.lobby-art,.lobby-oath,.lobby-feet,.lobby-seal{position:absolute;mix-blend-mode:multiply;pointer-events:none}
+.lobby-cloud{width:29%;top:13%;left:-6%;opacity:.63}.lobby-east{left:auto;right:-5%;top:26%;width:24%;transform:scaleX(-1)}
+.lobby-birds{width:19%;left:14%;top:12%;transform:rotate(-8deg)}.lobby-dragon{right:13%;top:8%;width:10%;transform:rotate(-15deg)}
+.lobby-mountain{width:36%;bottom:-2%;left:-4%;opacity:.47}.lobby-tree{width:14%;left:10%;bottom:2%}.lobby-wizard{width:22%;right:-1%;bottom:6%;transform:rotate(-6deg)}
+.lobby-star{position:absolute;color:#86561d;line-height:1}
+body.gate #m section{display:flex;align-items:center;flex-direction:column;text-align:center;width:min(94vw,620px);position:relative;mix-blend-mode:multiply}
+.lobby-crest{width:clamp(68px,8vh,108px);filter:sepia(1) contrast(1.2)}
+body.gate #m h1{font:normal clamp(74px,10vh,126px)/1 var(--pen),serif;margin:6px 0 0;letter-spacing:-.03em}
+.lobby-sub{margin-top:10px;font:small-caps 12px Georgia;letter-spacing:.29em;text-transform:uppercase}
+.lobby-scroll{width:min(88vw,53vh,580px);aspect-ratio:2.58;position:relative;animation:ribbonDrift 5s infinite ease-in-out;margin:10px 0 0;transform:rotate(-3deg)}
+@keyframes ribbonDrift{50%{transform:translateY(-9px) rotate(-1deg)}}
+.lobby-oath{inset:0 0 -10%;clip-path:polygon(0 0,100% 0,100% 100%,49% 100%,49% 80%,36% 80%,36% 100%,0 100%);overflow:hidden;filter:contrast(1.33) brightness(1.21) sepia(.18);mask-image:linear-gradient(transparent,#000 6% 92%,transparent)}
+.lobby-oath img{display:block;width:124%;margin:-65.2% 0 0 -18.2%}
+.lobby-feet{top:95%;left:45%;width:11%;height:37%;overflow:hidden;filter:sepia(.7);transform:rotate(-17deg)}
+.lobby-feet img{width:100%;display:block;transform:rotate(5deg)}
+.lobby-panel{margin-top:clamp(60px,8vh,95px);width:min(310px,76vw);min-height:184px}
+#lobby-signature{display:inline-block;max-width:100%;overflow-wrap:anywhere;font:42px/1.45 var(--pen),MaruBuri,serif;transform:rotate(-4deg);animation:writeName 2s ease-out both;white-space:pre-wrap;padding:0 8px}
+@keyframes writeName{from{clip-path:inset(0 100% 0 0);filter:blur(2px)}to{clip-path:inset(0);filter:blur(0)}}
+.lobby-step{position:fixed;pointer-events:none;z-index:4;width:13px;height:29px;animation:stepFade 2.7s forwards;mix-blend-mode:multiply}
+@keyframes stepFade{0%{opacity:.2}8%,35%{opacity:.86}100%{opacity:0}}
+@media(max-width:760px){body.gate #m:before{inset:10px}body.gate #m:after{inset:14px}.lobby-corner{display:none}.lobby-cloud{top:12%}.lobby-east{top:24%}.lobby-birds{left:3%;top:4%;width:28%}.lobby-dragon{right:7%;top:5%;width:16%}.lobby-sub{font-size:9px;letter-spacing:.21em}.lobby-wizard{bottom:0;width:25%}.lobby-mountain{width:40%;bottom:0}.lobby-tree{width:17%}body.gate #m{padding:36px 0 84px}.lobby-panel{margin-top:65px}.lobby-star{opacity:.5}.lobby-scroll{margin-top:29px}body.gate #m h1{font-size:76px}.lobby-crest{width:75px}}
+@media(prefers-reduced-motion:reduce){.lobby-scroll,#lobby-signature{animation:none}}
+
+body.gate .folio-frame,body.gate:before,body.gate:after{display:none}
+body.gate #m img{max-width:none}
+body.gate #m .lobby-panel{width:min(325px,77vw);overflow-wrap:anywhere}
+body.gate #m #auth{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:5px 14px;text-align:left}
+body.gate #m #auth label{font:inherit;font-size:14px;margin:0;color:inherit}
+body.gate #m #auth input{min-width:0;width:100%;padding:7px 2px;color:inherit;background:transparent;border:0;border-bottom:1px solid #755531;border-radius:0;font:inherit;box-shadow:none}
+body.gate #m button{background:none;color:#593722;border:0;box-shadow:none;padding:6px 8px;font:inherit;font-size:14px;cursor:pointer}
+body.gate #m button:is([data-a=login],[data-a=enter]){display:block;width:100%;padding:10px;margin:16px auto 6px;background:#73292a;color:#fff4d6;border:3px double #eac78b;outline:1px solid #55231a;border-radius:0;font-size:17px;letter-spacing:.12em}
+body.gate #m button:is([data-a=login],[data-a=enter]):hover{background:#51191c}
+body.gate #m :is(button,input):focus-visible{outline:2px solid #823926;outline-offset:3px}
+body.gate #m button:hover{text-decoration:underline}
+body.gate #m p{font-size:14px;margin:4px auto;color:#63432e}
+body.gate #m [role=alert]{color:#881624}
+body.gate #m details summary{cursor:pointer;font-size:14px}
+body.gate #m details>div{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px auto}
+body.gate #m details>div>div{display:grid;text-align:left;font-size:14px}
+body.gate #m details svg.avf{width:85px;height:auto}
+body.gate #m details span svg{vertical-align:middle}
+body.gate #m .lobby-actions{display:inline}
+body.gate #m .lobby-actions button{font-size:13px}
+body:not(.gate) .lobby-step{display:none}
+@media(max-height:800px) and (min-width:761px){
+ body.gate #m{padding:28px 0}
+ .lobby-scroll{width:min(50vh,460px)}
+ .lobby-panel{margin-top:7vh;min-height:0}
+ .lobby-crest{width:58px}
+}
+@media(max-width:760px){
+ .lobby-scroll{width:min(88vw,420px)}
+ .lobby-panel{margin-top:67px;min-height:0}
+ .lobby-crest{width:62px}
+ body.gate #m h1{font-size:clamp(56px,18vw,76px)}
+ .lobby-sub{font-size:clamp(8px,2.3vw,10px)}
+ .lobby-wizard{top:auto;bottom:0;width:min(24vw,110px)}
+ .lobby-mountain{width:min(40%,180px)}
+ .lobby-tree{width:min(17%,85px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ body.school #m.lobby-arrival{animation:unfoldPage .65s ease-out}
+ @keyframes unfoldPage{from{opacity:.1;clip-path:inset(0 46%)}to{opacity:1;clip-path:inset(0)}}
+}
+body.gate #m h1{font-family:Ephesis,"Great Vibes",cursive!important;color:#352317;text-shadow:none}
+.lobby-star{width:.8em;height:.8em;background:#91662d;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);pointer-events:none;opacity:.65}
+@media(max-width:760px){.lobby-star{display:none}}
+body.gate #m input::placeholder{color:#765d48}
