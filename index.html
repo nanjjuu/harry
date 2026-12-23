@@ -2069,7 +2069,8 @@ function desktop(){
  const news=[...notices.map(x=>['공지',esc(x.body)]),['학사',`이번 학기 ${termDay()}/10일 · ${S.year<3?'3학년부터 호그스미드 외출':visitStatus()}`],...[0,1,2].map(i=>NEWS[Math.floor(seeded(S.day*13+i*5)*NEWS.length)]).filter((x,i,arr)=>arr.indexOf(x)===i).map(x=>['소식',x])].slice(0,3);
  const act=[S.evDone&&['사건',esc(S.evRes||'오늘의 사건을 해결했어요')],S.d.cls&&['수업',`오늘 수업 ${S.d.cls}회 수강`],S.d.spots.length&&['조사',`학교 ${S.d.spots.length}곳 조사`],S.d.prac&&['주문',`주문 연습 ${S.d.prac}회`],S.dq.got.length&&['과제',`오늘의 과제 보상 ${S.dq.got.length}개 수령`]].filter(Boolean).slice(0,4);
  return `<section class="schooldesk ahome">${note()}
- <div class="ah-scene"><div class="ah-cloud"><span class="t-english" lang="en">${PHASE_EN[ph]||'Day'}</span><span class="ah-next"><b>${t}</b><small>${d}</small></span><button class="btn t-button" data-a="${a}" data-id="${id}">${l}</button></div></div>
+ <div class="ah-props" aria-hidden="true"><img class="pk1" src="art/key.png" alt=""><img class="pw" src="art/watch.png" alt=""><img class="pk2" src="art/key.png" alt=""></div>
+ <div class="ah-scene"><img class="ah-art" src="art/school.webp" width="1902" height="827" alt="구름 위에 떠 있는 호그와트 성"><div class="ah-cloud"><span class="t-english" lang="en">${PHASE_EN[ph]||'Day'}</span><span class="ah-next"><b>${t}</b><small>${d}</small></span><button class="btn t-button" data-a="${a}" data-id="${id}">${l}</button></div></div>
  <section class="ah-sec" aria-labelledby="ah-my"><h2 id="ah-my" class="t-section" lang="en">My School</h2>
   <div class="stats">
    ${ticket('me','Year','학년',S.year,[`${season()} 학기 ${termDay()}일째`,xpTxt])}
@@ -2078,20 +2079,21 @@ function desktop(){
    ${ticket('rank','Rank','기숙사 순위',myRank||'—',[`${HOUSES[S.house].n} ${tot[S.house].toLocaleString()}점`])}
   </div></section>
  <section class="ah-sec ah-potion" aria-labelledby="ah-po"><h2 id="ah-po" class="t-section" lang="en">Potion Workshop</h2>
-  <div class="ah-sheet"><p class="t-body">${open.length?'지금 만들 수 있는 제조법이에요. 재료는 제작 노트에서 만들기를 눌러야 쓰여요.':'마법약 수업을 들으면 첫 제조법이 열려요.'}</p>
+  <div class="ah-sheet torn"><img class="ah-seal" src="art/seal.png" alt="" aria-hidden="true"><img class="ah-quill" src="art/quill.png" alt="" aria-hidden="true"><p class="t-body">${open.length?'지금 만들 수 있는 제조법이에요. 재료는 제작 노트에서 만들기를 눌러야 쓰여요.':'마법약 수업을 들으면 첫 제조법이 열려요.'}</p>
   ${open.map(([r])=>{const lk=lack(r);return `<div class="ah-rec"><b class="t-heading">${IT[r.out].n}</b><span class="t-compact">${r.need.map(([k,n])=>`${IT[k].n} ${Math.min(has(k),n)}/${n}`).join(' · ')}</span><em class="${lk.length?'no':'ok'}">${lk.length?lk.map(([k,n])=>`${IT[k].n} ${n-has(k)}개 부족`).join(', '):'만들 수 있어요'}</em></div>`}).join('')}
   <div class="ah-act"><button class="btn t-button" data-a="go" data-id="${open.length?'craft':'class'}">${open.length?'Brew · 제작 노트 열기':'수업 들으러 가기'}</button><button class="inline-link" data-a="go" data-id="shop">재료 사러 가기</button></div></div></section>
  <div class="ah-two">
   <section aria-labelledby="ah-tour"><h2 id="ah-tour" class="t-section" lang="en">School Tour</h2><button class="ah-tour" data-a="go" data-id="handbook" aria-label="학교 둘러보기, 안내서 열기"><span>▶</span><small class="t-meta">영상 준비 중 · 안내서로 둘러보기</small></button></section>
   <section aria-labelledby="ah-no"><h2 id="ah-no" class="t-section" lang="en">Notices</h2><div class="ah-list">${news.map(([k,x])=>`<p class="t-compact"><i>${k}</i>${x}</p>`).join('')}</div><button class="inline-link" data-a="journal">학교 일지 전체 보기</button></section>
  </div>
- <div class="ah-sheet ah-two ah-points">
-  <section aria-labelledby="ah-hp"><h2 id="ah-hp" class="t-section" lang="en">House Points</h2>${order.map((h,i)=>`<button class="ah-house ledger" data-a="go" data-id="rank"><span>${i+1}</span><b>${HOUSES[h].n}</b><i><u style="width:${tot[h]/mx*100}%;background:${HOUSES[h].c}"></u></i><em>${tot[h].toLocaleString()}</em></button>`).join('')}</section>
-  <div class="ah-glass" aria-hidden="true"><svg viewBox="0 0 60 110" width="60" height="110" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h40M10 104h40M14 6v10c0 16 16 22 16 39s-16 23-16 39v10M46 6v10c0 16-16 22-16 39s16 23 16 39v10"/><path d="M20 22h20c-2 9-8 14-10 20-2-6-8-11-10-20z" fill="currentColor" stroke="none" opacity=".35"/><path d="M17 100c2-10 9-14 13-16 4 2 11 6 13 16z" fill="currentColor" stroke="none" opacity=".55"/><path d="M30 48v30" stroke-dasharray="1 5"/></svg></div>
+ <div class="ah-sheet torn ah-two ah-points">
+  <section aria-labelledby="ah-hp"><h2 id="ah-hp" class="t-section" lang="en">House Points</h2>${order.map((h,i)=>`<button class="ah-house ledger" data-a="go" data-id="rank"><i style="background:${HOUSES[h].c}"></i><b>${HOUSES[h].n}</b><em>${tot[h].toLocaleString()}</em></button>`).join('')}</section>
+  <div class="ah-glass" aria-hidden="true"><img src="art/hourglass.png" alt=""></div>
   <section aria-labelledby="ah-ra"><h2 id="ah-ra" class="t-section" lang="en">Recent Activity</h2><div class="ah-list">${act.length?act.map(([k,x])=>`<p class="t-compact"><i>${k}</i>${x}</p>`).join(''):'<p class="t-compact">아직 오늘 기록이 없어요. 수업이나 조사를 하면 여기에 남아요.</p>'}</div></section>
  </div>
+ <h2 class="t-section ah-qt" lang="en">Quick Links</h2>
  <div class="ah-quick" role="navigation" aria-label="Quick Links 바로가기">${[['me','Profile','프로필'],['craft','Inventory','가방'],['spell','Spells','주문'],['mail','Owl Post','부엉이 편지'],['rank','Friends','친구와 순위'],['handbook','Help','안내서']].map(([k,en,ko])=>`<button class="t-utility" lang="en" data-a="go" data-id="${k}" aria-label="${en} ${ko}">${en}</button>`).join('')}</div>
- <footer class="ah-foot"><span class="t-logo" lang="en">Aster Hall</span><p class="t-meta">친구들과 즐기는 팬메이드 프로토타입 · ${S.day}일째 등교</p></footer>
+ <footer class="ah-foot"><span class="t-logo" lang="en">Hogwarts</span><div class="ah-cols"><p class="t-meta">친구들과 즐기는 팬메이드 프로토타입<br>${S.day}일째 등교</p><p><button class="inline-link" data-a="about">게임 소개</button><button class="inline-link" data-a="go" data-id="handbook">안내서</button></p><p><button class="inline-link" data-a="journal">학교 일지</button><button class="inline-link" data-a="go" data-id="rank">기숙사컵</button></p><p><button class="inline-link" data-a="go" data-id="mail">부엉이 편지</button><button class="inline-link" data-a="go" data-id="room">내 방</button></p></div></footer>
  </section>`;
 }
 function schoolShell(W){
@@ -2100,7 +2102,7 @@ function schoolShell(W){
  const nm=newMail(),mailOn=hasMail()||nm;
  document.body.className='playing school'+(opened?' viewing':'');
  $('#plate').innerHTML=`<button class="t-utility" lang="en" data-a="go" data-id="me" aria-label="Profile 프로필, ${esc(S.name)}" aria-current="${area==='profile'}">Profile</button><button class="t-utility" lang="en" data-a="go" data-id="craft" aria-label="Bag 가방">Bag</button>`;
- $('#where').innerHTML=`<button class="t-logo" lang="en" data-a="go" data-id="home" aria-label="Aster Hall 홈으로">Aster Hall</button>`;
+ $('#where').innerHTML=`<button class="t-logo" lang="en" data-a="go" data-id="home" aria-label="Hogwarts 홈으로">Hogwarts</button>`;
  $('#stat').innerHTML=`<button class="t-utility" lang="en" data-a="go" data-id="mail" aria-label="Mail 편지${mailOn?`, 새 소식 ${nm||1}건`:''}">Mail${mailOn?`<i>${nm||'●'}</i>`:''}</button><details class="ah-set"><summary class="t-utility" lang="en" aria-label="Settings 설정">Settings</summary><div><button class="sound" data-a="sound" aria-pressed="${music||!!showPreview()}">배경음악 ${music||showPreview()?'끄기':'켜기'}</button>${isAdmin?'<button data-a="go" data-id="admin">운영 관리</button>':''}<button data-a="gateBack">첫 화면으로</button></div></details>`;
  $('#tabs').innerHTML=MENU.map(([ar,en,ko,act,id])=>`<button class="t-nav" lang="en" data-a="${act}" data-id="${id}" aria-label="${en} ${ko}" aria-current="${area===ar?'page':'false'}">${en}</button>`).join('')+
  (active&&ui.minimized?`<button class="resume t-button" data-a="resume" title="${title} 다시 열기">복원 · ${title}</button>`:'');
