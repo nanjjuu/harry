@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const dom={},store={},events={};
-const document={querySelector:q=>dom[q]??={},documentElement:{style:{setProperty(){}}},body:{},addEventListener:(k,f)=>events[k]=f};
+const document={querySelector:q=>dom[q]??={classList:{add(){},remove(){}}},documentElement:{style:{setProperty(){}}},body:{},addEventListener:(k,f)=>events[k]=f};
 const ctx={crypto:require("node:crypto"),structuredClone,document,window:{},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},scrollTo(){},assert,console,events,setTimeout,clearTimeout};
 let js=fs.readFileSync('index.html','utf8').split('<script>').pop().split('</script>')[0];
 vm.runInNewContext(js.slice(0,js.lastIndexOf('}'))+';globalThis.test=code=>eval(code)}',ctx);
@@ -28,7 +28,12 @@ A.go({id:'class'});for(const id of ['spell','hist','potion','herb']){A.cls({id})
 assert.equal(S.d.cls,3);A.go({id:'spell'});assert(known().length);A.prac({id:known()[0].id});A.duel();for(let i=0;i<3;i++)A.cast({id:known()[0].id});assert(ui.duel.res);render();
 A.go({id:'craft'});A.demo();for(const [id] of REC[ui.brew.i].need)A.brewIn({id});assert(S.d.demo);
 A.permit();A.go({id:'town'});A.forest();A.job({id:JOBS[0][0]});assert(S.jobs);render();
-A.go({id:'inq'});for(const [id] of SPOTS)A.inq({id});assert(S.d.spots.length);render();
+A.go({id:'inq'});const move=()=>{A.roll();if(S.d.die){render();const o=[...reach(S.bpos,S.d.die).keys()];assert(o.length);A.step({id:o[rnd(o.length)]})}render()};
+for(let i=0;i<40;i++)move();assert.equal(rollsLeft(),0);assert.equal(S.d.rolls,DICE+S.d.more);assert.equal(S.dq.q,S.d.rolls);
+assert(BOARD.length>=50);assert.equal(new Set(ROADS.flat()).size,BOARD.length);for(let i=1;i<BOARD.length;i++)assert(stepsTo(0,i)>0);for(const x of BOARD){if(x[0]==='event')for(const [t,fx] of HALLEV[x[4]]){assert(t);for(const k in fx.items||{})assert(LOOT.includes(k)||PIX[k])}if(x[0]==='clue')assert(PLACES.some(p=>p[0]===x[4]))}A.peek({id:53});render();A.peek({id:53});assert.equal(ui.peek,-1);for(let i=0;i<BOARD.length;i++)for(let n=1;n<=6;n++)for(const [to,path] of reach(i,n)){assert(to!==i&&path.length<=n);path.reduce((a,b)=>(assert(roadBetween(a,b)),b),i)}
+S.d.rolls=0;S.d.die=3;S.bpos=0;const r0=S.d.rolls;A.roll();assert.equal(S.d.rolls,r0);A.step({id:0});assert.equal(S.d.die,3);assert.equal(fix(JSON.parse(JSON.stringify(S))).d.die,3);S.d.die=0;
+for(const pass of [0,1])for(let from=0;from<BOARD.length;from++)for(let t=0;t<30;t++){S.d.libPass=S.d.starComplete=pass;S.d.rolls=0;S.d.spots=[];if(t%3)S.d.seen=[];S.bpos=from;S.clue=t%5;S.coin=t;move();assert(!S.d.die);assert(!['stairs','passage'].includes(BOARD[S.bpos][0]));assert(ui.bev.b.length&&!ui.bev.b.join().includes('undefined'));if(BOARD[S.bpos][4]==='restricted'&&!pass)assert(!S.d.spots.includes('restricted'))}
+S.d.rolls=DICE;assert.equal(fix({...S,bpos:BOARD.length+1}).bpos,1);assert.equal(fix({...S,bpos:undefined}).bpos,0);render();
 A.go({id:'race'});A.amt({id:10});A.bet({id:0});assert(S.d.race);render();
 ui.draft='테스트 편지';A.draftSave();assert(S.drafts.length);A.fort();clockOff+=DAYMS;assert(syncDay());assert.equal(S.day,2);assert(!S.d.cls);render();
 assert.equal(fix({...S,tab:'admin'}).tab,'home');assert(fix({...S,house:'missing'}).name);

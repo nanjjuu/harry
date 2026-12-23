@@ -14,3 +14,5 @@ Vercel에서 이 저장소를 Import하면 빌드 설정 없이 바로 게시돼
 - 개구리 초콜릿, 온갖 맛이 나는 젤리, 버터맥주, 호박 주스, 깃펜 아이템 도트(`items/`)는 먹티(SSEMIM)님이 배포한 도트예요. 상업적 이용과 리터칭(색 보정, 투시 수정)은 금지이고, 쓸 때 출처(먹티)를 밝혀야 해요. 크기 조절과 테두리 추가만 허용돼요.
 - 바탕화면 사진 `castle.webp`: 프로젝트 주인이 제공한 성과 노을 사진을 가로로 돌려 그대로 썼어요. 사진 안의 글자와 서명은 원본 그대로 두었어요.
 - 홈의 구름 위 학교 도트 그림 `art/school.webp`: 프로젝트 주인이 제공한 그림을 크기 그대로 썼어요. 같은 폴더의 열쇠, 회중시계, 모래시계, 깃펜, 밀랍 인장 도트는 이 프로젝트에서 직접 찍었고, `art/tour.png`는 `hall.webp`를 도트로 줄인 그림이에요.
+- 학교 지도의 바탕과 장소, 물건 도트 `art/map.png`, `art/places.png`, `art/loot.png`: 이 프로젝트에서 직접 그렸어요.
+- 학교 지도 글꼴 [Galmuri11](https://github.com/quiple/galmuri): Lee Minseo 제작, SIL Open Font License 1.1 (`fonts/galmuri-OFL.txt`).
