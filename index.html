@@ -747,7 +747,7 @@ const fresh=()=>({v:2,pid:Math.random().toString(36).slice(2,10),name:'',house:'
  wand:null,fac:'',titles:[],title:'',clue:0,solved:0,jobs:0,wage:0,betWin:0,broke:0,duelWin:0,made:0,sent:0,pink:0,raceRes:'',clsN:0,aff:Object.fromEntries(Object.keys(SUB).map(k=>[k,0])),pp:100,
  broom:'',brooms:[],pets:[],comp:0,owl:-1,wear:'',dq:{c:0,l:0,m:0,q:0,got:[]},fort:{d:0,i:0,sub:'spell'},
  d:freshD(),n:{},fl:{},clsBy:{},found:{},prac:{},yrSubs:[],papers:[],recs:[],places:[],helpProfs:[],helpYears:[],bought:[],lights:[],catPlaces:[],snacks:[],sentBox:[],drafts:[],lowEver:[],
- goal:'',goalWage:0,goalDay:0,lastSend:0,lastCm:0,lastCheer:'',lastLost:''});
+ goal:'',goalWage:0,goalDay:0,lastSend:0,lastCm:0,lastCheer:'',lastLost:'',rt:0});
 const numMap=(o,max=1e6)=>{const r={};if(o&&typeof o==='object')for(const k in o){const v=+o[k];if(isFinite(v))r[k]=Math.max(0,Math.min(max,Math.floor(v)))}return r};
 const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o};
  if(o.v<2){// 설정집 v1.3 이전 저장 데이터 옮기기
@@ -775,7 +775,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  s.pp=o.pp==null?100:Math.max(0,Math.min(999,o.pp|0));
  s.titles=[...new Set(s.titles.filter(t=>typeof t==='string'&&(TITLES.some(x=>x.id===t)||(t.startsWith('c:')&&t.length>2&&t.length<=16))))];if(!s.titles.includes(s.title))s.title='';
  for(const k of['clue','solved','jobs','wage','betWin','broke','duelWin','made','sent','pink','clsN','coin','pts','exp','day','goalWage','goalDay','lastSend','lastCm'])s[k]=Math.max(0,s[k]|0);
- s.day=Math.max(1,s.day);s.year=Math.max(1,Math.min(7,s.year|0));s.raceRes=str(s.raceRes,300);if(!IT[s.goal])s.goal='';
+ s.day=Math.max(1,s.day);s.rt=o.rt?1:0;s.year=Math.max(1,Math.min(7,s.year|0));s.raceRes=str(s.raceRes,300);if(!IT[s.goal])s.goal='';
  s.n=numMap(o.n);s.fl=numMap(o.fl,1e9);s.clsBy=numMap(o.clsBy);s.found=numMap(o.found);s.prac=numMap(o.prac);
  s.inbox=s.inbox.filter(l=>l&&typeof l==='object').slice(0,40);s.sentBox=s.sentBox.filter(l=>l&&typeof l==='object').slice(0,20);s.drafts=s.drafts.filter(l=>l&&typeof l==='object').slice(0,5);
  s.aff={};for(const k in SUB)s.aff[k]=Math.max(0,(o.aff&&o.aff[k])|0);
@@ -789,7 +789,15 @@ const ui={...initialUI};
 const KEY='asterin-save-v1';
 const loadLocal=()=>{try{return fix(JSON.parse(localStorage.getItem(lkey())))}catch(e){return fresh()}};
 
-const need=y=>60+y*40;
+// 학사 달력: 날짜는 서버 시각으로 정하고, 하루는 한국 시간 새벽 4시에 넘어가요. 한 학년은 30일이에요.
+const CAL={start:20261223},DAYMS=86400000,ROLL=4,YEARDAYS=30;
+let clockOff=0; // 서버 시각 − 기기 시각 (서버에 물어보지 못하면 0)
+const nowMs=()=>Date.now()+clockOff;
+const dayIndex=ms=>Math.floor((ms+(9-ROLL)*3600000)/DAYMS);
+const startIndex=()=>{const n=CAL.start;return Date.UTC(Math.floor(n/10000),Math.floor(n/100)%100-1,n%100)/DAYMS};
+const today=()=>Math.max(1,dayIndex(nowMs())-startIndex()+1);
+const calYear=d=>Math.min(7,1+Math.floor((d-1)/YEARDAYS));
+const untilRoll=()=>{const m=Math.ceil((DAYMS-((nowMs()+(9-ROLL)*3600000)%DAYMS))/60000);return (m>=60?Math.floor(m/60)+'시간 ':'')+(m%60)+'분'};
 const has=id=>S.inv[id]||0;
 const add=(id,n)=>{S.inv[id]=has(id)+n;if(S.inv[id]<=0)delete S.inv[id]};
 const placed=id=>usedIn(S,id)+(S.wear===id?1:0);
@@ -820,8 +828,7 @@ const myId=()=>uid||S.pid;
 
 function gain(fx){const out=[];
  if(fx.exp){S.exp+=fx.exp;out.push(`경험치 +${fx.exp}`);
-  while(S.year<7&&S.exp>=need(S.year)){S.exp-=need(S.year);S.year++;S.yrSubs=[];
-   ui.pop={t:`${S.year}학년으로 진급했어요`,b:S.year===3?'외출 메뉴에 보호자 허가서를 등록하면 학기 1·4·7일에 호그스미드에 갈 수 있어요.':S.year===4?'이제 마을에서 아르바이트를 할 수 있어요. 교수님 일 돕기는 후배들에게 넘겨줬어요.':'새 학년 시간표가 나왔어요. 수업 룬도 조금 더 길어져요.'}}}
+}
  if(fx.coin){S.coin=Math.max(0,S.coin+fx.coin);out.push(`${fx.coin>0?'+':''}${money(fx.coin)}`);if(S.coin===493)flag('T053')}
  if(fx.pts){S.pts=Math.max(0,S.pts+fx.pts);out.push(`기숙사 점수 ${fx.pts>0?'+':''}${fx.pts}`)}
  if(fx.focus){S.focus=1;out.push('다음 수업 경험치 2배')}
@@ -974,6 +981,7 @@ async function poll(){if(!sb||!uid)return;const me=uid;
  if(!n.error&&me===uid)notices=n.data.map(x=>({id:x.id,body:str(x.body,300)}));
  soft()}
 async function signedIn(u){uid=u.id;S=loadLocal();
+ try{const t=await sb.rpc('server_now');const ms=t.error?NaN:Date.parse(t.data);if(isFinite(ms))clockOff=ms-Date.now()}catch(e){}
  let r;try{r=await sb.from('saves').select('json,saved_at').eq('user_id',uid).maybeSingle();}catch(error){r={error}}
  if(r.error){uid=null;S=fresh();ui.busy=false;ui.err='저장된 게임을 불러오지 못했어요. 잠시 뒤에 다시 로그인해 주세요.';render();return}
  if(r.data&&(r.data.saved_at||0)>(S.savedAt||0)){try{S=fix(JSON.parse(r.data.json))}catch(e){}}
@@ -989,7 +997,7 @@ async function doAuth(mode){const email=ui.email.trim(),pw=ui.pw;
  if(!r.data.session){ui.busy=false;ui.err='확인 메일을 보냈어요. 메일 속 링크를 누른 다음 로그인해 주세요.';render();return}
  await signedIn(r.data.user)}
 async function logout(){clearInterval(pollT);clearTimeout(saveT);if(saveDirty)await pushSave();try{await sb.auth.signOut()}catch(e){}
- releaseMedia();resetRecords();clearEvents();uid=null;others={};lastCard='';isAdmin=false;notices=[];S=fresh();Object.assign(ui,initialUI);for(const k in looks)ui[k]=0;render()}
+ releaseMedia();resetRecords();clearEvents();uid=null;clockOff=0;others={};lastCard='';isAdmin=false;notices=[];S=fresh();Object.assign(ui,initialUI);for(const k in looks)ui[k]=0;render()}
 async function boot(){
  if(!SUPABASE_URL||!SUPABASE_KEY||!window.supabase){ui.setup=true;S=loadLocal();render();return}
  try{sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){sb=null;ui.setup=true;S=loadLocal();render();return}
@@ -1284,7 +1292,7 @@ function vHome(){const t=houseTotals(),top=Object.keys(t).sort((a,b)=>t[b]-t[a])
  <p>기숙사 대항전은 지금 ${tag(top)} 선두예요. <button class="b g" data-a="go" data-id="rank">기숙사 순위 보기</button></p>${fr.map(x=>`<p>${x}</p>`).join('')}${news.map(x=>`<p>${x}</p>`).join('')}</div></div>
  <div class="card fort"><div class="h4">TODAY'S FORTUNE</div><div class="tarot">${gi(f?'star':'moon','#e9b949',84)}</div>
  ${f?`<p>"${FORT[f.i]}"</p><p style="font-size:13px;color:#e9b949;margin-top:8px">행운의 과목 · ${SUB[f.sub].n}<br>오늘 이 수업 경험치 +10</p>`:`<p class="sub">오늘의 운세는 하루에 한 번 뽑을 수 있어요.</p><div class="btns" style="justify-content:center"><button class="b a" data-a="fort">카드 뽑기</button></div>`}</div>
- <div class="card dayend"><div><h3>하루 마치기</h3><p class="sub">오늘 수업 ${S.d.cls} / 3 · 받지 않은 보상 ${DQ.filter(([k,,n])=>q[k]>=n&&!q.got.includes(k)).length}개 · 넘어가기 전에 한 번 더 확인해요</p></div><button class="b" data-a="rest">다음 날로</button></div>
+ <div class="card dayend"><div><h3>오늘 남은 시간</h3><p class="sub">오늘 수업 ${S.d.cls} / 3 · 받지 않은 보상 ${DQ.filter(([k,,n])=>q[k]>=n&&!q.got.includes(k)).length}개 · ${untilRoll()} 뒤, 새벽 4시에 날이 바뀌어요. 남은 횟수와 받지 않은 보상은 다음 날로 넘어가지 않아요.</p></div></div>
  </div>`}
 
 const catTxt=id=>{const i=IT[id];return i.c==='fur'?`가구 · ${SLOTN[i.slot]} 칸`:i.c==='pet'?`반려동물 · ${PETS[i.k].n}`:i.c==='food'?`${PETS[i.k].n} 먹이`:i.c==='broom'?`빗자루 · 비행 실습 경험치 +${i.x}`:CATN[i.c]};
@@ -1295,7 +1303,7 @@ function vMe(){if(ui.wq&&!S.wand)return vWand();const nu=S.inbox.filter(l=>giftK
  return `<div class="cols">${nt?`<div style="grid-column:1/-1">${nt}</div>`:''}
  <div class="card" style="text-align:center"><div class="bigav">${avFull(meP(),240)}</div><h2 style="font-size:30px">${esc(S.name)}</h2><div class="h4" style="margin:6px 0 10px">${HE[S.house]} · YEAR ${S.year}</div>${S.title?`<span class="ttl">칭호 · ${esc(titleName(S.title))}</span>`:'<span class="sub">단 칭호가 없어요</span>'}
  <div style="text-align:left;margin-top:18px">${STAT.map((x,i)=>`<div class="st"><span>${x[0]}</span><i><b style="width:${Math.min(100,stat(i)*5)}%"></b></i><span>${stat(i)}</span></div>`).join('')}
- <p class="sub" style="margin-top:14px">${S.year<7?`다음 학년까지 경험치 ${S.exp} / ${need(S.year)}.`:'최고 학년이에요.'} 수업을 하나 마칠 때마다 그 과목 능력치가 1씩 올라요.</p>
+ <p class="sub" style="margin-top:14px">이번 학년 성적 ${S.exp}점. 학년은 30일마다 모두 함께 올라가고, 성적은 진급할 때 기숙사 점수로 바뀌어요. 수업을 하나 마칠 때마다 그 과목 능력치가 1씩 올라요.</p>
  <label>옷차림</label><div class="tg">${wears.length?wears.map(id=>`<button data-a="wear" data-id="${id}" aria-pressed="${S.wear===id}">${IT[id].n}</button>`).join(''):'<div class="lk">갖고 있는 옷이 없어요</div>'}</div>
  ${stylist(S)} <label>머리색</label><div class="sw">${HAIR.map((c,i)=>`<button data-a="hair" data-id="${i}" aria-pressed="${S.hair==i}" aria-label="머리색 ${i+1}" style="background:${c}"></button>`).join('')}</div>
  <label>피부색</label><div class="sw">${SKIN.map((c,i)=>`<button data-a="skin" data-id="${i}" aria-pressed="${S.skin==i}" aria-label="피부색 ${i+1}" style="background:${c}"></button>`).join('')}</div></div></div>
@@ -1703,6 +1711,7 @@ DQ.forEach((d,i)=>register('일일 과제','quest'+i,d[1],d,{3:numberField('보�
 REC.forEach((r,i)=>register('제작 실습',r.id,IT[r.out].n,r,{sk:numberField('필요한 마법약 수업 레벨',0,30)}));
 NEWS.forEach((n,i)=>register('학교 소식','news'+i,'소식 '+(i+1),NEWS,{[i]:textField('소식 내용',160)}));
 FORT.forEach((n,i)=>register('오늘의 운세','fortune'+i,'운세 '+(i+1),FORT,{[i]:textField('카드 문구',120)}));
+register('학사 일정','calendar','개학일',CAL,{start:numberField('개학일 (연월일 8자리, 예: 20261223)',20260101,20991231)});
 rules.forEach((r,i)=>register('학년별 난이도','year'+i,(i+1)+'학년',r,{count:numberField('기억할 룬 개수',2,9),ms:numberField('룬 표시 시간 (밀리초)',1000,15000),win:numberField('성공 경험치',1,300),miss:numberField('실패 경험치',0,300)}));
 function validValues(row,v){
  return row&&Array.isArray(v)&&row.fields.length===v.length&&row.fields.every(({min,max},i)=>min===undefined?
@@ -1768,7 +1777,7 @@ async function saveRecord(d){
 const categories=[
  ['아이템 · 반려동물',['상점 아이템','약초와 재료','마법약','반려동물','의상과 장비','기숙사 가구']],
  ['탐사',['학교 탐사','오늘의 사건']],
- ['규칙 · 수치',['일일 과제','제작 실습']],
+ ['규칙 · 수치',['학사 일정','일일 과제','제작 실습']],
  ['학교 · 교수',['수업과 교수']],
  ['문구 · 안내',['학교 소식','오늘의 운세']],
  ['화면 · 소리',['배경과 음악']]
@@ -2054,7 +2063,7 @@ const TILES=[['inq','학교 조사','EXPLORE'],['room','내 방','MY ROOM'],['sh
 function desktop(){
  const [a,id,t,d,l]=nextStep(),left=3-S.d.cls,ph=phase();
  const tot=houseTotals(),order=Object.keys(tot).sort((x,y)=>tot[y]-tot[x]),myRank=order.indexOf(S.house)+1,mx=Math.max(1,...Object.values(tot));
- const gal=Math.floor(S.coin/493),xpTxt=S.year===7?'최고 학년':`경험치 ${S.exp.toLocaleString()} / ${need(S.year).toLocaleString()}`;
+ const gal=Math.floor(S.coin/493),xpTxt=`성적 ${S.exp.toLocaleString()}점`;
  const ticket=(go,en,ko,val,lines)=>`<button class="ticket" data-a="go" data-id="${go}" aria-label="${en} ${ko} ${val}"><span class="t-label" lang="en">${en}</span><b class="t-stat">${val}</b>${lines.map(x=>`<span class="t-meta">${x}</span>`).join('')}</button>`;
  const lack=r=>r.need.filter(([k,n])=>has(k)<n),open=REC.map((r,i)=>[r,i]).filter(([r])=>S.sk.potion>=r.sk).slice(0,3);
  const news=[...notices.map(x=>['공지',esc(x.body)]),['학사',`이번 학기 ${termDay()}/10일 · ${S.year<3?'3학년부터 호그스미드 외출':visitStatus()}`],...[0,1,2].map(i=>NEWS[Math.floor(seeded(S.day*13+i*5)*NEWS.length)]).filter((x,i,arr)=>arr.indexOf(x)===i).map(x=>['소식',x])].slice(0,3);
@@ -2137,6 +2146,31 @@ function leaveGuard(next){
   ui.pop={t:'수업을 그만둘까요?',b:'이미 수업 1회를 사용했어요. 나가면 이번 풀이를 마칠 수 없어요. 수업은 들은 것으로만 기록돼요.',opts:[['계속 풀기',null,'a'],['나가기',()=>{endClass(false);ui.cls=null;return next()},'g']]};return true}
  return false;
 }
+// 날이 바뀌었을 때 한 번 실행해요. 며칠을 비웠어도 일일 횟수와 보상은 하루치만 채워요.
+function newDay(old,g){const unrep=S.inbox.filter(l=>l.fid&&!l.replied).length,gap=g-old;S.day=g;ui.amt=0;S.d=freshD();S.d.unrep=unrep;S.raceRes='';S.pp=Math.min(999,S.pp+20);S.dq={c:0,l:0,m:0,q:0,got:[]};let pm='';
+ S.pets.forEach(p=>{if(p.fed<S.day-1)p.fs=0});
+ if(cp()&&cp().love>=5&&Math.random()<.5){const gf=pick(PETS[cp().k].gift);add(gf,1);pm=` ${cp().n} 녀석이 머리맡에 ${objectName(IT[gf].n)} 물어다 놨어요.`}
+ if(Math.floor((g-1)/10)>Math.floor((old-1)/10)){S.coin+=ALLOW;pm+=` 새 학기 용돈 ${money(ALLOW)}이 들어왔어요.`;if(S.coin===493)flag('T053')}
+ const steps=Math.floor((g-1)/YEARDAYS)-Math.floor((old-1)/YEARDAYS);
+ if(steps>0){const bonus=Math.min(100,Math.floor(S.exp/10)),was=S.year;S.exp=0;S.yrSubs=[];S.pts+=bonus;S.year=Math.min(7,S.year+steps);
+  const grade=bonus?` 지난 학년 성적 덕분에 기숙사 점수가 ${bonus}점 올랐어요.`:'';
+  if(!ui.pop)ui.pop=S.year>was?{t:`${S.year}학년으로 진급했어요`,b:(S.year===3?'외출 메뉴에 보호자 허가서를 등록하면 학기 1·4·7일에 호그스미드에 갈 수 있어요.':S.year===4?'이제 마을에서 아르바이트를 할 수 있어요. 교수님 일 돕기는 후배들에게 넘겨줬어요.':'새 학년 시간표가 나왔어요. 수업 룬도 조금 더 길어져요.')+grade}:{t:'새 학년이 시작됐어요',b:'성적표가 새로 시작돼요.'+grade}}
+ S.evDone=false;S.evRes='';let n=rnd(EV.length);if(n===S.ev)n=(n+1)%EV.length;S.ev=n;
+ const rep=S.reply;S.reply=[];rep.forEach(id=>{const p=NPC.find(x=>x.id===id);if(p)S.inbox.unshift({id:'r'+S.day+id,from:p.name,fid:p.id,text:p.say,gift:Math.random()<.5?pick(['H002','S011','S020','S001']):null,day:S.day,read:false,seen:0})});
+ if(S.day%3===2){const p=NPC[(S.day/3|0)%NPC.length];S.inbox.unshift({id:'d'+S.day,from:p.name,fid:p.id,text:pick(['오늘 대연회장에 나온 스튜 봤어? 노래하더라. 진짜로.','복도에서 주웠어. 네가 좋아할 것 같아서 보내!','시험 범위 들었어? 온실 화분이 다 떠벌리고 다닌대.']),gift:pick(['H002','S013','S014']),day:S.day,read:false,seen:0})}
+ S.inbox=S.inbox.slice(0,40);ui.msg=`${S.day}일째 아침이에요.`+(gap>1?` ${gap-1}일 동안 자리를 비웠어요. 지난 날의 수업 횟수와 보상은 넘어오지 않아요.`:'')+(S.inbox.some(l=>l.day===S.day)?' 밤사이 편지가 왔어요.':'')+pm}
+// 수업·결투·제작·방 꾸미기 도중에는 날짜를 바꾸지 않고, 끝난 뒤에 넘겨요.
+const midTask=()=>!!(ui.cls&&ui.cls.phase!=='done')||!!(ui.duel&&!ui.duel.res)||!!ui.brew||!!ui.rd||!!ui.sending;
+// 운영자가 정한 개학일을 서버에서 읽은 뒤에만 날짜를 맞춰요. 서버 없이 할 때는 바로 맞춰요.
+const calReady=()=>!sb||!uid||recordsReady;
+function syncDay(){if(!S.name||!calReady()||midTask())return false;const g=today(),old=S.day;
+ if(!S.rt){// 예전 방식(하루 마치기)으로 진행하던 캐릭터를 학교 달력으로 옮겨요. 학년과 가방은 그대로예요.
+  S.rt=1;S.day=g;S.pets.forEach(p=>{p.care=p.pat=p.fed=p.brush=0});S.fort.d=0;S.lastSend=S.lastCm=0;S.goalDay=g;S.pink=0;S.n.amDay=0;
+  for(const l of [...S.inbox,...S.sentBox,...S.drafts])if(l&&l.day>=g)l.day=g-1;
+  if(old!==g)ui.msg=`학교 달력이 모두 같은 날짜로 맞춰졌어요. 오늘은 ${g}일째예요.`;return true}
+ if(g===old)return false;
+ if(g<old){S.day=g;return true}
+ newDay(old,g);return true}
 const A={
  probe(){return checkAdminStorage(true)},
  createEvent(d){return eventWrite(d)},
@@ -2162,10 +2196,6 @@ const A={
  expand(){ui.expanded=!ui.expanded},
  journal(){if(A.go({id:'home'})!==false)ui.journal=true},
  places(){ui.places=!ui.places},
- rest(){if(leaveGuard(()=>A.rest()))return;
-  const ready=DQ.filter(([k,,n])=>S.dq[k]>=n&&!S.dq.got.includes(k)).length,left=3-S.d.cls;
-  const b=(left>0?`오늘 수업이 ${left}번 남았어요.`:'오늘 수업은 모두 들었어요.')+(ready?` 받지 않은 일일 보상이 ${ready}개 있어요. 날이 바뀌면 사라져요.`:'')+' 다음 날로 넘어가면 되돌릴 수 없어요.';
-  ui.pop={t:'오늘을 마칠까요?',b,opts:ready?[['보상 먼저 보기',()=>{A.journal()},'a'],['그냥 다음 날로',()=>A.sleep(),''],['취소',null,'g']]:[['다음 날로',()=>A.sleep(),'a'],['취소',null,'g']]}},
  gateBack(){ui.gate=true;ui.evOpen=false;scrollTo(0,0)},
  reconnect(){location.reload()},
  style(d){if(looks[d.key]?.[+d.id])(S.name?S:ui)[d.key]=+d.id},
@@ -2207,7 +2237,7 @@ const A={
  ask(d){const o=ui.pop?.opts?.[+d.id];ui.pop=null;if(o?.[1])return o[1]()},
  syncNow(){saveDirty=true;clearTimeout(saveT);return pushSave()},
  popEq(){if(ui.pop&&S.titles.includes(ui.pop.eq))S.title=ui.pop.eq;ui.pop=null},
- enter(){if(uid||ui.setup){ui.minimized=S.tab!=='home'||ui.journal;ui.gate=false;scrollTo(0,0)}},
+ enter(){if(uid||ui.setup){ui.minimized=S.tab!=='home'||ui.journal;ui.gate=false;syncDay();scrollTo(0,0)}},
  login(){doAuth('in')},
  signup(){doAuth('up')},
  logout(){logout()},
@@ -2224,20 +2254,12 @@ const A={
  skin(d){if(S.name)S.skin=+d.id;else ui.skin=+d.id},
  ep(d){ui.ep=PETS[d.id]?d.id:''},
  enroll(){const n=ui.nm.trim(),h=ui.sort&&ui.sort.res;if(S.name||!n||!HOUSES[h])return;
-  S.name=str(n,12);S.house=h;ui.sort=null;S.hair=ui.hair;S.skin=ui.skin;S.ev=rnd(EV.length);for(const k in looks)S[k]=ui[k]||0;
+  S.name=str(n,12);S.house=h;S.rt=1;if(calReady()){S.day=today();S.year=calYear(S.day)}ui.sort=null;S.hair=ui.hair;S.skin=ui.skin;S.ev=rnd(EV.length);for(const k in looks)S[k]=ui[k]||0;
   if(PETS[ui.ep]){S.pets.push({k:ui.ep,n:PETS[ui.ep].n,love:0,care:0,pat:0,fed:0,brush:0,fs:0,fsMax:0,named:0,acc:''});S.comp=0;add(PETS[ui.ep].food,3)}
   ui.pop={t:`${HOUSES[S.house].n}에 오신 걸 환영해요`,b:`입학 준비금 ${money(ALLOW)}과 양피지, 편지지, 첫 수업 재료를 받았어요.${PETS[ui.ep]?` ${PETS[ui.ep].n}도 먹이 세 봉지랑 같이 따라왔어요.`:''} 먼저 학생증 화면에서 지팡이부터 골라봐요.`}},
  ev(d){const e=EV[S.ev],c=e.c[+d.id];if(S.evDone||!c)return;let r=c.r,fx=c.fx;
   if(c.need&&!known().some(s=>s.id===c.need))return;if(c.gamble&&S.coin<20){ui.pop={t:'판돈이 부족해요',b:'20크넛이 필요해요.'};return}if(c.gamble){const w=Math.random()<.5;r=w?'마지막 한 숟갈 차이로 이겼어요! 판돈은 내 거.':'푸딩이 생각보다 뜨거웠어요. 20크넛이 날아갔네요.';fx={coin:w?20:-20}}
   if(c.clue)S.clue++;if(c.pink)S.pink=S.day;const g=gain(fx);S.evDone=true;S.evRes=r+(g?` (${g})`:'');ui.evOpen=false;if(!ui.pop)ui.pop={t:e.t,b:S.evRes}},
- sleep(){ui.journal=ui.minimized=false;ui.rd=ui.wq=ui.brew=null;S.day++;const unrep=S.inbox.filter(l=>l.fid&&!l.replied).length;ui.cls=null;ui.duel=null;ui.amt=0;S.d=freshD();S.d.unrep=unrep;S.raceRes='';S.pp=Math.min(999,S.pp+20);S.dq={c:0,l:0,m:0,q:0,got:[]};let pm='';
-  S.pets.forEach(p=>{if(p.fed<S.day-1)p.fs=0});
-  if(cp()&&cp().love>=5&&Math.random()<.5){const g=pick(PETS[cp().k].gift);add(g,1);pm=` ${cp().n} 녀석이 머리맡에 ${objectName(IT[g].n)} 물어다 놨어요.`}
-  if(S.day%10===1){S.coin+=ALLOW;pm+=` 새 학기 용돈 ${money(ALLOW)}이 들어왔어요.`;if(S.coin===493)flag('T053')}
-  S.evDone=false;S.evRes='';let n=rnd(EV.length);if(n===S.ev)n=(n+1)%EV.length;S.ev=n;
-  const rep=S.reply;S.reply=[];rep.forEach(id=>{const p=NPC.find(x=>x.id===id);if(p)S.inbox.unshift({id:'r'+S.day+id,from:p.name,fid:p.id,text:p.say,gift:Math.random()<.5?pick(['H002','S011','S020','S001']):null,day:S.day,read:false,seen:0})});
-  if(S.day%3===2){const p=NPC[(S.day/3|0)%NPC.length];S.inbox.unshift({id:'d'+S.day,from:p.name,fid:p.id,text:pick(['오늘 대연회장에 나온 스튜 봤어? 노래하더라. 진짜로.','복도에서 주웠어. 네가 좋아할 것 같아서 보내!','시험 범위 들었어? 온실 화분이 다 떠벌리고 다닌대.']),gift:pick(['H002','S013','S014']),day:S.day,read:false,seen:0})}
-  S.inbox=S.inbox.slice(0,40);S.tab='home';ui.msg=`푹 잤어요. ${S.day}일째 아침이에요.`+(S.inbox.some(l=>l.day===S.day)?' 밤사이 편지가 왔어요.':'')+pm;scrollTo(0,0)},
  cls(d){const s=SUB[d.id];if(!s||S.d.cls>=3||S.d.subs.includes(d.id)||(s.yr&&S.year<s.yr))return;S.d.cls++;S.d.subs.push(d.id);ui.msg='';const level=rules[S.year-1],n=level.count;
   ui.cls={level:{...level},sub:d.id,seq:Array.from({length:n},()=>rnd(RUNES.length)),phase:'show',inp:[]};const c=ui.cls;
   setTimeout(()=>{if(ui.cls===c&&c.phase==='show'){c.phase='in';render()}},level.ms)},
@@ -2451,7 +2473,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(edit.e>=edit.n){if(k==='n')edit.e=1;else edit.n=3}
   sceneMsg='아직 저장하지 않은 변경 사항이 있습니다.';render();return
  }if(t.dataset?.a2==='wood'&&WK.includes(t.value)){A.wqW({id:t.value});render();return}});
-document.addEventListener('click',async e=>{if(ui.sending)return;const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(!f)return;const task=f(b.dataset);if(task?.then)await task;if(S.name&&!ui.gate){checkTitles();save()}render()});
+document.addEventListener('click',async e=>{if(ui.sending)return;const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(!f)return;if(!ui.gate)syncDay();const task=f(b.dataset);if(task?.then)await task;if(S.name&&!ui.gate){checkTitles();save()}render()});
 document.addEventListener('submit',e=>{e.preventDefault();if(!uid&&sb)doAuth('in')});
 document.addEventListener('input',e=>{const t=e.target,r=registry.get(t.dataset?.record);
  if(isAdmin&&!eventBusy&&Object.hasOwn(formEvent,t.dataset?.festival)){formEvent[t.dataset.festival]=t.value;return}
@@ -2467,7 +2489,8 @@ document.addEventListener('keydown',e=>{
  render()
 });
 let lastPhase='';
-if(window.setInterval)window.setInterval(()=>{const state=scheduled.map(e=>eventState(e)).join();if(lastPhase!==state){lastPhase=state;if(!ui.gate&&S.name)soft()}},1000);
+if(window.setInterval)window.setInterval(()=>{const state=scheduled.map(e=>eventState(e)).join();if(lastPhase!==state){lastPhase=state;if(!ui.gate&&S.name)soft()}
+ if(!ui.gate&&S.name&&(!S.rt||today()!==S.day)&&syncDay()){checkTitles();save();soft()}},1000);
 render();boot();
 }
 </script>
