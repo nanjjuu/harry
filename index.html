@@ -223,6 +223,7 @@ main{padding-bottom:150px}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,600&display=swap">
 <link rel="stylesheet" href="aster.css">
 <link rel="stylesheet" href="engraving.css">
+<link rel="stylesheet" href="owl-post.css">
 </head>
 <body>
 <div class="folio-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -1960,31 +1961,115 @@ function vAdmin(){if(!isAdmin)return vHome();const ps=people().filter(p=>!p.npc)
  return `<div class="office"><div class="officeTitle">${gi('key','#eec889',58)}<div><small>ADMIN</small><h2>관리자실</h2></div></div>
  <div class="checkline"><span role="status">${esc(probeStatus)}</span><button class="b g" data-a="probe" ${probing?"disabled":""}>저장 점검</button></div><div class="officeMenu">${top}</div><div class="officeBody"><aside>${list}</aside><div class="officeMain">${note()}${main}</div></div></div>`}
  
+// Owl Post: a temporary reading ritual. Only breaking the seal marks a new
+// letter seen. Hold the letter object, not its index (mail can arrive meanwhile).
+function presentPost(l,preview=false){
+ const recipient=preview?l.recipient:S.name;
+ const dialog=document.createElement('dialog');
+ dialog.className='post-desk';
+ dialog.setAttribute('aria-labelledby','post-heading');
+ dialog.innerHTML=`<div class="post-tools"><button type="button" class="post-dismiss">닫기 ×</button></div>
+ <h2 id="post-heading" lang="en">Owl Post</h2>
+ <div class="post-stage">
+  <div class="post-envelope" aria-hidden="true">
+   <div class="post-flap"></div>
+   <div class="post-insert"><strong lang="en">Dear ${esc(recipient)},</strong><i></i><i></i><i></i></div>
+   <div class="post-fold left"></div><div class="post-fold right"></div><div class="post-pocket"></div>
+   <div class="post-address">To. ${esc(recipient)}</div>
+  </div>
+  <button class="wax-button" aria-label="밀랍 인장 열기" autofocus><img src="art/owl-wax.svg" width="104" height="104" alt=""></button>
+ </div>
+ <p class="post-origin"><em lang="en">From</em> ${esc(l.from)}　·　${l.day}일째</p>
+ <p class="post-instruction" role="status">밀랍 인장을 눌러 편지를 열어보세요.</p>
+ <button class="post-skip" type="button">바로 읽기</button>`;
+ const seal=dialog.querySelector('.wax-button');
+ let opening=false,done=false,timer;
+ function dispose(){
+  clearTimeout(timer);
+  dialog.close();
+  dialog.remove();
+ }
+ function reveal(){
+  if(done)return;
+  if(preview){
+   clearTimeout(timer);
+   dialog.classList.remove('breaking');
+   dialog.querySelector('.post-stage').outerHTML=`<article class="post-sample unfolded"><div class="post-greeting" lang="en">Dear ${esc(recipient)},</div><p>${esc(l.text)}</p></article>`;
+   dialog.querySelector('.post-instruction').textContent='미리보기입니다. 편지는 발송되지 않았습니다.';
+   dialog.querySelector('.post-skip').remove();
+   dialog.querySelector('.post-dismiss').focus();
+   opening=false;
+   done=true;
+   dialog.oncancel=null;
+   dialog.querySelector('.post-dismiss').onclick=dispose;
+   return;
+  }
+  done=true;
+  dispose();
+  if(S.tab!=='mail'||ui.gate||!S.inbox.includes(l))return;
+  ui.lsel=l;
+  ui.mtab='in';
+  if(l.seen===0){l.seen=Date.now();save()}
+  render();
+  const paper=document.querySelector('.mdetail .letter.big');
+  if(paper){
+   paper.classList.add('unfolded');
+   paper.focus({preventScroll:true});
+   paper.scrollIntoView({block:'nearest'});
+  }
+ }
+ function cancel(){
+  if(done)return;
+  if(opening)return reveal();
+  done=true;
+  dispose();
+  document.querySelector('.mrow[data-id="'+S.inbox.indexOf(l)+'"]')?.focus({preventScroll:true});
+ }
+ dialog.querySelector('.post-dismiss').onclick=cancel;
+ dialog.querySelector('.post-skip').onclick=reveal;
+ dialog.oncancel=e=>{e.preventDefault();cancel()};
+ dialog.onkeydown=e=>e.stopPropagation();
+ seal.onclick=()=>{
+  if(opening||done)return;
+  opening=true;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return reveal();
+  dialog.classList.add('breaking');
+  dialog.querySelector('.post-instruction').textContent='편지를 펼치고 있어요…';
+  dialog.querySelector('.post-skip').focus({preventScroll:true});
+  seal.disabled=true;
+  timer=setTimeout(reveal,1280);
+ };
+ document.body.append(dialog);
+ dialog.onclose=()=>dialog.remove();
+ dialog.showModal();
+}
+
+
 function vMail(){const ps=people().filter(p=>!p.me);
  const gifts=Object.keys(S.inv).filter(id=>free(id)>0&&IT[id].c!=='post'),papers=Object.keys(S.inv).filter(id=>IT[id].c==='post'),seals=Object.keys(S.inv).filter(id=>IT[id].c==='seal');
  const re=S.inbox[ui.re],mt=ui.mtab,sel=mt==='in'&&S.inbox.includes(ui.lsel)?ui.lsel:null,nw=newMail();
  const first=t=>{const a=String(t).split('\n')[0],m=a.match(/^.*?[.!?](\s|$)/),f=(m?m[0]:a).trim();return f.length>30?f.slice(0,30)+'…':f};
  const old=S.inbox.findIndex(l=>l.seen===undefined);
  const li=(l,i)=>{const k=giftKind(l.gift),fresh=l.seen===0;
-  return `${i===old&&old>0?'<div class="h4 mold">이전 편지</div>':''}<button class="mrow${fresh?' new':''}" data-a="letter" data-id="${i}" aria-current="${l===sel}"><span class="menv${fresh?'':' open'}" aria-hidden="true"></span><span class="g"><b>${esc(l.from)}${fresh?'<small> 새 편지</small>':''}</b><span class="sub">${esc(first(l.text))}</span></span>${k?(l.read?`<span class="mst done" title="${esc(giftReceipt(l.gift))}">수령 완료</span>`:`<span class="mst gift">${fresh?'선물 있음':'선물 받기'}</span>`):`<span class="mst">${l.day}일째</span>`}</button>`};
+  return `${i===old&&old>0?'<div class="h4 mold">이전 편지</div>':''}<button class="mrow${fresh?' new':''}" data-a="letter" data-id="${i}" aria-current="${l===sel}"><span class="menv${fresh?'':' open'}" aria-hidden="true"></span><span class="g"><b>${esc(l.from)}${fresh?'<small> 새 편지</small>':''}</b><span class="sub">${fresh?'봉인된 편지 · '+l.day+'일째':esc(first(l.text))}</span></span>${k?(l.read?`<span class="mst done" title="${esc(giftReceipt(l.gift))}">수령 완료</span>`:`<span class="mst gift">${fresh?'선물 있음':'선물 받기'}</span>`):`<span class="mst">${l.day}일째</span>`}</button>`};
  const box=mt==='sent'?(S.sentBox.length?S.sentBox.map(l=>`<div class="letter" data-s="${esc([...l.to][0]||'?')}"><b>${esc(l.to)}에게</b> <span class="sub">${l.day}일째 · ${esc(l.paper)}${l.seal?` · ${esc(l.seal)}`:''}</span><p>${esc(l.text)}</p></div>`).join(''):'<p class="sub">아직 보낸 편지가 없어요.</p>')
   :mt==='draft'?(S.drafts.length?S.drafts.map((l,i)=>`<div class="letter" data-s="✎"><b>임시 저장 · ${l.day}일째</b><p>${esc(l.text)}</p><div class="btns"><button class="b" data-a="draftLoad" data-id="${i}">이어 쓰기</button></div></div>`).join(''):'<p class="sub">임시 저장한 편지가 없어요.</p>')
   :(S.inbox.length?`<div class="mlist">${S.inbox.map(li).join('')}</div>`:'<p class="sub">아직 편지가 없어요. 먼저 한 통 보내보면 답장이 올지도 몰라요.</p>');
  const detail=l=>{const k=giftKind(l.gift),i=S.inbox.indexOf(l),wait=k&&!l.read;
   return `<div class="card mdetail"><div class="btns mback"><button class="b g" data-a="letterBack">‹ 받은 편지함</button></div>
-  <div class="letter big" data-s="${esc([...l.from][0]||'?')}"><b>${esc(l.from)}</b> <span class="sub">${l.day}일째${l.replied?' · 답장함':''}</span><p class="ltxt">${esc(l.text)}</p></div>
+  <div class="letter big" tabindex="-1" data-s="${esc([...l.from][0]||'?')}"><b>${esc(l.from)}</b> <span class="sub">${l.day}일째${l.replied?' · 답장함':''}</span><div class="post-greeting" lang="en">Dear ${esc(S.name)},</div><p class="ltxt">${esc(l.text)}</p></div>
   ${k?`<div class="mgift"><span>${l.read?'수령 완료 · '+esc(giftReceipt(l.gift)):'함께 온 선물 · '+esc(giftName(l.gift))}</span>${l.read?(k[0]==='item'?'<button class="b g" data-a="go" data-id="craft">가방에서 보기</button>':''):`<button class="b a" data-a="claim" data-id="${i}">${esc(giftName(l.gift))}${k[0]==='item'?' × 1':''} 받기</button>`}</div>`:''}
-  <div class="btns">${l.fid&&!l.replied?`<button class="b${wait?'':' a'}" data-a="reply" data-id="${i}">답장 쓰기</button>`:''}<button class="b g" data-a="compose">새 편지 쓰기</button></div></div>`};
+  <div class="btns"><button class="b g" data-a="reopen" data-id="${i}">봉투 다시 보기</button>${l.fid&&!l.replied?`<button class="b${wait?'':' a'}" data-a="reply" data-id="${i}">답장 쓰기</button>`:''}<button class="b g" data-a="compose">새 편지 쓰기</button></div></div>`};
  const compose=`<div class="card mwrite"><h3>편지 쓰기</h3>${re?`<p class="note">${esc(re.from)}에게 답장을 쓰는 중이에요. <button class="b g" data-a="replyOff">답장 취소</button></p>`:''}
  <label for="to">받는 사람</label><select id="to" data-k="to" ${re?'disabled':''}><option value="" ${ui.to?'':'selected'}>받는 사람 고르기</option><option value="me" ${ui.to==='me'?'selected':''}>나에게 보내기</option>${ps.map(p=>`<option value="${esc(p.id)}" ${ui.to===p.id?'selected':''}>${esc(p.name)} · ${HOUSES[p.house].n} (${p.src})</option>`).join('')}</select>
  <label for="draft">내용 (200자까지)</label><textarea id="draft" data-k="draft" maxlength="200" placeholder="오늘 수업 어땠어?">${esc(ui.draft)}</textarea>
  <label for="paper">편지지</label><select id="paper" data-k="paper"><option value="basic">기본 편지지 (무료)</option>${papers.map(id=>`<option value="${id}" ${ui.paper===id?'selected':''}>${IT[id].n.replace(/ \d매$/,'')} (${has(id)}장)</option>`).join('')}</select>
  <label for="seal">봉인</label><select id="seal" data-k="seal"><option value="">봉인 없이</option>${seals.map(id=>`<option value="${id}" ${ui.seal===id?'selected':''}>${IT[id].n}</option>`).join('')}</select>
  <label for="gift">같이 보낼 선물</label><select id="gift" data-k="gift"><option value="">선물 없이 보내기</option>${gifts.map(id=>`<option value="${id}" ${ui.gift===id?'selected':''}>${IT[id].n} (${free(id)}개)</option>`).join('')}</select>
- <div class="btns"><button class="b a" data-a="sendAsk">부엉이 편에 보내기</button><button class="b g" data-a="draftSave">임시 저장</button><button class="b g" data-a="owl">우편 담당: ${S.pets[S.owl]?esc(S.pets[S.owl].n):'학교 부엉이'}${owls().length?' (바꾸기)':''}</button></div><p class="sub" style="margin-top:8px">지금까지 보낸 편지 ${S.sent}통. 기본 편지지는 무료예요. 내 부엉이가 없으면 학교 부엉이가 배달해요.</p>
+ <div class="btns"><button class="b g" type="button" data-post-preview>봉투 미리보기</button><button class="b a" data-a="sendAsk">부엉이 편에 보내기</button><button class="b g" data-a="draftSave">임시 저장</button><button class="b g" data-a="owl">우편 담당: ${S.pets[S.owl]?esc(S.pets[S.owl].n):'학교 부엉이'}${owls().length?' (바꾸기)':''}</button></div><p class="sub" style="margin-top:8px">지금까지 보낸 편지 ${S.sent}통. 기본 편지지는 무료예요. 내 부엉이가 없으면 학교 부엉이가 배달해요.</p>
 </div>`;
  return `<div class="wrap">${note()}<div class="grid mailgrid${sel?' reading':''}">
- <div class="card mbox"><div class="tabs3">${[['in',`받은 편지 ${S.inbox.length}${nw?` · 새 편지 ${nw}`:''}`],['sent',`보낸 편지 ${S.sentBox.length}`],['draft',`임시 저장 ${S.drafts.length}`]].map(([k,n])=>`<button data-a="mtab" data-id="${k}" aria-pressed="${mt===k}">${n}</button>`).join('')}</div>${box}</div>
+ <div class="card mbox"><h3 class="owl-name" lang="en">Owl Post</h3><div class="tabs3">${[['in',`받은 편지 ${S.inbox.length}${nw?` · 새 편지 ${nw}`:''}`],['sent',`보낸 편지 ${S.sentBox.length}`],['draft',`임시 저장 ${S.drafts.length}`]].map(([k,n])=>`<button data-a="mtab" data-id="${k}" aria-pressed="${mt===k}">${n}</button>`).join('')}</div>${box}</div>
  ${sel?detail(sel):compose}
  <div class="card mfriends"><h3>친구 목록</h3><p class="sub">가입한 친구는 캐릭터를 만들면 30초 안에 여기에 나타나요.</p>${ps.map(p=>`<div class="row">${av(p,44)}<div class="g"><b>${esc(p.name)}</b>${p.title?`<span class="ttl">${esc(p.title)}</span>`:''}<span class="sub">${HOUSES[p.house].n} ${p.year}학년 · ${p.src}${p.pet?' · '+esc(p.pet):''}</span></div></div>`).join('')}</div>
  </div></div>`}
@@ -2396,7 +2481,10 @@ const A={
  },
  mtab(d){if(['in','sent','draft'].includes(d.id)){ui.mtab=d.id;ui.lsel=null}},
  reply(d){const l=S.inbox[+d.id];if(!l||!l.fid)return;ui.re=+d.id;ui.to=l.fid;ui.lsel=null;scrollTo(0,0)},
- letter(d){const l=S.inbox[+d.id];if(!l)return;ui.lsel=l;ui.mtab='in';if(l.seen===0)l.seen=Date.now()},
+ letter(d){const l=S.inbox[+d.id];if(!l)return;
+  if(l.seen===0)return presentPost(l);
+  ui.lsel=l;ui.mtab='in'},
+ reopen(d){const l=S.inbox[+d.id];if(l)presentPost(l)},
  letterBack(){ui.lsel=null},
  compose(){ui.lsel=null;scrollTo(0,0)},
  sendAsk(){const ps=people().filter(p=>!p.me),re=S.inbox[ui.re],self=ui.to==='me',p=self?null:ps.find(x=>x.id===(re?re.fid:ui.to));
@@ -2488,6 +2576,12 @@ document.addEventListener('change',e=>{const t=e.target;
   if(edit.e>=edit.n){if(k==='n')edit.e=1;else edit.n=3}
   sceneMsg='아직 저장하지 않은 변경 사항이 있습니다.';render();return
  }if(t.dataset?.a2==='wood'&&WK.includes(t.value)){A.wqW({id:t.value});render();return}});
+document.addEventListener('click',e=>{
+ if(ui.sending||!e.target.closest('[data-post-preview]'))return;
+ const friend=people().find(p=>p.id===ui.to);
+ const recipient=friend?.name||S.name;
+ presentPost({recipient,from:S.name,day:S.day,text:ui.draft.trim()||'오늘 저녁, 천문탑에서 별을 함께 볼까요?'},true);
+});
 document.addEventListener('click',async e=>{if(ui.sending)return;const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(!f)return;if(!ui.gate)syncDay();const task=f(b.dataset);if(task?.then)await task;if(S.name&&!ui.gate){checkTitles();save()}render()});
 document.addEventListener('submit',e=>{e.preventDefault();if(!uid&&sb)doAuth('in')});
 document.addEventListener('input',e=>{const t=e.target,r=registry.get(t.dataset?.record);

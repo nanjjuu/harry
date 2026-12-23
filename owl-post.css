@@ -1,0 +1,120 @@
+/* The paper is shared. Move the grain with each folded face. */
+@font-face{font-family:"Water Brush";src:url("fonts/water-brush.woff2") format("woff2");font-display:swap}
+@font-face{font-family:Ephesis;src:url("fonts/ephesis.woff2") format("woff2");font-display:swap}
+:root{
+ --font-script:"Water Brush","Great Vibes",cursive;
+ --pen:Ephesis,"Great Vibes",cursive;
+ --rag:url("art/vellum.webp");
+ --page:linear-gradient(112deg,#fff9ebcf,#fff9ebaa),var(--rag) center/670px;
+ --fold:linear-gradient(140deg,#fff9e7a6,#ffedd57d),var(--rag) center/600px;
+ --ink-brown:#301911;
+}
+body.gate,body.school,body:has(.gateBack){
+ background:radial-gradient(ellipse at 50% 42%,#fff9ede6 1%,#fff7e6b8 53%,#c3925866 93%,#88582c55) fixed,
+ var(--rag) center top/820px auto;
+}
+body.gate .title .entry-heading .scroll-art :is(text,textPath),
+body.school .t-logo .scroll-art :is(text,textPath){
+ font-family:var(--font-script)!important;fill:#2b140d;stroke:none;
+}
+body.school .t-section,body.school .t-logo,body.school .post-desk h2,body.school .schoolwindow.paper h3.owl-name{
+ font-family:var(--font-script)!important;font-weight:400!important;color:var(--ink-brown);
+ text-shadow:.45px .65px 1px #6431134a;
+}
+body.school .schoolwindow.paper h3.owl-name{font-size:36px!important;line-height:1.5;text-align:center}
+body.school #nav .t-nav span,body.school header .t-utility,body.school .ah-quick button,body.school .t-label,body.school .t-english{
+ font:400 26px/1.22 var(--pen)!important;
+ letter-spacing:.01em;-webkit-text-stroke:.24px currentColor;
+}
+body.school #nav .t-nav span{font-size:clamp(26px,2.35vw,31px)!important}
+body.school .ah-cloud,body.school .schoolwindow.paper .card:not(.roomcard),body:has(.gateBack) #m .card,
+body.school .stats .ticket,body.school .ah-sheet.torn,body.school .ah-quick,
+body.gate .title .box .who.gprofile,body.school .ah-set>div{
+ background:var(--page);
+ box-shadow:inset 0 0 24px #97612d29,inset 0 0 0 4px #fff6e33d,inset 0 0 0 5px #99622c33,0 4px 11px #44231012;
+}
+body.school .schoolwindow.paper .card .letter,body.school .schoolwindow.paper textarea,
+body.gate .title #auth input,body:has(.gateBack) #nm{background:var(--page)}
+body.school .mrow.new .menv{overflow:visible;background:var(--fold)}
+body.school .mrow.new .menv::before{top:-1px;left:0;width:100%;height:65%;transform:none;background:#ad8664;clip-path:polygon(0 0,50% 80%,100% 0,50% 100%)}
+body.school .mrow.new .menv::after{content:"";position:absolute;inset:4px 6px -1px;background:url("art/owl-wax.svg") center/contain no-repeat}
+body.school .mdetail .letter.big{
+ padding:24px 21px 30px;background:var(--fold);border:1px solid #ba8c55;
+ box-shadow:inset 0 0 38px #83400b26,0 3px 8px #5431152e;
+}
+body.school .letter.big::before{content:none}
+body.school .mdetail .post-greeting{
+ margin:20px 0 4px;font:400 31px/1.4 var(--pen)!important;color:#532719;overflow-wrap:anywhere
+}
+body.school .mdetail .letter.big .ltxt{
+ font:400 17px/2 var(--font-letter)!important;
+ background:repeating-linear-gradient(transparent 0 calc(2em - 1px),#87573138 calc(2em - 1px) 2em);
+ overflow-wrap:anywhere;
+}
+.post-desk{
+ position:fixed;inset:0;margin:auto;width:min(96vw,660px);max-width:96vw;
+ max-height:96dvh;padding:10px clamp(12px,4vw,38px) 21px;overflow:auto;
+ text-align:center;background:var(--page);color:var(--ink-brown);border:4px double #865631;
+ box-shadow:0 20px 80px #170b05aa,inset 0 0 72px #7e370d45;
+}
+.post-desk::backdrop{background:#241509b8;backdrop-filter:blur(4px)}
+.post-desk .post-tools{display:flex;justify-content:flex-end}
+.post-desk button{cursor:pointer;background:none;border:none;color:var(--ink-brown);min-height:44px;font-size:15px;padding:0 10px}
+.post-desk .post-skip{text-decoration:underline;text-underline-offset:4px}
+.post-desk #post-heading{font-size:clamp(40px,8vw,58px);line-height:1.35;margin:-12px auto 0;pointer-events:none}
+.post-desk .post-origin{margin:24px 0 0;font-size:17px}
+body.school .post-origin em{font:400 28px/1 var(--pen)!important;margin-right:5px}
+.post-desk .post-instruction{margin:8px auto;color:#613f27;font-size:15px}
+.post-stage{
+ position:relative;width:min(95%,460px);aspect-ratio:1.64;margin:clamp(46px,10vw,88px) auto 0;
+ perspective:1200px;isolation:isolate;
+}
+.post-envelope{position:absolute;inset:0;background:var(--fold);border:1px solid #ad7544;
+ box-shadow:0 18px 23px -8px #56270882,0 3px 4px #30140042,inset 0 30px 60px #6a351358}
+.post-flap,.post-insert,.post-fold,.post-pocket{position:absolute;inset:0}
+.post-flap{z-index:4;transform-origin:50% 0;transform:perspective(1050px) rotateX(0deg);
+ height:66%;filter:drop-shadow(0 3px 3px #4c290d80)}
+.post-flap::after,.post-flap::before{content:"";position:absolute;inset:0;
+ clip-path:polygon(0 0,100% 0,54% 88%,50% 91%,46% 88%);background:#915c2d}
+.post-flap::after{background:var(--fold);bottom:2px;box-shadow:inset 0 12px 22px #9d5d1424}
+.post-insert{z-index:1;inset:5% 5% 3%;background:var(--page);padding:5% 8%;
+ text-align:left;box-shadow:0 0 12px #3c1f103d;border:3px double #b2905c}
+body.school .post-insert strong{font:400 clamp(20px,4.5vw,34px)/1.35 var(--pen)!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post-insert i{display:block;margin-block:5%;border-top:1px solid #97704980}
+.post-fold{z-index:2;background:linear-gradient(90deg,#fff3db55,#79431575),var(--fold);clip-path:polygon(0 0,58% 55%,0 100%)}
+.post-fold.right{transform:scaleX(-1)}
+.post-pocket{z-index:3;filter:drop-shadow(0 -1px 1px #5b290d80)}
+.post-pocket::before{content:"";position:absolute;inset:0;background:var(--fold);clip-path:polygon(0 100%,50% 38%,100% 100%);box-shadow:inset 0 -14px 22px #8242111a}
+.post-address{position:absolute;bottom:10%;width:100%;padding-inline:8px;z-index:5;font-size:clamp(14px,2vw,18px);letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.post-desk .wax-button{position:absolute;z-index:6;left:50%;top:56%;width:24%;padding:0;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)}
+.wax-button img{width:100%;height:auto;display:block;filter:drop-shadow(2px 4px 3px #49220b78);transition:transform .2s}
+.wax-button:enabled:hover img{transform:rotate(-6deg) scale(1.07)}
+.post-desk.breaking .wax-button{animation:wax-off .36s ease-in forwards}
+.breaking .post-flap{animation:flap-lift .6s .2s ease-in-out forwards}
+.breaking .post-insert{animation:paper-lift .52s .72s ease-out forwards}
+.unfolded{animation:unfold .38s ease-out}
+@keyframes wax-off{
+ 40%{transform:translate(-50%,-55%) rotate(-12deg) scale(1.13)}
+ 100%{transform:translate(42%,120%) rotate(44deg);opacity:0}
+}
+@keyframes flap-lift{
+ 0%{transform:perspective(1050px) rotateX(0);z-index:4}
+ 49%{z-index:4}50%{z-index:0}
+ 100%{transform:perspective(1050px) rotateX(166deg);z-index:0;filter:brightness(.79)}
+}
+@keyframes paper-lift{to{transform:translateY(-53%) rotate(-2deg)}}
+@keyframes unfold{from{transform:translateY(12px);opacity:.35}}
+@media(max-width:767px){
+ body.school header .t-utility{font-size:22px!important}
+ body.school #nav .t-nav span{font-size:24px!important}
+ body.school .t-section{font-size:31px!important}
+ body.school .mdetail .letter.big{padding:18px 14px}
+}
+@media(prefers-reduced-motion:reduce){
+ .post-desk *,body.school .unfolded{animation:none!important;transition:none!important}
+}
+.post-desk.breaking #post-heading{opacity:0;transition:opacity .23s}
+.post-desk .post-tools{position:relative;z-index:2}
+.post-desk .post-sample{margin:12px 0;padding:24px;text-align:left;background:var(--fold);border:1px solid #99643c;box-shadow:0 3px 8px #5a351321}
+body.school .post-desk .post-greeting{font:400 30px/1.4 var(--pen)!important}
+body.school .post-sample p{font:400 17px/1.9 var(--font-letter)!important;white-space:pre-wrap;overflow-wrap:anywhere}
