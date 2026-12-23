@@ -5,6 +5,7 @@ const ctx={crypto:require("node:crypto"),structuredClone,document,window:{},loca
 let js=fs.readFileSync('index.html','utf8').split('<script>').pop().split('</script>')[0];
 vm.runInNewContext(js.slice(0,js.lastIndexOf('}'))+';globalThis.test=code=>eval(code)}',ctx);
 ctx.test(`
+clockOff=startIndex()*DAYMS-(9-ROLL)*3600000+3600000-Date.now();assert.equal(today(),1);
 A.enter();render(); A.sortStart();assert(ui.pop);A.popOk();ui.nm='테스트';A.ep({id:'cat'});A.sortStart();
 for(let i=0;i<SORTQ.length;i++){A.sortAns({id:0});render()}
 if(ui.sort.tie)A.sortTie({id:ui.sort.tie[0]});A.enroll();assert(S.house);render();
@@ -29,14 +30,14 @@ A.go({id:'craft'});A.demo();for(const [id] of REC[ui.brew.i].need)A.brewIn({id})
 A.permit();A.go({id:'town'});A.forest();A.job({id:JOBS[0][0]});assert(S.jobs);render();
 A.go({id:'inq'});for(const [id] of SPOTS)A.inq({id});assert(S.d.spots.length);render();
 A.go({id:'race'});A.amt({id:10});A.bet({id:0});assert(S.d.race);render();
-ui.draft='테스트 편지';A.draftSave();assert(S.drafts.length);A.fort();A.sleep();assert.equal(S.day,2);assert(!S.d.cls);render();
+ui.draft='테스트 편지';A.draftSave();assert(S.drafts.length);A.fort();clockOff+=DAYMS;assert(syncDay());assert.equal(S.day,2);assert(!S.d.cls);render();
 assert.equal(fix({...S,tab:'admin'}).tab,'home');assert(fix({...S,house:'missing'}).name);
 console.log('gameplay passed');
 `)
 ctx.test(`
 isAdmin=false;A.go({id:'home'});A.popOk();render();
 const markup=()=>$('#m').innerHTML;
-assert.equal(new Set(Object.values(AREAS).flat().filter(k=>k!=='home'&&k!=='admin')).size,12);assert.equal((markup().match(/class="dtile/g)||[]).length,13);assert(markup().includes('dprofile'));assert($('#tabs').innerHTML.includes('학생 수첩'));
+assert.equal(new Set(Object.values(AREAS).flat().filter(k=>k!=='home'&&k!=='admin')).size,12);assert.equal((markup().match(/class="ticket"/g)||[]).length,4);assert(markup().includes('Potion Workshop'));assert.equal(($('#tabs').innerHTML.match(/class="t-nav"/g)||[]).length,6);for(const m of ['Classes','Map','Dormitory','Shop','Journal','Friends'])assert($('#tabs').innerHTML.includes('>'+m+'<'),m);
 assert(!markup().includes('data-id="admin"'));assert.equal(A.go({id:'admin'}),false);
 A.journal();render();assert(markup().includes('DAILY QUEST'));A.expand();render();assert(markup().includes('schoolwindow full'));
 A.go({id:'room'});A.roomEdit();A.mirror();A.take({id:BED});const current=JSON.stringify(ui.rd.furn);
@@ -44,13 +45,12 @@ A.minimize();render();assert(markup().includes('schooldesk'));assert($('#tabs').
 A.resume();render();assert.equal(JSON.stringify(ui.rd.furn),current);assert(markup().includes('data-a="roomSave"'));
 // 저장 안 한 방: 계속 꾸미기 / 저장하고 이동 / 변경 취소 후 이동
 A.go({id:'class'});assert.equal(S.tab,'room');assert.equal(ui.pop.opts.length,3);A.ask({id:0});assert(ui.rd);assert.equal(S.tab,'room');
-A.rest();assert(ui.pop.opts);A.popOk();assert.equal(S.day,2);
+clockOff+=DAYMS;assert(!syncDay());assert.equal(S.day,2);clockOff-=DAYMS;
 const before=roomSig(ui.rd);A.mirror();render();assert(RM.undo);A.roomUndo();assert(!RM.undo);assert.equal(roomSig(ui.rd),before);
 A.go({id:'class'});A.ask({id:2});assert(!ui.rd);assert.equal(S.tab,'class');
-// 하루 마치기: 물어본 뒤 한 번만 넘어가요
-A.rest();assert.equal(S.day,2);const sleepAt=ui.pop.opts.findIndex(o=>o[0].includes('다음 날로'));A.ask({id:sleepAt});assert.equal(S.day,3);A.ask({id:sleepAt});assert.equal(S.day,3);render();assert(markup().includes('schooldesk'));
-// 받지 않은 보상이 있으면 보상 먼저 보기가 첫 선택지
-S.dq.c=2;A.rest();assert.equal(ui.pop.opts[0][0],'보상 먼저 보기');A.ask({id:0});assert(ui.journal);assert.equal(S.day,3);render();assert(markup().includes('하루 마치기'));S.dq.c=0;A.go({id:'home'});
+// 날이 바뀌면 한 번만 넘어가요. 하루 마치기 버튼은 없어요
+clockOff+=DAYMS;assert(syncDay());assert.equal(S.day,3);assert(!syncDay());assert.equal(S.day,3);A.go({id:'home'});render();assert(markup().includes('schooldesk'));
+S.dq.c=2;A.journal();assert(ui.journal);render();assert(markup().includes('오늘 남은 시간'));assert(!A.rest&&!A.sleep);S.dq.c=0;A.go({id:'home'});
 // 수업: 살펴보기만으로는 횟수가 줄지 않고, 도중에 나가면 물어봐요
 A.go({id:'class'});render();assert(markup().includes('오늘 0회 수강 · 3회 남음'));const sub0=Object.keys(SUB).find(k=>!SUB[k].yr);A.pick({id:sub0});render();assert.equal(S.d.cls,0);assert(markup().includes('수업 시작 · 1회 사용'));
 const sk0=S.sk[sub0];A.cls({id:sub0});assert.equal(S.d.cls,1);render();assert(markup().includes('순서를 기억하세요'));
@@ -76,7 +76,7 @@ ctx.test(`
 (async()=>{
  A.go({id:'home'});S.d=freshD();assert.equal(phase(),0);S.d.cls=1;assert.equal(phase(),1);
  S.d.cls=3;assert.equal(phase(),2);S.d.cls=0;S.d.starComplete=1;assert.equal(phase(),2);
- A.sleep();assert.equal(phase(),0);
+ clockOff+=DAYMS;syncDay();assert.equal(phase(),0);
  assert(!validScene({...defaults(),b:['https://example.com',0,1]}));
  let body='',calls=0;
  sb={from:()=>({insert:v=>{calls++;body=v.body;return {select:()=>({single:async()=>({data:{id:'test'}})})}},select:()=>({like:()=>({order:()=>({limit:async()=>({data:[{id:'test',body}]})})})})})};
@@ -166,3 +166,17 @@ console.log('scene permissions, playback, sync and phase tests passed')
  console.log('mail receipt grammar, legacy price, rooms, students and pets passed');
 })()
 `).catch(e=>{console.error(e);process.exitCode=1})
+
+ctx.test(`
+// 리얼타임제: 며칠을 비워도 하루치만 채우고, 학년은 30일마다 달력으로 올라가요
+const rr=recordsReady,off=clockOff;recordsReady=true;ui.cls=ui.duel=ui.brew=ui.rd=null;ui.pop=null;S.year=1;S.exp=250;S.pts=0;S.d.cls=3;const c=S.coin,d=S.day,pp=S.pp;
+gain({exp:500});assert.equal(S.year,1);S.exp=250;
+clockOff+=DAYMS*45;assert(syncDay());assert.equal(S.day,d+45);assert.equal(S.d.cls,0);
+assert.equal(S.year,1+Math.floor((d+44)/30)-Math.floor((d-1)/30));assert.equal(S.exp,0);assert.equal(S.pts,25);
+assert(S.coin===c+ALLOW);assert(S.pp<=pp+20);assert(ui.pop.t.includes('진급'));ui.pop=null;
+clockOff-=DAYMS*2;assert(syncDay());assert.equal(S.day,d+43);assert.equal(S.d.cls,0);
+// 예전 방식 캐릭터는 학년과 가방을 그대로 두고 날짜만 맞춰요
+const keep=S;S=fix({...JSON.parse(JSON.stringify(keep)),rt:0,day:300,year:5});assert(!S.rt);assert(syncDay());assert.equal(S.day,today());assert.equal(S.year,5);assert(S.rt);assert(!syncDay());S=keep;
+assert(registry.has('calendar'));CAL.start=20990101;assert.equal(today(),1);CAL.start=20261223;recordsReady=rr;clockOff=off;syncDay();
+console.log('real-time calendar, no carry-over, yearly promotion and migration passed')
+`)
