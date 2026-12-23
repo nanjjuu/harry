@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const dom={},store={},events={};
-const document={querySelector:q=>dom[q]??={},documentElement:{style:{setProperty(){}}},body:{},addEventListener:(k,f)=>events[k]=f};
+const document={querySelector:q=>dom[q]??={classList:{add(){},remove(){}}},documentElement:{style:{setProperty(){}}},body:{},addEventListener:(k,f)=>events[k]=f};
 const ctx={crypto:require("node:crypto"),structuredClone,document,window:{},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},scrollTo(){},assert,console,events,setTimeout,clearTimeout};
 let js=fs.readFileSync('index.html','utf8').split('<script>').pop().split('</script>')[0];
 vm.runInNewContext(js.slice(0,js.lastIndexOf('}'))+';globalThis.test=code=>eval(code)}',ctx);
@@ -28,7 +28,10 @@ A.go({id:'class'});for(const id of ['spell','hist','potion','herb']){A.cls({id})
 assert.equal(S.d.cls,3);A.go({id:'spell'});assert(known().length);A.prac({id:known()[0].id});A.duel();for(let i=0;i<3;i++)A.cast({id:known()[0].id});assert(ui.duel.res);render();
 A.go({id:'craft'});A.demo();for(const [id] of REC[ui.brew.i].need)A.brewIn({id});assert(S.d.demo);
 A.permit();A.go({id:'town'});A.forest();A.job({id:JOBS[0][0]});assert(S.jobs);render();
-A.go({id:'inq'});for(const [id] of SPOTS)A.inq({id});assert(S.d.spots.length);render();
+A.go({id:'inq'});for(let i=0;i<40;i++){A.roll();render()}assert.equal(rollsLeft(),0);assert.equal(S.d.rolls,DICE+S.d.more);assert(BOARD[S.bpos]);assert.equal(S.dq.q,S.d.rolls);
+assert.equal(new Set(BOARD.map((_,i)=>ringAt(i,7,5).join())).size,20);assert.equal(new Set(BOARD.map((_,i)=>ringAt(i,5,7).join())).size,20);
+for(const pass of [0,1])for(let from=0;from<BOARD.length;from++)for(let t=0;t<30;t++){S.d.libPass=S.d.starComplete=pass;S.d.rolls=0;S.bpos=from;S.clue=t%5;S.coin=t;A.roll();assert(!['stairs','passage'].includes(BOARD[S.bpos][0]));assert(ui.bev.b.length&&!ui.bev.b.join().includes('undefined'));if(BOARD[S.bpos][3]==='restricted'&&!pass)assert(!S.d.spots.includes('restricted'))}
+S.d.rolls=DICE;assert.equal(fix({...S,bpos:99}).bpos,19);assert.equal(fix({...S,bpos:undefined}).bpos,0);render();
 A.go({id:'race'});A.amt({id:10});A.bet({id:0});assert(S.d.race);render();
 ui.draft='테스트 편지';A.draftSave();assert(S.drafts.length);A.fort();clockOff+=DAYMS;assert(syncDay());assert.equal(S.day,2);assert(!S.d.cls);render();
 assert.equal(fix({...S,tab:'admin'}).tab,'home');assert(fix({...S,house:'missing'}).name);

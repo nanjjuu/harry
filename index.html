@@ -224,6 +224,7 @@ main{padding-bottom:150px}
 <link rel="stylesheet" href="aster.css">
 <link rel="stylesheet" href="engraving.css">
 <link rel="stylesheet" href="owl-post.css">
+<link rel="stylesheet" href="board.css">
 <link rel="stylesheet" href="lobby.css?v=8">
 <script defer src="lobby.js"></script>
 </head>
@@ -434,6 +435,17 @@ IT.P01.use={exp:15};IT.P01.t='마시면 경험치 +15';IT.P02.use={focus:1};IT.P
 const ACC={H043:'owl',H044:'cat',H045:'toad'};
 const WLEN=['23cm','25cm','28cm','30cm','33cm'];
 const SPOTS=[['restricted','도서관','제한 구역',[]],['lib','도서관','서가',[]],['green','온실','화분',['S011','S019','S020']],['common','휴게실','책상',['S013','S041']],['yard','안뜰','분수',['S012']],['tower','천문탑','관측대',['S021','S022']]];
+// 학교 조사판: 시계 방향으로 도는 스무 칸. [종류, 이름, 아이콘, 조사 장소 또는 단서 장소의 키]
+const BOARD=[['start','대연회장','castle'],['coin','중앙 현관','coin'],['spot','','sofa','common'],['clue','초상화 복도','search','hall'],['stairs','움직이는 계단','sign'],
+ ['spot','','scroll','lib'],['spot','','key','restricted'],['event','3층 복도','hat'],['clock','잔소리 괘종시계','clock'],['spot','','leaf','green'],
+ ['clue','온실 뒷문','search','green'],['food','주방','cup'],['event','지하 복도','hat'],['spot','','gem','yard'],['again','부엉이장','owl'],
+ ['clue','시계탑 계단','search','tower'],['spot','','star','tower'],['event','교실 앞','hat'],['passage','비밀 통로','win'],['clue','지하 저장고','search','cellar']];
+const BKIND={start:['출발','지나거나 도착할 때마다 1시클을 받아요'],spot:['조사','재료나 옛 기록을 찾아요. 빈손일 때도 있어요'],clue:['단서','학교 수수께끼 단서를 하나 얻어요'],event:['사건','복도에서 무슨 일이 생길지 몰라요'],coin:['동전','떨어진 동전을 주워요'],food:['간식','집요정이 간식을 챙겨줘요'],again:['한 번 더','주사위를 한 번 더 굴릴 수 있어요'],stairs:['계단','앞이나 뒤로 1~3칸 옮겨져요'],passage:['통로','열려 있는 조사 장소로 바로 이어져요'],clock:['벌금','잔소리를 듣고 동전을 조금 내요']};
+const HALLEV=[['길 잃은 신입생을 교실까지 데려다줬어요.',{exp:8,pts:2}],['갑옷이 재채기를 하더니 투구 속에서 동전을 뱉었어요.',{coin:20}],['교수님 책 더미를 들어드렸더니 양피지를 나눠주셨어요.',{items:{S001:1},exp:4}],['초상화들이 카드놀이 심판을 봐달라고 붙잡았어요. 공정하게 판정했어요.',{exp:10}],['복도에서 뛰다가 반장에게 걸렸어요.',{pts:-1}],['사라지는 계단에 발이 빠졌어요. 빼내는 데 한참 걸렸지만 요령은 생겼어요.',{exp:5}],['창틀에 깃털 하나가 내려앉아 있었어요.',{items:{S015:1},exp:4}],['바닥에 흘린 잉크를 닦아줬더니 관리인이 웬일로 고개를 끄덕였어요.',{pts:3}]];
+const DICE=5,LAP=29;
+const rollsLeft=()=>Math.max(0,DICE+S.d.more-S.d.rolls);
+const spotLock=id=>id==='restricted'?!S.d.libPass:id==='tower'&&!S.d.starComplete;
+const cellName=c=>{if(c[0]!=='spot')return c[1];const s=SPOTS.find(x=>x[0]===c[3]);return s[1]+' '+s[2]};
 const JOBS=[['post','마을 우편 업무','목적지별로 소포를 분류해요','소포를 목적지별로 나눠 선반에 올렸어요.'],['pack','호그스미드 상점 업무','주문표에 맞춰 상품을 포장해요','주문표를 보며 상품을 하나씩 포장했어요.']];
 const WAGE=145,ALLOW=493; // Keep existing integer balances in Knuts.
 function money(value){
@@ -497,7 +509,7 @@ const TITLES=[
  {id:'T031',n:'계단보다 부지런한',f:()=>S.places.length>=5},
  {id:'T032',n:'책장 사이의 발자국',f:N('libDays',10)},
  {id:'T033',n:'손톱 밑의 흙',f:N('leaf',12)},
- {id:'T034',n:'휴게실 지킴이',f:N('cmStreakMax',5)},
+ {id:'T034',n:'휴게실 지킴이',f:()=>(S.n.cmStreakMax|0)>=5||(S.n.cmDays|0)>=5},
  {id:'T036',n:'별빛 아래 기록',f:N('tower',3)},
  {id:'T037',n:'빈손도 경험',f:N('empty',3)},
  {id:'T038',n:'성 안에서 만 보',f:N('inq',100)},
@@ -744,7 +756,7 @@ const RUNES=['○','△','□','◇','☆','♡'];
 
 /* ───────── 상태 ───────── */
 const LISTS=['inbox','got','friends','reply','titles','yrSubs','papers','recs','places','helpProfs','helpYears','bought','lights','catPlaces','snacks','sentBox','drafts','lowEver','brooms','pets'];
-const freshD=()=>({demo:0,libPass:0,histComplete:0,starComplete:0,cls:0,subs:[],help:[],jobs:[],duel:0,forest:0,spots:[],race:0,kit:0,owls:[],prac:0,unrep:0,greenLeaf:0});
+const freshD=()=>({demo:0,libPass:0,histComplete:0,starComplete:0,rolls:0,more:0,cls:0,subs:[],help:[],jobs:[],duel:0,forest:0,spots:[],race:0,kit:0,owls:[],prac:0,unrep:0,greenLeaf:0});
 const fresh=()=>({v:2,pid:Math.random().toString(36).slice(2,10),name:'',house:'',hair:0,skin:0,year:1,exp:0,coin:ALLOW,day:1,pts:0,
  sk:Object.fromEntries(Object.keys(SUB).map(k=>[k,0])),inv:{S001:2,S002:3,S011:2,S012:1,S013:1},
  room:{bed:'',desk:'',deco:'',light:'',wall:'',floor:'',pet:''},furn:[{id:'BED',x:17,y:5,f:0}],bedding:[],
@@ -752,7 +764,7 @@ const fresh=()=>({v:2,pid:Math.random().toString(36).slice(2,10),name:'',house:'
  wand:null,fac:'',titles:[],title:'',clue:0,solved:0,jobs:0,wage:0,betWin:0,broke:0,duelWin:0,made:0,sent:0,pink:0,raceRes:'',clsN:0,aff:Object.fromEntries(Object.keys(SUB).map(k=>[k,0])),pp:100,
  broom:'',brooms:[],pets:[],comp:0,owl:-1,wear:'',dq:{c:0,l:0,m:0,q:0,got:[]},fort:{d:0,i:0,sub:'spell'},
  d:freshD(),n:{},fl:{},clsBy:{},found:{},prac:{},yrSubs:[],papers:[],recs:[],places:[],helpProfs:[],helpYears:[],bought:[],lights:[],catPlaces:[],snacks:[],sentBox:[],drafts:[],lowEver:[],
- goal:'',goalWage:0,goalDay:0,lastSend:0,lastCm:0,lastCheer:'',lastLost:'',rt:0});
+ goal:'',goalWage:0,goalDay:0,lastSend:0,lastCm:0,lastCheer:'',lastLost:'',bpos:0,rt:0});
 const numMap=(o,max=1e6)=>{const r={};if(o&&typeof o==='object')for(const k in o){const v=+o[k];if(isFinite(v))r[k]=Math.max(0,Math.min(max,Math.floor(v)))}return r};
 const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o};
  if(o.v<2){// 설정집 v1.3 이전 저장 데이터 옮기기
@@ -780,7 +792,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  s.pp=o.pp==null?100:Math.max(0,Math.min(999,o.pp|0));
  s.titles=[...new Set(s.titles.filter(t=>typeof t==='string'&&(TITLES.some(x=>x.id===t)||(t.startsWith('c:')&&t.length>2&&t.length<=16))))];if(!s.titles.includes(s.title))s.title='';
  for(const k of['clue','solved','jobs','wage','betWin','broke','duelWin','made','sent','pink','clsN','coin','pts','exp','day','goalWage','goalDay','lastSend','lastCm'])s[k]=Math.max(0,s[k]|0);
- s.day=Math.max(1,s.day);s.rt=o.rt?1:0;s.year=Math.max(1,Math.min(7,s.year|0));s.raceRes=str(s.raceRes,300);if(!IT[s.goal])s.goal='';
+ s.bpos=Math.max(0,s.bpos|0)%BOARD.length;s.day=Math.max(1,s.day);s.rt=o.rt?1:0;s.year=Math.max(1,Math.min(7,s.year|0));s.raceRes=str(s.raceRes,300);if(!IT[s.goal])s.goal='';
  s.n=numMap(o.n);s.fl=numMap(o.fl,1e9);s.clsBy=numMap(o.clsBy);s.found=numMap(o.found);s.prac=numMap(o.prac);
  s.inbox=s.inbox.filter(l=>l&&typeof l==='object').slice(0,40);s.sentBox=s.sentBox.filter(l=>l&&typeof l==='object').slice(0,20);s.drafts=s.drafts.filter(l=>l&&typeof l==='object').slice(0,5);
  s.aff={};for(const k in SUB)s.aff[k]=Math.max(0,(o.aff&&o.aff[k])|0);
@@ -789,7 +801,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  const ft=o.fort&&typeof o.fort==='object'?o.fort:{};s.fort={d:ft.d|0,i:Math.abs(ft.i|0)%FORT.length,sub:SUB[ft.sub]?ft.sub:'spell'};
  for(const k of['energy','jobN','bets','tea','focus2'])delete s[k];return s};
 let S=fresh();
-const initialUI={places:false,lsel:null,pick:'',back:null,recSel:-1,localFail:false,officeTab:1,category:'배경과 음악',fold:5,rowKey:'',adminPage:0,journal:false,minimized:false,expanded:false,gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
+const initialUI={rolling:false,btok:0,die:0,bev:null,places:false,lsel:null,pick:'',back:null,recSel:-1,localFail:false,officeTab:1,category:'배경과 음악',fold:5,rowKey:'',adminPage:0,journal:false,minimized:false,expanded:false,gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
 const ui={...initialUI};
 const KEY='asterin-save-v1';
 const loadLocal=()=>{try{return fix(JSON.parse(localStorage.getItem(lkey())))}catch(e){return fresh()}};
@@ -1681,12 +1693,29 @@ function vTown(){const td=termDay(),day=visitDays.includes(td),nx=visitDays.find
  <div class="card" style="margin-top:16px"><h3>속삭임 숲 산책</h3><p>마을 뒤편 숲길이에요. 나무들이 소곤대는 쪽으로 가면 뭔가 주울 때가 많아요.</p><p class="sub">하루 두 번 · 오늘 ${2-S.d.forest}번 남음</p><div class="btns"><button class="b a" data-a="forest" ${S.d.forest>=2?'disabled':''}>숲길 걷기</button></div></div>
  ${goalCard()}</div>
  </div></div>`}
-function vInq(){const c=CASES[S.solved%CASES.length];
+// 조사판 바깥 테두리의 i번째 칸 자리(가로 w칸, 세로 h칸, 왼쪽 위에서 시계 방향)
+function ringAt(i,w,h){
+ if(i<w)return [i+1,1];
+ if(i<w+h-1)return [w,i-w+2];
+ if(i<2*w+h-2)return [2*w+h-2-i,h];
+ return [1,2*w+2*h-3-i];
+}
+const PIPS=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
+const dieFace=n=>Array.from({length:9},(_,i)=>`<i${PIPS[n].includes(i+1)?' class="on"':''}></i>`).join('');
+const tokenHtml=()=>`<span id="btoken" class="btoken" role="img" aria-label="내 위치">${av(meP(),38)}</span>`;
+function vInq(){const c=CASES[S.solved%CASES.length],left=rollsLeft(),at=ui.rolling?ui.btok:S.bpos,ev=ui.rolling?null:ui.bev;
+ const cells=BOARD.map((x,i)=>{const [dx,dy]=ringAt(i,7,5),[mx,my]=ringAt(i,5,7),lock=x[0]==='spot'&&spotLock(x[3]);
+  return `<li class="bcell k-${x[0]}${i===at?' here':''}${lock?' locked':''}" data-cell="${i}" style="--x:${dx};--y:${dy};--mx:${mx};--my:${my}" ${i===at?'aria-current="location"':''}><small>${lock?'잠김':BKIND[x[0]][0]}</small>${gi(x[2],'#cdb685',28)}<b>${esc(cellName(x))}</b>${i===at?tokenHtml():''}</li>`}).join('');
+ const lockNote=[spotLock('restricted')&&!S.d.histComplete&&'제한 구역은 마법의 역사 수업을 들은 날 허가를 받으면 열려요.',spotLock('tower')&&'천문탑은 천문학 수업을 들은 날에만 열려요.'].filter(Boolean).join(' ');
  return `<div class="wrap">${note()}<div class="grid">
- <div class="card wide"><h3>어디를 조사할까요?</h3><p class="sub">장소마다 하루 한 번씩 조사할 수 있어요. 재료가 나올 때도 있고 아무것도 없을 때도 있어요. 가끔 학교 수수께끼 단서가 섞여 나와요.</p>
- <p class="sub">수업·근무·경기 전에 조사하면 아침으로 기록돼요. 마법의 역사 수업을 마치면 당일 열람 허가를 신청할 수 있어요.</p>
- ${S.d.histComplete&&!S.d.libPass?'<button class="b a" data-a="libraryPass">제한 구역 열람 허가 받기</button>':''}
- ${SPOTS.map(([id,n,o,items])=>{const done=S.d.spots.includes(id),lock=id==='restricted'?!S.d.libPass:id==='tower'&&!S.d.starComplete;return `<div class="row">${gi(id==='tower'?'star':id==='lib'?'scroll':id==='green'?'leaf':'search','#e9b949',54)}<div class="g"><b>${n} ${o}</b><span class="sub">${lock&&id==='restricted'?'당일 열람 허가가 필요해요':lock?'오늘 천문학 수업을 들어야 밤에 올라갈 수 있어요':items.length?`나올 수 있는 것: ${items.map(x=>IT[x].n).join(', ')}`:'옛 기록을 뒤져 경험치를 얻어요'}</span></div><button class="b a" data-a="inq" data-id="${id}" ${done||lock?'disabled':''}>${done?'오늘 봤어요':'조사하기'}</button></div>`}).join('')}</div>
+ <div class="card wide"><h3>학교 조사판</h3><p class="sub">주사위를 굴려 나온 만큼 이동하고, 도착한 칸에서 일이 벌어져요. 하루 ${DICE}번 굴릴 수 있고 말의 위치는 다음 날에도 그대로예요.</p>
+ <div class="board"><ol class="bcells" aria-label="학교 조사판 ${BOARD.length}칸">${cells}</ol>
+ <div class="bmid"><div id="bdie" class="bdie" role="img" aria-label="${ui.rolling||!ui.die?'주사위':'주사위 눈 '+ui.die}">${dieFace(ui.rolling?1:ui.die||1)}</div>
+ <div class="bsay" role="status">${ui.rolling?'<p>주사위가 굴러가요…</p>':ev?`<h4>${esc(ev.t)}</h4>${ev.b.map(x=>`<p>${esc(x)}</p>`).join('')}`:`<h4>${esc(cellName(BOARD[at]))}</h4><p>${left?'지금 서 있는 곳이에요. 주사위를 굴려 출발하세요.':'오늘 조사는 여기까지예요.'}</p>`}</div>
+ <button class="b a" id="broll" data-a="roll" ${left&&!ui.rolling?'':'disabled'}>${left||ui.rolling?'주사위 굴리기':'오늘은 끝났어요'}</button><p class="sub">오늘 남은 횟수 ${left}번</p></div></div>
+ ${S.d.histComplete&&!S.d.libPass?'<div class="btns"><button class="b a" data-a="libraryPass">제한 구역 열람 허가 받기</button></div>':''}
+ ${lockNote?`<p class="sub">${lockNote}</p>`:''}
+ <details class="bhelp"><summary>칸 안내 보기</summary><dl>${Object.entries(BKIND).map(([k,[n,d]])=>`<div><dt class="k-${k}">${n}</dt><dd>${d}</dd></div>`).join('')}</dl></details></div>
  <div class="card wide"><h3>학교 수수께끼: ${c.t}</h3><p>${c.b}</p><p class="sub" style="margin-top:8px">단서 ${Math.min(4,S.clue)} / 4 · 지금까지 푼 수수께끼 ${S.solved}개</p><div class="bar"><i style="width:${Math.min(100,S.clue*25)}%"></i></div>
  ${S.clue>=4?'<div class="btns"><button class="b a" data-a="solve">단서를 모아 추리 발표하기</button></div>':''}</div>
  </div></div>`}
@@ -2166,7 +2195,7 @@ function desktop(){
  const tot=houseTotals(),order=Object.keys(tot).sort((x,y)=>tot[y]-tot[x]),myRank=order.indexOf(S.house)+1,mx=Math.max(1,...Object.values(tot));
  const lack=r=>r.need.filter(([k,n])=>has(k)<n),open=REC.map((r,i)=>[r,i]).filter(([r])=>S.sk.potion>=r.sk).slice(0,3);
  const news=[...notices.map(x=>['공지',esc(x.body)]),['학사',`이번 학기 ${termDay()}/10일 · ${S.year<3?'3학년부터 호그스미드 외출':visitStatus()}`],...[0,1,2].map(i=>NEWS[Math.floor(seeded(S.day*13+i*5)*NEWS.length)]).filter((x,i,arr)=>arr.indexOf(x)===i).map(x=>['소식',x])].slice(0,3);
- const act=[S.evDone&&['사건',esc(S.evRes||'오늘의 사건을 해결했어요')],S.d.cls&&['수업',`오늘 수업 ${S.d.cls}회 수강`],S.d.spots.length&&['조사',`학교 ${S.d.spots.length}곳 조사`],S.d.prac&&['주문',`주문 연습 ${S.d.prac}회`],S.dq.got.length&&['과제',`오늘의 과제 보상 ${S.dq.got.length}개 수령`]].filter(Boolean).slice(0,4);
+ const act=[S.evDone&&['사건',esc(S.evRes||'오늘의 사건을 해결했어요')],S.d.cls&&['수업',`오늘 수업 ${S.d.cls}회 수강`],S.d.rolls&&['조사',`학교 조사판에서 주사위 ${S.d.rolls}번`],S.d.prac&&['주문',`주문 연습 ${S.d.prac}회`],S.dq.got.length&&['과제',`오늘의 과제 보상 ${S.dq.got.length}개 수령`]].filter(Boolean).slice(0,4);
  return `<section class="schooldesk ahome">${note()}
  <div class="atlas-view"><img class="ah-art" src="art/school.webp" width="1902" height="827" alt="구름 위에 떠 있는 호그와트 성"></div>
  <div class="register">
@@ -2250,7 +2279,7 @@ function leaveGuard(next){
  return false;
 }
 // 날이 바뀌었을 때 한 번 실행해요. 며칠을 비웠어도 일일 횟수와 보상은 하루치만 채워요.
-function newDay(old,g){const unrep=S.inbox.filter(l=>l.fid&&!l.replied).length,gap=g-old;S.day=g;ui.amt=0;S.d=freshD();S.d.unrep=unrep;S.raceRes='';S.pp=Math.min(999,S.pp+20);S.dq={c:0,l:0,m:0,q:0,got:[]};let pm='';
+function newDay(old,g){const unrep=S.inbox.filter(l=>l.fid&&!l.replied).length,gap=g-old;S.day=g;ui.amt=0;ui.bev=null;ui.die=0;S.d=freshD();S.d.unrep=unrep;S.raceRes='';S.pp=Math.min(999,S.pp+20);S.dq={c:0,l:0,m:0,q:0,got:[]};let pm='';
  S.pets.forEach(p=>{if(p.fed<S.day-1)p.fs=0});
  if(cp()&&cp().love>=5&&Math.random()<.5){const gf=pick(PETS[cp().k].gift);add(gf,1);pm=` ${cp().n} 녀석이 머리맡에 ${objectName(IT[gf].n)} 물어다 놨어요.`}
  if(Math.floor((g-1)/10)>Math.floor((old-1)/10)){S.coin+=ALLOW;pm+=` 새 학기 용돈 ${money(ALLOW)}이 들어왔어요.`;if(S.coin===493)flag('T053')}
@@ -2263,7 +2292,7 @@ function newDay(old,g){const unrep=S.inbox.filter(l=>l.fid&&!l.replied).length,g
  if(S.day%3===2){const p=NPC[(S.day/3|0)%NPC.length];S.inbox.unshift({id:'d'+S.day,from:p.name,fid:p.id,text:pick(['오늘 대연회장에 나온 스튜 봤어? 노래하더라. 진짜로.','복도에서 주웠어. 네가 좋아할 것 같아서 보내!','시험 범위 들었어? 온실 화분이 다 떠벌리고 다닌대.']),gift:pick(['H002','S013','S014']),day:S.day,read:false,seen:0})}
  S.inbox=S.inbox.slice(0,40);ui.msg=`${S.day}일째 아침이에요.`+(gap>1?` ${gap-1}일 동안 자리를 비웠어요. 지난 날의 수업 횟수와 보상은 넘어오지 않아요.`:'')+(S.inbox.some(l=>l.day===S.day)?' 밤사이 편지가 왔어요.':'')+pm}
 // 수업·결투·제작·방 꾸미기 도중에는 날짜를 바꾸지 않고, 끝난 뒤에 넘겨요.
-const midTask=()=>!!(ui.cls&&ui.cls.phase!=='done')||!!(ui.duel&&!ui.duel.res)||!!ui.brew||!!ui.rd||!!ui.sending;
+const midTask=()=>!!(ui.cls&&ui.cls.phase!=='done')||!!(ui.duel&&!ui.duel.res)||!!ui.brew||!!ui.rd||!!ui.sending||ui.rolling;
 // 운영자가 정한 개학일을 서버에서 읽은 뒤에만 날짜를 맞춰요. 서버 없이 할 때는 바로 맞춰요.
 const calReady=()=>!sb||!uid||recordsReady;
 function syncDay(){if(!S.name||!calReady()||midTask())return false;const g=today(),old=S.day;
@@ -2274,6 +2303,43 @@ function syncDay(){if(!S.name||!calReady()||midTask())return false;const g=today
  if(g===old)return false;
  if(g<old){S.day=g;return true}
  newDay(old,g);return true}
+// 조사 장소 한 곳을 살펴보고 결과 문장을 돌려줘요
+function searchSpot(id){const sp=SPOTS.find(x=>x[0]===id),first=!S.d.spots.includes(id),p=cp();
+ if(id==='restricted')flag('T039');addU('places',id);if(p&&p.k==='cat')addU('catPlaces',id);
+ if(first){S.d.spots.push(id);if(id==='lib')inc('libDays');if(id==='tower')inc('tower');
+  if(id==='common'){inc('cmDays');S.n.cmStreak=S.lastCm===S.day-1?(S.n.cmStreak|0)+1:1;S.lastCm=S.day;S.n.cmStreakMax=Math.max(S.n.cmStreakMax|0,S.n.cmStreak)}}
+ let m;
+ if(Math.random()<.25){inc('empty');m='구석구석 뒤졌지만 오늘은 아무것도 없었어요.'}
+ else if(!sp[3].length)m=pick(['옛 학생 명부에서 낯익은 성을 찾았어요.','누렇게 바랜 수업 기록을 읽었어요.','책장 사이에 끼인 메모를 발견했어요. 오래된 시간표였어요.'])+' '+gain({exp:12});
+ else{const it=pick(sp[3]),n=it==='S041'?1:1+rnd(2);S.found[it]=(S.found[it]|0)+n;if(it==='S011'&&id==='green'){inc('leaf',n);S.d.greenLeaf+=n}
+  if(it==='S041'&&id==='common')flag('pillow');m='쓸 만한 것을 찾았어요. '+gain({items:{[it]:n},exp:6})}
+ if(S.clue<4&&Math.random()<.25){S.clue++;m+=`${/[.]$/.test(m)?'':'.'} 그리고 ${pick(PLACES)[2]} 수수께끼 단서 +1`}
+ return m}
+// 지금 서 있는 칸의 일을 처리해요. 문장은 b에 쌓고, 계단이나 통로로 더 옮겨진 칸을 돌려줘요
+function landOn(b){const [k,,,id]=BOARD[S.bpos],moved=to=>{S.bpos=to;return [to,...landOn(b)]};
+ if(k==='stairs'){const step=(1+rnd(3))*(rnd(2)?1:-1);b.push(`계단이 멋대로 돌아가서 ${Math.abs(step)}칸 ${step>0?'앞으로':'뒤로'} 옮겨졌어요.`);return moved(S.bpos+step)}
+ if(k==='passage'){const open=BOARD.map((x,i)=>i).filter(i=>BOARD[i][0]==='spot'&&!spotLock(BOARD[i][3])),fresh=open.filter(i=>!S.d.spots.includes(BOARD[i][3])),to=pick(fresh.length?fresh:open);
+  b.push(`태피스트리 뒤 비밀 통로가 ${cellName(BOARD[to])} 쪽으로 이어졌어요.`);return moved(to)}
+ if(k==='start')b.push('따뜻한 수프를 한 그릇 먹고 숨을 돌렸어요.');
+ else if(k==='spot')b.push(spotLock(id)?(id==='restricted'?'열람 허가가 없어서 사서 선생님께 돌려보내졌어요. ':'오늘은 천문학 수업을 듣지 않아 관측대 문이 잠겨 있었어요. ')+gain({exp:3}):searchSpot(id));
+ else if(k==='clue'){const pl=PLACES.find(x=>x[0]===id);if(S.clue<4){S.clue++;b.push(pl[2]+' 수수께끼 단서 +1')}else b.push('단서는 이미 다 모았어요. 아래에서 추리를 발표해 보세요. '+gain({exp:8}))}
+ else if(k==='event'){const [t,fx]=pick(HALLEV);b.push(t+' '+gain(fx))}
+ else if(k==='coin')b.push('누가 흘린 동전이 반짝였어요. '+gain({coin:10+rnd(16)}));
+ else if(k==='food')b.push('집요정이 접시를 내밀었어요. '+gain({items:{[pick(['H001','H002','S035'])]:1}}));
+ else if(k==='again'){S.d.more++;b.push('부엉이가 발목에 묶인 쪽지를 내밀었어요. 주사위를 한 번 더 굴릴 수 있어요.')}
+ else if(k==='clock'){const f=Math.min(S.coin,5+rnd(11));b.push(f?'지각했다며 한참 잔소리를 들었어요. '+gain({coin:-f}):'잔소리가 시작됐지만 빈 주머니를 보더니 그냥 보내줬어요.')}
+ return []}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function walkBoard(n,path){
+ try{
+  for(let i=0;i<8;i++){const d=$('#bdie');if(d){d.classList.add('tumble');d.innerHTML=dieFace(i<7?1+rnd(6):n)}await wait(80)}
+  $('#bdie')?.classList.remove('tumble');await wait(250);
+  for(const [i,to] of path.entries()){if(i===n)await wait(450);ui.btok=to;
+   const t=$('#btoken'),cell=$(`[data-cell="${to}"]`);if(t&&cell){$('.bcell.here')?.classList.remove('here');cell.classList.add('here');cell.append(t)}
+   await wait(230)}
+  await wait(200);
+ }finally{ui.rolling=false;setTimeout(()=>$('#broll:not(:disabled)')?.focus({preventScroll:true}))}
+}
 const A={
  probe(){return checkAdminStorage(true)},
  createEvent(d){return eventWrite(d)},
@@ -2447,17 +2513,17 @@ const A={
   const p=cp();if(p&&p.k==='toad')flag('T074')},
  job(d){const j=JOBS.find(x=>x[0]===d.id);if(!j||!canVisit()||S.year<4||S.d.jobs.includes(d.id)||S.d.jobs.length>=2)return;S.d.jobs.push(d.id);S.jobs++;S.wage+=WAGE;inc('job_'+d.id);
   ui.msg=j[3]+' 일당을 받았어요. '+gain({coin:WAGE,exp:8})},
- inq(d){const sp=SPOTS.find(x=>x[0]===d.id);if(!sp||(d.id==='restricted'&&!S.d.libPass)||S.d.spots.includes(d.id)||(d.id==='tower'&&!S.d.starComplete))return;
-  if(morning()&&S.n.amDay!==S.day){inc('amDays');S.n.amDay=S.day}if(d.id==='restricted')flag('T039');S.d.spots.push(d.id);S.dq.q++;inc('inq');addU('places',d.id);const p=cp();if(p&&p.k==='cat')addU('catPlaces',d.id);
-  if(d.id==='lib')inc('libDays');if(d.id==='tower')inc('tower');
-  if(d.id==='common'){S.n.cmStreak=S.lastCm===S.day-1?(S.n.cmStreak|0)+1:1;S.lastCm=S.day;S.n.cmStreakMax=Math.max(S.n.cmStreakMax|0,S.n.cmStreak)}
-  let m;
-  if(Math.random()<.25){inc('empty');m=`${sp[1]} ${sp[2]}: 구석구석 뒤졌지만 오늘은 아무것도 없었어요.`}
-  else if(!sp[3].length)m=`${sp[1]} ${sp[2]}: ${pick(['옛 학생 명부에서 낯익은 성을 찾았어요.','누렇게 바랜 수업 기록을 읽었어요.','책장 사이에 끼인 메모를 발견했어요. 오래된 시간표였어요.'])} `+gain({exp:12});
-  else{const it=pick(sp[3]),n=it==='S041'?1:1+rnd(2);S.found[it]=(S.found[it]|0)+n;if(it==='S011'&&d.id==='green'){inc('leaf',n);S.d.greenLeaf+=n}
-   if(it==='S041'&&d.id==='common')flag('pillow');m=`${sp[1]} ${sp[2]}: `+gain({items:{[it]:n},exp:6})}
-  if(S.clue<4&&Math.random()<.25){S.clue++;const pl=pick(PLACES);m+=` 그리고 ${pl[2]} 수수께끼 단서 +1.`}
-  ui.msg=m},
+ roll(){if(ui.rolling||rollsLeft()<1)return;
+  if(morning()&&S.n.amDay!==S.day){inc('amDays');S.n.amDay=S.day}
+  // 결과는 먼저 정하고 저장해요. 움직임은 보여주기용이라 도중에 새로고침해도 다시 굴릴 수 없어요
+  const from=S.bpos,n=1+rnd(6),size=BOARD.length;S.d.rolls++;S.dq.q++;inc('inq');
+  ui.die=n;S.bpos=(from+n)%size;
+  const path=Array.from({length:n},(_,i)=>(from+i+1)%size),b=[];
+  if(from+n>=size){inc('laps');b.push('학교를 한 바퀴 돌았어요. '+gain({coin:LAP}))}
+  const hop=landOn(b);path.push(...hop);ui.bev={t:cellName(BOARD[S.bpos]),b};
+  if(!window.matchMedia?.('(prefers-reduced-motion:no-preference)').matches)return;
+  ui.rolling=true;ui.btok=from;save();render();
+  return walkBoard(n,path)},
  solve(){if(S.clue<4)return;const c=CASES[S.solved%CASES.length];S.clue=0;S.solved++;const g=gain({coin:60,pts:15,exp:40});
   ui.pop={t:`사건 해결: ${c.t}`,b:`${c.end} (${g})`}},
  amt(d){if([0,10,30,50,100].includes(+d.id))ui.amt=+d.id},
@@ -2585,7 +2651,7 @@ document.addEventListener('click',e=>{
  const recipient=friend?.name||S.name;
  presentPost({recipient,from:S.name,day:S.day,text:ui.draft.trim()||'오늘 저녁, 천문탑에서 별을 함께 볼까요?'},true);
 });
-document.addEventListener('click',async e=>{if(ui.sending)return;const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(!f)return;if(!ui.gate)syncDay();const task=f(b.dataset);if(task?.then)await task;if(S.name&&!ui.gate){checkTitles();save()}render()});
+document.addEventListener('click',async e=>{if(ui.sending||ui.rolling)return;const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(!f)return;if(!ui.gate)syncDay();const task=f(b.dataset);if(task?.then)await task;if(S.name&&!ui.gate){checkTitles();save()}render()});
 document.addEventListener('submit',e=>{e.preventDefault();if(!uid&&sb)doAuth('in')});
 document.addEventListener('input',e=>{const t=e.target,r=registry.get(t.dataset?.record);
  if(isAdmin&&!eventBusy&&Object.hasOwn(formEvent,t.dataset?.festival)){formEvent[t.dataset.festival]=t.value;return}
@@ -2594,7 +2660,7 @@ document.addEventListener('input',e=>{const t=e.target,r=registry.get(t.dataset?
 
 document.addEventListener('keydown',e=>{
  if(roomKey(e))return;
- if(ui.gate||ui.sending||!S.name||typing())return;
+ if(ui.gate||ui.sending||ui.rolling||!S.name||typing())return;
  if(/^[1-9]$/.test(e.key)&&+e.key<=RUNES.length&&S.tab==='class'&&ui.cls?.phase==='in'&&!ui.pop&&!ui.minimized&&!e.ctrlKey&&!e.metaKey&&!e.altKey){A.rune({id:String(+e.key-1)});checkTitles();save();render();return}
  if(e.key!=='Escape')return;
  if(ui.pop)A.popOk();else if(ui.evOpen)A.evClose();else if(ui.places)ui.places=false;else return;
