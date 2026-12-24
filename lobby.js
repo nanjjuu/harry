@@ -1,6 +1,5 @@
 (() => {
  const page = document.getElementById('m');
- const reduced = matchMedia('(prefers-reduced-motion: reduce)');
  let layer, last, untilNext, side, activePointer;
  const reset = () => { last = null; untilNext = 0; side = -1; activePointer = null };
  const compact = () => layer.clientWidth < 640;
@@ -41,6 +40,14 @@
    }
  }
  const observeSize = new ResizeObserver(() => { reset(); examples() });
+ // Fit each name to the ink line without clipping wide or non-Latin characters.
+ function fitName(){
+   for(const text of page.querySelectorAll('#lobby-signature text')){
+     text.style.removeProperty('font-size');
+     const length=text.getComputedTextLength();
+     if(length>174) text.style.setProperty('font-size',(31*174/length)+'px','important');
+   }
+ }
  function bind() {
    const next = page.querySelector('.ink-trail');
    if (layer === next) return;
@@ -53,6 +60,10 @@
    ghost.className='ink-example';
    layer.append(ghost);
    observeSize.observe(layer);
+   if(page.querySelector('#lobby-signature')){
+     fitName();
+     document.fonts.ready.then(fitName);
+   }
  }
  bind();
  new MutationObserver(bind).observe(page,{childList:true});
@@ -86,8 +97,7 @@
      side*=-1;
      untilNext+=stride;
      ink.onanimationend=ink.onanimationcancel=()=>ink.remove();
-     setTimeout(()=>ink.remove(),reduced.matches?1400:4200);
-     if(layer.childElementCount>53) layer.children[1].remove();
+     setTimeout(()=>ink.remove(),1000); // Also expires when motion is disabled.
    }
    untilNext-=distance;
    last={x,y};
