@@ -227,8 +227,8 @@ main{padding-bottom:150px}
 <link rel="stylesheet" href="board.css">
 <link rel="preload" href="art/lobby/map.webp" as="image" fetchpriority="high">
 <link rel="preload" href="art/lobby/frontispiece.webp" as="image">
-<link rel="stylesheet" href="lobby.css?v=10">
-<script defer src="lobby.js?v=10"></script>
+<link rel="stylesheet" href="lobby.css?v=12">
+<script defer src="lobby.js?v=12"></script>
 <link rel="stylesheet" href="storybook.css?v=10">
 </head>
 <body>
@@ -1329,6 +1329,31 @@ function scrollHeading(text,key){
  <path id="curve-${key}" d="M51 128 C111 134 145 94 228 94 S348 134 406 128" fill="none" stroke="none"/>
  <text style="font-size:${size}px"><textPath href="#curve-${key}" startOffset="50%" text-anchor="middle">${esc(text)}</textPath></text></svg>`;
 }
+function mapSignature(name){
+ const full=name.trim().replace(/\s+/g,' ');
+ // Keep words intact. With several spaces, break near the middle of the name.
+ const gaps=Array.from(full.matchAll(/ /g),m=>m.index);
+ const split=gaps.sort((a,b)=>Math.abs(2*a-full.length)-Math.abs(2*b-full.length))[0];
+ const top=split===undefined?full:full.slice(0,split);
+ const bottom=split===undefined?'':full.slice(split+1);
+ const line=(id,value)=>`<text><textPath href="#ribbon-${id}" startOffset="50%" text-anchor="middle">${esc(value)}</textPath></text>`;
+ return `<div class="name-scroll" role="img" aria-label="${esc(full)}">
+  <svg viewBox="21 46 502 198" aria-hidden="true" focusable="false">
+   <defs>
+    <path id="ribbon-top" d="M147 87 C173 86 201 100 233 98 S301 81 334 92"/>
+    <path id="ribbon-bottom" d="M210 142 C250 128 283 147 322 144 S366 133 393 132"/>
+   </defs>
+   <image href="art/lobby/name-ribbon.webp" width="549" height="277"/>
+   <g id="lobby-signature">
+    ${line('top',top)}
+    ${bottom?line('bottom',bottom):`<g fill="#5a2d19" transform="translate(300 135) rotate(4)">
+     <path d="M-61 0Q-34 -5 -12 -1Q-26 -2 -47 0L-59 2ZM61 0Q34 5 12 1Q26 2 47 0L59 -2Z"/>
+     <path d="M0-9Q1-1 8 0Q1 1 0 9Q-1 1-8 0Q-1-1 0-9"/><circle cx="-13" r="1.6"/><circle cx="13" r="1.6"/>
+    </g>`}
+   </g>
+  </svg>
+ </div>`;
+}
 let joinMode=false;
 function vTitle(){const on=!!S.name;let mid;
  if(ui.busy)mid='<p>학교 문을 두드리는 중이에요…</p>';
@@ -1337,15 +1362,7 @@ function vTitle(){const on=!!S.name;let mid;
   <label for="pw">비밀번호</label><input id="pw" placeholder="비밀번호 (6자 이상)" type="password" autocomplete="${joinMode?'new-password':'current-password'}" data-k="pw"><button type="submit" hidden>${joinMode?'가입하기':'로그인'}</button></form>
   ${ui.err?`<p role="alert">${esc(ui.err)}</p>`:''}
   <button class="gate-submit" data-a="${joinMode?'signup':'login'}">${joinMode?'가입하기':'로그인'}</button><button data-a="authMode">${joinMode?'로그인으로 돌아가기':'회원가입'}</button>`;
- else mid=`${on?`<div class="name-scroll">
-    <svg viewBox="0 0 320 82" aria-hidden="true">
-      <g stroke="#502410" stroke-linejoin="round" fill="#f3deb9" stroke-width="1.65">
-        <path d="M45 26Q12 0 7 14Q4 23 20 36L5 52Q34 49 56 61L50 29Z M275 26Q308 0 313 14Q316 23 300 36L315 52Q286 49 264 61L270 29Z"/>
-        <path fill="#925e40" d="M38 18L55 61Q32 58 35 35ZM282 18L265 61Q288 58 285 35Z"/>
-        <path d="M37 18Q160 44 283 18L291 65Q160 94 29 65Z"/>
-        <path fill="none" stroke-width=".85" d="M38 22Q160 48 282 22M31 61Q160 90 289 61M39 30l8-2m-9 6 12-3m-13 7 9-2m-10 6 7-2m238-10-8-2m9 6-12-3m13 7-9-2m10 6-7-2"/>
-      </g>
-    </svg><span id="lobby-signature">${esc(S.name)}</span></div><details><summary>${HOUSES[S.house].n} · ${S.year}학년  ·  학생 정보</summary><div>${avFull(meP(),150)}<div><small>MY STUDENT</small><b>${esc(S.name)}</b><span>${li('shield',14)}${HOUSES[S.house].n} · ${S.year}학년</span><span>${li('star',14)}${S.title?esc(titleName(S.title)):'칭호 없음'}</span><span>${li('clock',14)}${S.day}일째 · 수업 ${S.clsN|0}번 들음</span><span>${li('coin',14)}${money(S.coin)}</span></div></div></details>`:''}
+ else mid=`${on?`${mapSignature(S.name)}<details><summary>${HOUSES[S.house].n} · ${S.year}학년  ·  학생 정보</summary><div>${avFull(meP(),150)}<div><small>MY STUDENT</small><b>${esc(S.name)}</b><span>${li('shield',14)}${HOUSES[S.house].n} · ${S.year}학년</span><span>${li('star',14)}${S.title?esc(titleName(S.title)):'칭호 없음'}</span><span>${li('clock',14)}${S.day}일째 · 수업 ${S.clsN|0}번 들음</span><span>${li('coin',14)}${money(S.coin)}</span></div></div></details>`:''}
   <button data-a="enter">${on?'이어서 등교하기':'입학하기'}</button><p style="font-size:14px">${esc(ui.who)} 계정으로 들어왔어요.</p>`;
  return `
 <div class="map-field" aria-hidden="true"></div>
