@@ -85,12 +85,23 @@
      const ink=stamp(layer,px,py,angle,side,size);
      side*=-1;
      untilNext+=stride;
+     ink.dataset.x=px;ink.dataset.y=py;
      ink.onanimationend=ink.onanimationcancel=()=>ink.remove();
-     setTimeout(()=>ink.remove(),reduced.matches?1400:4200);
-     if(layer.childElementCount>53) layer.children[1].remove();
+     setTimeout(()=>ink.remove(),reduced.matches?1400:3000);
    }
    untilNext-=distance;
    last={x,y};
+   fade(x,y);
+ }
+ // 커서에서 멀어진 발자국은 옅어지다가 사라져요. 가까운 몇 걸음만 또렷하게 남아요.
+ function fade(x,y) {
+   const near=compact()?54:86, far=compact()?150:235;
+   for(const ink of [...layer.children]){
+     if(!ink.dataset.x) continue;
+     const d=Math.hypot(x-ink.dataset.x,y-ink.dataset.y);
+     if(d>=far) ink.remove();
+     else ink.style.setProperty('--near',d<=near?1:(1-(d-near)/(far-near)).toFixed(3));
+   }
  }
  page.addEventListener('pointermove', walk, {passive:true});
  page.addEventListener('pointerdown', walk, {passive:true});
