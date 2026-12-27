@@ -436,3 +436,10 @@ body .card .rank.who{display:grid;grid-template-columns:44px minmax(0,1fr) auto;
 .whoset{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
 .whoset select{flex:0 1 220px;min-width:0;width:auto;min-height:44px;margin:0}
 .whoset .b{flex:none;margin:0}
+
+/* 성적 장학금 */
+.schol{margin-top:18px;padding-top:14px;border-top:1px solid var(--c-rule)}
+.schol ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin:10px 0;padding:0;list-style:none}
+.schol li{padding:6px 4px;text-align:center;font-size:13px;line-height:1.5;border:1px solid var(--c-rule);border-radius:4px}
+.schol li b,.schol li small{display:block}.schol li small{min-height:1.5em;color:var(--c-success);font-size:12px}
+.schol li.got{background:#e6ecd6;border-color:#8fa37a}

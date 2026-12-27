@@ -652,6 +652,7 @@ const TITLES=[
  {id:'duel',n:'결투대의 샛별',d:'결투 5번 이기기',f:()=>S.duelWin>=5},
  {id:'sleuth',n:'복도의 탐정',d:'학교 수수께끼 하나 풀기',f:()=>S.solved>=1},
  {id:'sleuth3',n:'비밀 통로 지도 제작자',d:'학교 수수께끼 셋 풀기',f:()=>S.solved>=3},
+ {id:'honor',n:'우등생',d:'한 학년에 성적 1,000점 채우기',f:F('honor')},
  {id:'pen',n:'부엉이 단골',d:'편지 10통 보내기',f:()=>S.sent>=10},
  {id:'pay',n:'첫 월급의 기쁨',d:'마을에서 첫 급여 받기',f:()=>S.jobs>=1},
  {id:'alch',n:'손끝의 연금술사',d:'첫 마법약 제조 성공',f:()=>S.made>=1},
@@ -1006,7 +1007,7 @@ const fresh=()=>({v:2,pid:Math.random().toString(36).slice(2,10),name:'',house:'
  wand:null,fac:'',titles:[],title:'',clue:0,solved:0,jobs:0,wage:0,betWin:0,broke:0,duelWin:0,made:0,sent:0,pink:0,raceRes:'',clsN:0,aff:Object.fromEntries(Object.keys(SUB).map(k=>[k,0])),pp:100,
  broom:'',brooms:[],pets:[],comp:0,owl:-1,wear:'',dq:{c:0,l:0,m:0,q:0,got:[]},fort:{d:0,i:0,sub:'spell'},
  d:freshD(),n:{},fl:{},clsBy:{},found:{},prac:{},mast:{},buf:[],prof:0,xp:[0,0,0,0,0],lec:[],lecAt:0,lecN:0,lecLog:[],yrSubs:[],papers:[],recs:[],places:[],helpProfs:[],helpYears:[],bought:[],lights:[],catPlaces:[],snacks:[],sentBox:[],drafts:[],lowEver:[],
- goal:'',goalWage:0,goalDay:0,lastSend:0,lastCm:0,lastCheer:'',lastLost:'',bpos:0,tpos:0,mv:2,pf:0,rt:0});
+ sch:0,goal:'',goalWage:0,goalDay:0,lastSend:0,lastCm:0,lastCheer:'',lastLost:'',bpos:0,tpos:0,mv:2,pf:0,rt:0});
 const numMap=(o,max=1e6)=>{const r={};if(o&&typeof o==='object')for(const k in o){const v=+o[k];if(isFinite(v))r[k]=Math.max(0,Math.min(max,Math.floor(v)))}return r};
 const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o};
  if(o.v<2){// 설정집 v1.3 이전 저장 데이터 옮기기
@@ -1033,7 +1034,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  s.brooms=s.brooms.filter(x=>BROOM[x]);if(!s.brooms.includes(s.broom))s.broom='';if(s.wear&&!(IT[s.wear]&&IT[s.wear].c==='wear'&&s.inv[s.wear]>0))s.wear='';
  s.pp=o.pp==null?100:Math.max(0,Math.min(999,o.pp|0));
  s.titles=[...new Set(s.titles.filter(t=>typeof t==='string'&&(TITLES.some(x=>x.id===t)||(t.startsWith('c:')&&t.length>2&&t.length<=16))))];if(!s.titles.includes(s.title))s.title='';
- for(const k of['clue','solved','jobs','wage','betWin','broke','duelWin','made','sent','pink','clsN','coin','pts','exp','day','goalWage','goalDay','lastSend','lastCm'])s[k]=Math.max(0,s[k]|0);
+ for(const k of['clue','solved','jobs','wage','betWin','broke','duelWin','made','sent','pink','clsN','coin','pts','exp','sch','day','goalWage','goalDay','lastSend','lastCm'])s[k]=Math.max(0,s[k]|0);
  s.bpos=o.mv===2?Math.max(0,s.bpos|0)%(PN+WAYS.length):0;s.tpos=Math.max(0,s.tpos|0)%(MT.P+TWAYS.length);s.day=Math.max(1,s.day);s.rt=o.rt?1:0;s.prof=o.prof?1:0;s.pf=o.pf?1:0;s.buf=[...new Set(Array.isArray(o.buf)?o.buf:[])].filter(k=>typeof k==='string'&&Object.hasOwn(BUFF,k)&&k!=='P02').slice(0,20);s.year=Math.max(1,Math.min(7,s.year|0));s.raceRes=str(s.raceRes,300);if(!IT[s.goal])s.goal='';
  // 경험치가 생기기 전 저장은 들은 수업 한 번을 10으로 옮겨요
  s.xp=STAT.map(([,subs,h],i)=>Array.isArray(o.xp)?Math.max(0,Math.min(TOT[100],o.xp[i]|0)):Math.min(TOT[CAPS[s.year-1]]-(h&&h===s.house?TOT[10]:0),10*(subs.reduce((a,k)=>a+s.sk[k],0)+((o.plus&&o.plus[i])|0))));delete s.plus;
@@ -1088,7 +1089,14 @@ function giftReceipt(g){
  return objectName(giftName(g))+' 받았어요.'
 }
 const giftName=g=>{const k=giftKind(g);return !k?'':k[0]==='item'?IT[k[1]].n:k[0]==='coin'?`${money(k[1])}`:k[0]==='pts'?`기숙사 점수 ${k[1]}점`:`칭호 「${k[1]}」`};
-function checkTitles(){if(!S.name)return;const nw=TITLES.filter(t=>!S.titles.includes(t.id)&&!(t.id==='T081'&&S.fl.T082)&&!(t.id==='T082'&&S.fl.T081)&&t.f());if(!nw.length)return;nw.forEach(t=>S.titles.push(t.id));
+// 성적 장학금: 한 학년에 [성적, 크넛]마다 한 번씩. 1,000점을 채우면 우등생 칭호도 받아요
+const SCHOL=[[200,145],[400,290],[600,493],[800,783],[1000,986]];
+function checkSchol(){if(!S.name||isProf())return '';let sum=0,top=0;while(SCHOL[S.sch]&&S.exp>=SCHOL[S.sch][0]){top=SCHOL[S.sch][0];sum+=SCHOL[S.sch][1];S.sch++}
+ if(!sum)return '';S.coin+=sum;if(S.coin===493)flag('T053');if(S.sch>=SCHOL.length)flag('honor');
+ return `이번 학년 성적 ${top.toLocaleString()}점을 넘겨 장학금 ${money(sum)}을 받았어요.`}
+function scholPop(){if(midTask()||ui.pop?.opts)return;const t=checkSchol();if(!t)return;if(ui.pop)ui.pop.b+=' '+t;else ui.pop={t:'성적 장학금을 받았어요',b:t+(SCHOL[S.sch]?` 다음 장학금은 ${SCHOL[S.sch][0].toLocaleString()}점이에요.`:' 이번 학년 장학금을 모두 받았어요.')}}
+function checkTitles(){if(!S.name)return;scholPop();const nw=TITLES.filter(t=>!S.titles.includes(t.id)&&!(t.id==='T081'&&S.fl.T082)&&!(t.id==='T082'&&S.fl.T081)&&t.f());if(!nw.length)return;nw.forEach(t=>S.titles.push(t.id));
+ if(ui.pop&&!ui.pop.opts&&nw.some(t=>t.id==='honor')){ui.pop.b+=' 새 칭호 「우등생」도 얻었어요.';ui.pop.eq='honor'}
  if(!ui.pop)ui.pop={t:nw.some(t=>t.h)?'숨겨진 칭호를 찾았어요':'새 칭호를 얻었어요',b:nw.map(t=>`「${t.n}」`).join(', ')+(nw.length>1?' 칭호를 한꺼번에 얻었어요.':' 칭호를 얻었어요.'),eq:nw[nw.length-1].id}}
 const myId=()=>uid||S.pid;
 
@@ -1602,6 +1610,9 @@ function vHome(){const t=houseTotals(),top=Object.keys(t).sort((a,b)=>t[b]-t[a])
  </div>`}
 
 const catTxt=id=>{const i=IT[id];return i.c==='fur'?`가구 · ${SLOTN[i.slot]} 칸`:i.c==='pet'?`반려동물 · ${PETS[i.k].n}`:i.c==='food'?`${PETS[i.k].n} 먹이`:i.c==='broom'?`빗자루 · 비행 실습 성적 +${i.x}`:CATN[i.c]};
+const scholCard=()=>{const n=SCHOL[S.sch],top=SCHOL[SCHOL.length-1][0];return `<div class="schol"><b>이번 학년 성적 ${S.exp.toLocaleString()}점</b><div class="bar" role="img" aria-label="성적 ${S.exp}점, 장학금 최고 단계 ${top}점"><i style="width:${Math.min(100,S.exp/top*100)}%"></i></div>
+ <ol>${SCHOL.map(([p,c],i)=>`<li class="${i<S.sch?'got':''}"><b>${p.toLocaleString()}점</b>${money(c)}<small>${i<S.sch?'받음':''}</small></li>`).join('')}</ol>
+ <p class="sub">${isProf()?'교수일 때는 장학금을 받지 않아요.':n?`다음 장학금까지 ${Math.max(0,n[0]-S.exp)}점 남았어요.`:'이번 학년 장학금을 모두 받았어요.'} 1,000점을 채우면 「우등생」 칭호도 받아요. 진급하면 성적 10점이 기숙사 점수 1점(최대 100점)으로 바뀌고 0부터 새로 시작해요.</p></div>`};
 function vMe(){if(ui.wq&&!S.wand)return vWand();const nu=S.inbox.filter(l=>giftKind(l.gift)&&!l.read).length,w=S.wand,p=cp(),nt=note();
  const P=p&&PETS[p.k],lv=p&&(p.love>=15?'단짝':p.love>=5?'친해지는 중':'낯을 가리는 중'),fs=S.fac?SPELLS.filter(s=>s.fac===S.fac):[];
  const wears=Object.keys(S.inv).filter(id=>IT[id].c==='wear'),hid=TITLES.filter(t=>t.h&&!S.titles.includes(t.id)).length,open=TITLES.filter(t=>!t.h&&!S.titles.includes(t.id));
@@ -1609,7 +1620,7 @@ function vMe(){if(ui.wq&&!S.wand)return vWand();const nu=S.inbox.filter(l=>giftK
  return `<div class="cols">${nt?`<div style="grid-column:1/-1">${nt}</div>`:''}
  <div class="card" style="text-align:center"><div class="bigav">${avFull(meP(),240)}</div><h2 style="font-size:30px">${esc(S.name)}</h2><div class="h4" style="margin:6px 0 10px">${HE[S.house]} · ${isProf()?'PROFESSOR':'YEAR '+S.year}</div>${S.title?`<span class="ttl">칭호 · ${esc(titleName(S.title))}</span>`:'<span class="sub">단 칭호가 없어요</span>'}
  <div style="text-align:left;margin-top:18px">${STAT.map((x,i)=>`<div class="st"><span>${x[0]}</span><i><b style="width:${statXp(i)?statXp(i)[0]/statXp(i)[1]*100:100}%"></b></i><span>${stat(i)}</span><small>${statXp(i)?`다음까지 ${statXp(i).join(' / ')}`:capTxt()}<br>${x[3](stat(i))}</small></div>`).join('')}
- <p class="sub" style="margin-top:14px">이번 학년 성적 ${S.exp}점. 학년은 교장실에서 모두 함께 올리고, 성적은 진급할 때 기숙사 점수로 바뀌어요. 수업을 들으면 능력치 경험치가 쌓이고, 가득 차면 1 올라요. ${S.year}학년은 ${statCap()}까지 올릴 수 있어요.</p>
+ ${scholCard()}<p class="sub" style="margin-top:14px">수업을 들으면 능력치 경험치가 쌓이고, 가득 차면 1 올라요. ${S.year}학년은 ${statCap()}까지 올릴 수 있어요.</p>
  <details class="bhelp"><summary>능력치 올리는 방법</summary><ul class="facts">${STAT.map((x,i)=>`<li><b>${x[0]}</b><span>${x[1].map(k=>SUB[k].n+(SUB[k].yr?`(${SUB[k].yr}학년부터)`:'')).join(', ')}${i===DRIVE?'<br>1~2학년은 그날 첫 마법약 만들기':i===GRIT?'<br>하루 주문 연습 세 번 채우기':''}</span></li>`).join('')}</ul></details>
  <label>옷차림</label><div class="tg">${wears.length?wears.map(id=>`<button data-a="wear" data-id="${id}" aria-pressed="${S.wear===id}">${IT[id].n}</button>`).join(''):'<div class="lk">갖고 있는 옷이 없어요</div>'}</div>
  ${stylist(S)} <label>머리색</label><div class="sw">${HAIR.map((c,i)=>`<button data-a="hair" data-id="${i}" aria-pressed="${S.hair==i}" aria-label="머리색 ${i+1}" style="background:${c}"></button>`).join('')}</div>
@@ -2254,10 +2265,10 @@ async function readRecords(me){
  try{
   const r=await sb.from('notices').select('id,body').like('body',recordTag+'%').order('created_at',{ascending:false}).limit(1000);
   if(seq!==recordEpoch||uid!==me||r.error)return;
-  applyRecords(r.data);unpackWho(r.data);scheduled=unpackEvents(r.data);recordsReady=true
+  applyRecords(r.data);unpackWho(r.data);unpackBase(r.data);scheduled=unpackEvents(r.data);recordsReady=true
  }catch{}
 }
-function resetRecords(){recordEpoch++;WHO.clear();applyRecords([]);drafts.clear();recordsReady=recordBusy=false}
+function resetRecords(){recordEpoch++;WHO.clear();BASE.clear();applyRecords([]);drafts.clear();recordsReady=recordBusy=false}
 function draftFor(row){
  if(!drafts.has(row.id))drafts.set(row.id,{before:row.get(),values:row.get()});
  return drafts.get(row.id)
@@ -2303,6 +2314,21 @@ const readWho=async id=>{const q=await sb.from('notices').select('id,body').like
 // y가 0이면 따로 정한 것을 지워요
 async function setWho(id,y){const old=await readWho(id);if(y){const q=await sb.from('notices').insert({body:whoTag+JSON.stringify([id,y])}).select('id').single();if(q.error)throw q.error}
  for(const x of old)await sb.from('notices').delete().eq('id',x.id)}
+// 기여 장학금: 지난 진급 뒤로 늘어난 기숙사 점수를 견줘요. BASE는 지난 진급 때의 점수예요. 한 번에 저장한 묶음(stamp) 가운데 가장 최근 것만 써요
+const baseTag=recordTag+'base:',BASE=new Map(),PRIZE=[1479,986,493];
+function unpackBase(rows){BASE.clear();let st=null;for(const x of rows){if(!x.body.startsWith(baseTag))continue;try{const [t,l]=JSON.parse(x.body.slice(baseTag.length));if(typeof t!=='string'||!Array.isArray(l))continue;st??=t;if(t===st)for(const [id,n] of l)if(typeof id==='string'&&Number.isInteger(n)&&n>=0)BASE.set(id,n)}catch{}}}
+// 순위와 장학금. 교수는 빼고, 학생 수의 절반(올림)까지 최대 3등이에요. 점수가 같으면 같은 등수예요
+function contrib(){const l=people().filter(p=>!p.npc&&p.year!==8&&roleOf(p)!==8).map(p=>({p,n:Math.max(0,p.pts-(BASE.get(p.id)||0))})).sort((a,b)=>b.n-a.n),cut=Math.min(PRIZE.length,Math.ceil(l.length/2));
+ return l.map(x=>{const k=l.findIndex(y=>y.n===x.n)+1;return {...x,k,c:x.n&&k<=cut?PRIZE[k-1]:0}})}
+const contribList=l=>l.length?l.map(x=>`<div class="rank"><b>${x.k}</b><div><b>${esc(x.p.name)}${x.p.me?' (나)':''}</b> ${tag(x.p.house)}<br><span class="sub">${x.c?'장학금 '+money(x.c):'장학금 없음'}</span></div><b>${x.n}점</b></div>`).join(''):'<p class="sub">아직 학생이 없어요.</p>';
+// 지금 점수를 새 기준으로 저장하고, 장학금은 교장실 편지로 보내요. 편지를 못 보내면 기준도 되돌려요
+async function payPrizes(me){const q=await sb.from('players').select('*');if(q.error)throw q.error;if(me!==uid)throw 0;if(q.data){others={};q.data.forEach(x=>{if(x.user_id!==me)others[x.user_id]=cleanP(x,x.user_id)})}
+ const l=contrib(),win=l.filter(x=>x.c),st=Date.now().toString(36),all=people().filter(p=>!p.npc).map(p=>[p.id,p.pts]),rows=[];for(let i=0;i<all.length;i+=5)rows.push({body:baseTag+JSON.stringify([st,all.slice(i,i+5)])});
+ const old=await sb.from('notices').select('id,body').like('body',baseTag+'%').order('created_at',{ascending:false}).limit(1000);if(old.error)throw old.error;
+ const add=await sb.from('notices').insert(rows).select('id');if(add.error)throw add.error;
+ const drop=async a=>{for(const x of a||[])await sb.from('notices').delete().eq('id',x.id)};
+ if(win.length){const m=await sb.from('letters').insert(win.map(x=>({to_id:x.p.id,from_id:me,from_name:'교장실',body:`${SCHOOL.year}학년 동안 기숙사 점수를 ${x.n}점 모아 기여 ${x.k}위에 올랐어요. 학교를 빛내 준 학생에게 장학금을 보냅니다.`,gift:'coin:'+x.c,admin:true})));if(m.error){await drop(add.data);throw m.error}}
+ await drop(old.data);return win}
 const roleOf=p=>p.me&&S.prof?8:WHO.get(p.me?uid:p.id)||0;
 // Timed events share the admin-only notice channel, separate from normal notices.
 const eventTag=recordTag+'event:',probeTag=recordTag+'probe:';
@@ -2435,6 +2461,7 @@ function gradePanel(ps){const set=versions.has('grade'),y=SCHOOL.year,gy=+ui.gy|
  <p class="sub">접속 중인 학생은 약 30초 안에, 나머지는 다음에 들어올 때 바뀌어요. 진급하면 성적이 기숙사 점수로 바뀌고 새로 시작돼요.</p>
  <label for="gy">모든 학생에게 적용할 학년</label><select id="gy" data-k="gy">${CAPS.map((_,i)=>`<option value="${i+1}" ${gy===i+1?'selected':''}>${i+1}학년${set&&y===i+1?' (지금)':''}</option>`).join('')}</select>
  <div class="btns"><button class="b a" data-a="grade" ${off}>고른 학년으로 맞추기</button>${set&&y<7?`<button class="b" data-a="grade" data-id="${y+1}" ${off}>모두 ${y+1}학년으로 진급</button>`:''}</div>
+ <h3 style="margin-top:22px">기여 장학금</h3><p class="sub">학년을 올리면 지난 진급 뒤로 기숙사 점수를 많이 모은 학생에게 장학금 편지가 저절로 가요. 1등 ${money(PRIZE[0])}, 2등 ${money(PRIZE[1])}, 3등 ${money(PRIZE[2])}이고, 학생 수의 절반까지만 받아요. 교수는 빠져요.</p>${contribList(contrib())}
  <p class="sub">학년별 능력치 상한: ${CAPS.map((c,i)=>`${i+1}학년 ${c}`).join(' · ')}</p>
  <h3>교수 · 관리자용</h3><p>지금 나는 <b>${myYear()}</b>${isProf()?'예요':'이에요'}. 다른 사람을 교수로 임명하려면 학생 관리의 학생 명부에서 정해 주세요.</p>
  <ul class="facts"><li><b>학교 조사</b>주사위 없이 어디든 이동하고 횟수 제한이 없어요. 제한 구역과 천문탑도 열려요</li><li><b>방문</b>호그스미드와 상점, 아르바이트를 날짜와 허가서 없이 이용해요</li><li><b>수업</b>3학년 과목과 진영 선택도 열려요</li><li><b>기숙사 점수</b>공정하도록 교수일 때는 조사나 결투로 오르내리지 않아요</li></ul>
@@ -2601,6 +2628,7 @@ function vRank(){const t=houseTotals(),hs=Object.keys(t).sort((a,b)=>t[b]-t[a]),
  <div class="card"><h3>기숙사 대항전</h3>${hs.map((h,i)=>`<div class="hb"><b>${i+1}위 ${HOUSES[h].n}</b> <span class="sub">${t[h]}점</span><div class="bar"><i style="width:${t[h]/mx*100}%;background:${HOUSES[h].c}"></i></div></div>`).join('')}
  <p class="sub" style="margin-top:10px">결투에서 이기거나 사건을 멋지게 해결하면 우리 기숙사 점수가 올라요.</p></div>
  <div class="card"><h3>개인 순위</h3>${ps.map((p,i)=>`<div class="rank"><b>${i+1}</b><div><b>${esc(p.name)}${p.me?' (나)':''}</b> ${tag(p.house)}${p.title?` <span class="ttl">${esc(p.title)}</span>`:''}<br><span class="sub">${yearTxt(p.year)} · ${p.src}</span></div><b>${p.pts}점</b></div>`).join('')}</div>
+ <div class="card"><h3>기여 장학금 순위</h3><p class="sub">이번 학년에 늘어난 기숙사 점수예요. 학년이 오르기 전에 가장 많이 모은 학생이 장학금을 받아요. 1등 ${money(PRIZE[0])}, 2등 ${money(PRIZE[1])}, 3등 ${money(PRIZE[2])}이고, 학생 수의 절반까지만 받아요.</p>${contribList(contrib())}</div>
  </div></div>`}
 
 const note=()=>(ui.net?`<p class="note" role="alert">${esc(ui.net)} <button class="b g" data-a="syncNow">동기화 재시도</button></p>`:'')+(ui.msg?`<p class="note" role="status">${esc(ui.msg)}</p>`:'');
@@ -2790,8 +2818,8 @@ function syncYear(){if(!S.name||!uid||!recordsReady||midTask())return false;cons
  const to=pf?0:own||(versions.has('grade')?SCHOOL.year:0);if(!to||S.year===to)return false;
  const was=S.year;S.year=to;
  if(to<was){ui.pop={t:`${to}학년으로 바뀌었어요`,b:'교장실에서 학년을 다시 정했어요. 그동안 배운 것과 능력치 경험치는 그대로 남아 있어요.'};return true}
- const bonus=Math.min(100,Math.floor(S.exp/10));S.exp=0;S.yrSubs=[];S.pts+=bonus;
- ui.pop={t:`${to}학년으로 진급했어요`,b:(was<3&&to>=3?'외출 메뉴에 보호자 허가서를 등록하면 학기 1·4·7일에 호그스미드에 갈 수 있어요.':was<4&&to>=4?'이제 마을에서 아르바이트를 할 수 있어요. 교수님 일 돕기는 후배들에게 넘겨줬어요.':'새 학년 시간표가 나왔어요. 수업 룬도 조금 더 길어져요.')+` 능력치는 이제 ${statCap()}까지 올릴 수 있어요.`+(bonus?` 지난 학년 성적 덕분에 기숙사 점수가 ${bonus}점 올랐어요.`:'')};return true}
+ const sch=checkSchol(),bonus=Math.min(100,Math.floor(S.exp/10));S.exp=0;S.sch=0;S.yrSubs=[];S.pts+=bonus;
+ ui.pop={t:`${to}학년으로 진급했어요`,b:(was<3&&to>=3?'외출 메뉴에 보호자 허가서를 등록하면 학기 1·4·7일에 호그스미드에 갈 수 있어요.':was<4&&to>=4?'이제 마을에서 아르바이트를 할 수 있어요. 교수님 일 돕기는 후배들에게 넘겨줬어요.':'새 학년 시간표가 나왔어요. 수업 룬도 조금 더 길어져요.')+` 능력치는 이제 ${statCap()}까지 올릴 수 있어요.`+(bonus?` 지난 학년 성적 덕분에 기숙사 점수가 ${bonus}점 올랐어요.`:'')+(sch?' '+sch:'')};return true}
 // 예약한 강의를 시간이 된 순서대로 마쳐요. 창을 닫은 사이에 끝난 강의도 한꺼번에 정리해요
 function syncLec(){if(!S.name||!S.lec.length||midTask())return false;const now=nowMs();let n=0;if(S.lecAt>now)S.lecAt=now;
  while(S.lec[0]&&now>=S.lecAt+S.lec[0].ms){const l=S.lec.shift();S.lecAt+=l.ms;S.lecLog.unshift(`${SUB[l.s].n} 강의를 마쳤어요. ${finishClass(l.s,'lec').res}`);n++}
@@ -2935,10 +2963,14 @@ const A={
  category(d){if(!isAdmin||!categories.some(x=>x[1].includes(d.id)))return;ui.category=d.id;ui.rowKey='';ui.msg='';preview=-1},
  prof(){if(!isAdmin||midTask())return;if(WHO.get(uid)===8){ui.msg='학생 명부에서 교수로 임명된 계정이에요. 명부에서 학년을 바꿔 주세요.';return}S.prof=S.prof?0:1;S.d.die=0;ui.peek=-1;WALK=null;ui.msg=S.prof?'이제 교수로 활동해요. 학교 조사와 외출이 모두 열렸어요.':`${S.year}학년 학생으로 돌아왔어요.`},
  grade(d){const set=versions.has('grade'),y=+d.id||+ui.gy||(set?SCHOOL.year:1),row=registry.get('grade');if(!isAdmin||!recordsReady||recordBusy||!(y>=1&&y<=7))return;const solo=[...WHO.values()].filter(x=>x<8).length;if(set&&y===SCHOOL.year&&!solo){ui.msg=`이미 전체 학년이 ${y}학년이에요.`;return}
-  ui.pop={t:`모든 학생을 ${y}학년으로 바꿀까요?`,b:(y>1?`${y}학년보다 아래인 학생은 성적이 기숙사 점수로 바뀌고 새 학년을 시작해요. `:'')+(y<7?`${y}학년보다 위인 학생은 ${y}학년으로 내려가요. 배운 것과 능력치 경험치는 남지만, 능력치는 ${CAPS[y-1]}까지만 쓸 수 있어요. `:'')+(solo?`명부에서 따로 정한 ${solo}명의 학년도 풀려요. `:'')+([...WHO.values()].includes(8)?'교수로 임명한 사람은 그대로 교수예요.':''),opts:[['취소',null,'g'],[`${y}학년으로 바꾸기`,async()=>{if(!(set&&SCHOOL.year===y)){drafts.set('grade',{before:row.get(),values:[y]});await A.saveRecord({id:'grade'});drafts.delete('grade')}
-   if(SCHOOL.year===y&&versions.has('grade')){ui.gy='';ui.msg=`전체 학년을 ${y}학년으로 정했어요.`;
+  const win=y>(set?SCHOOL.year:1)?contrib().filter(x=>x.c):[],go=pay=>async()=>{const me=uid;let paid='';
+   if(pay){recordBusy=true;render();try{const w=await payPrizes(me);paid=w.length?` 기여 장학금을 ${w.length}명에게 보냈어요.`:''}catch{if(me===uid){recordBusy=false;ui.msg='기여 장학금을 보내지 못해서 학년도 바꾸지 않았어요. 연결을 확인하고 다시 해 주세요.';save();render()}return}recordBusy=false;if(me!==uid)return}
+   if(!(set&&SCHOOL.year===y)){drafts.set('grade',{before:row.get(),values:[y]});await A.saveRecord({id:'grade'});drafts.delete('grade')}
+   if(me!==uid)return;if(paid&&SCHOOL.year!==y)ui.msg+=paid+' 학년만 다시 바꿔 주세요.';
+   if(SCHOOL.year===y&&versions.has('grade')){ui.gy='';ui.msg=`전체 학년을 ${y}학년으로 정했어요.`+paid;
     if(solo){recordBusy=true;try{for(const x of await readWho())if(!/,8\]$/.test(x.body))await sb.from('notices').delete().eq('id',x.id);await readRecords(uid);if([...WHO.values()].some(x=>x<8))throw 0}catch{ui.msg+=' 따로 정한 학년은 다 풀지 못했어요. 학생 명부에서 확인해 주세요.'}finally{recordBusy=false}}
-    syncYear()}save();render()},'a']]}},
+    syncYear()}save();render()};
+  ui.pop={t:`모든 학생을 ${y}학년으로 바꿀까요?`,b:(y>1?`${y}학년보다 아래인 학생은 성적이 기숙사 점수로 바뀌고 새 학년을 시작해요. `:'')+(y<7?`${y}학년보다 위인 학생은 ${y}학년으로 내려가요. 배운 것과 능력치 경험치는 남지만, 능력치는 ${CAPS[y-1]}까지만 쓸 수 있어요. `:'')+(solo?`명부에서 따로 정한 ${solo}명의 학년도 풀려요. `:'')+([...WHO.values()].includes(8)?'교수로 임명한 사람은 그대로 교수예요. ':'')+(win.length?`기여 장학금은 ${win.map(x=>`${x.k}등 ${x.p.name} ${money(x.c)}`).join(', ')}이에요.`:''),opts:[['취소',null,'g'],[win.length?`장학금 주고 ${y}학년으로`:`${y}학년으로 바꾸기`,go(win.length>0||y>(set?SCHOOL.year:1)),'a'],...(win.length?[[`장학금 없이 ${y}학년으로`,go(false),'g']]:[])]}},
  // 명부에서 한 사람의 학년이나 교수를 정해요
  assign(d){const p=people().find(x=>!x.npc&&x.id===d.id);if(!isAdmin||!p||!uid||!sb||!recordsReady||recordBusy||midTask())return;const cur=roleOf(p),y=Number(ui.asg[p.id]??cur),id=p.me?uid:p.id,nm=p.name;
   if(!(Number.isInteger(y)&&y>=0&&y<=8))return;if(y===cur){ui.msg=`${nm} 학생은 이미 그렇게 되어 있어요. 목록에서 다른 학년을 골라 주세요.`;return}

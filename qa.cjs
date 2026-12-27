@@ -138,6 +138,22 @@ globalThis.gradeTest=async()=>{const u=uid,ad=isAdmin,osb=sb,rr0=recordsReady;le
    // 내 계정, 그리고 전체 학년을 정하면 학년만 풀리고 교수는 남아요
    uid=me;isAdmin=true;ui.pop=null;S.year=1;const mine=myId();await setTo(mine,3);assert.equal(S.year,3);await setTo(mine,8);assert(isProf()&&!WHO.has(uid));await setTo(mine,4);assert(!isProf()&&S.year===4);await setTo('fr',8);
    ui.pop=null;A.grade({id:2});assert(ui.pop.b.includes('1명'));await A.ask({id:1});assert.equal(S.year,2);assert(!WHO.has(uid)&&WHO.get('fr')===8);others={};WHO.clear();ui.asg={};S.pf=0}
+  // 성적 장학금: 단계마다 한 번, 우등생 칭호, 진급하면 새로 시작
+  {S=JSON.parse(S0);S.prof=S.pf=0;S.year=2;S.exp=199;S.sch=0;S.coin=0;S.fl.honor=0;S.titles=S.titles.filter(x=>x!=='honor');ui.pop=null;checkTitles();assert.equal(S.coin,0);ui.pop=null;S.exp=410;checkTitles();assert.equal(S.coin,435);assert(ui.pop.t.includes('장학금'));checkTitles();assert.equal(S.coin,435);ui.pop=null;S.exp=5000;checkTitles();assert.equal(S.coin,2697);assert(S.titles.includes('honor')&&ui.pop.b.includes('우등생'));assert.equal(fix(JSON.parse(JSON.stringify(S))).sch,5);A.go({id:'me'});render();assert($('#m').innerHTML.includes('받음'));
+   S.exp=650;S.sch=1;S.coin=0;ui.pop=null;versions.set('grade','x');SCHOOL.year=3;WHO.clear();assert(syncYear());assert.equal(S.coin,783);assert(S.sch===0&&S.exp===0&&ui.pop.b.includes('장학금'));S.prof=1;S.exp=900;isAdmin=true;S.coin=0;ui.pop=null;checkTitles();assert.equal(S.coin,0);S.prof=0}
+  // 기여 장학금: 순위, 기준 저장, 편지, 실패하면 되돌리기
+  {let ts={notices:[],letters:[],players:[]},n=0,bad='';uid='t';isAdmin=true;recordsReady=true;recordBusy=false;
+   const mk=t=>({select:()=>{let f=()=>true;const o={like:(k,p)=>(f=x=>x[k].startsWith(p.slice(0,-1)),o),order:()=>o,limit:async m=>({data:ts[t].filter(f).slice(0,m)}),then:(a,b)=>Promise.resolve({data:ts[t].filter(f)}).then(a,b)};return o},
+    insert:v=>{const go=()=>{if(bad===t)return {error:1};const l=[v].flat().map(x=>({...x,id:String(++n)}));for(const x of l)assert((x.body||'').length<=300);ts[t].unshift(...l);return {data:l}},o={select:()=>({single:async()=>{const z=go();return z.error?z:{data:z.data[0]}},then:(a,b)=>Promise.resolve(go()).then(a,b)}),then:(a,b)=>Promise.resolve(go()).then(a,b)};return o},
+    delete:()=>({eq:async(k,id)=>{ts[t]=ts[t].filter(x=>x[k]!==id);return {}}})});sb={from:mk};
+   S=JSON.parse(S0);S.prof=S.pf=0;S.year=1;S.pts=10;S.exp=0;S.sch=0;ui.pop=null;ui.gy='';const id=i=>'00000000-0000-0000-0000-00000000000'+i;
+   ts.players=[1,2,3,4,5,6,7].map(i=>({user_id:id(i),name:'학생'+i,house:'tem',year:i===7?8:1,pts:i===2?70:i*20}));await readRecords(uid);A.grade({id:1});if(ui.pop)await A.ask({id:1});assert(!ts.letters.length);
+   others=Object.fromEntries(ts.players.map(x=>[x.user_id,cleanP(x,x.user_id)]));ui.pop=null;let l=contrib();assert.equal(l.map(x=>x.n).join(),'120,100,80,70,60,20,10');assert.equal(l.map(x=>x.c).join(),'1479,986,493,0,0,0,0');
+   bad='letters';A.grade({id:2});assert(ui.pop.b.includes('1등 학생6')&&ui.pop.opts.length===3);await A.ask({id:1});assert.equal(SCHOOL.year,1);assert(!ts.letters.length&&!ts.notices.some(x=>x.body.startsWith(baseTag))&&ui.msg.includes('보내지 못해서'));bad='';
+   A.grade({id:2});await A.ask({id:1});assert.equal(SCHOOL.year,2);assert.equal(ts.letters.map(x=>x.gift).sort().join(),'coin:1479,coin:493,coin:986');assert(ts.letters.every(x=>x.admin&&x.gift.length<=20));assert(ui.msg.includes('3명'));assert.equal(BASE.size||(await readRecords(uid),BASE.size),8);assert(contrib().every(x=>!x.c));
+   // 다음 학년: 늘어난 만큼만, 같은 점수는 같은 등수, 장학금 없이도 진급
+   others[id(1)].pts+=30;others[id(2)].pts+=30;assert.equal(contrib().slice(0,3).map(x=>x.k+':'+x.c).join(),'1:1479,1:1479,3:0');ui.pop=null;A.go({id:'rank'});render();assert($('#m').innerHTML.includes('기여 장학금 순위'));A.grade({id:3});await A.ask({id:2});assert.equal(SCHOOL.year,3);assert.equal(ts.letters.length,3);
+   ts.players.forEach(x=>{x.pts=others[x.user_id].pts});ui.pop=null;A.grade({id:4});await A.ask({id:1});assert.equal(ts.letters.length,5);await readRecords(uid);assert.equal(new Set(ts.notices.filter(x=>x.body.startsWith(baseTag)).map(x=>JSON.parse(x.body.slice(baseTag.length))[0])).size,1);others={};BASE.clear();ui.pop=null;ui.msg=''}
   applyRecords([]);S=JSON.parse(S0);ui.pop=null;uid=u;isAdmin=ad;sb=osb;recordsReady=rr0;console.log('admin-only grade promotion and professor passed')};
 clockOff-=DAYMS*2;assert(syncDay());assert.equal(S.day,d+43);assert.equal(S.d.cls,0);
 // 예전 방식 캐릭터는 학년과 가방을 그대로 두고 날짜만 맞춰요
