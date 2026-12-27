@@ -444,6 +444,7 @@ const PIX={H001:'frog',H002:'beans',H007:'butterbeer',S035:'pumpkin',S003:'quill
 const POT=['P01','P02','P03','P04','P05','S005','S018','H013'];for(const k of POT)PIX[k]='potion_'+k;
 // 재료, 문구, 간식, 용품 (Glionox Items pack)
 for(const k of 'S007 S008 S009 S012 S013 S014 S015 S016 S020 S021 S022 S023 S024 S026 S027 S028 S032 S033 S034 S036 S038 S039 S040 H003 H004 H005 H009 H010 H011 H012 H014 H018 H043 H044 H045 H046 H047 H048 H049 H050'.split(' ')){PIX[k]='item_'+k;POT.push(k)}
+PIX.exp='item_exp';POT.push('exp'); // 조사 결과의 성적 메달
 // 에트라 도트 (#000000). 원본 32픽셀을 3배로 키워 둔 그림이라 어떤 크기로 줄여도 또렷해요
 const ETRA='M006 S001 S006 S011 S017 S019 S030 S031 S037 H006'.split(' ');for(const k of ETRA)PIX[k]='etra_'+k;
 // 쟝아 잡다도트 2 (원본 파일 그대로, 비상업 게임에 사용 가능, 출처 표기). 응원 리본은 우리 기숙사 색으로 보여요
