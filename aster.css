@@ -448,6 +448,7 @@ body .card .rank.who{display:grid;grid-template-columns:44px minmax(0,1fr) auto;
 .cn{display:inline-block;flex:none;width:18px;height:18px;background:url("art/coins.png") 0 -36px/108px 54px no-repeat;image-rendering:pixelated}
 .cn.s{background-position-x:-18px}.cn.k{background-position-x:-36px}
 .cn.big{width:72px;height:72px;background-size:216px 108px;background-position:0 0}.cn.big.s{background-position-x:-72px}.cn.big.k{background-position-x:-144px}
+.cn.mid{width:36px;height:36px;background-position:0 0}.cn.mid.s{background-position-x:-36px}.cn.mid.k{background-position-x:-72px}
 .coins{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 10px;vertical-align:middle}
 .coins>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .purse{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:420px;margin:12px auto;padding:14px 8px 10px;text-align:center;background:#cfa7691c;border:1px solid #9a713b54}
@@ -475,3 +476,10 @@ body.school .schoolwindow.paper .schol li.got{color:#f0e2c0;background:#2c3a22;b
 .c2>.sp.pix{box-sizing:border-box;padding:4px}
 [data-a=ep] .pix{display:block;margin:0 auto 4px}
 body.school .schoolwindow .catalogue .row>.b{word-break:keep-all;overflow-wrap:normal;min-width:min-content;max-width:none;padding-inline:12px}
+
+/* 단서 네 조각을 모으면 금열쇠가 켜져요 */
+.pix.kp{box-shadow:none;background:none;border:0;padding:0}
+.clues{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.clues .kp:last-child{margin-left:12px}
+.clues .no{opacity:.28;filter:grayscale(1)}
+.bsay .kp{vertical-align:middle;margin-right:6px}
