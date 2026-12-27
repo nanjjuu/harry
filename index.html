@@ -436,7 +436,20 @@ const PIXC='<p class="sub rcredit">개구리 초콜릿, 젤리, 버터맥주, �
 const ic=(id,sz=40)=>{if(PIX[id]){const f=PIX[id]==='quill'?'quill_'+(HOUSES[S.house]?S.house:'sol'):PIX[id];return `<img class="sp pix" src="items/${f}.png" width="${sz}" height="${sz}" alt="">`}const [n,c]=itIco(id);return gi(n,c,sz)};
 // 예전 저장 데이터의 물건을 새 물건으로 옮기는 표
 const OLD={moonleaf:'S011',ember:'S014',root:'S019',stardust:'S021',mistgem:'S022',feather:'S015',honey:'S020',glass:'S013',paper:'S001',wood:'S016',cloth:'S018',p_energy:'P01',tea:'H008',jelly:'H002',p_focus:'P02',bracelet:'S008',bed:'S042',desk:'S044',lamp:'S046',plant:'S048',rug:'S049',sofa:'H021',clock:'H027',win:'H028',chest:'H030',cat:'H033',shelf:'S047',flag:'H035',pot:'S045',orb:'H026',firefly:'H024',b1:'H048',b2:'H049',b3:'H050'};
-IT.P01.use={exp:15};IT.P01.t='마시면 성적 +15';IT.P02.use={focus:1};IT.P02.t='마시면 다음 수업 성적 2배';['P03','P04','P05'].forEach(k=>IT[k].t='관찰용 시료예요. 친구에게 선물하기 좋아요');
+// 버프: d는 다음 결투 한 판(하나만), day는 오늘 하루, 나머지는 쓸 때까지 남아요. 마법약은 하루 1병, 간식은 하루 2개
+const BUFF={P01:{t:'다음 수업 능력치 경험치 +5',xp:5},P02:{t:'다음 수업 성적 2배'},P03:{t:'오늘 조사에서 빈손이 되지 않아요',day:1},P04:{t:'다음 결투 마법 성공률 +10%p',d:{cb:.1}},P05:{t:'다음 결투 시작 체력 +15%',d:{hb:.15}},
+ S035:{t:'다음 강의 시간 10분 단축',ms:6e5},S036:{t:'다음 결투 시작 체력 +5%',d:{hb:.05}},H001:{t:'조사 주사위 다시 굴리기 1번'},H002:{t:'다른 간식 효과 중 하나가 무작위로 나와요'},H003:{t:'다음 직접 공부에서 룬 보는 시간 +0.5초',ms:500},H004:{t:'다음 결투 치명타 +5%p',d:{kb:.05}},
+ H005:{t:'다음 결투 첫 공격 +3',d:{fb:3}},H006:{t:'다음 결투 마법 성공률 +5%p',d:{cb:.05}},H007:{t:'오늘 수업과 조사의 재도전 확률 +10%p',day:1,p:.1},H008:{t:'다음 주문 연습 숙련 2배'},H009:{t:'다음에 조사로 얻는 재료 +1'},H010:{t:'오늘 조사 주사위 +1번'}};
+for(const k in BUFF)IT[k].t=(IT[k].c==='potion'?'마시면 ':'먹으면 ')+BUFF[k].t;
+const buffOn=k=>k==='P02'?!!S.focus:S.buf.includes(k),duelBuff=()=>S.buf.find(k=>BUFF[k].d),useBuff=k=>{if(!S.buf.includes(k))return false;S.buf=S.buf.filter(x=>x!==k);return true},retryUp=()=>buffOn('H007')?BUFF.H007.p:0;
+// 지금 쓸 수 없으면 이유를 돌려줘요. 물건은 줄지 않아요
+const buffNo=k=>buffOn(k)?'같은 효과가 이미 남아 있어요.':BUFF[k].d&&duelBuff()?'결투 효과는 한 판에 하나만 쓸 수 있어요.':'';
+function setBuff(k){if(k==='P02')S.focus=1;else if(k==='H010')S.d.more++;else S.buf.push(k)}
+function takeBuff(id){const it=IT[id],pot=it.c==='potion',key=pot?'pot':'snk',max=pot?1:2;if(S.d[key]>=max){ui.msg=pot?'마법약은 하루 한 병까지 마실 수 있어요. 내일 다시 마셔요.':'간식은 하루 두 개까지 먹을 수 있어요. 내일 또 먹어요.';return ''}
+ const no=buffNo(id);if(no){ui.msg=no;return ''}
+ let k=id;if(id==='H002')k=pick(Object.keys(BUFF).filter(x=>IT[x].c==='snack'&&x!=='H002'&&!buffNo(x)));
+ S.d[key]++;add(id,-1);setBuff(k);return (id==='H002'?IT[k].n+' 맛이 났어요! ':'')+BUFF[k].t}
+const buffBar=()=>{const l=Object.keys(BUFF).filter(buffOn);return l.length?`<p class="buffs" role="note"><b>지금 효과</b>${l.map(k=>`<span>${IT[k].n} · ${BUFF[k].t}</span>`).join('')}</p>`:''};
 const ACC={H043:'owl',H044:'cat',H045:'toad'};
 const WLEN=['23cm','25cm','28cm','30cm','33cm'];
 const SPOTS=[['restricted','도서관','제한 구역',[]],['lib','도서관','서가',[]],['green','온실','화분',['S011','S019','S020']],['common','휴게실','책상',['S013','S041']],['yard','안뜰','분수',['S012']],['tower','천문탑','관측대',['S021','S022']]];
@@ -505,7 +518,7 @@ const HALLEV={
  hospital:[['코피가 난 친구를 데려다줬어요. 상으로 젤리를 받았어요.',{items:{H002:1}}],['온 김에 건강 검진을 받았어요. 아주 튼튼하대요.',{exp:6}]]};
 const DICE=5,LAP=29;
 const rollsLeft=()=>Math.max(0,DICE+S.d.more-S.d.rolls);
-const rerolls=()=>Math.max(0,(stat(NERVE)>=80?2:stat(NERVE)>=40?1:0)-S.d.rr);
+const rerolls=()=>Math.max(0,(stat(NERVE)>=80?2:stat(NERVE)>=40?1:0)-S.d.rr)+(buffOn('H001')?1:0);
 const spotLock=id=>isProf()?false:id==='restricted'?!S.d.libPass:id==='tower'&&!S.d.starComplete;
 const cellName=c=>{if(c[0]!=='spot')return c[1];const s=SPOTS.find(x=>x[0]===c[4]);return s[1]+' '+s[2]};
 // 휴게실은 자기 기숙사 이름으로 보여줘요
@@ -728,20 +741,20 @@ const throwDice=v=>[...Array.from({length:diceN(v)},()=>1+rnd(6)),Math.floor(v%2
 const spellPw=(f,s)=>s.pw?s.pw+(f.me?Math.floor(mast(s.id)/33)+(S.wand&&CORE[S.wand.c].ty===s.ty?1:0):1):0;
 // 공격 한 번을 계산해요. 결과는 화면에 다이스와 함께 보여줘요
 function clash(at,df,a,d){
- const okA=!a.pw||chance(castP(at.st[WIT])),okD=!d.pw||chance(castP(df.st[WIT])),da=throwDice(at.st[GIFT]),dd=throwDice(df.st[GRIT]),pa=spellPw(at,a),pd=spellPw(df,d);
- const crit=okA&&chance(critP(at.st[DRIVE])),miss=chance(df.ev),v=valor(at.st[NERVE]),plus=crit?Math.floor(at.st[DRIVE]/5):0,nb=at.nb;
+ const okA=!a.pw||chance(castP(at.st[WIT])+at.cb),okD=!d.pw||chance(castP(df.st[WIT])+df.cb),da=throwDice(at.st[GIFT]),dd=throwDice(df.st[GRIT]),pa=spellPw(at,a),pd=spellPw(df,d);
+ const crit=okA&&chance(critP(at.st[DRIVE])+at.kb),miss=chance(df.ev),v=valor(at.st[NERVE]),plus=crit?Math.floor(at.st[DRIVE]/5):0,nb=at.nb+at.fb;
  let A=sum(da)+pa+v+3+nb;if(!okA)A=Math.floor(A/2);A=Math.floor(A*(1-at.cut))+plus;
  let D=sum(dd)+pd;if(!okD)D=Math.floor(D/2);D=crit?0:Math.floor(D*(1-df.dc));
  const dmg=miss?0:Math.max(1,A-D);df.hp=Math.max(0,df.hp-dmg);
  const out={a,d,okA,okD,da,dd,pa,pd,v,plus,nb,cut:at.cut,dc:df.dc,crit,miss,A,D,dmg};
- at.nb=at.cut=0;df.ev=df.dc=0;return out}
+ at.nb=at.cut=at.fb=0;df.ev=df.dc=0;return out}
 // 상대는 학년 평균과 내 실력에 맞춰 만들고, 주문도 내가 배운 만큼만 세게 써요. 기숙사 능력치가 조금 더 높아요
 function rival(){const n=pick(NPC),mine=STAT.reduce((a,_,i)=>a+stat(i),0)/5,y=S.year-1;
  const lv=Math.max(4,Math.round(Math.min(mine,(mine+DUE[y])/2))),best=STAT.findIndex(x=>x[2]===n.house),gap=Math.round(lv*.25);
  const st=STAT.map((_,i)=>Math.max(1,Math.min(100,lv+(i===best?gap:-Math.round(gap/4))))),cap=Math.floor(lv/4)+2,know=known(),top=Object.fromEntries(['a','d','t'].map(t=>[t,Math.min(cap,Math.max(y?S.year+1:0,...know.filter(s=>s.ty===t).map(s=>s.pw)))])),path=pick(['dawn','dusk']);
  const bag=SPELLS.filter(s=>s.pw<=top[s.ty]&&(!s.fac||S.year>1&&s.fac===path)&&(s.ty!=='t'||lv>=12&&AID[s.id]));
  return {p:n,name:n.name,st,lv,bag:['a','d','t'].flatMap(t=>shuffle(bag.filter(s=>s.ty===t)).slice(0,t==='t'?1:3))}}
-const fighter=o=>({hp:0,max:0,nb:0,ev:0,cut:0,dc:0,left:Object.fromEntries((o.bag||[]).map(s=>[s.id,uses(s)])),...o});
+const fighter=o=>({hp:0,max:0,nb:0,ev:0,cut:0,dc:0,cb:0,kb:0,fb:0,hb:0,left:Object.fromEntries((o.bag||[]).map(s=>[s.id,uses(s)])),...o});
 function rivalPick(op,ty){const can=op.bag.filter(s=>s.ty===ty&&op.left[s.id]>0).sort((a,b)=>b.pw-a.pw);if(!can.length||chance(.15))return BASIC[ty];return chance(.65)?can[0]:pick(can)}
 const HE={sol:'GRYFFINDOR',noc:'SLYTHERIN',ver:'HUFFLEPUFF',tem:'RAVENCLAW'};
 const NPCSVG='<svg class="npc" viewBox="0 0 300 520" aria-hidden="true"><path d="M30 520c0-150 40-230 120-230s120 80 120 230z" fill="#120c0a"/><path d="M120 300h60l-30 200z" fill="#3a2a1e"/><ellipse cx="150" cy="210" rx="62" ry="72" fill="#d9b594"/><path d="M84 200c-10-70 30-100 66-100s76 30 66 100c-16-40-36-52-66-52s-50 12-66 52z" fill="#e9e4f0"/><path d="M96 250q54 90 108 0q-10 60-54 70q-44-10-54-70z" fill="#e9e4f0"/><circle cx="124" cy="212" r="20" fill="none" stroke="#e9b949" stroke-width="4"/><circle cx="176" cy="212" r="20" fill="none" stroke="#e9b949" stroke-width="4"/><path d="M144 212h12" stroke="#e9b949" stroke-width="4"/><circle cx="124" cy="213" r="4" fill="#2a1c12"/><circle cx="176" cy="213" r="4" fill="#2a1c12"/><circle cx="150" cy="210" r="150" fill="#ffb347" opacity=".06"/></svg>';
@@ -881,14 +894,14 @@ const RUNES=['○','△','□','◇','☆','♡'];
 
 /* ───────── 상태 ───────── */
 const LISTS=['inbox','got','friends','reply','titles','yrSubs','papers','recs','places','helpProfs','helpYears','bought','lights','catPlaces','snacks','sentBox','drafts','lowEver','brooms','pets'];
-const freshD=()=>({demo:0,rr:0,up:[],libPass:0,histComplete:0,starComplete:0,rolls:0,more:0,die:0,seen:[],cls:0,subs:[],help:[],jobs:[],duel:0,forest:0,spots:[],race:0,kit:0,owls:[],prac:0,unrep:0,greenLeaf:0});
+const freshD=()=>({demo:0,pot:0,snk:0,rr:0,up:[],libPass:0,histComplete:0,starComplete:0,rolls:0,more:0,die:0,seen:[],cls:0,subs:[],help:[],jobs:[],duel:0,forest:0,spots:[],race:0,kit:0,owls:[],prac:0,unrep:0,greenLeaf:0});
 const fresh=()=>({v:2,pid:Math.random().toString(36).slice(2,10),name:'',house:'',hair:0,skin:0,year:1,exp:0,coin:ALLOW,day:1,pts:0,
  sk:Object.fromEntries(Object.keys(SUB).map(k=>[k,0])),inv:{S001:2,S002:3,S011:2,S012:1,S013:1},
  room:{bed:'',desk:'',deco:'',light:'',wall:'',floor:'',pet:''},furn:[{id:'BED',x:17,y:5,f:0}],bedding:[],
  focus:0,ev:0,evDone:false,evRes:'',inbox:[],got:[],friends:[],reply:[],tab:'home',savedAt:0,
  wand:null,fac:'',titles:[],title:'',clue:0,solved:0,jobs:0,wage:0,betWin:0,broke:0,duelWin:0,made:0,sent:0,pink:0,raceRes:'',clsN:0,aff:Object.fromEntries(Object.keys(SUB).map(k=>[k,0])),pp:100,
  broom:'',brooms:[],pets:[],comp:0,owl:-1,wear:'',dq:{c:0,l:0,m:0,q:0,got:[]},fort:{d:0,i:0,sub:'spell'},
- d:freshD(),n:{},fl:{},clsBy:{},found:{},prac:{},mast:{},prof:0,xp:[0,0,0,0,0],lec:[],lecAt:0,lecN:0,lecLog:[],yrSubs:[],papers:[],recs:[],places:[],helpProfs:[],helpYears:[],bought:[],lights:[],catPlaces:[],snacks:[],sentBox:[],drafts:[],lowEver:[],
+ d:freshD(),n:{},fl:{},clsBy:{},found:{},prac:{},mast:{},buf:[],prof:0,xp:[0,0,0,0,0],lec:[],lecAt:0,lecN:0,lecLog:[],yrSubs:[],papers:[],recs:[],places:[],helpProfs:[],helpYears:[],bought:[],lights:[],catPlaces:[],snacks:[],sentBox:[],drafts:[],lowEver:[],
  goal:'',goalWage:0,goalDay:0,lastSend:0,lastCm:0,lastCheer:'',lastLost:'',bpos:0,rt:0});
 const numMap=(o,max=1e6)=>{const r={};if(o&&typeof o==='object')for(const k in o){const v=+o[k];if(isFinite(v))r[k]=Math.max(0,Math.min(max,Math.floor(v)))}return r};
 const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o};
@@ -917,7 +930,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  s.pp=o.pp==null?100:Math.max(0,Math.min(999,o.pp|0));
  s.titles=[...new Set(s.titles.filter(t=>typeof t==='string'&&(TITLES.some(x=>x.id===t)||(t.startsWith('c:')&&t.length>2&&t.length<=16))))];if(!s.titles.includes(s.title))s.title='';
  for(const k of['clue','solved','jobs','wage','betWin','broke','duelWin','made','sent','pink','clsN','coin','pts','exp','day','goalWage','goalDay','lastSend','lastCm'])s[k]=Math.max(0,s[k]|0);
- s.bpos=Math.max(0,s.bpos|0)%BOARD.length;s.day=Math.max(1,s.day);s.rt=o.rt?1:0;s.prof=o.prof?1:0;s.year=Math.max(1,Math.min(7,s.year|0));s.raceRes=str(s.raceRes,300);if(!IT[s.goal])s.goal='';
+ s.bpos=Math.max(0,s.bpos|0)%BOARD.length;s.day=Math.max(1,s.day);s.rt=o.rt?1:0;s.prof=o.prof?1:0;s.buf=[...new Set(Array.isArray(o.buf)?o.buf:[])].filter(k=>typeof k==='string'&&Object.hasOwn(BUFF,k)&&k!=='P02').slice(0,20);s.year=Math.max(1,Math.min(7,s.year|0));s.raceRes=str(s.raceRes,300);if(!IT[s.goal])s.goal='';
  // 경험치가 생기기 전 저장은 들은 수업 한 번을 10으로 옮겨요
  s.xp=STAT.map(([,subs,h],i)=>Array.isArray(o.xp)?Math.max(0,Math.min(TOT[100],o.xp[i]|0)):Math.min(TOT[CAPS[s.year-1]]-(h&&h===s.house?TOT[10]:0),10*(subs.reduce((a,k)=>a+s.sk[k],0)+((o.plus&&o.plus[i])|0))));delete s.plus;
  s.lec=(Array.isArray(o.lec)?o.lec:[]).filter(l=>l&&Object.hasOwn(SUB,l.s)).slice(0,6).map(l=>({s:l.s,d:l.d|0,k:l.k|0,ms:Math.max(0,Math.min(864e5,+l.ms||0))}));s.lecAt=Math.max(0,+o.lecAt||0);s.lecN=Math.max(0,o.lecN|0);
@@ -927,7 +940,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  if(o.mast)s.mast=numMap(o.mast,100);else{for(const k in s.prac)s.mast[k]=Math.min(100,s.prac[k]*4);s.lowEver=[]}
  s.inbox=s.inbox.filter(l=>l&&typeof l==='object').slice(0,40);s.sentBox=s.sentBox.filter(l=>l&&typeof l==='object').slice(0,20);s.drafts=s.drafts.filter(l=>l&&typeof l==='object').slice(0,5);
  s.aff={};for(const k in SUB)s.aff[k]=Math.max(0,(o.aff&&o.aff[k])|0);
- const dd=o.d&&typeof o.d==='object'?o.d:{},fd=freshD();s.d={...fd};for(const k in fd)s.d[k]=Array.isArray(fd[k])?(Array.isArray(dd[k])?dd[k].slice(0,20):[]):Math.max(0,dd[k]|0);
+ const dd=o.d&&typeof o.d==='object'?o.d:{},fd=freshD();s.d={...fd};for(const k in fd)s.d[k]=Array.isArray(fd[k])?(Array.isArray(dd[k])?dd[k].slice(0,60):[]):Math.max(0,dd[k]|0);
  const q=o.dq&&typeof o.dq==='object'?o.dq:{};s.dq={c:q.c|0,l:q.l|0,m:q.m|0,q:q.q|0,got:Array.isArray(q.got)?q.got.filter(x=>DQ.some(d=>d[0]===x)):[]};
  const ft=o.fort&&typeof o.fort==='object'?o.fort:{};s.fort={d:ft.d|0,i:Math.abs(ft.i|0)%FORT.length,sub:SUB[ft.sub]?ft.sub:'spell'};
  for(const k of['energy','jobN','bets','tea','focus2'])delete s[k];return s};
@@ -1529,10 +1542,10 @@ function vWand(){const q=ui.wq;let line,ch,two='';
   ch=`<button data-a="wqTalk"><b>올리밴더스 추천 받기</b><span>질문 세 개에 답하면 공방에서 어울리는 지팡이를 권해줘요.</span></button><button data-a="wqPick"><b>직접 비교하며 고르기</b><span>나무, 심, 길이, 탄력을 내가 하나씩 골라요.</span></button><div class="btns"><button class="b g" data-a="wqBack">나중에 올게요</button></div>`}
  return `<div class="shop">${NPCSVG}<div class="ch${two}">${ch}</div><div class="dlg"><div class="who">올리밴더스 · 지팡이 추천</div><p>${line}</p></div></div>`}
 
-const lecMs=()=>Math.round(WAY.min*6e4*(1-stat(WIT)*.004)),timeTxt=ms=>{const m=Math.max(1,Math.ceil(ms/6e4));return [m>=60&&Math.floor(m/60)+'시간',m%60&&m%60+'분'].filter(Boolean).join(' ')};
+const lecMs=()=>Math.max(6e4,Math.round(WAY.min*6e4*(1-stat(WIT)*.004))-(buffOn('S035')?BUFF.S035.ms:0)),timeTxt=ms=>{const m=Math.max(1,Math.ceil(ms/6e4));return [m>=60&&Math.floor(m/60)+'시간',m%60&&m%60+'분'].filter(Boolean).join(' ')};
 const lecLeft=()=>S.lec[0]?timeTxt(S.lecAt+S.lec[0].ms-nowMs()):'';
 const lecCard=()=>`${S.lecLog.length?`<div class="leclog" role="status">${S.lecLog.map(x=>`<p>${esc(x)}</p>`).join('')}<button class="b" data-a="lecRead">확인했어요</button></div>`:''}${S.lec.length?`<div class="lecs">${S.lec.map((l,i)=>`<div class="lec"><b>${SUB[l.s].n}</b><span class="lbtn"><button class="b ${i?'':'a'}" data-a="lecNow" data-id="${l.k}">직접 끝내기</button>${i&&l.d===S.day?`<button class="b g" data-a="lecOff" data-id="${l.k}">예약 취소</button>`:''}</span>${i?'':`<div class="bar"><i style="width:${Math.max(0,Math.min(100,(nowMs()-S.lecAt)/Math.max(1,l.ms)*100))}%"></i></div>`}<small>${i?`${i+1}번째 차례 · ${timeTxt(l.ms)}`:`강의 듣는 중 · ${lecLeft()} 남음`}</small></div>`).join('')}</div>`:''}`;
-const clsMs=()=>Math.round(rules[S.year-1].ms*(1+stat(WIT)*.006)),FLAIR=['fly','beast'];
+const clsMs=()=>Math.round(rules[S.year-1].ms*(1+stat(WIT)*.006))+(buffOn('H003')?BUFF.H003.ms:0),FLAIR=['fly','beast'];
 function vClass(){const c=ui.cls;
  if(c){const s=SUB[c.sub],seq=`<div class="runes">${c.seq.map(i=>`<span>${RUNES[i]}</span>`).join('')}</div>`;
   const pad=off=>`<div class="runes pad">${RUNES.map((r,i)=>`<button data-a="rune" data-id="${i}" aria-label="룬 ${i+1}" ${off?'disabled':''}>${r}<small>${i+1}</small></button>`).join('')}</div>`;
@@ -1549,7 +1562,7 @@ function vClass(){const c=ui.cls;
    ['cls','직접 공부하기',`룬 ${level.count}개를 ${+(level.ms/1000).toFixed(1)}초 동안 외워 순서대로 맞히면 바로 끝나요.`,'바로',`성공 ${WAY.win} · 실패 ${WAY.miss}`,`성공 ${level.win} · 실패 ${level.miss}`,'성공 2개 · 실패 1개','바로 공부하기','a']].map(([a,t,p,time,xp,ex,mt,go,c])=>`<div class="way"><h4>${t}</h4><p>${p}</p><dl><dt>걸리는 시간</dt><dd>${time}</dd><dt>${STAT[statOf(k)][0]} 경험치</dt><dd>${statXp(statOf(k))?xp:`${capTxt()}이라 쌓이지 않아요`}</dd><dt>성적</dt><dd>${ex}</dd><dt>재료</dt><dd>${mt}</dd></dl><button class="b ${c}" data-a="${a}" data-id="${k}">${go}</button></div>`).join('')}</div>
   <ul class="facts"><li><b>얻는 재료</b>${s.drop.map(d=>IT[d].n).join(', ')}</li>${nx?`<li><b>다음 주문</b>${nx.lv}번째 수업에 ${nx.n} 습득 (지금 ${S.sk[k]}번)</li>`:''}${FLAIR.includes(k)?`<li><b>자질의 도움</b>직접 공부에 성공하면 ${pct(flairP(stat(GIFT)))} 확률로 뛰어남. 성적과 능력치 경험치가 1.5배예요</li>`:''}${k==='star'?'<li><b>참고</b>마친 날 밤에는 천문탑을 조사할 수 있어요</li>':''}</ul></div>`};
  return `<div class="wrap">${lessonFactor()>1?'<p class="note">이벤트 · 수업 기본 성적 ×'+lessonFactor()+'</p>':''}${note()}<div class="grid">
- <div class="card wide"><h3>오늘의 시간표</h3><p class="clsleft">오늘 ${S.d.cls}회 수강 · ${left}회 남음</p><p class="sub">하루에 세 과목까지, 같은 과목은 하루에 한 번만 들을 수 있어요. 강의와 직접 공부를 합쳐서 세요.${S.focus?' <b>박하 향 시약 효과로 다음 수업 성적이 2배예요.</b>':''}</p>${lecCard()}</div>
+ <div class="card wide"><h3>오늘의 시간표</h3><p class="clsleft">오늘 ${S.d.cls}회 수강 · ${left}회 남음</p><p class="sub">하루에 세 과목까지, 같은 과목은 하루에 한 번만 들을 수 있어요. 강의와 직접 공부를 합쳐서 세요.</p>${buffBar()}${lecCard()}</div>
  ${pk?info(pk):left<1?`<div class="card wide"><h3>${S.lec.length?'오늘 수업을 모두 정했어요':'오늘 수업을 모두 마쳤어요'}</h3><p>${S.lec.length?'강의가 끝나면 이 화면에 결과가 나와요. ':''}남은 시간에는 학교를 둘러보거나 방에서 쉬어도 좋아요.</p><div class="btns"><button class="b a" data-a="go" data-id="inq">학교 조사하기</button></div></div>`:''}
  ${keys.map(k=>{const s=SUB[k],t=st(k);
   return `<div class="card subj${t?' off':''}"><h3>${s.n}</h3><p class="sub">${s.prof} · ${STAT[statOf(k)][0]} 쪽 수업 ${S.sk[k]}번</p><div class="btns"><button class="b" data-a="pick" data-id="${k}" aria-pressed="${pk===k}" ${t||left<1?'disabled':''}>${t===2?`${s.yr}학년부터`:t===1?(S.lec.some(l=>l.s===k)?'강의 예약됨':'오늘 수강 완료'):left<1?'오늘 횟수를 다 썼어요':pk===k?'고른 과목':'살펴보기'}</button></div></div>`}).join('')}
@@ -1568,7 +1581,7 @@ function turnTxt(t){const w=t.mine?'나':t.who;
  const c=t.c,foe=t.mine?'상대':'나';
  return [`${t.mine?'내':esc(w)+'의'} ${c.a.n}!`,c.okA?'':'주문이 흔들려 공격값이 절반이 됐어요.',c.miss?`${foe==='나'?'내가':'상대가'} 그림자에 숨어 피했어요.`:'',!c.miss&&c.crit?'치명타! 방어를 뚫었어요.':'',!c.miss&&!c.crit?`${foe==='나'?'나는':'상대는'} ${c.d.n}${particle(c.d.n,'으로','로')} 막았어요.${c.okD?'':' 하지만 주문이 흔들려 방어값이 절반이 됐어요.'}`:'',c.miss?'':`대미지 ${c.dmg}!`].filter(Boolean).join(' ')}
 const PIEN=SPELLS.find(s=>s.id==='pien');
-function vDuelClub(){const k=known();return `<div class="wrap">${note()}<div class="grid">
+function vDuelClub(){const k=known();return `<div class="wrap">${note()}${buffBar()}<div class="grid">
  <div class="card wide"><h3>오늘의 결투</h3><div class="duel"><div class="dstage idle"><div class="dfig me">${avFull(meP(),152)}</div></div></div>
  <p>턴을 번갈아 가며 공격과 방어를 주고받아요. 공격은 자질 다이스, 방어는 인내 다이스를 굴리고 고른 마법을 더해요. 그 차이만큼 체력이 줄고, 먼저 0이 되면 져요.</p>
  <ul class="facts">${STAT.map((x,i)=>`<li><b>${x[0]} ${stat(i)}</b>${[`공격 다이스 ${diceN(stat(i))}개`,`공격값 +${valor(stat(i))}`,`치명타 ${pct(critP(stat(i)))}`,`마법 성공률 ${pct(castP(stat(i)))}`,`방어 다이스 ${diceN(stat(i))}개`][i]}</li>`).join('')}</ul>
@@ -1589,7 +1602,7 @@ function vDuel(){const d=ui.duel;if(!d)return vDuelClub();const {me,op}=d,t=d.la
  <div class="dsay" role="status">${d.intro?`<p>${esc(d.intro)}</p>`:''}${t?`<p>${turnTxt(t)}</p>`:''}${calc}<p class="dask">${d.res?d.res:atk?'내 차례예요. 어떤 마법을 쓸까요?':`${esc(op.name)}${particle(op.name,'이','가')} 지팡이를 들었어요. 무엇으로 막을까요?`}</p></div>
  ${d.res?'<div class="btns"><button class="b a" data-a="duelEnd">인사하고 내려오기</button></div>'
  :`<div class="dmenu">${atk?btn(BASIC.a)+list('a'):btn(BASIC.d)+list('d')}</div>${atk&&list('t')?`<h4>보조 마법 <small>공격 대신 써요</small></h4><div class="dmenu">${list('t')}</div>`:''}
- <p class="sub">마법 성공률 ${pct(castP(me.st[WIT]))}. 실패하면 값이 절반이 돼요. 기본 공격과 막기는 실패하지 않아요.</p><div class="btns"><button class="b g" data-a="duelQuit">기권하기</button></div>`}
+ <p class="sub">마법 성공률 ${pct(Math.min(1,castP(me.st[WIT])+me.cb))}. 실패하면 값이 절반이 돼요. 기본 공격과 막기는 실패하지 않아요.</p><div class="btns"><button class="b g" data-a="duelQuit">기권하기</button></div>`}
  </div></div></div></div>`}
 function vSpell(){const k=known();
  return `<div class="wrap">${note()}<div class="grid">
@@ -1603,7 +1616,7 @@ function vSpell(){const k=known();
  </div></div>`}
 
 const needTxt=n=>n.map(([k,c])=>`<span style="white-space:nowrap">${IT[k].n} ${has(k)}/${c}</span>`).join(' · ');
-const bagAct=id=>{const i=IT[id];if(i.c==='snack')return `<button class="b" data-a="eat" data-id="${id}">먹기</button>`;if(id==='P01'||id==='P02')return `<button class="b" data-a="use" data-id="${id}">마시기</button>`;
+const bagAct=id=>{const i=IT[id];if(i.c==='snack')return `<button class="b" data-a="eat" data-id="${id}">먹기</button>`;if(i.c==='potion')return `<button class="b" data-a="use" data-id="${id}">마시기</button>`;
  if(i.c==='acc'){const p=cp();return p&&ACC[id]===p.k?`<button class="b" data-a="acc" data-id="${id}">${esc(p.n)}에게 달아주기</button>`:''}return ''};
 function vCraft(){const inv=Object.keys(S.inv).sort(),b=ui.brew;
  if(b){const r=REC[b.i];
@@ -1615,12 +1628,12 @@ function vCraft(){const inv=Object.keys(S.inv).sort(),b=ui.brew;
  return `<div class="wrap">${note()}${ui.back?.to==='room'?'<div class="btns backrow"><button class="b g" data-a="backTo">‹ 내 방으로 돌아가기</button></div>':''}${rs?`<p class="note" role="status">${IT[rs.out].n} 재료를 다시 확인했어요. ${lack(rs).length?lack(rs).map(([k,n])=>`${IT[k].n} ${n-has(k)}개 부족`).join(', ')+'.':'이제 만들 수 있어요. 재료는 만들기를 눌러야 쓰여요.'}</p>`:''}<div class="grid">
  <div class="card">${cauldron()}<h3>제작 노트</h3><div class="btns"><button class="b g" data-a="demo" ${S.d.demo?'disabled':''}>무료 연습 · 재료 소모 없음</button></div><p class="sub">마법약 수업을 들을수록 새 제조법이 열려요. 재료는 적힌 순서대로 넣어야 해요.${S.year<3?upNote(DRIVE,'1~2학년은 그날 첫 마법약을 만들면 야망이 올라요.'):''}</p>${REC.map((r,i)=>{const it=IT[r.out],lock=S.sk.potion<r.sk,ok=!lock&&r.need.every(([k,n])=>has(k)>=n);
   return row(r.out,`<b>${it.n}</b><span class="sub">${it.t||''}${it.t?'<br>':''}${lock?`마법약 수업 ${r.sk}번 들으면 열려요`:`넣는 순서: ${r.need.map(([k,n])=>`${IT[k].n} ${n}`).join(', ')}<br>${needTxt(r.need)}${!lock&&!ok?`<br><b class="lack">${lack(r).map(([k,n])=>`${IT[k].n} ${n-has(k)}개 부족`).join(' · ')}</b>${lack(r).some(([k])=>sold(k))?'':'<br>수업을 듣거나 학교를 조사하면 얻을 수 있어요'}`:''}`}</span>`,!lock&&!ok&&lack(r).some(([k])=>sold(k))?`<button class="b" data-a="shopFor" data-id="${i}">상점에서 찾기</button>`:`<button class="b a" data-a="make" data-id="${i}" ${ok?'':'disabled'}>만들기</button>`)}).join('')}</div>
- <div class="card"><h3>가방</h3>${inv.length?inv.map(id=>{const it=IT[id],u=placed(id);return row(id,`<b>${it.n} × ${S.inv[id]}</b><span class="sub">${catTxt(id)}${u?` · ${u}개 사용 중`:''}${it.t?` · ${it.t}`:''}</span>`,bagAct(id))}).join(''):'<p class="sub">가방이 텅 비었어요. 수업을 듣거나 매점에 들러봐요.</p>'}${inv.some(id=>PIX[id])?PIXC:''}
+ <div class="card"><h3>가방</h3><p class="sub">오늘 마법약 ${S.d.pot}/1병 · 간식 ${S.d.snk}/2개. 결투 효과는 한 판에 하나만 쓸 수 있어요.</p>${buffBar()}${inv.length?inv.map(id=>{const it=IT[id],u=placed(id);return row(id,`<b>${it.n} × ${S.inv[id]}</b><span class="sub">${catTxt(id)}${u?` · ${u}개 사용 중`:''}${it.t?` · ${it.t}`:''}</span>`,bagAct(id))}).join(''):'<p class="sub">가방이 텅 비었어요. 수업을 듣거나 매점에 들러봐요.</p>'}${inv.some(id=>PIX[id])?PIXC:''}
  ${S.snacks.length?`<div class="h4" style="margin-top:18px">SNACK BOOK · 간식 도감 ${S.snacks.length} / ${Object.keys(IT).filter(k=>IT[k].c==='snack').length}</div><p class="sub">${S.snacks.map(k=>IT[k].n).join(', ')}</p>`:''}</div>
  </div></div>`}
 
 const shopRow=id=>{const it=IT[id],q=it.q?` (${it.q}개 묶음)`:'',left=S.coin-it.p,pet=it.c==='pet',own=it.c==='broom'&&S.brooms.includes(id);
- return row(id,`<b>${it.n}${q}</b><span class="sub">${catTxt(id)} · ${own?'갖고 있어요':pet?`지금 ${S.pets.length}/6마리`:`가진 것 ${has(it.give||id)}개`}${S.goal===id?' · 구매 목표':''}${ui.back?.need?.includes(id)?' · <b class="lack">제조법에 필요</b>':''}<br>${own?'':left<0?`${money(-left)} 모자라요`:`사면 ${money(left)} 남아요`}</span>`,
+ return row(id,`<b>${it.n}${q}</b><span class="sub">${catTxt(id)} · ${own?'갖고 있어요':pet?`지금 ${S.pets.length}/6마리`:`가진 것 ${has(it.give||id)}개`}${S.goal===id?' · 구매 목표':''}${ui.back?.need?.includes(id)?' · <b class="lack">제조법에 필요</b>':''}<br>${BUFF[id]?it.t+'<br>':''}${own?'':left<0?`${money(-left)} 모자라요`:`사면 ${money(left)} 남아요`}</span>`,
  `<button class="b a" data-a="buy" data-id="${id}" ${left<0||own||(pet&&S.pets.length>=6)?'disabled':''} title="${left<0?`${money(-left)} 모자라요`:`사고 나면 ${money(left)}`}">${money(it.p)}</button>`)};
 // A catalogue filter stays selected when a purchase refreshes the stock.
 const shopSections=new Map();
@@ -1916,11 +1929,11 @@ function vInq(){const c=CASES[S.solved%CASES.length],left=rollsLeft(),at=ui.roll
  const say=ui.rolling?'<p>주사위가 굴러가요…</p>':to?`<h4>${S.d.die}칸 이동</h4><p>${to.size}곳 중 갈 곳을 골라 주세요.</p><div class="bgo">${[...to.keys()].map(i=>{const x=BOARD[i],lock=x[0]==='spot'&&spotLock(x[4]);return `<button data-a="step" data-id="${i}"><span class="mk k-${x[0]}" aria-hidden="true"></span>${esc(cellLabel(x))}<small>${lock?'잠김':S.d.seen.includes(String(i))?'다녀옴':BKIND[x[0]][0]}</small></button>`}).join('')}</div>`:ev?`<h4>${esc(ev.t)}</h4>${ev.b.map(x=>`<p>${esc(x)}</p>`).join('')}${ev.loot.length?`<ul class="loot">${ev.loot.map(lootDot).join('')}</ul>`:''}`:`<h4>${esc(cellLabel(BOARD[at]))}</h4><p>${pf?'지금 서 있는 곳이에요. 지도에서 갈 곳을 눌러 보세요.':left?'지금 서 있는 곳이에요. 주사위를 굴려 출발하세요.':'오늘 조사는 여기까지예요.'}</p>`;
  const pi=ui.peek,px=BOARD[pi],pk=px&&!ui.rolling?`<div class="bpeek" role="status"><b>${esc(cellLabel(px))}</b> · ${px[0]==='spot'&&spotLock(px[4])?'잠김':BKIND[px[0]][0]} · ${pi===S.bpos?'지금 있는 곳':`여기서 ${stepsTo(S.bpos,pi)}칸`}<br>${BKIND[px[0]][1]}${pf&&pi!==S.bpos?`<div class="btns"><button class="b a" data-a="step" data-id="${pi}">여기로 이동</button></div>`:''}</div>`:'';
  return `<div class="wrap">${note()}<div class="grid">
- <div class="card wide"><h3>비밀 학교 지도</h3><p class="sub">주사위를 굴리고, 나온 칸 수만큼 떨어진 곳 중에서 갈 곳을 골라요. 하루 ${DICE}번 굴릴 수 있고 같은 장소의 일은 하루 한 번만 벌어져요. 지도의 점을 누르면 어떤 곳인지 볼 수 있어요.</p>
+ <div class="card wide"><h3>비밀 학교 지도</h3><p class="sub">주사위를 굴리고, 나온 칸 수만큼 떨어진 곳 중에서 갈 곳을 골라요. 하루 ${DICE}번 굴릴 수 있고 같은 장소의 일은 하루 한 번만 벌어져요. 지도의 점을 누르면 어떤 곳인지 볼 수 있어요.</p>${buffBar()}
  <div class="board"><div class="smap">${ROADSVG}<ul class="mnodes" aria-label="학교 지도 ${BOARD.length}곳">${cells}</ul><span id="btoken" class="btoken" style="${mapAt(BOARD[at][2],BOARD[at][3])}" role="img" aria-label="내 위치">${av(meP(),38)}</span></div>
  <div class="bmid"><div class="bscene">${ui.rolling||at>=LAND?'':placeDot(at,2)}<div id="bdie" class="bdie" ${pf?'style="display:none"':''} role="img" aria-label="${ui.rolling||!die?'주사위':'주사위 눈 '+die}">${dieFace(ui.rolling?1:die||1)}</div></div>
  ${pk}<div class="bsay" role="status">${say}</div>
- ${pf?'<p class="sub">교수 권한으로 주사위 없이 어디든, 몇 번이든 갈 수 있어요.</p>':`<button class="b a" id="broll" data-a="roll" ${left&&!ui.rolling&&!to?'':'disabled'}>${to?'갈 곳을 골라 주세요':left||ui.rolling?'주사위 굴리기':'오늘은 끝났어요'}</button>${to&&rerolls()?`<button class="b" data-a="reroll">용기 내서 다시 굴리기 (${rerolls()}번)</button>`:''}<p class="sub">오늘 남은 횟수 ${left}번</p>`}</div></div>
+ ${pf?'<p class="sub">교수 권한으로 주사위 없이 어디든, 몇 번이든 갈 수 있어요.</p>':`<button class="b a" id="broll" data-a="roll" ${left&&!ui.rolling&&!to?'':'disabled'}>${to?'갈 곳을 골라 주세요':left||ui.rolling?'주사위 굴리기':'오늘은 끝났어요'}</button>${to&&rerolls()?`<button class="b" data-a="reroll">다시 굴리기 (${rerolls()}번)</button>`:''}<p class="sub">오늘 남은 횟수 ${left}번</p>`}</div></div>
  ${S.d.histComplete&&!S.d.libPass?'<div class="btns"><button class="b a" data-a="libraryPass">제한 구역 열람 허가 받기</button></div>':''}
  ${lockNote?`<p class="sub">${lockNote}</p>`:''}
  <details class="bhelp"><summary>칸 종류 보기</summary><dl>${Object.entries(BKIND).map(([k,[n,d]])=>`<div><dt><span class="mk k-${k}" aria-hidden="true"></span></dt><dd><b>${n} <small>${BOARD.filter(x=>x[0]===k).length}곳</small></b>${d}</dd></div>`).join('')}</dl></details>${PIXC}</div>
@@ -2507,7 +2520,7 @@ function leaveGuard(next){
  return false;
 }
 // 날이 바뀌었을 때 한 번 실행해요. 며칠을 비웠어도 일일 횟수와 보상은 하루치만 채워요.
-function newDay(old,g){const unrep=S.inbox.filter(l=>l.fid&&!l.replied).length,gap=g-old;S.day=g;ui.amt=0;ui.bev=null;ui.die=0;S.d=freshD();S.d.unrep=unrep;S.raceRes='';S.pp=Math.min(999,S.pp+20);S.dq={c:0,l:0,m:0,q:0,got:[]};let pm='';
+function newDay(old,g){const unrep=S.inbox.filter(l=>l.fid&&!l.replied).length,gap=g-old;S.day=g;S.buf=S.buf.filter(k=>!BUFF[k].day);ui.amt=0;ui.bev=null;ui.die=0;S.d=freshD();S.d.unrep=unrep;S.raceRes='';S.pp=Math.min(999,S.pp+20);S.dq={c:0,l:0,m:0,q:0,got:[]};let pm='';
  S.pets.forEach(p=>{if(p.fed<S.day-1)p.fs=0});
  if(cp()&&cp().love>=5&&Math.random()<.5){const gf=pick(PETS[cp().k].gift);add(gf,1);pm=` ${cp().n} 녀석이 머리맡에 ${objectName(IT[gf].n)} 물어다 놨어요.`}
  if(Math.floor((g-1)/10)>Math.floor((old-1)/10)){S.coin+=ALLOW;pm+=` 새 학기 용돈 ${money(ALLOW)}이 들어왔어요.`;if(S.coin===493)flag('T053')}
@@ -2543,10 +2556,10 @@ function searchSpot(id){const sp=SPOTS.find(x=>x[0]===id),first=!S.d.spots.inclu
  if(first){S.d.spots.push(id);if(id==='lib')inc('libDays');if(id==='tower')inc('tower');
   if(id==='common'){inc('cmDays');S.n.cmStreak=S.lastCm===S.day-1?(S.n.cmStreak|0)+1:1;S.lastCm=S.day;S.n.cmStreakMax=Math.max(S.n.cmStreakMax|0,S.n.cmStreak)}}
  let m;
- const none=Math.random()<.25,again=none&&chance(nerveP(stat(NERVE)));
+ const none=!buffOn('P03')&&Math.random()<.25,again=none&&chance(nerveP(stat(NERVE))+retryUp());
  if(none&&!again){inc('empty');m='구석구석 뒤졌지만 오늘은 아무것도 없었어요.'}
  else if(!sp[3].length)m=pick(['옛 학생 명부에서 낯익은 성을 찾았어요.','누렇게 바랜 수업 기록을 읽었어요.','책장 사이에 끼인 메모를 발견했어요. 오래된 시간표였어요.'])+' '+gain({exp:12});
- else{const it=pick(sp[3]),n=it==='S041'?1:1+rnd(2);S.found[it]=(S.found[it]|0)+n;if(it==='S011'&&id==='green'){inc('leaf',n);S.d.greenLeaf+=n}
+ else{const it=pick(sp[3]),n=(it==='S041'?1:1+rnd(2))+(useBuff('H009')?1:0);S.found[it]=(S.found[it]|0)+n;if(it==='S011'&&id==='green'){inc('leaf',n);S.d.greenLeaf+=n}
   if(it==='S041'&&id==='common')flag('pillow');m='쓸 만한 것을 찾았어요. '+gain({items:{[it]:n},exp:6})}
  if(S.clue<4&&Math.random()<.25){S.clue++;m+=`${/[.]$/.test(m)?'':'.'} 그리고 ${pick(PLACES)[2]} 수수께끼 단서 +1`}
  return (again?'처음엔 빈손이었지만 용기를 내서 한 번 더 뒤졌어요. ':'')+m}
@@ -2561,11 +2574,11 @@ function landOn(b){const [k,,,,id]=BOARD[S.bpos],me=String(S.bpos),moved=to=>{S.
  else if(k==='spot')b.push(spotLock(id)?(id==='restricted'?'열람 허가가 없어서 사서 선생님께 돌려보내졌어요. ':'오늘은 천문학 수업을 듣지 않아 관측대 문이 잠겨 있었어요. ')+gain({exp:3}):searchSpot(id));
  else if(k==='clue'){const pl=PLACES.find(x=>x[0]===id);if(S.clue<4){S.clue++;b.push(pl[2]+' 수수께끼 단서 +1')}else b.push('단서는 이미 다 모았어요. 아래에서 추리를 발표해 보세요. '+gain({exp:8}))}
  else if(k==='event'){const bad=x=>x[1].pts<0||x[1].coin<0,e=pick(HALLEV[id]),good=HALLEV[id].filter(x=>!bad(x));
-  if(bad(e)&&good.length&&chance(nerveP(stat(NERVE)))){const g=pick(good);b.push(e[0],'하지만 용기를 내서 다시 나섰어요.',g[0]+' '+gain(g[1]))}else b.push(e[0]+' '+gain(e[1]))}
+  if(bad(e)&&good.length&&chance(nerveP(stat(NERVE))+retryUp())){const g=pick(good);b.push(e[0],'하지만 용기를 내서 다시 나섰어요.',g[0]+' '+gain(g[1]))}else b.push(e[0]+' '+gain(e[1]))}
  else if(k==='coin')b.push('누가 흘린 동전이 반짝였어요. '+gain({coin:10+rnd(16)}));
  else if(k==='food')b.push('집요정이 접시를 내밀었어요. '+gain({items:{[pick(['H001','H002','S035'])]:1}}));
  else if(k==='again'){S.d.more++;b.push('부엉이가 발목에 묶인 쪽지를 내밀었어요. 주사위를 한 번 더 굴릴 수 있어요.')}
- else if(k==='clock'&&chance(nerveP(stat(NERVE))))b.push('잔소리가 시작됐지만 용기를 내서 사정을 설명했더니 그냥 보내줬어요.');
+ else if(k==='clock'&&chance(nerveP(stat(NERVE))+retryUp()))b.push('잔소리가 시작됐지만 용기를 내서 사정을 설명했더니 그냥 보내줬어요.');
  else if(k==='clock'){const f=Math.min(S.coin,5+rnd(11));b.push(f?'지각했다며 한참 잔소리를 들었어요. '+gain({coin:-f}):'잔소리가 시작됐지만 빈 주머니를 보더니 그냥 보내줬어요.')}
  return []}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -2675,18 +2688,18 @@ const A={
   if(c.clue)S.clue++;if(c.pink)S.pink=S.day;const g=gain(fx);S.evDone=true;S.evRes=r+(g?` (${g})`:'');ui.evOpen=false;if(!ui.pop)ui.pop={t:e.t,b:S.evRes}},
  // 직접 공부. 예약한 강의를 직접 끝낼 때는 횟수를 다시 쓰지 않아요
  cls(d){if(!takeClass(d.id))return;study(d.id,0)},
- lec(d){if(!takeClass(d.id))return;if(!S.lec.length)S.lecAt=nowMs();S.lec.push({s:d.id,d:S.day,k:++S.lecN,ms:lecMs()});ui.msg=`${SUB[d.id].n} 강의를 예약했어요.`},
+ lec(d){if(!takeClass(d.id))return;if(!S.lec.length)S.lecAt=nowMs();S.lec.push({s:d.id,d:S.day,k:++S.lecN,ms:lecMs()});useBuff('S035');ui.msg=`${SUB[d.id].n} 강의를 예약했어요.`},
  lecNow(d){const l=S.lec.find(x=>x.k===+d.id);if(l&&!ui.cls)study(l.s,l.k)},
  lecOff(d){const i=S.lec.findIndex(x=>x.k===+d.id),l=S.lec[i];if(i<1||l.d!==S.day)return;S.lec.splice(i,1);S.d.cls=Math.max(0,S.d.cls-1);S.d.subs=S.d.subs.filter(x=>x!==l.s);ui.msg=`${SUB[l.s].n} 예약을 취소했어요. 오늘 횟수가 돌아왔어요.`},
  lecRead(){S.lecLog=[]},
  rune(d){const c=ui.cls;if(!c||c.phase!=='in')return;c.inp.push(+d.id);const i=c.inp.length-1;
-  if(c.seq[i]!==c.inp[i]){if(!c.retry&&chance(retryP(stat(WIT)))){c.retry=1;c.inp.pop()}else endClass(false)}else if(c.inp.length===c.seq.length)endClass(true)},
+  if(c.seq[i]!==c.inp[i]){if(!c.retry&&chance(retryP(stat(WIT))+retryUp())){c.retry=1;c.inp.pop()}else endClass(false)}else if(c.inp.length===c.seq.length)endClass(true)},
  clsEnd(){ui.cls=null},
  pick(d){if(SUB[d.id])ui.pick=d.id},
  duel(){if(ui.duel||S.d.duel>=3||!known().length||!S.wand)return;S.d.duel++;ui.msg='';
-  const y=S.year-1,first=chance(.5),me=fighter({me:1,st:STAT.map((_,i)=>stat(i)),bag:known().filter(s=>s.ty!=='t'||AID[s.id])}),op=fighter(rival());
-  me.hp=me.max=me.was=HPY[y]+(first?0:LATE[y]);op.hp=op.max=op.was=HPY[y]+(first?LATE[y]:0);
-  ui.duel={me,op,turn:first?'me':'op',last:null,at:0,res:'',intro:`${op.name}${particle(op.name,'과','와')} 마주 서서 인사했어요. ${first?'내가 먼저 공격해요.':'상대가 먼저 공격해요.'}`}},
+  const y=S.year-1,first=chance(.5),bk=duelBuff(),me=fighter({me:1,...(bk?BUFF[bk].d:{}),st:STAT.map((_,i)=>stat(i)),bag:known().filter(s=>s.ty!=='t'||AID[s.id])}),op=fighter(rival());
+  if(bk)useBuff(bk);me.hp=me.max=me.was=Math.round((HPY[y]+(first?0:LATE[y]))*(1+me.hb));op.hp=op.max=op.was=HPY[y]+(first?LATE[y]:0);
+  ui.duel={me,op,turn:first?'me':'op',last:null,at:0,res:'',intro:`${op.name}${particle(op.name,'과','와')} 마주 서서 인사했어요. ${first?'내가 먼저 공격해요.':'상대가 먼저 공격해요.'}${bk?` ${IT[bk].n} 효과: ${BUFF[bk].t.replace('다음 결투 ','')}.`:''}`}},
  // 내 공격 차례: 공격 마법이나 보조 마법
  cast(d){const u=ui.duel,s=u&&(d.id===BASIC.a.id?BASIC.a:u.me.bag.find(x=>x.id===d.id&&x.ty!=='d'));if(!s||u.res||u.turn!=='me'||s.pw&&!(u.me.left[s.id]>0))return;
   const g=s.ty==='t'?null:rivalPick(u.op,'d');duelTurn(u,u.me,u.op,s,g)},
@@ -2696,7 +2709,7 @@ const A={
   duelTurn(u,o,u.me,aid&&!o.nb&&chance(.22)?aid:rivalPick(o,'a'),s)},
  duelQuit(){const u=ui.duel;if(!u||u.res)return;ui.pop={t:'결투를 그만둘까요?',b:'기권하면 보상이 없고 오늘 쓴 횟수도 돌아오지 않아요.',opts:[['계속하기',null,'a'],['기권하기',()=>{ui.duel=null},'g']]}},
  duelEnd(){if(ui.duel?.res)ui.duel=null},
- prac(d){const s=SPELLS.find(x=>x.id===d.id);if(!s||!known().includes(s)||S.d.prac>=3)return;S.d.prac++;const n=(S.prac[s.id]|0)+1;S.prac[s.id]=n;const m0=mast(s.id);mastUp(s.id,4);
+ prac(d){const s=SPELLS.find(x=>x.id===d.id);if(!s||!known().includes(s)||S.d.prac>=3)return;S.d.prac++;const n=(S.prac[s.id]|0)+1;S.prac[s.id]=n;const m0=mast(s.id);mastUp(s.id,useBuff('H008')?8:4);
   if(s.id==='nox'&&S.fl.lastLight)inc('lightPairs');
   S.fl.lastLight=Number(s.id==='lumia');
   ui.msg=`${s.n} 연습 ${n}번째. ${n===5?'이제 혼자서도 척척 써요!':n===3?'손에 익기 시작했어요.':pick(['지팡이 끝이 살짝 떨렸어요.','한 번에 성공! 옆자리 친구가 박수 쳤어요.','두 번 헛나가고 세 번째에 됐어요.'])} 숙련 ${m0} → ${mast(s.id)}, `+gain({exp:5})+(S.d.prac===3?'.'+statUp(GRIT):'')},
@@ -2722,9 +2735,9 @@ const A={
   for(const [k,n] of r.need){add(k,-n);if(S.found[k])S.found[k]=Math.max(0,S.found[k]-n)}
   if(r.need.some(([k])=>k==='S012')&&!has('S012'))flag('T030');
   const more=chance(extraP(stat(DRIVE)));add(r.out,more?2:1);S.made++;S.dq.m++;inc('brewStreak');if(S.n.brewStreak>(S.n.brewMax|0))S.n.brewMax=S.n.brewStreak;addU('recs',r.id);ui.brew=null;ui.msg=`${IT[r.out].n} 완성! ${more?'야망을 담아 끝까지 짜냈더니 한 병 더 나왔어요. 두 병 모두 ':''}가방에 넣어뒀어요.${S.year<3?statUp(DRIVE):''}`},
- use(d){const it=IT[d.id];if(!it?.use||!has(d.id))return;add(d.id,-1);ui.msg=`${it.n}: ${gain(it.use)}`},
- eat(d){const it=IT[d.id];if(!it||it.c!=='snack'||!has(d.id))return;add(d.id,-1);const nw=!S.snacks.includes(d.id);addU('snacks',d.id);
-  ui.msg=`${objectName(it.n)} 먹었어요. ${nw?'간식 도감에 새로 적었어요!':pick(['역시 아는 맛이 무서워요.','오늘도 맛있네요.','한입 먹고 나니 기분이 좋아졌어요.'])}`},
+ use(d){const it=IT[d.id];if(it?.c!=='potion'||!BUFF[d.id]||!has(d.id))return;const t=takeBuff(d.id);if(t)ui.msg=`${objectName(it.n)} 마셨어요. ${t}`},
+ eat(d){const it=IT[d.id];if(!it||it.c!=='snack'||!has(d.id))return;const nw=!S.snacks.includes(d.id),t=takeBuff(d.id);if(!t)return;addU('snacks',d.id);
+  ui.msg=`${objectName(it.n)} 먹었어요. ${t}${nw?' · 간식 도감에 새로 적었어요!':''}`},
  wear(d){const it=IT[d.id];if(!it||it.c!=='wear'||!has(d.id))return;S.wear=S.wear===d.id?'':d.id},
  acc(d){const p=cp();if(!p||ACC[d.id]!==p.k||!has(d.id))return;if(p.acc)add(p.acc,1);add(d.id,-1);p.acc=d.id;ui.msg=`${p.n}에게 ${objectName(IT[d.id].n)} 달아줬어요.`},
  buy(d){const it=IT[d.id];if(!it||!(it.p>0)||(d.id[0]==='H'&&!canVisit()))return;const before=S.coin;if(before<it.p)return;
@@ -2771,7 +2784,7 @@ const A={
   // 눈은 바로 저장해요. 고르기 전에 새로고침해도 다시 굴릴 수 없어요
   S.d.rolls++;S.dq.q++;inc('inq');return A.throwDie(1+rnd(6))},
  // 용기 40과 80에서 하루 한 번씩, 눈이 마음에 안 들 때 다른 눈으로 다시 굴려요
- reroll(){if(ui.rolling||!S.d.die||rerolls()<1)return;S.d.rr++;return A.throwDie((S.d.die+rnd(5))%6+1)},
+ reroll(){if(ui.rolling||!S.d.die||rerolls()<1)return;if(!useBuff('H001'))S.d.rr++;return A.throwDie((S.d.die+rnd(5))%6+1)},
  throwDie(n){if(!(n>=1&&n<=6))return;S.d.die=ui.die=n;ui.bev=null;ui.peek=-1;
   const only=reach(S.bpos,n);
   if(!animated())return only.size===1?A.step({id:[...only.keys()][0]}):undefined;
@@ -2890,13 +2903,13 @@ const A={
 function duelTurn(u,at,df,s,g){const mine=!!at.me;at.was=at.hp;df.was=df.hp;u.intro='';
  for(const [f,x] of [[at,s],[df,s.ty==='t'?null:g]])if(x&&x.pw){f.left[x.id]--;if(f.me)mastUp(x.id,1)}
  const t=u.last={mine,who:at.name};
- if(s.ty==='t'){t.aid=s;t.ok=chance(castP(at.st[WIT]));const n=AID[s.id][1](at,df,spellPw(at,s),t.ok?1:.5);
+ if(s.ty==='t'){t.aid=s;t.ok=chance(castP(at.st[WIT])+at.cb);const n=AID[s.id][1](at,df,spellPw(at,s),t.ok?1:.5);
   t.dmg=n||0;const up=at.hp-at.was;t.say=n?`방어를 무시하고 대미지 ${n}!`:s.id==='rivena'?`체력을 ${up} 되찾았어요.`:[at.nb&&`다음 공격 +${at.nb}`,at.ev&&`회피 ${pct(at.ev)}`,df.cut&&'상대의 다음 공격이 약해져요',df.dc&&'상대의 다음 방어가 약해져요'].filter(Boolean).join(', ')+'.'}
  else{t.c=clash(at,df,s,g);t.dmg=t.c.dmg}
  u.at=Date.now();u.turn=mine?'op':'me';
  if(!df.hp){if(mine)S.duelWin++;u.res=(mine?'이겼어요! ':'아깝게 졌어요. ')+gain(mine?{pts:10,coin:15,exp:10}:{exp:5})}}
 function takeClass(id){const s=SUB[id];if(ui.cls||!s||S.d.cls>=3||S.d.subs.includes(id)||(s.yr&&yr()<s.yr))return false;S.d.cls++;S.d.subs.push(id);ui.msg='';return true}
-function study(sub,lec){const level=rules[S.year-1],c=ui.cls={level:{...level,ms:clsMs()},sub,lec,seq:Array.from({length:level.count},()=>rnd(RUNES.length)),phase:'show',inp:[]};ui.msg='';
+function study(sub,lec){const level=rules[S.year-1],c=ui.cls={level:{...level,ms:clsMs()},sub,lec,seq:Array.from({length:level.count},()=>rnd(RUNES.length)),phase:'show',inp:[]};ui.msg='';useBuff('H003');
  setTimeout(()=>{if(ui.cls===c&&c.phase==='show'){c.phase='in';render()}},c.level.ms)}
 function endClass(ok){const c=ui.cls,i=c.lec?S.lec.findIndex(l=>l.k===c.lec):-1;if(i>=0){S.lec.splice(i,1);if(!i)S.lecAt=nowMs()}
  const o=finishClass(c.sub,ok?'win':'miss',c.level);c.ok=ok;c.phase='done';c.great=o.great;c.res=o.res}
@@ -2906,7 +2919,7 @@ function finishClass(sub,how,level){const s=SUB[sub],x=S.focus?2:1,si=statOf(sub
  if(sub==='hist'||sub==='star')S.d[sub+'Complete']=1;S.clsN++;S.dq.c++;S.clsBy[sub]=(S.clsBy[sub]|0)+1;addU('yrSubs',sub);
  const p=cp(),fb=sub==='fly'&&BROOM[S.broom];if(fb&&S.fl.firstBroom&&S.broom==='H0'+S.fl.firstBroom)inc('firstBroomFly');
  const wb=(S.wand&&WOOD[S.wand.w].sub===sub?10:0)+(S.fort.d===S.day&&S.fort.sub===sub?10:0)+(fb?BROOM[S.broom].x:0);
- const res=gain({exp:Math.floor((how==='lec'?WAY.exp:level[how])*x*(great?1.5:1)*lessonFactor())+wb,items})+', '+addXp(si,how==='lec'?WAY.xp:Math.round(WAY[how]*(great?1.5:1)));
+ const res=gain({exp:Math.floor((how==='lec'?WAY.exp:level[how])*x*(great?1.5:1)*lessonFactor())+wb,items})+', '+addXp(si,(how==='lec'?WAY.xp:Math.round(WAY[how]*(great?1.5:1)))+(stat(si)<statCap()&&useBuff('P01')?BUFF.P01.xp:0));
  const now=STAT.map((_,i)=>stat(i)),mn=Math.min(...before);if(before.filter(v=>v===mn).length===1)addU('lowEver',String(before.indexOf(mn)));
  const mx=Math.max(...now);if(now.filter(v=>v===mx).length===1&&S.lowEver.includes(String(now.indexOf(mx))))flag('T020');
  const nw=SPELLS.filter(q=>q.sk===sub&&S.sk[sub]===q.lv&&(!q.fac||q.fac===S.fac));
