@@ -930,7 +930,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  const ft=o.fort&&typeof o.fort==='object'?o.fort:{};s.fort={d:ft.d|0,i:Math.abs(ft.i|0)%FORT.length,sub:SUB[ft.sub]?ft.sub:'spell'};
  for(const k of['energy','jobN','bets','tea','focus2'])delete s[k];return s};
 let S=fresh();
-const initialUI={rolling:false,btok:0,die:0,bev:null,peek:-1,places:false,lsel:null,pick:'',back:null,recSel:-1,localFail:false,officeTab:1,category:'배경과 음악',fold:5,rowKey:'',adminPage:0,journal:false,minimized:false,expanded:false,gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
+const initialUI={rolling:false,btok:0,die:0,bev:null,peek:-1,places:false,lsel:null,pick:'',back:null,recSel:-1,localFail:false,officeTab:1,category:'배경과 음악',fold:5,rowKey:'',adminPage:0,journal:false,minimized:false,expanded:false,gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',gy:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
 const ui={...initialUI};
 const KEY='asterin-save-v1';
 const loadLocal=()=>{try{return fix(JSON.parse(localStorage.getItem(lkey())))}catch(e){return fresh()}};
@@ -2162,11 +2162,12 @@ function fieldPanel(group){
 
 const GRADEG=['학년 진급','능력치 상한','수업 방식','학년별 난이도'];
 // 전체 학생을 한 번에 진급시키는 화면
-function gradePanel(ps){const set=versions.has('grade'),y=set?SCHOOL.year:Math.max(1,...ps.map(p=>p.year|0)),cnt=Array.from({length:7},(_,i)=>ps.filter(p=>p.year===i+1).length),off=recordsReady&&!recordBusy?'':'disabled';
+function gradePanel(ps){const set=versions.has('grade'),y=SCHOOL.year,gy=+ui.gy||(set?y:1),cnt=Array.from({length:7},(_,i)=>ps.filter(p=>p.year===i+1).length),off=recordsReady&&!recordBusy?'':'disabled';
  return `<section class="card settingsEditor"><h3>학년 진급</h3><p>${set?`지금 전체 학년은 <b>${SCHOOL.year}학년</b>이에요.`:'아직 전체 학년을 정하지 않았어요. 정하기 전에는 학생들의 학년이 바뀌지 않아요.'}</p>
  <p class="sub">학생 분포: ${cnt.map((n,i)=>n?`${i+1}학년 ${n}명`:'').filter(Boolean).join(' · ')||'아직 학생이 없어요'}</p>
  <p class="sub">접속 중인 학생은 약 30초 안에, 나머지는 다음에 들어올 때 바뀌어요. 진급하면 성적이 기숙사 점수로 바뀌고 새로 시작돼요.</p>
- <div class="btns">${!set&&y<=7?`<button class="b" data-a="grade" data-id="${y}" ${off}>모두 ${y}학년으로 맞추기</button>`:''}${y<7?`<button class="b a" data-a="grade" data-id="${y+1}" ${off}>모두 ${y+1}학년으로 진급</button>`:''}${set&&y>1?`<button class="b g" data-a="grade" data-id="${y-1}" ${off}>${y-1}학년으로 되돌리기</button>`:''}</div>
+ <label for="gy">모든 학생에게 적용할 학년</label><select id="gy" data-k="gy">${CAPS.map((_,i)=>`<option value="${i+1}" ${gy===i+1?'selected':''}>${i+1}학년${set&&y===i+1?' (지금)':''}</option>`).join('')}</select>
+ <div class="btns"><button class="b a" data-a="grade" ${off}>고른 학년으로 맞추기</button>${set&&y<7?`<button class="b" data-a="grade" data-id="${y+1}" ${off}>모두 ${y+1}학년으로 진급</button>`:''}</div>
  <p class="sub">학년별 능력치 상한: ${CAPS.map((c,i)=>`${i+1}학년 ${c}`).join(' · ')}</p></section>`}
 const adminLabels=['배경과 음악','학교 공지','보상과 벌점','학생 명부'];
 function vAdmin(){if(!isAdmin)return vHome();const ps=people().filter(p=>!p.npc);
@@ -2585,8 +2586,8 @@ const A={
  adminPage(d){if(!isAdmin||!adminLabels[+d.id])return;ui.adminPage=+d.id;ui.officeTab=ui.adminPage?0:1;if(!ui.adminPage){ui.category='배경과 음악';ui.fold=5}ui.msg='';preview=-1},
  fold(d){if(isAdmin&&categories[+d.id])ui.fold=ui.fold===+d.id?-1:+d.id},
  category(d){if(!isAdmin||!categories.some(x=>x[1].includes(d.id)))return;ui.category=d.id;ui.rowKey='';ui.msg='';preview=-1},
- grade(d){const y=+d.id,row=registry.get('grade');if(!isAdmin||!recordsReady||recordBusy||!(y>=1&&y<=7))return;const down=versions.has('grade')&&y<SCHOOL.year;
-  ui.pop={t:`모든 학생을 ${y}학년으로 바꿀까요?`,b:down?'이미 기숙사 점수로 바뀐 성적은 돌아오지 않아요.':`${y}학년보다 아래인 학생은 성적이 기숙사 점수로 바뀌고 새 학년을 시작해요. 이미 ${y}학년이면 그대로예요.`,opts:[['취소',null,'g'],[`${y}학년으로 바꾸기`,()=>{drafts.set('grade',{before:row.get(),values:[y]});return A.saveRecord({id:'grade'}).then(()=>{drafts.delete('grade');if(SCHOOL.year===y&&versions.has('grade')){ui.msg=`전체 학년을 ${y}학년으로 정했어요.`;syncYear()}save();render()})},'a']]}},
+ grade(d){const set=versions.has('grade'),y=+d.id||+ui.gy||(set?SCHOOL.year:1),row=registry.get('grade');if(!isAdmin||!recordsReady||recordBusy||!(y>=1&&y<=7))return;if(set&&y===SCHOOL.year){ui.msg=`이미 전체 학년이 ${y}학년이에요.`;return}
+  ui.pop={t:`모든 학생을 ${y}학년으로 바꿀까요?`,b:(y>1?`${y}학년보다 아래인 학생은 성적이 기숙사 점수로 바뀌고 새 학년을 시작해요. `:'')+(y<7?`${y}학년보다 위인 학생은 ${y}학년으로 내려가요. 배운 것과 능력치 경험치는 남지만, 능력치는 ${CAPS[y-1]}까지만 쓸 수 있어요.`:''),opts:[['취소',null,'g'],[`${y}학년으로 바꾸기`,()=>{drafts.set('grade',{before:row.get(),values:[y]});return A.saveRecord({id:'grade'}).then(()=>{drafts.delete('grade');if(SCHOOL.year===y&&versions.has('grade')){ui.gy='';ui.msg=`전체 학년을 ${y}학년으로 정했어요.`;syncYear()}save();render()})},'a']]}},
  chooseRow(d){if(isAdmin&&registry.has(d.id)){ui.rowKey=d.id;ui.msg=''}},
  saveRecord,
  revertRecord(d){if(isAdmin){drafts.delete(d.id);ui.msg='편집을 취소했습니다.'}},
