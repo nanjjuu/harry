@@ -1,0 +1,94 @@
+/* 모자 배정식: 가입 직후 첫 화면. 촛불 하나 켜진 어두운 방에서 모자가 말을 건다 */
+body.hatting{
+ --g:#e6b450;color:#f4ead6;color-scheme:dark;
+ background:radial-gradient(ellipse 70% 52% at 50% 26%,#7a481f66,#3b230f55 48%,transparent 78%),linear-gradient(#140e09,#0b0705)
+}
+body.hatting #bg{display:none}
+html:has(body.hatting){background:#0b0705}
+body.hatting{min-height:100vh}
+body.hatting header{position:absolute;inset:0 0 auto;z-index:3;background:none;border:0;box-shadow:none}
+body.hatting header #where{visibility:hidden}
+body.hatting .hatexit{min-height:44px;padding:8px 16px;background:#0006;border:1px solid #c9a45a66;border-radius:2px;color:#e8d9bb;box-shadow:none}
+body.hatting main{padding-bottom:0}
+body.hatting:before{ /* 뒤로 비치는 성 */
+ content:"";position:fixed;inset:auto 0 0;height:min(62vh,560px);z-index:0;pointer-events:none;
+ background:url(art/castle-cut.webp) 50% 100%/auto 100% no-repeat;
+ filter:sepia(.7) brightness(.34);opacity:.75;left:50%;right:auto;width:min(100vw,calc(min(62vh,560px)*1.7));transform:translateX(-50%);
+ mask:linear-gradient(#000 30%,#0002),linear-gradient(90deg,transparent,#000 22% 72%,transparent);mask-composite:intersect
+}
+.hatroom{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:28px 20px 56px;text-align:center}
+.hatfig{position:relative;width:min(330px,62vw);margin:0 auto}
+.hatfig:after{content:"";position:absolute;left:8%;right:8%;bottom:-12px;height:26px;border-radius:50%;background:radial-gradient(#000b,transparent 70%);z-index:-1}
+.hat{display:block;width:100%;height:auto;transform-origin:50% 94%;filter:drop-shadow(0 0 34px #e6a03c3d) brightness(1.12)}
+.hatroom:not(.intro) .hatfig{width:min(260px,52vw)}
+.hatsay{margin:22px auto 0;padding:20px 26px;max-width:640px;background:#1c140cf2;border:1px solid #c9a45a70;position:relative}
+.hatsay:before{content:"";position:absolute;left:50%;top:-8px;width:14px;height:14px;margin-left:-7px;background:#1c140c;border:1px solid #c9a45a70;border-width:1px 0 0 1px;transform:rotate(45deg)}
+.hatsay p{margin:0;font:400 18px/1.7 var(--myungjo);color:#e4d6ba;word-break:keep-all}
+.hatsay p+p{margin-top:8px}.hatsay b{font-weight:400;font-size:21px;color:#fff3d6}
+.intro .hatsay b{font-size:inherit;color:#ffd98a}
+.hatopts{display:grid;gap:8px;max-width:640px;margin:14px auto 0}
+.hatopts>button{
+ min-height:52px;padding:12px 20px;text-align:left;font:400 17px/1.5 var(--myungjo);color:#eadcbf;cursor:pointer;
+ background:#17100af2;border:1px solid #c9a45a4d;border-radius:2px;transition:background .15s,border-color .15s,color .15s
+}
+.hatopts>button:hover{background:linear-gradient(90deg,#8a6a30,#4b371b 60%,#2a1e10);border-color:#e6b450;color:#fff}
+.hatopts button:active{transform:translateY(1px)}
+.hatroom :is(button,input):focus-visible{outline:2px solid #ffd98a;outline-offset:3px}
+.hatname{display:grid;grid-template-columns:1fr auto;gap:8px;text-align:left}
+.hatname label{grid-column:1/-1;font-size:14px;color:#cdb98f;margin:0}
+.hatname input{min-width:0;height:52px;padding:0 16px;font:400 18px var(--myungjo);color:#fff3d6;background:#0c0806;border:1px solid #c9a45a80;border-radius:2px}
+.hatname input::placeholder{color:#a8977a}
+.hatgo{min-height:52px;padding:0 24px;font:600 17px var(--sans);color:#fff6df;cursor:pointer;background:linear-gradient(#94713a,#5f4521);border:1px solid #e6b450;border-radius:2px}
+.hatgo:hover{background:linear-gradient(#ad8646,#735428)}
+.hatback{margin-top:14px;min-height:44px;padding:8px 16px;background:none;border:0;color:#cdb98f;font:500 15px var(--sans);cursor:pointer}
+.hatback:hover{color:#fff3d6;text-decoration:underline;text-underline-offset:4px}
+/* 촛불 여덟 개가 진행 표시 */
+.hatlights{display:flex;justify-content:center;gap:16px;margin-top:22px}
+.hatlights i{position:relative;width:7px;height:20px;margin-top:14px;border-radius:2px 2px 0 0;background:linear-gradient(#cdbf9f,#83755a);opacity:.42}
+.hatlights i.lit{opacity:1;background:linear-gradient(#fff3d0,#c9b384)}
+.hatlights i.lit:before{content:"";position:absolute;left:50%;bottom:100%;width:8px;height:13px;margin-left:-4px;border-radius:50% 50% 46% 46%/68% 68% 34% 34%;background:radial-gradient(circle at 50% 74%,#fff8dc 24%,#ffc24a 58%,#e8791d);box-shadow:0 0 16px 4px #ffb03c80}
+/* 악보 */
+.hs{position:absolute;z-index:-1;width:clamp(44px,8vw,84px);height:auto;opacity:.5;filter:brightness(.72) sepia(.2);pointer-events:none}
+.hs1{left:-22%;top:40px;rotate:-8deg}.hs2{right:-20%;top:20px;rotate:12deg}.hs3{right:-30%;top:230px}.hs4{left:-32%;top:250px}
+.hs5{left:4%;top:120px;scale:.7}.hs6{right:3%;top:140px;scale:.7;rotate:9deg}.hs7{left:-18%;top:430px;rotate:6deg}.hs8{right:-17%;top:440px;rotate:-10deg}
+.reveal .hs{opacity:.85}
+/* 결과 */
+.reveal{--glow:color-mix(in srgb,var(--h) 60%,#fff 14%)}
+.reveal:before{content:"";position:absolute;left:50%;top:-60px;width:min(900px,100vw);height:560px;transform:translateX(-50%);z-index:-2;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--h) 62%,transparent),transparent)}
+.hatdrum{display:none;margin:28px 0 0;font:400 26px var(--myungjo);color:#fff3d6}
+.hatres .en{margin-top:20px;font:400 34px/1.4 var(--en);color:#ffe3a3}
+.hatres h2{margin:0;font:400 clamp(42px,8vw,64px)/1.25 var(--myungjo);color:#fff8e6;text-shadow:0 0 34px var(--glow)}
+.hatres p{margin:12px auto 0;max-width:560px;font:400 18px/1.8 var(--myungjo);color:#e4d6ba;word-break:keep-all}
+.hatres .qt{font-size:20px;color:#ffd98a}
+.hatres .tags{margin:18px 0 24px;font-size:15px;color:#cdb98f}
+/* 관리자 테스트 */
+.trialbar{position:relative;z-index:4;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;margin:0 auto 12px;max-width:760px;padding:8px 16px;font-size:14px;color:#f4ead6;background:#5d4520;border:1px solid #e6b450}
+.trialbar .b{min-height:40px;padding:6px 14px;font-size:14px;color:#f4ead6!important;background:#0004!important;border:1px solid #e6b45099!important}
+body.hatting .trialbar{margin-top:12px}
+body.hatting .trialbar+.hatroom{padding-top:12px}
+.trialcard{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;margin:12px 0 20px;padding:14px 18px;border:1px solid #c9a45a70;background:linear-gradient(90deg,#4d391b,#21180f)}
+.trialcard img{width:88px;height:auto}.trialcard b{display:block;font-size:18px;color:#fff3d6}.trialcard small{display:block;margin-top:2px;font-size:14px;line-height:1.6;color:#d8cab0;word-break:keep-all}
+@media(prefers-reduced-motion:no-preference){
+ .intro .hat{animation:hatin 1s cubic-bezier(.2,.8,.3,1) both}
+ .hat.n0{animation:talk0 .7s ease-in-out}.hat.n1{animation:talk1 .7s ease-in-out}
+ .intro .hat.n0{animation:hatin 1s cubic-bezier(.2,.8,.3,1) both}
+ .hatlights i.now:before{animation:light .5s ease-out both}
+ .hs{animation:drift 9s ease-in-out infinite alternate}.hs:nth-child(2n){animation-duration:12s;animation-direction:alternate-reverse}
+ .drum .hatdrum{display:block;position:absolute;left:0;right:0;animation:say 2s both}
+ .drum .hat{animation:shake .16s linear 11,talk0 .6s 1.9s}
+ .drum .hatres,.drum:before{animation:boom .7s 2s cubic-bezier(.2,.8,.3,1) both}
+}
+@keyframes hatin{from{opacity:0;transform:translateY(-70px) rotate(-5deg)}70%{transform:translateY(0) scaleY(.96)}}
+@keyframes talk0{30%{transform:scale(1.03,.95)}60%{transform:rotate(-2deg) scale(.99,1.03)}}
+@keyframes talk1{30%{transform:scale(1.03,.95)}60%{transform:rotate(2deg) scale(.99,1.03)}}
+@keyframes shake{25%{transform:rotate(-1.6deg)}75%{transform:rotate(1.6deg)}}
+@keyframes light{from{transform:scale(.1);opacity:0}}
+@keyframes drift{to{translate:10px -20px;rotate:7deg}}
+@keyframes say{0%{opacity:0}25%,88%{opacity:1}to{opacity:0}}
+@keyframes boom{from{opacity:0}}
+@media(max-width:1000px){.hs3,.hs4,.hs7,.hs8{display:none}.hs1{left:2%;top:10px}.hs2{right:2%;top:0}.hs5{left:3%;top:130px}.hs6{right:3%;top:150px}}
+@media(max-width:640px){
+ .hatroom{padding:20px 16px 40px}.hatsay{padding:16px 18px;margin-top:18px}.hatsay p{font-size:17px}.hatsay b{font-size:19px}
+ .hatroom:not(.intro) .hatfig{width:min(170px,44vw)}.hatlights{gap:12px;margin-top:14px}
+ .trialcard{grid-template-columns:auto 1fr}.trialcard img{width:60px}.trialcard .b{grid-column:1/-1}
+}
