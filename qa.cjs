@@ -53,12 +53,26 @@ assert.equal(S.d.cls,3);A.go({id:'spell'});assert(known().length);A.prac({id:kno
  Math.random=()=>.999;S.d.seen=[];landOn(b);assert(S.coin<50);
  Math.random=R;S.wand??={w:WK[0],c:CK[0],l:'28cm',f:FLEX[0]};S.d.duel=0;A.duel();A.duelQuit();render();ui.pop.opts[1][1]();ui.pop=null;assert(!ui.duel);S=fix(JSON.parse(keep))}
 A.go({id:'craft'});A.demo();for(const [id] of REC[ui.brew.i].need)A.brewIn({id});assert(S.d.demo);
-A.permit();A.go({id:'town'});A.forest();A.job({id:JOBS[0][0]});assert(S.jobs);render();
+A.permit();A.go({id:'town'});A.forest();A.job({id:JOBS[0][0]});assert(!S.jobs&&!S.d.forest);
+{const at=k=>TBOARD.findIndex(x=>x[4]===k||x[0]===k);S.tpos=at('forest');A.forest();assert(S.d.forest===1&&ui.tev.b[0]);S.tpos=at('post');A.job({id:'pack'});assert(!S.jobs);A.job({id:'post'});assert.equal(S.jobs,1);
+ // 마을 지도: 모든 칸이 이어지고, 네 방향으로 고를 수 있어요
+ for(let a=0;a<MT.L.length;a++){const got=new Set();for(const d in DIRV){const k=pickLink(a,d);if(k)got.add(k.to)}for(const k of MT.L[a])assert(got.has(k.to),'town '+(TBOARD[a]?.[1]||a+':'+MT.at(a))+'->'+(TBOARD[k.to]?.[1]||k.to+':'+MT.at(k.to)))}
+ assert.equal(MT.routes(0).size,TBOARD.length-1);const used=new Set();
+ for(const x of TBOARD){assert(TKIND[x[0]],x[0]);if(x[0]==='event')for(const [t,fx] of TEV[x[1]]){assert(t);for(const k in fx.items||{})assert(LOOT.includes(k)||PIX[k])}if(x[0]==='clue')assert(TCLUE[x[1]]);if(x[0]==='spot')for(const k of x[6].split(' '))assert(LOOT.includes(k));if(x[0]==='shop')used.add(x[4]);if(x[0]==='job')assert(JOBS.some(j=>j[0]===x[4]))}
+ assert.equal(Object.keys(TEV).length,TBOARD.filter(x=>x[0]==='event').length);assert.equal([...used].sort().join(),Object.keys(TSHOP).sort().join());
+ // 모든 호그스미드 물건은 딱 한 가게에서 팔아요
+ assert.equal(Object.values(TSHOP).flatMap(s=>s.ids).sort().join(),SHOPS.h.flatMap(x=>x[1]).sort().join());
+ S.coin=5000;S.tpos=0;ui.tin='';const h=has('H003'),h21=has('H021'),co=S.coin;A.buy({id:'H003'});assert.equal(S.coin,co);for(const k in TSHOP){S.tpos=at(k);A.tact();assert.equal(ui.tin,k);render();assert($('#m').innerHTML.includes(TSHOP[k].n));if(k==='candy'){A.buy({id:'H003'});A.buy({id:'H021'});assert(has('H003')===h+1&&has('H021')===h21)}A.tout();assert(!ui.tin)}S.coin=co;
+ // 하루 다섯 번, 같은 곳은 한 번
+ const looks=TBOARD.map((x,i)=>i).filter(canLook);for(const i of looks){S.tpos=i;A.tact();A.tact();render()}assert.equal(S.d.tn,TDICE);assert.equal(S.d.tseen.length,TDICE);for(const i of looks){S.d.tn=0;S.d.tseen=[];S.d.clues=0;S.clue=0;S.tpos=i;A.tact();assert(ui.tev.b.length&&!ui.tev.b.join().includes('undefined'));render()}
+ assert.equal(fix({...JSON.parse(JSON.stringify(S)),tpos:99999}).tpos<MT.L.length,true);assert.equal(fix(JSON.parse(JSON.stringify(S))).d.tseen.length,1);S.tpos=0;S.clue=0;S.d.clues=0;S.dq.q=0}
+assert(S.jobs);render();
 A.go({id:'inq'});const move=()=>{A.roll();if(S.d.die){render();const o=[...reach(S.bpos,S.d.die).keys()];if(o.length)A.step({id:o[rnd(o.length)]});else A.look({})}render()};
 for(let i=0;i<40;i++)move();assert.equal(rollsLeft(),0);assert.equal(S.d.rolls,DICE+S.d.more);assert.equal(S.dq.q,S.d.rolls);
-assert(PN>=150);assert.equal(new Set(BOARD.map(x=>x[1]+x[4]+x[5])).size,PN);assert.equal(new Set(ROADS.flatMap(x=>x.slice(0,2))).size,PN+WAYS.length);for(let i=1;i<BOARD.length;i++)assert(stepsTo(0,i)>0);for(const x of BOARD){if(x[0]==='event')for(const [t,fx] of HALLEV[x[4]]){assert(t);for(const k in fx.items||{})assert(LOOT.includes(k)||PIX[k])}if(x[0]==='spot'){if(x[4])assert(SPOTS.some(s=>s[0]===x[4]));else for(const k of x[7].split(' '))assert(LOOT.includes(k)||PIX[k],k)}assert(!x[1]||x[1].length<10);if(x[0]==='clue')assert(PLACES.some(p=>p[0]===x[4]))}A.peek({id:53});render();A.peek({id:53});assert.equal(ui.peek,-1);for(let i=0;i<PN+WAYS.length;i++)for(const [to,path] of reach(i,12)){assert(to!==i&&to<PN&&path.length<=12);path.reduce((a,b)=>(assert(LINKS[a].some(k=>k.to===b)),b),i)}
+assert(PN>=150);assert.equal(new Set(BOARD.map(x=>x[1]+x[4]+x[5])).size,PN);assert.equal(new Set(ROADS.flatMap(x=>x.slice(0,2))).size,PN+WAYS.length);for(let i=1;i<BOARD.length;i++)assert(stepsTo(0,i)>0);for(const x of BOARD){if(x[0]==='event')for(const [t,fx] of HALLEV[x[4]]){assert(t);for(const k in fx.items||{})assert(LOOT.includes(k)||PIX[k])}if(x[0]==='spot'){if(x[4])assert(SPOTS.some(s=>s[0]===x[4]));else for(const k of x[7].split(' '))assert(LOOT.includes(k)||PIX[k],k)}assert(!x[1]||x[1].length<10);if(x[0]==='clue')assert(PLACES.some(p=>p[0]===x[4]))}A.peek({id:53});render();A.peek({id:53});assert.equal(ui.peek,-1);for(let i=0;i<PN+WAYS.length;i++)for(const [to,path] of reach(i,12)){assert(to!==i&&to<PN&&path.length<=12);path.reduce((a,b)=>(assert(M1.L[a].some(k=>k.to===b)),b),i)}
+S.tab='inq';
 // 직접 걷기: 어느 점에서든 네 방향만으로 이웃한 칸을 모두 고를 수 있어요
-for(let a=0;a<LINKS.length;a++){const got=new Set();for(const d in DIRV){const k=pickLink(a,d);if(k)got.add(k.to)}for(const k of LINKS[a])assert(got.has(k.to),a+'->'+k.to)}
+for(let a=0;a<M1.L.length;a++){const got=new Set();for(const d in DIRV){const k=pickLink(a,d);if(k)got.add(k.to)}for(const k of M1.L[a])assert(got.has(k.to),a+'->'+k.to)}
 {const w0=PN;S.bpos=w0;S.d.die=2;S.d.seen=[];A.look({});assert(S.bpos<PN&&!S.d.die&&ui.bev.b.length);S.d.clues=2;S.clue=0;S.d.seen=[];S.bpos=BOARD.findIndex(x=>x[0]==='clue');landOn([]);assert.equal(S.clue,0);S.d.clues=0;S.d.seen=[];landOn([]);assert.equal(S.clue,1);S.clue=0}
 {const h=S.house,c=BOARD.findIndex(x=>x[6]==='noc');S.house='sol';assert(cellLock(BOARD[c]));S.bpos=c;const b=[];S.d.seen=[];landOn(b);assert(b[0].includes('암호')&&!S.d.seen.length);S.house='noc';assert(!cellLock(BOARD[c]));S.house=h;S.bpos=0}
 {const o=JSON.parse(JSON.stringify(S));delete o.mv;o.bpos=30;o.d.seen=['5'];o.d.die=4;const f=fix(o);assert(f.bpos===0&&!f.d.seen.length&&!f.d.die&&f.mv===2)}
@@ -105,7 +119,7 @@ globalThis.gradeTest=async()=>{const u=uid,ad=isAdmin,osb=sb,rr0=recordsReady;le
   // 교수: 관리자만 켤 수 있고, 조사와 외출이 모두 열려요
   S=JSON.parse(S0);S.year=1;S.d=freshD();S.fl.consent=0;S.bpos=0;ui.pop=null;isAdmin=false;A.prof();assert(!S.prof);S.prof=1;assert(!isProf()&&!canVisit()&&spotLock('restricted'));S.prof=0;isAdmin=true;A.prof();assert(isProf()&&canVisit()&&!spotLock('restricted')&&!spotLock('tower'));
   const pt=S.pts,seenN=BOARD.length;for(let i=1;i<seenN;i++){A.step({id:i});S.coin=500}for(const k of ['restricted','tower','common'])assert(S.d.seen.includes(String(BOARD.findIndex(x=>x[0]==='spot'&&x[4]===k))));assert.equal(S.pts,pt);assert.equal(S.d.rolls,0);const ex=S.exp;S.bpos=0;A.step({id:S.d.seen[3]});assert.equal(S.exp,ex);assert.equal(S.year,1);
-  A.go({id:'inq'});A.peek({id:1});render();assert($('#m').innerHTML.includes('여기로 걸어가기')&&!$('#m').innerHTML.includes('id="broll"'));A.go({id:'town'});render();assert($('#m').innerHTML.includes('속삭임 숲 산책'));assert.equal(cleanP(card(),'x').year,8);assert.equal(fix(JSON.parse(JSON.stringify(S))).prof,1);
+  A.go({id:'inq'});A.peek({id:1});render();assert($('#m').innerHTML.includes('여기로 걸어가기')&&!$('#m').innerHTML.includes('id="broll"'));A.go({id:'town'});render();assert($('#m').innerHTML.includes('호그스미드 마을 지도'));assert.equal(cleanP(card(),'x').year,8);assert.equal(fix(JSON.parse(JSON.stringify(S))).prof,1);
   A.go({id:'admin'});A.office({id:2});render();assert($('#m').innerHTML.includes('학생으로 돌아가기'));A.prof();assert(!isProf()&&!canVisit());assert(takeClass('runes')===false);A.go({id:'inq'});render();assert($('#m').innerHTML.includes('id="broll"'));
   // 명부에서 한 사람씩 정하기
   {db=[];await readRecords(uid);S=JSON.parse(S0);S.year=1;S.exp=0;S.prof=S.pf=0;S.d=freshD();ui.pop=null;others={fr:cleanP({name:'친구',house:'tem',year:2},'fr')};A.go({id:'admin'});A.office({id:0});render();assert($('#m').innerHTML.includes('data-asg="fr"'));

@@ -507,15 +507,45 @@ const MAPLAB=[['금지된 숲',190,54,17,0,0],['검은 호수',1124,626,17,2,0],
  ['빗자루 보관소',932,997,13.5,0,0],['시계탑',209,895,13.5,0,0],['앞뜰',430,1044,16,0,0],['정문',714,1116,13.5,0,1],['지하층',62,1194,17,0,1],['움직이는 계단으로 이어져요',124,1194,11.5,3,1],['후플푸프 기숙사',147,1229,13.5,0,0],['주방',325,1229,13.5,0,0],
  ['식료품 창고',489,1229,13.5,0,0],['세탁실',634,1229,13.5,0,0],['지하 감옥',785,1229,13.5,0,0],['슬리데린 기숙사',1004,1229,13.5,0,0],['마법약 교실',159,1439,13.5,0,0],['약재 창고',337,1439,13.5,0,0],['지하 저장고',500,1439,13.5,0,0],['벌 받는 방',663,1439,13.5,0,0],
  ['비밀 수로',831,1439,13.5,0,0],['보일러실',1032,1439,13.5,0,0]];
-const PN=BOARD.length,at2=i=>i<PN?[BOARD[i][2],BOARD[i][3]]:WAYS[i-PN];
-const LINKS=Array.from({length:PN+WAYS.length},()=>[]);
-ROADS.forEach(([a,b,...m])=>{const pts=[at2(a)];for(let i=0;i<m.length;i+=2)pts.push([m[i],m[i+1]]);pts.push(at2(b));const len=pts.slice(1).reduce((t,p,i)=>t+Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1]),0);LINKS[a].push({to:b,pts,len});LINKS[b].push({to:a,pts:pts.slice().reverse(),len})});
-// from에서 모든 장소까지 가는 길. 장소도 갈림길(흰 점)도 한 칸이에요. 칸 수가 같으면 짧은 길이에요
-const routeMemo=new Map();
-function routes(from){if(routeMemo.has(from))return routeMemo.get(from);const best=new Map([[from,{c:0,l:0,path:[]}]]),open=new Set([from]);
- while(open.size){let a=-1;for(const i of open)if(a<0||best.get(i).c<best.get(a).c||best.get(i).c===best.get(a).c&&best.get(i).l<best.get(a).l)a=i;open.delete(a);const A0=best.get(a);
-  for(const k of LINKS[a]){const c=A0.c+1,l=A0.l+k.len,o=best.get(k.to);if(!o||c<o.c||c===o.c&&l<o.l-1e-6){best.set(k.to,{c,l,path:[...A0.path,k.to]});open.add(k.to)}}}
- best.delete(from);for(const i of [...best.keys()])if(i>=PN)best.delete(i);routeMemo.set(from,best);return best}
+// 지도 한 장: B 장소, W 갈림길, L 이웃한 칸, P 장소 수. routes는 from에서 모든 장소까지 가는 길이에요
+// 장소도 갈림길(흰 점)도 한 칸이에요. 칸 수가 같으면 짧은 길이에요
+function mkMap(B,W,R){const P=B.length,at=i=>i<P?[B[i][2],B[i][3]]:W[i-P],L=Array.from({length:P+W.length},()=>[]),memo=new Map();
+ R.forEach(([a,b,...m])=>{const pts=[at(a)];for(let i=0;i<m.length;i+=2)pts.push([m[i],m[i+1]]);pts.push(at(b));const len=pts.slice(1).reduce((t,p,i)=>t+Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1]),0);L[a].push({to:b,pts,len});L[b].push({to:a,pts:pts.slice().reverse(),len})});
+ function routes(from){if(memo.has(from))return memo.get(from);const best=new Map([[from,{c:0,l:0,path:[]}]]),open=new Set([from]);
+  while(open.size){let a=-1;for(const i of open)if(a<0||best.get(i).c<best.get(a).c||best.get(i).c===best.get(a).c&&best.get(i).l<best.get(a).l)a=i;open.delete(a);const A0=best.get(a);
+   for(const k of L[a]){const c=A0.c+1,l=A0.l+k.len,o=best.get(k.to);if(!o||c<o.c||c===o.c&&l<o.l-1e-6){best.set(k.to,{c,l,path:[...A0.path,k.to]});open.add(k.to)}}}
+  best.delete(from);for(const i of [...best.keys()])if(i>=P)best.delete(i);memo.set(from,best);return best}
+ return {B,W,L,P,at,routes}}
+const TBOARD=[['start','마을 입구',600,100],['job','소포 창구',148,316,'post','부엉이 우체국'],['event','부엉이 횃대',282,316,'','부엉이 우체국'],['shop','깃펜 계산대',393,316,'quill','깃펜 가게'],['event','잉크 선반',513,316,'','깃펜 가게'],['shop','옷 계산대',688,316,'wear','마법 옷가게'],
+ ['event','수다쟁이 거울',808,316,'','마법 옷가게'],['shop','빗자루 계산대',924,316,'broom','빗자루 가게'],['event','경주용 진열대',1046,316,'','빗자루 가게'],['shop','사탕 계산대',154,626,'candy','허니듀크스'],['food','시식 접시',258,626,'','허니듀크스'],['shop','장난감 계산대',364,626,'joke','종코의 장난감 가게'],
+ ['event','깜짝 상자',462,626,'','종코의 장난감 가게'],['shop','주점 계산대',739,626,'pub','스리 브룸스틱스'],['event','난롯가',855,626,'','스리 브룸스틱스'],['shop','찻집 계산대',958,626,'tea','푸디풋 찻집'],['event','창가 자리',1052,626,'','푸디풋 찻집'],['shop','가구 계산대',158,936,'home','포근한 가구점'],
+ ['event','흔들의자',274,936,'','포근한 가구점'],['job','포장 작업대',389,936,'pack','마을 잡화점'],['spot','재료 바구니',513,936,'','마을 잡화점','S011 S013 S020'],['shop','동물 계산대',688,936,'pet','마법 동물 가게'],['event','시끄러운 새장',808,936,'','마법 동물 가게'],['clue','구석 자리',922,936,'','호그스 헤드'],
+ ['event','가게 염소',1046,936,'','호그스 헤드'],['coin','대합실 의자',686,1246,'','호그스미드 역'],['event','역무실',808,1246,'','호그스미드 역'],['clue','판자 창문',155,160,'','비명 지르는 집'],['event','삐걱대는 계단',250,160,'','비명 지르는 집'],['event','마차 정류장',400,144],
+ ['event','바람 언덕',70,270],['event','동굴 입구',960,140,'','산기슭 동굴'],['spot','수정 벽',1040,130,'','산기슭 동굴','S022 S021'],['clue','깊은 굴',1105,150,'','산기슭 동굴'],['spot','솔방울 길',740,130,'','','S019 S015'],['event','눈 덮인 바위',850,180],
+ ['event','산양 길',1130,270],['clue','옛 이정표',600,215],['event','종 달린 가로등',600,335],['event','눈사람',330,430],['clue','마을 게시판',540,430],['coin','구두닦이 자리',660,430],
+ ['event','눈 치우는 삽',865,430],['spot','빈 나무통',110,740,'','','S012 S013'],['event','골목 고양이',308,740],['spot','떨어진 장갑',910,740,'','','S013 S015'],['spot','장작 더미',330,1050,'','','S019 S013'],['event','이야기꾼',545,1050],
+ ['event','여물통',865,1050],['clue','찢어진 벽보',110,1050],['spot','빈 상자',1088,1050,'','','S013 S001'],['spot','꽃수레',600,560,'','','S011 S020'],['event','장식 나무',600,655,'','마을 광장'],['event','거리의 악사',515,740,'','마을 광장'],
+ ['coin','마을 우물',600,740,'','마을 광장'],['food','군밤 수레',685,740,'','마을 광장'],['event','눈 쌓인 벤치',600,825,'','마을 광장'],['event','얼음 조각',600,940],['event','돌담길',70,585],['clue','버려진 우체통',70,900],
+ ['spot','솔숲 오솔길',1130,585,'','','S019 S015'],['event','작은 사당',1130,900],['event','눈싸움터',600,1120],['forest','숲길 입구',400,1185,'','속삭임 숲'],['event','속삭이는 나무',300,1160,'','속삭임 숲'],['spot','버섯 그루터기',180,1190,'','속삭임 숲','S019 S020'],
+ ['spot','이끼 바위',120,1285,'','속삭임 숲','S012 S019'],['event','요정의 고리',210,1355,'','속삭임 숲'],['clue','빈 오두막',330,1330,'','속삭임 숲'],['spot','허브밭',480,1272,'','텃밭','S011 S020'],['event','졸린 허수아비',545,1272,'','텃밭'],['event','오리 떼',1030,1106,'','오리 연못'],
+ ['spot','갈대밭',872,1231,'','오리 연못','S012 S020'],['coin','낚시 의자',893,1300,'','오리 연못'],['event','승강장 끝',520,1360],['clue','화물칸',960,1360],['event','신호등',1060,1360]];
+const TWAYS=[[600,1360],[70,430],[1130,430],[70,740],[1130,740],[70,1050],[1130,1050],[600,130],[900,1360],[600,1190],[600,1272],[215,316],[215,430],[452,316],[452,430],[747,316],[747,430],[985,316],[985,430],[205,626],[205,740],[412,626],[412,740],[797,626],
+ [797,740],[1005,626],[1005,740],[215,936],[215,1050],[452,936],[452,1050],[747,936],[747,1050],[985,936],[985,1050],[747,1246],[747,1360],[600,430],[600,1050]];
+const TROADS=[[0,84],[37,84],[37,38],[38,114],[51,114],[51,52],[52,54],[54,56],[56,57],[57,115],[62,115],[62,86],[86,87],[77,87],
+ [78,89],[39,89],[39,91],[40,91],[40,114],[41,114],[41,93],[42,93],[42,95],[79,95],[43,80],[43,97],[44,97],[44,99],
+ [53,99],[53,54],[54,55],[55,101],[45,101],[45,103],[81,103],[49,82],[49,105],[46,105],[46,107],[47,107],[47,115],[109,115],
+ [48,109],[48,111],[50,111],[50,83],[74,77],[77,113],[85,113],[75,85],[75,76],[58,78,74,573,76,561,76,549,75,536,73,523,68,496,66,482,65,469,65,456,66,443],[58,80,65,597,61,609,58,623,56,636,55,650,55,664,56,678,57,692,59,705,62,718,66,729],[59,80,66,887,64,874,64,861,66,847,68,834,72,806,74,793,76,779,76,766,74,753],[59,82,75,913,78,926,81,939,83,952,84,966,84,979,84,992,82,1004,80,1017,78,1028,74,1040],[60,79,1126,573,1124,561,1124,549,1125,536,1127,523,1132,496,1134,482,1135,469,1135,456,1134,443],
+ [60,81,1135,597,1139,609,1142,623,1144,636,1145,650,1145,664,1144,678,1143,692,1141,705,1138,718,1134,729],[61,81,1134,887,1136,874,1136,861,1134,847,1132,834,1128,806,1126,793,1124,779,1124,766,1126,753],[61,83,1125,913,1122,926,1119,939,1117,952,1116,966,1116,979,1116,992,1118,1004,1120,1017,1122,1028,1126,1040],[29,84,417,143,428,143,439,143,450,144,460,145,470,145,480,144,490,142,501,139,522,132,534,129,546,126,558,125,572,125,585,126],[30,78,74,285,75,299,74,313,72,327,69,341,66,354,63,367,61,380,60,392,61,405,64,417],[34,84,728,126,716,124,705,124,695,126,684,128,663,132,652,134,640,136,628,136,614,134],[34,35,752,135,765,141,778,148,802,161,815,167,828,173,840,177],[36,79,1126,285,1125,299,1126,312,1128,325,1131,337,1134,350,1137,363,1139,375,1140,388,1139,401,1136,415],[71,83,1039,1107,1054,1107,1067,1107,1080,1106,1092,1104,1102,1102,1110,1099,1117,1095,1123,1091,1128,1087,1131,1082,1133,1077,1133,1071,1133,1064,1132,1057],[71,72,1025,1106,1010,1105,995,1105,980,1106,965,1107,951,1110,936,1115,923,1121,910,1130,899,1140,889,1151,882,1162,876,1174,872,1186,870,1199,870,1212,871,1226],[72,73,873,1241,878,1257,883,1273,890,1290],[73,85,896,1306,901,1317,904,1326,906,1333,907,1337,906,1340,905,1342,903,1346,901,1349,900,1354],[63,86,440,1185,450,1182,462,1181,473,1181,486,1182,499,1184,526,1188,541,1190,555,1191,570,1192,585,1192],[70,87],
+ [69,70],[1,88],[2,88],[88,89],[3,90],[4,90],[90,91],[5,92],[6,92],[92,93],[7,94],[8,94],[94,95],[9,96],
+ [10,96],[96,97],[11,98],[12,98],[98,99],[13,100],[14,100],[100,101],[15,102],[16,102],[102,103],[17,104],[18,104],[104,105],
+ [19,106],[20,106],[106,107],[21,108],[22,108],[108,109],[23,110],[24,110],[110,111],[25,112],[26,112],[112,113],[27,28],[31,32,967,136,974,132,981,130,987,129,994,128,1000,128,1006,128,1026,129,1033,130],
+ [32,33,1054,130,1061,130,1067,131,1073,131,1078,132,1083,134,1088,136,1093,138,1097,142,1101,145],[63,64,392,1179,385,1174,377,1171,370,1167,362,1165,354,1163,346,1162,337,1161,328,1160,319,1160],[64,65,290,1160,280,1161,270,1162,260,1163,250,1165,240,1168,230,1170,220,1173,210,1177,200,1181,190,1185],[65,66,170,1195,161,1200,152,1206,144,1211,137,1218,131,1224,126,1232,122,1240,120,1250,118,1260,118,1272],[66,67,123,1296,127,1305,133,1314,139,1322,146,1329,154,1335,162,1340,171,1345,180,1348,190,1351,200,1353],[67,68,220,1356,231,1357,241,1357,252,1357,263,1357,274,1356,284,1354,294,1351,304,1347,313,1343,322,1337],[63,68,395,1197,390,1209,380,1236,374,1250,369,1263,363,1276,357,1289,351,1301,344,1312,337,1322],[28,29,256,160,261,161,266,162,271,164,279,168,286,171,289,173,293,174,296,175,300,175,330,175,340,167,351,160,362,155,373,151,384,147],[27,30,149,160,144,162,139,163,134,166,130,169,127,172,124,176,121,181,118,185,113,195,110,200,103,203,88,209,82,211,76,214,71,218,67,223,65,229,64,236,64,245,66,256],[31,35,960,172,953,173,948,174,940,176,928,179,924,180,918,181,910,183,901,184,890,185,878,185,865,184,852,181],[33,36,1120,190,1125,197,1133,207,1136,211,1138,215,1140,219,1141,224,1141,229,1140,236,1138,245,1134,256],[65,82,170,1187,160,1184,155,1183,150,1181,145,1178,140,1176,135,1172,130,1169,125,1165,120,1160,113,1152,105,1145,98,1137,91,1129,85,1121,80,1112,75,1104,72,1094,69,1084,68,1073,68,1062]];
+const TLAB=[['부엉이 우체국',215,289,14,0,0],['깃펜 가게',452,289,14,1,0],['마법 옷가게',748,289,14,1,0],['빗자루 가게',985,289,14,1,0],['허니듀크스',205,599,14,1,0],['종코의 장난감 가게',412,599,14,1,0],['스리 브룸스틱스',798,599,14,1,0],['푸디풋 찻집',1005,599,14,1,0],
+ ['포근한 가구점',215,909,14,1,0],['마을 잡화점',452,909,14,0,0],['마법 동물 가게',748,909,14,1,0],['호그스 헤드',985,909,14,0,0],['호그스미드 역',748,1219,14,0,0],['비명 지르는 집',200,132,14,0,0],['산기슭 동굴',1032,186,15,0,0],['속삭임 숲',250,1130,17,0,0],
+ ['텃밭',517,1232,14,0,0],['오리 연못',1000,1222,16,2,0]];
+const M1=mkMap(BOARD,WAYS,ROADS),MT=mkMap(TBOARD,TWAYS,TROADS),PN=M1.P,routes=M1.routes;
+// 지금 보고 있는 지도와 그 위의 내 위치
+const cm=()=>S.tab==='town'?MT:M1,posOf=()=>S.tab==='town'?S.tpos:S.bpos,at2=i=>cm().at(i);
 // n칸 안에 갈 수 있는 장소와 길
 const reach=(from,n)=>new Map([...routes(from)].filter(([,x])=>x.c<=n).map(([i,x])=>[i,x.path]));
 const stepsTo=(from,to)=>routes(from).get(to)?.c||0;
@@ -968,7 +998,7 @@ const RUNES=['○','△','□','◇','☆','♡'];
 
 /* ───────── 상태 ───────── */
 const LISTS=['inbox','got','friends','reply','titles','yrSubs','papers','recs','places','helpProfs','helpYears','bought','lights','catPlaces','snacks','sentBox','drafts','lowEver','brooms','pets'];
-const freshD=()=>({demo:0,clues:0,thr:0,d1:0,pot:0,snk:0,rr:0,up:[],libPass:0,histComplete:0,starComplete:0,rolls:0,more:0,die:0,seen:[],cls:0,subs:[],help:[],jobs:[],duel:0,forest:0,spots:[],race:0,kit:0,owls:[],prac:0,unrep:0,greenLeaf:0});
+const freshD=()=>({tn:0,tseen:[],demo:0,clues:0,thr:0,d1:0,pot:0,snk:0,rr:0,up:[],libPass:0,histComplete:0,starComplete:0,rolls:0,more:0,die:0,seen:[],cls:0,subs:[],help:[],jobs:[],duel:0,forest:0,spots:[],race:0,kit:0,owls:[],prac:0,unrep:0,greenLeaf:0});
 const fresh=()=>({v:2,pid:Math.random().toString(36).slice(2,10),name:'',house:'',hair:0,skin:0,year:1,exp:0,coin:ALLOW,day:1,pts:0,
  sk:Object.fromEntries(Object.keys(SUB).map(k=>[k,0])),inv:{S001:2,S002:3,S011:2,S012:1,S013:1},
  room:{bed:'',desk:'',deco:'',light:'',wall:'',floor:'',pet:''},furn:[{id:'BED',x:17,y:5,f:0}],bedding:[],
@@ -976,7 +1006,7 @@ const fresh=()=>({v:2,pid:Math.random().toString(36).slice(2,10),name:'',house:'
  wand:null,fac:'',titles:[],title:'',clue:0,solved:0,jobs:0,wage:0,betWin:0,broke:0,duelWin:0,made:0,sent:0,pink:0,raceRes:'',clsN:0,aff:Object.fromEntries(Object.keys(SUB).map(k=>[k,0])),pp:100,
  broom:'',brooms:[],pets:[],comp:0,owl:-1,wear:'',dq:{c:0,l:0,m:0,q:0,got:[]},fort:{d:0,i:0,sub:'spell'},
  d:freshD(),n:{},fl:{},clsBy:{},found:{},prac:{},mast:{},buf:[],prof:0,xp:[0,0,0,0,0],lec:[],lecAt:0,lecN:0,lecLog:[],yrSubs:[],papers:[],recs:[],places:[],helpProfs:[],helpYears:[],bought:[],lights:[],catPlaces:[],snacks:[],sentBox:[],drafts:[],lowEver:[],
- goal:'',goalWage:0,goalDay:0,lastSend:0,lastCm:0,lastCheer:'',lastLost:'',bpos:0,mv:2,pf:0,rt:0});
+ goal:'',goalWage:0,goalDay:0,lastSend:0,lastCm:0,lastCheer:'',lastLost:'',bpos:0,tpos:0,mv:2,pf:0,rt:0});
 const numMap=(o,max=1e6)=>{const r={};if(o&&typeof o==='object')for(const k in o){const v=+o[k];if(isFinite(v))r[k]=Math.max(0,Math.min(max,Math.floor(v)))}return r};
 const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o};
  if(o.v<2){// 설정집 v1.3 이전 저장 데이터 옮기기
@@ -1004,7 +1034,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  s.pp=o.pp==null?100:Math.max(0,Math.min(999,o.pp|0));
  s.titles=[...new Set(s.titles.filter(t=>typeof t==='string'&&(TITLES.some(x=>x.id===t)||(t.startsWith('c:')&&t.length>2&&t.length<=16))))];if(!s.titles.includes(s.title))s.title='';
  for(const k of['clue','solved','jobs','wage','betWin','broke','duelWin','made','sent','pink','clsN','coin','pts','exp','day','goalWage','goalDay','lastSend','lastCm'])s[k]=Math.max(0,s[k]|0);
- s.bpos=o.mv===2?Math.max(0,s.bpos|0)%(PN+WAYS.length):0;s.day=Math.max(1,s.day);s.rt=o.rt?1:0;s.prof=o.prof?1:0;s.pf=o.pf?1:0;s.buf=[...new Set(Array.isArray(o.buf)?o.buf:[])].filter(k=>typeof k==='string'&&Object.hasOwn(BUFF,k)&&k!=='P02').slice(0,20);s.year=Math.max(1,Math.min(7,s.year|0));s.raceRes=str(s.raceRes,300);if(!IT[s.goal])s.goal='';
+ s.bpos=o.mv===2?Math.max(0,s.bpos|0)%(PN+WAYS.length):0;s.tpos=Math.max(0,s.tpos|0)%(MT.P+TWAYS.length);s.day=Math.max(1,s.day);s.rt=o.rt?1:0;s.prof=o.prof?1:0;s.pf=o.pf?1:0;s.buf=[...new Set(Array.isArray(o.buf)?o.buf:[])].filter(k=>typeof k==='string'&&Object.hasOwn(BUFF,k)&&k!=='P02').slice(0,20);s.year=Math.max(1,Math.min(7,s.year|0));s.raceRes=str(s.raceRes,300);if(!IT[s.goal])s.goal='';
  // 경험치가 생기기 전 저장은 들은 수업 한 번을 10으로 옮겨요
  s.xp=STAT.map(([,subs,h],i)=>Array.isArray(o.xp)?Math.max(0,Math.min(TOT[100],o.xp[i]|0)):Math.min(TOT[CAPS[s.year-1]]-(h&&h===s.house?TOT[10]:0),10*(subs.reduce((a,k)=>a+s.sk[k],0)+((o.plus&&o.plus[i])|0))));delete s.plus;
  s.lec=(Array.isArray(o.lec)?o.lec:[]).filter(l=>l&&Object.hasOwn(SUB,l.s)).slice(0,6).map(l=>({s:l.s,d:l.d|0,k:l.k|0,ms:Math.max(0,Math.min(864e5,+l.ms||0))}));s.lecAt=Math.max(0,+o.lecAt||0);s.lecN=Math.max(0,o.lecN|0);
@@ -1021,7 +1051,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  const ft=o.fort&&typeof o.fort==='object'?o.fort:{};s.fort={d:ft.d|0,i:Math.abs(ft.i|0)%FORT.length,sub:SUB[ft.sub]?ft.sub:'spell'};
  for(const k of['energy','jobN','bets','tea','focus2'])delete s[k];return s};
 let S=fresh();
-const initialUI={asg:{},rolling:false,far:0,cam:null,bev:null,peek:-1,places:false,lsel:null,pick:'',back:null,recSel:-1,localFail:false,officeTab:1,category:'배경과 음악',fold:5,rowKey:'',adminPage:0,journal:false,minimized:false,expanded:false,gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',gy:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
+const initialUI={tin:'',tev:null,asg:{},rolling:false,far:0,cam:null,bev:null,peek:-1,places:false,lsel:null,pick:'',back:null,recSel:-1,localFail:false,officeTab:1,category:'배경과 음악',fold:5,rowKey:'',adminPage:0,journal:false,minimized:false,expanded:false,gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',gy:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
 const ui={...initialUI};
 const KEY='asterin-save-v1';
 const loadLocal=()=>{try{return fix(JSON.parse(localStorage.getItem(lkey())))}catch(e){return fresh()}};
@@ -1589,7 +1619,7 @@ function vMe(){if(ui.wq&&!S.wand)return vWand();const nu=S.inbox.filter(l=>giftK
  <div class="c2">${gi(p?P.s:'paw',p?P.c:'#e9b949',56)}${p?`<div><b>${P.n} "${esc(p.n)}"${S.pets.length>1?` <span class="sub">(${S.comp+1}/${S.pets.length})</span>`:''}</b><span>${lv} · 친밀도 ${p.love}${p.acc?` · ${IT[p.acc].n} 착용`:''} · ${P.d}<br>${done?'오늘 첫 돌보기를 마쳤어요. 내일 또 친밀도가 올라요.':'오늘 처음 돌봐주면 친밀도 +1'}</span></div>
  <div class="btns"><button class="b a" data-a="pat" ${p.pat===S.day?'disabled':''}>${p.pat===S.day?'쓰다듬었어요':'쓰다듬기'}</button><button class="b" data-a="feed" ${p.fed===S.day||!has(P.food)?'disabled':''}>${p.fed===S.day?'배불러요':`${IT[P.food].n} 주기 (${has(P.food)})`}</button><button class="b" data-a="brush" ${p.brush===S.day||!has('S040')?'disabled':''}>${!has('S040')?'반려동물용 빗이 없어요':p.brush===S.day?'빗질했어요':'빗질하기'}</button>${S.pets.length>1?'<button class="b g" data-a="comp">동행 바꾸기</button>':''}</div>
  <div class="btns" style="align-items:end"><input data-k="pn" maxlength="8" value="${esc(ui.pn)}" placeholder="새 이름" aria-label="반려동물 새 이름" style="max-width:140px;margin:0"><button class="b g" data-a="rename">이름 짓기</button></div>`
- :`<div><b>반려동물이 아직 없어요</b><span>${yr()<3?'3학년부터 호그스미드 상점에서 데려올 수 있어요':'호그스미드 상점의 반려동물 코너에서 데려올 수 있어요'}</span></div>`}</div>
+ :`<div><b>반려동물이 아직 없어요</b><span>${yr()<3?'3학년부터 호그스미드 상점에서 데려올 수 있어요':'호그스미드 마법 동물 가게에서 데려올 수 있어요'}</span></div>`}</div>
  <div class="c2">${gi('broom','#e9b949',56)}<div><b>${BROOM[S.broom]?BROOM[S.broom].n:'빗자루 미선택'}</b><span>${BROOM[S.broom]?`비행 실습 성적 +${BROOM[S.broom].x}${S.brooms.length>1?` · 가진 빗자루 ${S.brooms.length}개`:''}`:'3학년부터 호그스미드 상점에서 살 수 있어요'}</span></div>
  ${S.brooms.length?`<div class="btns">${S.brooms.length>1?S.brooms.map(b=>`<button class="b g" data-a="broomEq" data-id="${b}" ${S.broom===b?'disabled':''}>${IT[b].n}</button>`).join(''):''}<button class="b" data-a="kit" ${!has('H046')||S.d.kit?'disabled':''}>${!has('H046')?'관리 키트가 없어요':S.d.kit?'오늘 손질했어요':'관리 키트로 손질하기'}</button></div>`:''}</div>
  <div class="c2">${gi(S.fac==='dawn'?'sun':'moon',S.fac==='dawn'?'#f2c65a':'#9d7bff',56)}${S.fac?`<div><b>진영 · ${FAC[S.fac].n}</b><span>전용 주문 ${fs.filter(s=>known().includes(s)).length} / ${fs.length}개 배움</span></div>`:`<div><b>진영을 아직 안 골랐어요</b><span>${yr()<2?'2학년부터 고를 수 있어요':'주문 화면에서 길을 고를 수 있어요'}</span></div>`}</div>
@@ -1717,8 +1747,8 @@ const shopCard=(t,sub,secs)=>{
  const selected=shopSections.get(t)??-1;
  return `<div class="card catalogue" data-market="${esc(t)}"><h3>${t}</h3>
   <div class="balance">보유 금액 <strong>${money(S.coin)}</strong></div><p class="sub">${sub} 1갈레온 = 17시클 = 493크넛</p>
-  <div class="departments" role="group" aria-label="상품 분류">${['전체',...secs.map(([n])=>n)].map((n,i)=>`<button type="button" data-shelf="${i-1}" aria-pressed="${selected===i-1}">${esc(n)}</button>`).join('')}</div>
-  ${secs.map(([n,ids],i)=>`<section class="stock" ${selected===-1||i===selected?'':'hidden'}><div class="h4">${n}</div>${ids.map(shopRow).join('')}</section>`).join('')}
+  ${secs.length>1?`<div class="departments" role="group" aria-label="상품 분류">${['전체',...secs.map(([n])=>n)].map((n,i)=>`<button type="button" data-shelf="${i-1}" aria-pressed="${selected===i-1}">${esc(n)}</button>`).join('')}</div>`:''}
+  ${secs.map(([n,ids],i)=>`<section class="stock" ${selected===-1||i===selected?'':'hidden'}>${secs.length>1?`<div class="h4">${n}</div>`:''}${ids.map(shopRow).join('')}</section>`).join('')}
   ${secs.some(([n,ids])=>ids.some(id=>PIX[id]))?PIXC:''}</div>`
 };
 document.addEventListener('click',e=>{
@@ -1734,7 +1764,7 @@ const goalCard=()=>{const g=IT[S.goal];return `<div class="card"><h3>구매 목�
  <div class="btns"><button class="b" data-a="goal">목표로 정하기</button>${g?'<button class="b g" data-a="goalOff">목표 지우기</button>':''}</div></div>`};
 function vShop(){const bk=ui.back?.to==='craft'&&REC[ui.back.rec];return `<div class="wrap">${note()}<div class="grid">${bk?`<div class="card wide backcard"><p><b>${IT[bk.out].n}</b> 재료를 찾는 중이에요. ${needTxt(bk.need)}</p><div class="btns"><button class="b a" data-a="backTo">제작 노트로 돌아가기</button></div></div>`:''}
  ${shopCard('교내 매점','수업 재료와 학용품, 기본 가구를 팔아요. 산 물건은 다시 팔 수 없어요.',SHOPS.s)}
- <div>${goalCard()}<div class="card" style="margin-top:16px"><h3>호그스미드 상점</h3><p>${yr()<3?`간식, 방 꾸미기 가구, 반려동물, 빗자루는 3학년부터 마을에서 살 수 있어요. 지금 ${S.year}학년이에요.`:'간식, 방 꾸미기 가구, 반려동물, 빗자루는 외출 화면의 호그스미드 상점에 있어요.'}</p>${yr()>=3?'<div class="btns"><button class="b a" data-a="go" data-id="town">호그스미드 외출 확인</button></div>':''}</div></div>
+ <div>${goalCard()}<div class="card" style="margin-top:16px"><h3>호그스미드 상점</h3><p>${yr()<3?`간식, 방 꾸미기 가구, 반려동물, 빗자루는 3학년부터 마을에서 살 수 있어요. 지금 ${S.year}학년이에요.`:'간식, 방 꾸미기 가구, 반려동물, 빗자루는 호그스미드 마을의 가게들에서 팔아요. 방문일에 마을 지도를 걸어 가게에 들어가 보세요.'}</p>${yr()>=3?'<div class="btns"><button class="b a" data-a="go" data-id="town">호그스미드 외출 확인</button></div>':''}</div></div>
  </div></div>`}
 
 /* ───────── 도트 마이룸 ─────────
@@ -1981,14 +2011,85 @@ function vTown(){const td=termDay(),day=visitDays.includes(td),nx=visitDays.find
  if(!canVisit())return `<div class="wrap">${note()}<div class="card"><h3>호그스미드 외출증</h3>
  <ul class="facts checks">${ck(true,`3학년 이상 · 지금 ${S.year}학년`)}${ck(!!S.fl.consent,S.fl.consent?'보호자 허가서 · 등록했어요':'보호자 허가서 · 아직 등록하지 않았어요')}${ck(day,`방문일 · 학기 1·4·7일 (오늘은 ${td}일째)${day?'':nx?` · 다음 방문일은 이번 학기 ${nx}일 (${nx-td}일 뒤)`:` · 다음 방문일은 다음 학기 1일 (${11-td}일 뒤)`}`)}</ul>${work}
  ${S.fl.consent?'':'<p class="sub">게임 속 보호자 허가서입니다. 실제 개인정보는 필요하지 않아요.</p><button class="b a" data-a="permit">보호자 허가서 등록</button>'}</div></div>`;
- return `<div class="wrap">${note()}<div class="grid">
- <div class="card wide"><h3>호그스미드</h3><p>성 아래 언덕길을 내려오면 굴뚝 연기가 꼬불꼬불 올라가는 마을이 나와요. 현재 잔액은 ${money(S.coin)}입니다.</p></div>
- ${shopCard('호그스미드 상점','간식과 문구, 방 꾸미기 가구, 반려동물, 빗자루까지 다 있어요. 반려동물을 데려오면 바로 방에서 함께 지낼 수 있어요.',SHOPS.h)}
- <div><div class="card"><h3>반려동물 이름</h3><p class="sub">반려동물을 데려오기 전에 이름을 적어두면 그 이름으로 불러요. 비워두면 종류 이름으로 불러요.</p><label for="pn">이름 (8자까지)</label><input id="pn" data-k="pn" maxlength="8" value="${esc(ui.pn)}" placeholder="예: 콩떡"></div>
- <div class="card" style="margin-top:16px"><h3>아르바이트</h3><p class="sub">${yr()<4?'아르바이트는 4학년부터 지원할 수 있어요.':`일당은 ${money(WAGE)}이에요. 하루에 두 번까지 일할 수 있어요. 같은 일은 하루에 한 번만 할 수 있어요. 오늘 ${S.d.jobs.length}/2번 했어요.`}</p>
- ${JOBS.map(([id,n,d])=>`<div class="row">${gi('coin','#e9b949',54)}<div class="g"><b>${n}</b><span class="sub">${d} · ${money(WAGE)}</span></div><button class="b a" data-a="job" data-id="${id}" ${yr()<4||S.d.jobs.includes(id)?'disabled':''}>${S.d.jobs.includes(id)?'오늘 했어요':'일하기'}</button></div>`).join('')}</div>
- <div class="card" style="margin-top:16px"><h3>속삭임 숲 산책</h3><p>마을 뒤편 숲길이에요. 나무들이 소곤대는 쪽으로 가면 뭔가 주울 때가 많아요.</p><p class="sub">하루 두 번 · 오늘 ${2-S.d.forest}번 남음</p><div class="btns"><button class="b a" data-a="forest" ${S.d.forest>=2?'disabled':''}>숲길 걷기</button></div></div>
- ${goalCard()}</div>
+ return ui.tin&&TSHOP[ui.tin]?vTownShop(TSHOP[ui.tin]):vVillage()}
+// 가게마다 파는 물건. 가게 안에 있을 때만 살 수 있어요
+const TSHOP={
+ candy:{n:'허니듀크스',ids:['H001','H002','H003','H004','H005','H006'],hi:'문을 열자마자 달콤한 냄새가 와락 안겨요. 천장까지 사탕 단지가 쌓여 있어요.',sub:'먹거나 선물하기 좋은 과자를 팔아요.'},
+ pub:{n:'스리 브룸스틱스',ids:['H007','H009'],hi:'난로 앞자리가 마침 비었어요. 주인이 눈인사를 하며 잔을 닦아요.',sub:'몸이 따뜻해지는 간식을 팔아요.'},
+ tea:{n:'푸디풋 찻집',ids:['H008','H010'],hi:'레이스 식탁보마다 김이 모락모락 나는 찻주전자가 놓여 있어요.',sub:'향긋한 차와 과자 상자를 팔아요.'},
+ quill:{n:'깃펜 가게',ids:['H011','H012','H013','H014'],hi:'벽 가득 꽂힌 깃펜들이 손님 쪽으로 살랑거려요.',sub:'편지와 필기에 쓸 물건을 팔아요.'},
+ wear:{n:'마법 옷가게',ids:['H015','H016','H017','H018'],hi:'줄자가 혼자 날아와 어깨너비를 재기 시작했어요.',sub:'옷과 장신구를 팔아요.'},
+ joke:{n:'종코의 장난감 가게',ids:['H019','H020'],hi:'발을 들이자마자 바닥에서 방귀 소리가 났어요. 점원이 배를 잡고 웃어요.',sub:'친구와 함께 즐길 놀이를 팔아요.'},
+ home:{n:'포근한 가구점',ids:rng('H',21,35),hi:'의자들이 서로 앉아 보라고 삐걱거려요.',sub:'방 꾸미기 가구를 팔아요. 사면 내 방 가구함에 들어가요.'},
+ pet:{n:'마법 동물 가게',ids:rng('H',36,45),hi:'부엉이, 고양이, 두꺼비가 한꺼번에 이쪽을 쳐다봐요.',sub:'반려동물과 용품을 팔아요. 데려오면 바로 방에서 함께 지낼 수 있어요.'},
+ broom:{n:'빗자루 가게',ids:rng('H',46,50),hi:'새 빗자루가 유리 진열장 안에서 살짝 떠 있어요.',sub:'빗자루와 비행 용품을 팔아요.'}};
+const TKIND={shop:['가게','들어가서 물건을 살 수 있어요'],job:['일터','4학년부터 아르바이트를 할 수 있어요'],forest:['산책길','하루 두 번 숲길을 걸을 수 있어요'],spot:['조사','재료를 찾아요. 빈손일 때도 있어요'],clue:['단서','학교 수수께끼 단서를 얻어요. 학교 단서와 합쳐 하루 두 개까지예요'],event:['사건','뜻밖의 일이 벌어져요'],coin:['동전','떨어진 동전을 주워요'],food:['먹을거리','간식을 하나 받아요'],start:['입구','학교로 돌아가는 길이에요']};
+const TDICE=5,townLabel=i=>{const c=TBOARD[i];return !c?'갈림길':(c[5]&&c[5]!==c[1]?c[5]+' ':'')+c[1]},townLeft=()=>isProf()?99:Math.max(0,TDICE-S.d.tn),townSeen=i=>S.d.tseen.includes(String(i)),canLook=i=>!!TBOARD[i]&&!['shop','job','forest','start'].includes(TBOARD[i][0])&&!townSeen(i);
+const TEV={
+ '부엉이 횃대':[['부엉이 한 마리가 어깨에 앉아 떠날 생각을 안 했어요. 우체국장님이 겨우 떼어 줬어요.',{exp:8}],['떨어진 깃털을 주웠어요. 부엉이가 가져도 된대요.',{items:{S015:2}}]],
+ '잉크 선반':[['무지개 잉크를 시험해 봤어요. 글씨 색이 기분 따라 바뀌어요.',{exp:8}],['점원이 새 양피지를 써 보라며 한 장 줬어요.',{items:{S001:1}}]],
+ '수다쟁이 거울':[['거울이 "그 모자는 좀..." 하고 말끝을 흐렸어요.',{exp:7}],['거울이 칭찬을 멈추지 않아서 어깨가 으쓱해졌어요.',{exp:10}]],
+ '경주용 진열대':[['최신 경주용 빗자루를 구경했어요. 유리에 코 자국이 남았어요.',{exp:9}],['빗자루 솔을 정리해 주고 심부름값을 받았어요.',{coin:14}]],
+ '깜짝 상자':[['상자를 열었더니 종이 용이 튀어나와 머리 위를 한 바퀴 돌았어요.',{exp:9}],['상자에서 튀어나온 젤리 봉지를 잡았어요.',{items:{H002:1}}]],
+ '난롯가':[['난롯가 할머니가 옛날 퀴디치 결승전 이야기를 들려줬어요.',{exp:10}],['의자 틈에서 오래된 동전을 찾았어요.',{coin:13}]],
+ '창가 자리':[['찻잎 점을 봤어요. 우산이거나 해골이래요.',{exp:9}],['분홍 종이꽃이 머리에 잔뜩 쏟아졌어요.',{exp:6}]],
+ '흔들의자':[['잠깐 앉았는데 의자가 자장가를 불렀어요. 십 분이 사라졌어요.',{exp:6}],['의자 방석 밑에서 동전이 짤랑거렸어요.',{coin:15}]],
+ '시끄러운 새장':[['앵무새가 앞 손님의 비밀을 전부 말해 줬어요.',{exp:9}],['물그릇을 채워 줬더니 부엉이가 깃털을 선물했어요.',{items:{S015:1},exp:4}]],
+ '가게 염소':[['염소가 목도리 끝을 씹고 있었어요. 다행히 끝만요.',{exp:6}],['염소에게 건초를 줬더니 주인이 말없이 동전을 밀어 줬어요.',{coin:12}]],
+ '역무실':[['역장님이 급행열차 시간표를 외우는 법을 알려 줬어요.',{exp:9}],['분실물 상자를 정리해 드리고 간식을 받았어요.',{items:{S035:1}}]],
+ '삐걱대는 계단':[['위층에서 울음소리가 났어요. 바람 소리였다고 믿기로 했어요.',{exp:12}],['계단을 한 칸 올랐다가 세 칸 뛰어 내려왔어요.',{exp:7}]],
+ '마차 정류장':[['아무도 끌지 않는 마차가 저절로 멈춰 섰어요.',{exp:9}],['마차 의자에서 동전을 주웠어요.',{coin:12}]],
+ '바람 언덕':[['언덕에서 마을 굴뚝을 세어 봤어요. 열세 개예요.',{exp:7}],['바람에 날아온 박하 잎을 낚아챘어요.',{items:{S020:1},exp:3}]],
+ '동굴 입구':[['안쪽에서 커다란 검은 개가 꼬리를 흔들고 사라졌어요.',{exp:12}],['고드름이 녹은 맑은 물을 병에 받았어요.',{items:{S012:2}}]],
+ '눈 덮인 바위':[['바위인 줄 알고 앉았는데 눈 덮인 수레였어요.',{exp:6}],['바위틈에서 반짝이는 가루를 긁어모았어요.',{items:{S022:1}}]],
+ '산양 길':[['산양과 눈이 마주쳤어요. 먼저 비켜 준 건 저였어요.',{exp:7}],['산양이 헤집은 눈 밑에서 뿌리를 캤어요.',{items:{S019:1},exp:3}]],
+ '종 달린 가로등':[['가로등이 지나갈 때마다 종을 울려 줬어요. 괜히 세 번 지나갔어요.',{exp:6}],['가로등 받침에서 동전을 주웠어요.',{coin:11}]],
+ '눈사람':[['눈사람이 모자를 벗어 인사했어요.',{exp:8}],['기울어진 눈사람 머리를 바로 세워 줬어요. 지나가던 교수님이 보셨대요.',{pts:2}]],
+ '눈 치우는 삽':[['삽질을 도왔더니 가게 주인이 동전을 줬어요.',{coin:16}],['삽이 혼자 움직여요. 저는 옆에서 응원만 했어요.',{exp:6}]],
+ '골목 고양이':[['고양이가 지름길을 안내해 줬어요. 담 위로만 다녀서 문제였지만요.',{exp:8}],['고양이가 물고 온 동전을 내려놓고 갔어요.',{coin:12}]],
+ '이야기꾼':[['이야기꾼이 용과 빗자루 장수 이야기를 해 줬어요. 결말은 다음 방문 때래요.',{exp:10}],['이야기를 듣고 박수를 쳤더니 양피지에 서명해 줬어요.',{items:{S001:1}}]],
+ '여물통':[['얼어붙은 여물통을 깨 줬어요. 말이 코를 비볐어요.',{exp:7}],['여물통 옆 약초를 한 줌 얻었어요.',{items:{S011:1},exp:3}]],
+ '장식 나무':[['나무 꼭대기 별이 살짝 비뚤어져서 마을 사람들과 함께 바로잡았어요.',{exp:6,pts:1}],['나무에 소원을 걸었어요. 내용은 비밀이에요.',{exp:9}]],
+ '거리의 악사':[['악사의 바이올린이 신청곡을 받아 줬어요.',{exp:9}],['박자를 맞춰 발을 굴렀더니 모인 동전을 나눠 줬어요.',{coin:14}]],
+ '눈 쌓인 벤치':[['벤치에 앉아 눈 오는 광장을 바라봤어요. 마음이 차분해졌어요.',{exp:8}],['벤치에 놓인 과자 봉지를 주인에게 돌려줬더니 하나 나눠 줬어요.',{items:{H001:1}}]],
+ '얼음 조각':[['얼음 불사조가 날개를 한 번 폈어요. 다들 못 봤대요.',{exp:9}],['녹아 떨어진 맑은 물을 담았어요.',{items:{S012:1},exp:3}]],
+ '돌담길':[['돌담 위를 끝까지 걸었어요. 떨어진 건 딱 한 번이에요.',{exp:7}],['담 틈에서 말린 약초를 찾았어요.',{items:{S011:1},exp:3}]],
+ '작은 사당':[['여행자의 촛불을 하나 켰어요.',{exp:8}],['쌓인 눈을 쓸었더니 마을 어른이 학교에 칭찬 편지를 보냈어요.',{pts:2}]],
+ '눈싸움터':[['세 명을 맞히고 다섯 번 맞았어요. 이긴 걸로 해요.',{exp:9}],['교수님 모자를 맞혀 버렸어요.',{pts:-1,exp:8}]],
+ '속삭이는 나무':[['나무가 옆 나무 흉을 봤어요. 옆 나무도 다 듣고 있어요.',{exp:9}],['나무가 떨어뜨린 뿌리 조각을 주웠어요.',{items:{S019:1},exp:3}]],
+ '요정의 고리':[['버섯 고리 안에서 한 바퀴 돌았더니 모자가 뒤집혀 있었어요.',{exp:10}],['고리 한가운데 은빛 가루가 쌓여 있었어요.',{items:{S022:1}}]],
+ '졸린 허수아비':[['허수아비가 하품을 해서 저도 따라 했어요.',{exp:6}],['허수아비 대신 까마귀를 쫓아 주고 약초를 받았어요.',{items:{S011:1},exp:4}]],
+ '오리 떼':[['오리들이 한 줄로 따라왔어요. 대장이 된 기분이에요.',{exp:8}],['오리가 물가에서 단추와 동전을 물어다 줬어요.',{coin:11}]],
+ '승강장 끝':[['멀어지는 기차에 손을 흔들었더니 기적 소리로 답해 줬어요.',{exp:8}],['승강장 끝에서 동전을 주웠어요.',{coin:13}]],
+ '신호등':[['신호등이 초록불에서 윙크를 했어요.',{exp:7}],['삐걱대는 신호등에 기름을 쳐 주고 심부름값을 받았어요.',{coin:12}]]};
+const TCLUE={'구석 자리':'두건 쓴 손님이 학교 이야기를 하다 입을 다물었어요.','판자 창문':'판자 틈에 학교 양피지 조각이 끼어 있었어요.','깊은 굴':'굴 벽에 학교 쪽을 가리키는 화살표가 있었어요.','옛 이정표':'이정표 뒤에 누가 약속 시간을 적어 놨어요.','마을 게시판':'게시판 쪽지 하나가 학교 문장 봉투로 봉해져 있었어요.','찢어진 벽보':'벽보 뒷면에 복도 약도가 그려져 있었어요.','버려진 우체통':'우체통 안에 부치지 못한 편지가 있었어요.','빈 오두막':'먼지 위에 찍힌 발자국이 새것이었어요.','화물칸':'학교로 가는 짐 하나에 이름표가 없었어요.'};
+function lookTown(i){const [k,n,,,,,loot]=TBOARD[i],b=[],was=lootWas();S.d.tseen.push(String(i));if(!isProf())S.d.tn++;S.dq.q++;inc('inq');
+ if(k==='event'){const bad=x=>x[1].pts<0,e=pick(TEV[n]),good=TEV[n].filter(x=>!bad(x));if(bad(e)&&good.length&&chance(nerveP(stat(NERVE))+retryUp())){const g=pick(good);b.push(e[0],'하지만 용기를 내서 다시 나섰어요.',g[0]+' '+gain(g[1]))}else b.push(e[0]+' '+gain(e[1]))}
+ else if(k==='spot')b.push(searchSpot('',loot));
+ else if(k==='coin')b.push('떨어진 동전이 반짝였어요. '+gain({coin:10+rnd(16)}));
+ else if(k==='food')b.push('인심 좋은 주인이 맛보라며 하나 건넸어요. '+gain({items:{[pick(['H001','H002','S035'])]:1}}));
+ else if(k==='clue'){if(S.clue>=4)b.push('단서는 이미 다 모았어요. 학교 조사 화면에서 추리를 발표해 보세요. '+gain({exp:8}));else if(S.d.clues>=2)b.push('오늘 찾은 단서만으로도 머리가 복잡해요. 남은 단서는 다음에 찾아요. '+gain({exp:8}));else{S.clue++;S.d.clues++;b.push(TCLUE[n]+' 수수께끼 단서 +1')}}
+ ui.tev={t:townLabel(i),b,loot:lootDiff(was)}}
+const AREAS_TOWN=[['비명 지르는 집',200,140],['산기슭 동굴',1032,140],['우체국·깃펜',335,345],['옷·빗자루',865,345],['사탕·장난감',310,650],['주점·찻집',892,650],['가구·잡화',335,965],['동물·술집',865,965],['마을 광장',600,740],['속삭임 숲',250,1285],['역',747,1275],['연못',1000,1200]];
+function vVillage(){const at=S.tpos,here=TBOARD[at],left=townLeft(),rt=MT.routes(at),kind=TBOARD.map(x=>TKIND[x[0]][0]);
+ const cells=TBOARD.map(([k,n,x,y,,room],i)=>`<button class="mp k-${k}${room?'':' side'}${townSeen(i)?' seen':''}${ui.peek===i?' sel':''}" style="left:${x}px;top:${y}px" data-a="peek" data-id="${i}" tabindex="-1"><i aria-hidden="true"></i><b>${esc(n)}</b><span class="vh">${kind[i]}${townSeen(i)?', 오늘 조사함':''}</span></button>`).join('');
+ const pi=ui.peek,px=TBOARD[pi],go=px&&(px[0]==='shop'?'들어가기':canLook(pi)&&left?'조사하기':''),pk=px&&!ui.rolling?`<div class="bpeek" role="status"><b>${esc(px[0]==='shop'?TSHOP[px[4]].n:townLabel(pi))}</b><span>${kind[pi]}${pi===at?' · 지금 있는 곳':''}${townSeen(pi)?' · 오늘 조사했어요':''}</span><p>${TKIND[px[0]][1]}</p>${pi!==at||go?`<button class="b a" data-a="tstep" data-id="${pi}">${pi===at?go:go?'걸어가서 '+go:'여기로 걸어가기'}</button>`:''}</div>`:'';
+ const opt=i=>`<option value="${i}" ${pi===i?'selected':''}>${esc(TBOARD[i][0]==='shop'?TSHOP[TBOARD[i][4]].n:townLabel(i))}</option>`,ids=TBOARD.map((x,i)=>i),grp=(t,l)=>l.length?`<optgroup label="${t}">${l.map(opt).join('')}</optgroup>`:'';
+ const list=`<label for="bsel">목록에서 고르기</label><select id="bsel"><option value="">어디로 갈까요?</option>${grp('가게',ids.filter(i=>TBOARD[i][0]==='shop'))}${grp('일터와 산책길',ids.filter(i=>['job','forest'].includes(TBOARD[i][0])))}${left?grp('아직 조사하지 않은 곳',ids.filter(canLook)):''}</select>`;
+ const ev=ui.rolling?null:ui.tev,say=ui.rolling?'<p>마을 길을 따라 걸어가요…</p>':ev?`<h4>${esc(ev.t)}</h4>${ev.b.map(x=>`<p>${esc(x)}</p>`).join('')}${ev.loot.length?`<ul class="loot">${ev.loot.map(lootDot).join('')}</ul>`:''}`:`<h4 id="bhere">${esc(townLabel(at))}</h4><p>${here?.[0]==='start'?'마을에서는 주사위 없이 마음껏 걸을 수 있어요. 가게 계산대까지 가면 물건을 살 수 있어요.':here?TKIND[here[0]][1]+'.':'방향 단추나 키보드 화살표로 걷거나, 지도에서 갈 곳을 눌러 보세요.'}</p>`;
+ let act='';if(here&&!ui.rolling){const k=here[0];
+  if(k==='shop')act=`<button class="b a" data-a="tact">${TSHOP[here[4]].n} 들어가기</button>`;
+  else if(k==='forest')act=`<button class="b a" data-a="forest" ${S.d.forest>=2?'disabled':''}>숲길 걷기 (오늘 ${2-S.d.forest}번 남음)</button>`;
+  else if(k==='job'){const j=JOBS.find(x=>x[0]===here[4]),done=S.d.jobs.includes(j[0]);act=`<button class="b a" data-a="job" data-id="${j[0]}" ${yr()<4||done?'disabled':''}>${done?'오늘 일을 마쳤어요':yr()<4?'아르바이트는 4학년부터':'일하기 · 일당 '+money(WAGE)}</button><p class="sub">${j[1]}: ${j[2]}</p>`}
+  else if(canLook(at))act=`<button class="b a" data-a="tact" ${left?'':'disabled'}>${left?'여기 조사하기':'오늘 조사는 끝났어요'}</button>`}
+ return `<div class="wrap">${note()}<div class="grid"><div class="card wide"><h3>호그스미드 마을 지도</h3><p class="sub">주사위 없이 자유롭게 걸어 다녀요. 가게 계산대에 가면 들어가서 물건을 살 수 있고, 마을 조사는 하루 ${TDICE}번까지 할 수 있어요.</p>${buffBar()}
+ <div class="board town">${mapBox({img:'hogsmeade',lab:TLAB,areas:AREAS_TOWN,ways:TWAYS,cells,n:TBOARD.length,left:'',pad:!ui.rolling,pk})}
+ <div class="bmid"><div class="bsay" role="status">${say}</div>${act}<p class="sub">가진 돈 ${money(S.coin)}<br>${isProf()?'교수님은 조사 횟수 제한이 없어요':`오늘 마을 조사 ${left}번 남음`}</p><div class="blist">${list}</div></div></div>
+ <details class="bhelp"><summary>칸 종류 보기</summary><dl>${Object.entries(TKIND).map(([k,[n,d]])=>`<div><dt><span class="mk k-${k}" aria-hidden="true"></span></dt><dd><b>${n} <small>${TBOARD.filter(x=>x[0]===k).length}곳</small></b>${d}</dd></div>`).join('')}</dl></details>${PIXC}</div>
+ </div></div>`}
+function vTownShop(s){return `<div class="wrap">${note()}<div class="grid inshop"><div class="card wide"><h3>${s.n}에 들어왔어요</h3><p>${s.hi}</p><div class="btns"><button class="b a" data-a="tout">가게에서 나가기</button></div></div>
+ ${shopCard('파는 물건',s.sub,[[s.n,s.ids]])}
+ <div>${ui.tin==='pet'?`<div class="card" style="margin-bottom:16px"><h3>반려동물 이름</h3><p class="sub">반려동물을 데려오기 전에 이름을 적어두면 그 이름으로 불러요. 비워두면 종류 이름으로 불러요.</p><label for="pn">이름 (8자까지)</label><input id="pn" data-k="pn" maxlength="8" value="${esc(ui.pn)}" placeholder="예: 콩떡"></div>`:''}${goalCard()}</div>
  </div></div>`}
 const PIPS=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
 // 걷기 전에만 다시 굴릴 수 있어요
@@ -1996,6 +2097,13 @@ const canReroll=()=>S.d.die>0&&S.d.die===S.d.thr&&rerolls()>0;
 const dieFace=n=>Array.from({length:9},(_,i)=>`<i${(PIPS[n]||[]).includes(i+1)?' class="on"':''}></i>`).join('');
 const lootDot=([k,n])=>`<li><span class="ldot${PIX[k]?' px':''}" ${PIX[k]?'':`style="--i:${LOOT.indexOf(k)}"`} aria-hidden="true">${PIX[k]?ic(k,40):''}</span>${{exp:'성적',coin:'동전',pts:'기숙사 점수',clue:'단서'}[k]||esc(IT[k].n)} <b>${n>0?'+':'−'}${k==='coin'?money(Math.abs(n)):Math.abs(n)}</b></li>`;
 const AREAS_FAR=[['금지된 숲',190,190],['퀴디치 경기장',1010,172],['교실동',350,660],['안뜰',600,660],['도서관',940,640],['대연회장',494,936],['호수',1122,860],['온실',104,770],['지하층',600,1330],['그리핀도르',205,384],['래번클로',995,384],['천문탑',600,238]];
+// 두 지도가 함께 쓰는 틀: 큰 지도, 작은 지도, 방향 단추
+const mapBox=m=>`<div class="mapcol"><div class="mapbox"><div id="mview" class="mview${ui.far?' far':''}"><div id="msize"><div id="mworld" class="mworld"><img src="art/${m.img}.svg" width="1200" height="1500" alt="" draggable="false">
+ ${m.lab.map(([t,x,y,z,k,a])=>`<span class="ml c${k}${a?' s':''}" style="left:${x}px;top:${y}px;font-size:${z}px">${t}</span>`).join('')}<div role="group" aria-label="조사할 수 있는 곳 ${m.n}곳">${m.cells}</div>${ui.far?m.areas.map(([t,x,y])=>`<span class="mf" style="left:${x}px;top:${y}px">${t}</span>`).join(''):''}
+ ${m.ways.map(([x,y])=>`<i class="mw" style="left:${x}px;top:${y}px"></i>`).join('')}<span id="btoken" class="mwalk" role="img" aria-label="내 위치"><span>${avFull(meP(),54)}</span></span></div></div></div>
+ ${ui.far?'':(m.left?`<div class="mleft"><b id="bleft">${m.left}</b></div>`:'')+`<div class="mini" aria-hidden="true"><img src="art/${m.img}.svg" alt=""><i id="mframe"></i><u id="mdot"></u></div>`}
+ ${m.pad&&!ui.far?`<div class="dpad" role="group" aria-label="직접 움직이기">${[['up','위로'],['left','왼쪽으로'],['right','오른쪽으로'],['down','아래로']].map(([d,t])=>`<button type="button" class="d-${d}" data-dir="${d}" aria-label="${t}"></button>`).join('')}</div>`:''}${m.pk}</div>
+ <div class="btns mtools"><button class="b" data-a="zoomMap">${ui.far?'크게 보기':'전체 보기'}</button>${ui.far?'':'<button class="b" data-a="findMe">내 위치</button>'}</div></div>`;
 function vInq(){const c=CASES[S.solved%CASES.length],left=rollsLeft(),pf=isProf(),go=!ui.rolling&&(pf||S.d.die)?reach(S.bpos,pf?999:S.d.die):null,ev=ui.rolling||(S.d.die&&!pf)?null:ui.bev,seenAt=i=>S.d.seen.includes(String(i)),kind=x=>cellLock(x)?'잠김':BKIND[x[0]][0];
  const cells=BOARD.map((x,i)=>{const lock=cellLock(x),nm=esc(cellName(x)),side=!x[5];
   return `<button class="mp k-${x[0]}${side?' side':''}${lock?' locked':''}${seenAt(i)?' seen':''}${go?.has(i)&&!pf?' go':go&&!pf&&i!==S.bpos?' dim':''}${ui.peek===i?' sel':''}" style="left:${x[2]}px;top:${x[3]}px" data-a="peek" data-id="${i}" tabindex="-1"><i aria-hidden="true"></i><b>${nm}</b><span class="vh">${kind(x)}${seenAt(i)?', 오늘 다녀옴':''}</span></button>`}).join('');
@@ -2006,12 +2114,7 @@ function vInq(){const c=CASES[S.solved%CASES.length],left=rollsLeft(),pf=isProf(
  const lockNote=[spotLock('restricted')&&!S.d.histComplete&&'제한 구역은 마법의 역사 수업을 들은 날 허가를 받으면 열려요.',spotLock('tower')&&'천문탑 망원경은 천문학 수업을 들은 날에만 볼 수 있어요.'].filter(Boolean).join(' ');
  return `<div class="wrap">${note()}<div class="grid">
  <div class="card wide"><h3>비밀 학교 지도</h3><p class="sub">주사위 두 개를 굴려 나온 수만큼 걸을 수 있어요. 장소와 갈림길(흰 점)이 모두 한 칸이에요. 멈춘 곳을 조사하고, 길에서 칸이 다 떨어지면 가장 가까운 곳으로 가요. 하루 ${DICE}번 굴릴 수 있고, 같은 장소의 일은 하루 한 번만 벌어져요.</p>${buffBar()}
- <div class="board"><div class="mapcol"><div class="mapbox"><div id="mview" class="mview${ui.far?' far':''}"><div id="msize"><div id="mworld" class="mworld"><img src="art/castle.svg" width="1200" height="1500" alt="" draggable="false">
- ${MAPLAB.map(([t,x,y,z,k,a])=>`<span class="ml c${k}${a?' s':''}" style="left:${x}px;top:${y}px;font-size:${z}px">${t}</span>`).join('')}<div role="group" aria-label="조사할 수 있는 곳 ${BOARD.length}곳">${cells}</div>${ui.far?AREAS_FAR.map(([t,x,y])=>`<span class="mf" style="left:${x}px;top:${y}px">${t}</span>`).join(''):''}
- ${WAYS.map(([x,y])=>`<i class="mw" style="left:${x}px;top:${y}px"></i>`).join('')}<span id="btoken" class="mwalk" role="img" aria-label="내 위치"><span>${avFull(meP(),54)}</span></span></div></div></div>
- ${ui.far?'':(go&&!pf?`<div class="mleft"><b id="bleft">${S.d.die}칸 남음</b></div>`:'')+'<div class="mini" aria-hidden="true"><img src="art/castle.svg" alt=""><i id="mframe"></i><u id="mdot"></u></div>'}
- ${go&&!ui.far?`<div class="dpad" role="group" aria-label="직접 움직이기">${[['up','위로'],['left','왼쪽으로'],['right','오른쪽으로'],['down','아래로']].map(([d,t])=>`<button type="button" class="d-${d}" data-dir="${d}" aria-label="${t}"></button>`).join('')}</div>`:''}${pk}</div>
- <div class="btns mtools"><button class="b" data-a="zoomMap">${ui.far?'크게 보기':'전체 보기'}</button>${ui.far?'':'<button class="b" data-a="findMe">내 위치</button>'}</div></div>
+ <div class="board">${mapBox({img:'castle',lab:MAPLAB,areas:AREAS_FAR,ways:WAYS,cells,n:BOARD.length,left:go&&!pf?S.d.die+'칸 남음':'',pad:!!go,pk})}
  <div class="bmid">${pf?'':`<div class="bdice" role="img" aria-label="${ui.rolling||!S.d.thr?'주사위 두 개':`주사위 눈 ${S.d.d1}, ${S.d.thr-S.d.d1}`}"><div id="bdie" class="bdie">${dieFace(ui.rolling?1:S.d.d1||1)}</div><div id="bdie2" class="bdie">${dieFace(ui.rolling?1:S.d.thr-S.d.d1||1)}</div></div>`}
  <div class="bsay" role="status">${say}</div>
  ${go&&!(S.bpos<PN&&seenAt(S.bpos))?`<button class="b" data-a="look">${S.bpos<PN?'여기서 멈추고':'가장 가까운 곳'} 조사하기</button>`:''}
@@ -2590,7 +2693,7 @@ function render(){
  $('#m').innerHTML=g?vTitle():on?schoolShell(W):vCreate();
  {const m=$('#m');if(m.querySelectorAll)m.querySelectorAll('.card>h3,.card>div>h3,.rhead>h3').forEach(h=>{if(h.closest('.hallcta,.dcard')||h.querySelector('svg'))return;const k=HEADI.find(([re])=>re.test(h.textContent));h.insertAdjacentHTML('afterbegin',`<i class="hi">${li(k?k[1]:LIOF[S.tab]||'star',17)}</i>`)})}
  {const ft=$('.fgtabs'),cur=ft&&ft.querySelector&&ft.querySelector('[aria-current=true]');if(cur&&ft.scrollWidth>ft.clientWidth)ft.scrollLeft=cur.offsetLeft-(ft.clientWidth-cur.offsetWidth)/2}
- if(on&&!g&&S.tab==='inq')placeMap();
+ if(on&&!g&&(S.tab==='inq'||S.tab==='town'))placeMap();
  $('#m').inert=!!ui.sending;const pe=$('#pw');if(pe&&'value' in pe)pe.value=ui.pw;
  const p=$('#pop');
  if(!ui.pop&&ui.evOpen&&on&&!g&&!S.evDone){const e=EV[S.ev],k=known().map(s=>s.id),HN={coin:'크넛',pts:'기숙사 점수',exp:'성적',items:'물건'};p.hidden=false;
@@ -2613,7 +2716,7 @@ function leaveGuard(next){
  return false;
 }
 // 날이 바뀌었을 때 한 번 실행해요. 며칠을 비웠어도 일일 횟수와 보상은 하루치만 채워요.
-function newDay(old,g){const unrep=S.inbox.filter(l=>l.fid&&!l.replied).length,gap=g-old;S.day=g;S.buf=S.buf.filter(k=>!BUFF[k].day);ui.amt=0;ui.bev=null;WALK=null;S.d=freshD();S.d.unrep=unrep;S.raceRes='';S.pp=Math.min(999,S.pp+20);S.dq={c:0,l:0,m:0,q:0,got:[]};let pm='';
+function newDay(old,g){const unrep=S.inbox.filter(l=>l.fid&&!l.replied).length,gap=g-old;S.day=g;S.buf=S.buf.filter(k=>!BUFF[k].day);ui.amt=0;ui.bev=null;WALK=null;S.tpos=0;ui.tin='';ui.tev=null;S.d=freshD();S.d.unrep=unrep;S.raceRes='';S.pp=Math.min(999,S.pp+20);S.dq={c:0,l:0,m:0,q:0,got:[]};let pm='';
  S.pets.forEach(p=>{if(p.fed<S.day-1)p.fs=0});
  if(cp()&&cp().love>=5&&Math.random()<.5){const gf=pick(PETS[cp().k].gift);add(gf,1);pm=` ${cp().n} 녀석이 머리맡에 ${objectName(IT[gf].n)} 물어다 놨어요.`}
  if(Math.floor((g-1)/10)>Math.floor((old-1)/10)){S.coin+=ALLOW;pm+=` 새 학기 용돈 ${money(ALLOW)}이 들어왔어요.`;if(S.coin===493)flag('T053')}
@@ -2660,10 +2763,11 @@ function searchSpot(id,loot){const sp=SPOTS.find(x=>x[0]===id)||[id,'','',(loot|
  if(S.clue<4&&Math.random()<.13){S.clue++;m+=`${/[.]$/.test(m)?'':'.'} 그리고 ${pick(PLACES)[2]} 수수께끼 단서 +1`}
  return (again?'처음엔 빈손이었지만 용기를 내서 한 번 더 뒤졌어요. ':'')+m}
 // 지금 서 있는 칸의 일을 처리해요. 문장은 b에 쌓고, 계단이나 통로로 더 옮겨진 칸을 돌려줘요
+const lootWas=()=>({exp:S.exp,coin:S.coin,pts:S.pts,clue:S.clue,...S.inv}),lootDiff=was=>[...LOOT,'H001','H002','S035'].map(k=>[k,(k in S&&!IT[k]?S[k]:has(k))-(was[k]||0)]).filter(x=>x[1]);
 function arrive(from,to,path){if(isProf()){S.dq.q++;inc('inq')}
- const was={exp:S.exp,coin:S.coin,pts:S.pts,clue:S.clue,...S.inv},b=[];
+ const was=lootWas(),b=[];
  S.d.die=0;ui.peek=-1;ui.far=0;S.bpos=to;const hop=landOn(b);
- ui.bev={t:cellLabel(BOARD[S.bpos]),b,loot:[...LOOT,'H001','H002','S035'].map(k=>[k,(k in S&&!IT[k]?S[k]:has(k))-(was[k]||0)]).filter(x=>x[1])};
+ ui.bev={t:cellLabel(BOARD[S.bpos]),b,loot:lootDiff(was)};
  if(!canHop()||!path.length&&!hop.length){WALK=null;if(hop.length)ui.cam=null;return}
  ui.rolling=true;save();if(path.length){if(!WALK){const [x,y]=at2(from);WALK={x,y,face:1,run:0}}}else{const [x,y]=at2(to);WALK={x,y,face:1,run:0}}ui.cam=ui.cam&&Math.hypot(ui.cam[0]-WALK.x,ui.cam[1]-WALK.y)<260?ui.cam:[WALK.x,WALK.y];render();
  return walkMap(path.length?from:to,path,hop).finally(()=>{ui.rolling=false;WALK=null;ui.cam=null;focusBoard();setTimeout(()=>showOnPhone('.bmid','nearest'))})}
@@ -2698,7 +2802,7 @@ const showOnPhone=(q,block)=>{if(window.innerWidth<768)$(q)?.scrollIntoView?.({b
 let WALK=null,HOLD=[],walkOn=0,footN=0;
 const VP=()=>$('#mview'),isFar=()=>!!ui.far;
 const mapZoom=v=>isFar()?Math.min(v.clientWidth/1200,v.clientHeight/1500):v.clientWidth<520?.92:1;
-const herePt=()=>{const [x,y]=WALK?[WALK.x,WALK.y]:at2(S.bpos);return [x,y]};
+const herePt=()=>{const [x,y]=WALK?[WALK.x,WALK.y]:at2(posOf());return [x,y]};
 function setCam(x,y){const v=VP();if(!v)return;const z=mapZoom(v);ui.cam=[x,y];v.scrollLeft=x*z-v.clientWidth/2;v.scrollTop=y*z-v.clientHeight/2;frameMini()}
 function frameMini(){const v=VP(),f=$('#mframe');if(!v||!f)return;const z=mapZoom(v),p=n=>n.toFixed(2)+'%';f.style.left=p(v.scrollLeft/z/12);f.style.top=p(v.scrollTop/z/15);f.style.width=p(Math.min(100,v.clientWidth/z/12));f.style.height=p(Math.min(100,v.clientHeight/z/15));
  const d=$('#mdot'),[x,y]=herePt();if(d){d.style.left=p(x/12);d.style.top=p(y/15)}}
@@ -2711,43 +2815,43 @@ const footprint=(x,y,dx,dy)=>{const w=$('#mworld');if(!w||!animated())return;con
 const follow=()=>{if(isFar())return frameMini();const [x,y]=herePt(),c=ui.cam||[x,y];setCam(c[0]+(x-c[0])*.16,c[1]+(y-c[1])*.16)};
 const frame=()=>new Promise(f=>requestAnimationFrame(f));
 // 옆 칸으로 톡 뛰어요. 뛰고, 살짝 눌렸다 펴지고, 잠깐 쉬어요. fast가 작을수록 빨라요
-async function hopTo(k,fast=1){const P=k.pts,[ax,ay]=P[0],[bx,by]=P[P.length-1],face=Math.abs(bx-ax)>2?Math.sign(bx-ax):WALK?.face||1;
+async function hopTo(k,fast=1){const tab=S.tab,P=k.pts,[ax,ay]=P[0],[bx,by]=P[P.length-1],face=Math.abs(bx-ax)>2?Math.sign(bx-ax):WALK?.face||1;
  if(!canHop()){WALK={x:bx,y:by,face};drawWalker();setCam(bx,by);return}
  const calm=!animated();
  for(let i=0;i<2;i++)footprint(ax,ay,P[1][0]-ax,P[1][1]-ay);
  const T1=(190+Math.min(130,k.len*.7))*fast,T2=110*fast,high=(12+Math.min(12,k.len*.08))*(calm?.6:1),t0=performance.now();
- for(;;){await frame();const t=performance.now()-t0,u=Math.min(1,t/T1);let d=(u<.5?2*u*u:1-2*(1-u)*(1-u))*k.len,x=bx,y=by;
+ for(;;){await frame();if(S.tab!==tab){WALK=null;return}const t=performance.now()-t0,u=Math.min(1,t/T1);let d=(u<.5?2*u*u:1-2*(1-u)*(1-u))*k.len,x=bx,y=by;
   if(u<1)for(let i=1;i<P.length;i++){const [px,py]=P[i-1],[qx,qy]=P[i],l=Math.hypot(qx-px,qy-py);if(d<=l){x=px+(qx-px)*d/(l||1);y=py+(qy-py)*d/(l||1);break}d-=l}
   WALK={x,y,face};const w=Math.min(1,Math.max(0,(t-T1)/T2));drawWalker(4*high*u*(1-u),u<1||calm?0:Math.sin(w*Math.PI)*.14);follow();
   if(t>=T1+T2)break}
  drawWalker()}
 // 정해진 길을 한 칸씩 뛰어가요. hop은 계단이나 통로로 옮겨진 곳이라 건너뛰어요
-async function walkMap(from,path,hop){let a=from;const fast=Math.min(1,10/(path.length||1));
- for(const to of path){await hopTo(LINKS[a].find(l=>l.to===to),fast);a=to}
+async function walkMap(from,path,hop){let a=from;const L=cm().L;const fast=Math.min(1,10/(path.length||1));
+ for(const to of path){await hopTo(L[a].find(l=>l.to===to),fast);a=to}
  for(const to of hop){await wait(450);const [x,y]=at2(to);WALK={...WALK,x,y};drawWalker();setCam(x,y)}
  await wait(250)}
 // 직접 움직이기: 한 번 누르면 한 칸, 누르고 있으면 한 칸씩 이어서 뛰어요
 const DIRV={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]},DIRK={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right'};
-const canWalk=()=>S.tab==='inq'&&!ui.gate&&!ui.minimized&&!ui.pop&&!ui.rolling&&!isFar()&&(isProf()||S.d.die>0);
+const canWalk=()=>!ui.gate&&!ui.minimized&&!ui.pop&&!ui.rolling&&!isFar()&&(S.tab==='inq'?isProf()||S.d.die>0:S.tab==='town'&&canVisit()&&!ui.tin);
 const heading=(p,q,v)=>{const x=q[0]-p[0],y=q[1]-p[1];return (x*v[0]+y*v[1])/(Math.hypot(x,y)||1)};
 // 길 하나를 고를 때 처음 30만큼의 방향을 봐요
 const linkDir=(k,v)=>{const p=k.pts[0],far=n=>k.pts.slice(1).find(t=>Math.hypot(t[0]-p[0],t[1]-p[1])>=n)||k.pts[k.pts.length-1];return Math.max(heading(p,far(21),v),heading(p,far(30),v)*.95,heading(p,far(1e9),v)*.85)};
 // 그 방향에 있는 옆 칸. 누르고 있을 때는 방금 온 칸(back)으로 되돌아가지 않아요
-function pickLink(node,dir,back=-1){const v=DIRV[dir],L=LINKS[node],best=L.map(k=>[linkDir(k,v),k]).filter(([d,k])=>k.to!==back||L.length===1||d>.9).sort((a,b)=>b[0]-a[0])[0];
+function pickLink(node,dir,back=-1){const v=DIRV[dir],M=cm(),L=M.L[node],best=L.map(k=>[linkDir(k,v),k]).filter(([d,k])=>k.to!==back||L.length===1||d>.9).sort((a,b)=>b[0]-a[0])[0];
  if(best&&best[0]>=.45)return best[1];
  // 바로 옆 갈림길에서 꺾을 수 있으면 그쪽으로 가요
- return L.filter(k=>k.to>=PN&&k.len<=26&&LINKS[k.to].some(j=>j.to!==node&&linkDir(j,v)>.8)).sort((a,b)=>a.len-b.len)[0]}
+ return L.filter(k=>k.to>=M.P&&k.len<=26&&M.L[k.to].some(j=>j.to!==node&&linkDir(j,v)>.8)).sort((a,b)=>a.len-b.len)[0]}
 let TAP='';
-async function walkFree(){if(walkOn)return;walkOn=1;let last='',back=-1,end=false,moved=false;
- while(canWalk()){const d=TAP||HOLD[HOLD.length-1];if(!d)break;const tap=!!TAP;TAP='';
-  const k=pickLink(S.bpos,d,!tap&&d===last?back:-1);if(!k){last=d;break}
+async function walkFree(){if(walkOn)return;walkOn=1;const tab=S.tab,tn=tab==='town';let last='',back=-1,end=false,moved=false;
+ while(S.tab===tab&&canWalk()){const d=TAP||HOLD[HOLD.length-1];if(!d)break;const tap=!!TAP;TAP='';
+  const k=pickLink(posOf(),d,!tap&&d===last?back:-1);if(!k){last=d;break}
   const first=!moved;if(first){moved=true;ui.peek=-1;$('.bpeek')?.remove?.()}
-  back=S.bpos;last=d;S.bpos=k.to;if(!isProf())S.d.die--;save();
-  await hopTo(k);if(first)await wait(90);
-  const e=$('#bleft');if(e&&!isProf())e.textContent=S.d.die+'칸 남음';const h=$('#bhere');if(h)h.textContent=cellLabel(BOARD[S.bpos]);
-  if(!isProf()&&S.d.die<=0){end=true;break}}
- walkOn=0;TAP='';if(S.tab!=='inq'||!moved)return;
- WALK=WALK&&{...WALK,x:at2(S.bpos)[0],y:at2(S.bpos)[1]};
+  back=posOf();last=d;if(tn){S.tpos=k.to;ui.tev=null}else{S.bpos=k.to;if(!isProf())S.d.die--}save();
+  await hopTo(k);if(first)await wait(90);if(S.tab!==tab)break;
+  const e=$('#bleft');if(e&&!isProf())e.textContent=S.d.die+'칸 남음';const h=$('#bhere');if(h)h.textContent=tn?townLabel(S.tpos):cellLabel(BOARD[S.bpos]);
+  if(!tn&&!isProf()&&S.d.die<=0){end=true;break}}
+ walkOn=0;TAP='';if(S.tab!==tab||!moved)return;
+ WALK=WALK&&{...WALK,x:at2(posOf())[0],y:at2(posOf())[1]};
  if(end){HOLD=[];A.look({end:1});checkTitles();save()}
  render()}
 function holdDir(d,on){HOLD=HOLD.filter(x=>x!==d);if(on){HOLD.push(d);if(canWalk()){TAP=d;walkFree()}}}
@@ -2828,7 +2932,7 @@ const A={
   if(leaveGuard(()=>A.go(d)))return false;
   if(ui.cls?.phase==='done')ui.cls=null;
   ui.minimized=false;ui.journal=false;ui.expanded=false;ui.places=false;ui.back=null;ui.recSel=-1;ui.peek=-1;
-  if(d.id==='town'&&canVisit()&&cp()?.k==='toad')flag('T074');S.tab=d.id;ui.msg='';ui.wq=null;ui.evOpen=false;ui.rd=null;ui.brew=null;scrollTo(0,0)},
+  if(d.id==='town'&&canVisit()&&cp()?.k==='toad')flag('T074');S.tab=d.id;WALK=null;ui.cam=null;ui.far=0;ui.tin='';ui.tev=null;ui.msg='';ui.wq=null;ui.evOpen=false;ui.rd=null;ui.brew=null;scrollTo(0,0)},
  evOpen(){ui.evOpen=true},
  help(d){const h=HELP.find(x=>x[0]===d.id),k=SUB[ui.prof]?ui.prof:'spell';if(!h||SUB[k].yr>S.year||S.year>=4||S.d.help.includes(k))return;S.d.help.push(k);S.aff[k]+=2;
   inc('help');inc(h[0]);addU('helpProfs',k);if(!S.helpYears.includes(S.year))S.helpYears.push(S.year);
@@ -2920,7 +3024,7 @@ const A={
   ui.msg=`${objectName(it.n)} 먹었어요. ${t}${nw?' · 간식 도감에 새로 적었어요!':''}`},
  wear(d){const it=IT[d.id];if(!it||it.c!=='wear'||!has(d.id))return;S.wear=S.wear===d.id?'':d.id},
  acc(d){const p=cp();if(!p||ACC[d.id]!==p.k||!has(d.id))return;if(p.acc)add(p.acc,1);add(d.id,-1);p.acc=d.id;ui.msg=`${p.n}에게 ${objectName(IT[d.id].n)} 달아줬어요.`},
- buy(d){const it=IT[d.id];if(!it||!(it.p>0)||(d.id[0]==='H'&&!canVisit()))return;const before=S.coin;if(before<it.p)return;
+ buy(d){const it=IT[d.id];if(!it||!(it.p>0)||(d.id[0]==='H'&&!(canVisit()&&TSHOP[ui.tin]?.ids.includes(d.id))))return;const before=S.coin;if(before<it.p)return;
   if(it.c==='pet'){if(S.pets.length>=6)return;const nm=str(ui.pn.trim(),8);S.pets.push({item:d.id,k:it.k,n:nm||it.n,love:0,care:0,pat:0,fed:0,brush:0,fs:0,fsMax:0,named:nm?1:0,acc:''});ui.pn='';if(S.pets.length===1)S.comp=0}
   else if(it.c==='broom'){if(S.brooms.includes(d.id))return;S.brooms.push(d.id);S.broom=d.id;if(!S.fl.firstBroom)S.fl.firstBroom=+d.id.slice(1)}
   else add(it.give||d.id,it.q||1);
@@ -2952,13 +3056,21 @@ const A={
  owl(){const o=[-1,...owls()];S.owl=o[(o.indexOf(S.owl)+1)%o.length]},
  broomEq(d){if(S.brooms.includes(d.id))S.broom=d.id},
  kit(){if(!has('H046')||!S.brooms.length||S.d.kit)return;S.d.kit=1;inc('kit');ui.msg='빗자루 손잡이를 닦고 잔가지를 다듬었어요. 반짝반짝해요.'},
- forest(){if(!canVisit()||S.d.forest>=2)return;S.d.forest++;const r=Math.random();
-  if(r<.6){const a=pick(['S019','S014','S011','S015']);ui.msg='나무 밑동에서 뭔가 반짝였어요. '+gain({items:{[a]:2},exp:10})}
-  else if(r<.85)ui.msg='누가 흘린 동전 주머니를 주웠어요. '+gain({coin:20+rnd(31),exp:10});
-  else ui.msg='나무들 수다에 홀려서 한참 헤맸어요. 그래도 길은 익혔죠. '+gain({exp:10});
-  const p=cp();if(p&&p.k==='toad')flag('T074')},
- job(d){const j=JOBS.find(x=>x[0]===d.id);if(!j||!canVisit()||yr()<4||S.d.jobs.includes(d.id)||S.d.jobs.length>=2)return;S.d.jobs.push(d.id);S.jobs++;S.wage+=WAGE;inc('job_'+d.id);
-  ui.msg=j[3]+' 일당을 받았어요. '+gain({coin:WAGE,exp:8})},
+ // 마을에서 고른 곳까지 걸어가요. 가게면 들어가고, 조사할 곳이면 조사해요
+ async tstep(d){const to=+d.id,from=S.tpos;if(!canVisit()||ui.tin||ui.rolling||walkOn||!TBOARD[to])return;if(to===from)return A.tact();const path=MT.routes(from).get(to)?.path;if(!path)return;
+  S.tpos=to;ui.peek=-1;ui.tev=null;ui.far=0;
+  if(canHop()){ui.rolling=true;if(!WALK){const [x,y]=at2(from);WALK={x,y,face:1}}ui.cam=ui.cam&&Math.hypot(ui.cam[0]-WALK.x,ui.cam[1]-WALK.y)<260?ui.cam:[WALK.x,WALK.y];save();render();try{await walkMap(from,path,[])}finally{ui.rolling=false;WALK=null;ui.cam=null}}
+  if(S.tab==='town'){A.tact();if(!ui.tin)setTimeout(()=>showOnPhone('.bmid','nearest'))}},
+ tact(){const at=S.tpos,c=TBOARD[at];if(!canVisit()||ui.tin||ui.rolling||!c)return;ui.peek=-1;
+  if(c[0]==='shop'){ui.tin=c[4];ui.tev=null;ui.msg='';scrollTo(0,0)}else if(canLook(at)&&townLeft())lookTown(at)},
+ tout(){ui.tin='';ui.msg='';ui.cam=null;scrollTo(0,0)},
+ forest(){if(!canVisit()||S.d.forest>=2||TBOARD[S.tpos]?.[0]!=='forest')return;const was=lootWas();S.d.forest++;const r=Math.random();let m;
+  if(r<.6){const a=pick(['S019','S014','S011','S015']);m='나무 밑동에서 뭔가 반짝였어요. '+gain({items:{[a]:2},exp:10})}
+  else if(r<.85)m='누가 흘린 동전 주머니를 주웠어요. '+gain({coin:20+rnd(31),exp:10});
+  else m='나무들 수다에 홀려서 한참 헤맸어요. 그래도 길은 익혔죠. '+gain({exp:10});
+  ui.tev={t:'속삭임 숲 숲길',b:[m],loot:lootDiff(was)};const p=cp();if(p&&p.k==='toad')flag('T074')},
+ job(d){const j=JOBS.find(x=>x[0]===d.id),was=lootWas();if(!j||!canVisit()||TBOARD[S.tpos]?.[4]!==j[0]||yr()<4||S.d.jobs.includes(d.id)||S.d.jobs.length>=2)return;S.d.jobs.push(d.id);S.jobs++;S.wage+=WAGE;inc('job_'+d.id);
+  ui.tev={t:j[1],b:[j[3]+' 일당을 받았어요. '+gain({coin:WAGE,exp:8})],loot:lootDiff(was)}},
  roll(){if(isProf()||ui.rolling||S.d.die||rollsLeft()<1)return;
   if(morning()&&S.n.amDay!==S.day){inc('amDays');S.n.amDay=S.day}
   // 눈은 바로 저장해요. 고르기 전에 새로고침해도 다시 굴릴 수 없어요
@@ -2969,7 +3081,7 @@ const A={
   if(!animated())return;
   ui.rolling=true;save();render();
   return tumble(a,b).finally(()=>{ui.rolling=false;setTimeout(()=>showOnPhone('.mapbox','center'))})},
- peek(d){if(BOARD[+d.id])ui.peek=ui.peek===+d.id?-1:+d.id},
+ peek(d){if(cm().B[+d.id])ui.peek=ui.peek===+d.id?-1:+d.id},
  zoomMap(){ui.far=ui.far?0:1;ui.cam=null},
  findMe(){ui.far=0;ui.cam=null},
  // 고른 장소까지 걸어가서 그곳을 조사해요
