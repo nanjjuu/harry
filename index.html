@@ -438,10 +438,13 @@ const POT=['P01','P02','P03','P04','P05','S004','S005','S018','H013'];for(const 
 for(const k of 'S002 S007 S008 S009 S010 S012 S013 S014 S015 S016 S020 S021 S022 S023 S024 S026 S027 S028 S029 S032 S033 S034 S036 S038 S039 S040 H003 H004 H005 H008 H009 H010 H011 H012 H014 H018 H043 H044 H045 H046 H047 H048 H049 H050'.split(' ')){PIX[k]='item_'+k;POT.push(k)}
 // 에트라 도트 (#000000). 원본 32픽셀을 3배로 키워 둔 그림이라 어떤 크기로 줄여도 또렷해요
 const ETRA='S001 S006 S011 S017 S019 S030 S031 S037 H006'.split(' ');for(const k of ETRA)PIX[k]='etra_'+k;
+// 반려동물 도트는 직접 그렸어요. 입학 때 데려온 아이는 종류마다 첫 번째 모습이에요
+const PETPIX=['H036','H037','H038','H039','H040','H041','H042'];for(const k of PETPIX)PIX[k]='pet_'+k;
+const petId=p=>PIX[p.item]?p.item:{owl:'H036',cat:'H039',toad:'H041'}[p.k];
 const PIXC='<p class="sub rcredit">개구리 초콜릿, 젤리, 버터맥주, 호박 주스, 깃펜 도트: 먹티(SSEMIM)</p>';
 const POTC='<p class="sub rcredit">마법약과 물건 도트: Glionox · <a href="https://glionox.itch.io/potions16" target="_blank" rel="noopener noreferrer">Potions pack</a> · <a href="https://glionox.itch.io/items16" target="_blank" rel="noopener noreferrer">Items pack</a></p>';
 const ETRAC='<p class="sub rcredit">양피지, 봉투, 약초 등 도트: <a href="https://www.postype.com/@sharp-000000/post/21822105" target="_blank" rel="noopener noreferrer">#000000 배포계</a></p>';
-const pixCred=ids=>(ids.some(k=>PIX[k]&&!POT.includes(k)&&!ETRA.includes(k))?PIXC:'')+(ids.some(k=>ETRA.includes(k))?ETRAC:'')+(ids.some(k=>POT.includes(k))?POTC:'');
+const pixCred=ids=>(ids.some(k=>PIX[k]&&!POT.includes(k)&&!ETRA.includes(k)&&!PETPIX.includes(k))?PIXC:'')+(ids.some(k=>ETRA.includes(k))?ETRAC:'')+(ids.some(k=>POT.includes(k))?POTC:'');
 const ic=(id,sz=40)=>{if(PIX[id]){const f=PIX[id]==='quill'?'quill_'+(HOUSES[S.house]?S.house:'sol'):PIX[id];return `<img class="sp pix${POT.includes(id)?' pot':''}" src="items/${f}.png" width="${sz}" height="${sz}" alt="">`}const [n,c]=itIco(id);return gi(n,c,sz)};
 // 예전 저장 데이터의 물건을 새 물건으로 옮기는 표
 const OLD={moonleaf:'S011',ember:'S014',root:'S019',stardust:'S021',mistgem:'S022',feather:'S015',honey:'S020',glass:'S013',paper:'S001',wood:'S016',cloth:'S018',p_energy:'P01',tea:'H008',jelly:'H002',p_focus:'P02',bracelet:'S008',bed:'S042',desk:'S044',lamp:'S046',plant:'S048',rug:'S049',sofa:'H021',clock:'H027',win:'H028',chest:'H030',cat:'H033',shelf:'S047',flag:'H035',pot:'S045',orb:'H026',firefly:'H024',b1:'H048',b2:'H049',b3:'H050'};
@@ -1524,8 +1527,10 @@ function pupilArt(){
  return [rows,c]
 }
 const pupil=()=>blockArt(...pupilArt());
-function petArt(k){
- return [({cat:['.x.....x...','.xhxxxhx...','.xhhhhhx..x','.xwfhfwx..x','.xhfmfhx.xh','..xhhhx..xh','..xhhhxxxh.','..xwwwwxx..'],owl:['x.......x','xhxxxxxhs','xhhhhhhhx','xwwwhwwwx','xwfwgwfwx','xhwwgwwhx','xhhwwwhhx','.xhhhhhx.','..gg.gg..'],toad:['..xx..xx..','.xwwxxwwx.','.xwfhhfwx.','xhhhhhhhhx','xhhffffhhx','.xwwwwwwx.','hhh....hhh']})[k],{x:'#251925',h:k==='toad'?'#779644':k==='cat'?'#ba7243':'#8c6552',f:'#211627',m:'#efa39b',w:'#fff2d5',g:'#ffa728',s:'#251925'}]
+// 방 안의 작은 모습도 데려온 아이의 털빛을 따라가요
+const PETHUE={H037:'#7d8796',H038:'#dfe7f0',H040:'#3a3a4e',H042:'#b07c3e'};
+function petArt(k,id){
+ return [({cat:['.x.....x...','.xhxxxhx...','.xhhhhhx..x','.xwfhfwx..x','.xhfmfhx.xh','..xhhhx..xh','..xhhhxxxh.','..xwwwwxx..'],owl:['x.......x','xhxxxxxhs','xhhhhhhhx','xwwwhwwwx','xwfwgwfwx','xhwwgwwhx','xhhwwwhhx','.xhhhhhx.','..gg.gg..'],toad:['..xx..xx..','.xwwxxwwx.','.xwfhhfwx.','xhhhhhhhhx','xhhffffhhx','.xwwwwwwx.','hhh....hhh']})[k],{x:'#251925',h:PETHUE[id]||(k==='toad'?'#779644':k==='cat'?'#ba7243':'#8c6552'),f:id==='H040'?'#f4c62c':'#211627',m:'#efa39b',w:id==='H040'?'#55566e':'#fff2d5',g:'#ffa728',s:'#251925'}]
 }
 const petDot=k=>blockArt(...petArt(k));
 function dormScene(r,ed){
@@ -1649,7 +1654,7 @@ function vCreate(){const st=ui.sort;
  <label for="nm">학생 이름 (12자까지)</label><input id="nm" data-k="nm" maxlength="12" value="${esc(ui.nm)}" placeholder="예: 서리">
  ${stylist(ui)} <label>머리색</label><div class="sw">${HAIR.map((c,i)=>`<button data-a="hair" data-id="${i}" aria-pressed="${ui.hair==i}" aria-label="머리색 ${i+1}" style="background:${c}"></button>`).join('')}</div>
  <label>피부색</label><div class="sw">${SKIN.map((c,i)=>`<button data-a="skin" data-id="${i}" aria-pressed="${ui.skin==i}" aria-label="피부색 ${i+1}" style="background:${c}"></button>`).join('')}</div>
- <label>함께 입학할 반려동물 (한 마리만 선택하세요)</label><div class="tg">${[['','데려가지 않기'],['owl','부엉이'],['cat','고양이'],['toad','두꺼비']].map(([k,n])=>`<button data-a="ep" data-id="${k}" aria-pressed="${ui.ep===k}">${n}</button>`).join('')}</div>
+ <label>함께 입학할 반려동물 (한 마리만 선택하세요)</label><div class="tg">${[['','데려가지 않기'],['owl','부엉이'],['cat','고양이'],['toad','두꺼비']].map(([k,n])=>`<button data-a="ep" data-id="${k}" aria-pressed="${ui.ep===k}">${k?ic(petId({k}),48):''}${n}</button>`).join('')}</div>
  <div class="row" style="margin-top:14px">${avFull(ui,150)}<div class="g"><b>${esc(ui.nm)||'이름을 적어주세요'}</b><span class="sub">기숙사는 배정식에서 정해져요</span></div><button class="b a" data-a="sortStart">배정식 시작하기</button></div>
  </div></div></div>`}
 
@@ -1693,7 +1698,7 @@ function vMe(){if(ui.wq&&!S.wand)return vWand();const nu=S.inbox.filter(l=>giftK
  <label>피부색</label><div class="sw">${SKIN.map((c,i)=>`<button data-a="skin" data-id="${i}" aria-pressed="${S.skin==i}" aria-label="피부색 ${i+1}" style="background:${c}"></button>`).join('')}</div></div></div>
  <div class="card"><div class="h4">EQUIPMENT · 지팡이와 반려동물</div>
  <div class="c2">${gi('wand','#e9b949',56)}${w?`<div><b>${WOOD[w.w].n} 지팡이</b><span>${CORE[w.c].n} · ${esc(w.l)} · ${esc(w.f)}<br>${SUB[WOOD[w.w].sub].n} 수업 성적 +10 · 결투에서 ${TY[CORE[w.c].ty]} 마법 +1</span></div>`:`<div><b>지팡이가 아직 없어요</b><span>지팡이가 있어야 결투대에 설 수 있어요</span></div><div class="btns"><button class="b a" data-a="wqIntro">올리밴더스 가기</button></div>`}</div>
- <div class="c2">${gi(p?P.s:'paw',p?P.c:'#e9b949',56)}${p?`<div><b>${P.n} "${esc(p.n)}"${S.pets.length>1?` <span class="sub">(${S.comp+1}/${S.pets.length})</span>`:''}</b><span>${lv} · 친밀도 ${p.love}${p.acc?` · ${IT[p.acc].n} 착용`:''} · ${P.d}<br>${done?'오늘 첫 돌보기를 마쳤어요. 내일 또 친밀도가 올라요.':'오늘 처음 돌봐주면 친밀도 +1'}</span></div>
+ <div class="c2">${p?ic(petId(p),56):gi('paw','#e9b949',56)}${p?`<div><b>${P.n} "${esc(p.n)}"${S.pets.length>1?` <span class="sub">(${S.comp+1}/${S.pets.length})</span>`:''}</b><span>${lv} · 친밀도 ${p.love}${p.acc?` · ${IT[p.acc].n} 착용`:''} · ${P.d}<br>${done?'오늘 첫 돌보기를 마쳤어요. 내일 또 친밀도가 올라요.':'오늘 처음 돌봐주면 친밀도 +1'}</span></div>
  <div class="btns"><button class="b a" data-a="pat" ${p.pat===S.day?'disabled':''}>${p.pat===S.day?'쓰다듬었어요':'쓰다듬기'}</button><button class="b" data-a="feed" ${p.fed===S.day||!has(P.food)?'disabled':''}>${p.fed===S.day?'배불러요':`${IT[P.food].n} 주기 (${has(P.food)})`}</button><button class="b" data-a="brush" ${p.brush===S.day||!has('S040')?'disabled':''}>${!has('S040')?'반려동물용 빗이 없어요':p.brush===S.day?'빗질했어요':'빗질하기'}</button>${S.pets.length>1?'<button class="b g" data-a="comp">동행 바꾸기</button>':''}</div>
  <div class="btns" style="align-items:end"><input data-k="pn" maxlength="8" value="${esc(ui.pn)}" placeholder="새 이름" aria-label="반려동물 새 이름" style="max-width:140px;margin:0"><button class="b g" data-a="rename">이름 짓기</button></div>`
  :`<div><b>반려동물이 아직 없어요</b><span>${yr()<3?'3학년부터 호그스미드 상점에서 데려올 수 있어요':'호그스미드 마법 동물 가게에서 데려올 수 있어요'}</span></div>`}</div>
@@ -1988,7 +1993,7 @@ function drawRoom(g0,r,ed){let g=g0;const t=RM.t,hc=(HOUSES[S.house]||{}).c||'#8
   if(i===S.comp&&RM.pet&&!ed){x=RM.pet.x;y=RM.pet.y;fl=RM.pet.f;hop=RM.pet.m&&Math.floor(t/8)%2?1:0}
   else if(i===S.comp){x=pb?pb.x*TS+8:RM.x+14;y=pb?pb.y*TS+(pb.id==='H032'?4:10):RM.y}
   else{const j=i>S.comp?i-1:i;x=104+j*22;y=RLH-7;hop=Math.floor((t+j*37)/50)%6===0?1:0}
-  const a=petArt(p.k);ents.push([y+.5,()=>{oval(Math.round(x),Math.round(y),4,1,'rgba(0,0,0,.22)');rows(a,Math.round(x)-(a[0][0].length>>1),Math.round(y)-a[0].length-hop,fl)}])});
+  const a=petArt(p.k,petId(p));ents.push([y+.5,()=>{oval(Math.round(x),Math.round(y),4,1,'rgba(0,0,0,.22)');rows(a,Math.round(x)-(a[0][0].length>>1),Math.round(y)-a[0].length-hop,fl)}])});
  if(!r.thumb)ents.push([RM.y,()=>{const x=Math.round(RM.x),y=Math.round(RM.y),a=pupilArt(),bob=RM.moving&&Math.floor(RM.step/7)%2?1:0;let rw=a[0].slice();
   if(RM.dir===1)for(let j=5;j<12;j++)rw[j]=rw[j].replace(/[febw]/g,'h');
   else if(RM.dir>1)for(let j=6;j<11;j++){const s=rw[j],m=s.slice(4,11);rw[j]=s.slice(0,4)+(RM.dir===2?m.slice(1)+'h':'h'+m.slice(0,-1))+s.slice(11)}
