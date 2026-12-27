@@ -107,6 +107,18 @@ globalThis.gradeTest=async()=>{const u=uid,ad=isAdmin,osb=sb,rr0=recordsReady;le
   const pt=S.pts,seenN=BOARD.length;for(let i=1;i<seenN;i++){A.step({id:i});S.coin=500}for(const k of ['restricted','tower','common'])assert(S.d.seen.includes(String(BOARD.findIndex(x=>x[0]==='spot'&&x[4]===k))));assert.equal(S.pts,pt);assert.equal(S.d.rolls,0);const ex=S.exp;S.bpos=0;A.step({id:S.d.seen[3]});assert.equal(S.exp,ex);assert.equal(S.year,1);
   A.go({id:'inq'});A.peek({id:1});render();assert($('#m').innerHTML.includes('여기로 걸어가기')&&!$('#m').innerHTML.includes('id="broll"'));A.go({id:'town'});render();assert($('#m').innerHTML.includes('속삭임 숲 산책'));assert.equal(cleanP(card(),'x').year,8);assert.equal(fix(JSON.parse(JSON.stringify(S))).prof,1);
   A.go({id:'admin'});A.office({id:2});render();assert($('#m').innerHTML.includes('학생으로 돌아가기'));A.prof();assert(!isProf()&&!canVisit());assert(takeClass('runes')===false);A.go({id:'inq'});render();assert($('#m').innerHTML.includes('id="broll"'));
+  // 명부에서 한 사람씩 정하기
+  {db=[];await readRecords(uid);S=JSON.parse(S0);S.year=1;S.exp=0;S.prof=S.pf=0;S.d=freshD();ui.pop=null;others={fr:cleanP({name:'친구',house:'tem',year:2},'fr')};A.go({id:'admin'});A.office({id:0});render();assert($('#m').innerHTML.includes('data-asg="fr"'));
+   const setTo=async(id,y)=>{ui.asg[id]=String(y);A.assign({id});assert(ui.pop?.opts);await A.ask({id:1})};
+   isAdmin=false;ui.asg.fr='8';A.assign({id:'fr'});assert(!ui.pop);isAdmin=true;
+   await setTo('fr',8);assert.equal(WHO.get('fr'),8);assert.equal(S.year,1);assert(!isProf());assert.equal(db.length,1);render();assert($('#m').innerHTML.includes('교수로 바뀔 예정'));A.assign({id:'fr'});assert(!ui.pop);
+   await setTo('fr',5);assert.equal(WHO.get('fr'),5);assert.equal(db.length,1);
+   // 친구 화면
+   const me=uid;uid='fr';isAdmin=false;S.year=2;assert(syncYear());assert.equal(S.year,5);assert(!syncYear());db.unshift({id:'z',body:whoTag+'["fr",8]'});await readRecords(uid);ui.pop=null;assert(syncYear());assert(isProf()&&canVisit()&&yr()===7&&S.year===5&&card().year===8);assert(ui.pop.t.includes('교수'));assert(!syncYear());assert.equal(fix(JSON.parse(JSON.stringify(S))).pf,1);A.prof();assert(!S.prof);
+   uid=me;isAdmin=true;S.pf=0;ui.pop=null;await setTo('fr',0);assert(!WHO.size&&!db.length);uid='fr';isAdmin=false;S.pf=1;assert(syncYear()&&!isProf());assert.equal(S.year,5);
+   // 내 계정, 그리고 전체 학년을 정하면 학년만 풀리고 교수는 남아요
+   uid=me;isAdmin=true;ui.pop=null;S.year=1;const mine=myId();await setTo(mine,3);assert.equal(S.year,3);await setTo(mine,8);assert(isProf()&&!WHO.has(uid));await setTo(mine,4);assert(!isProf()&&S.year===4);await setTo('fr',8);
+   ui.pop=null;A.grade({id:2});assert(ui.pop.b.includes('1명'));await A.ask({id:1});assert.equal(S.year,2);assert(!WHO.has(uid)&&WHO.get('fr')===8);others={};WHO.clear();ui.asg={};S.pf=0}
   applyRecords([]);S=JSON.parse(S0);ui.pop=null;uid=u;isAdmin=ad;sb=osb;recordsReady=rr0;console.log('admin-only grade promotion and professor passed')};
 clockOff-=DAYMS*2;assert(syncDay());assert.equal(S.day,d+43);assert.equal(S.d.cls,0);
 // 예전 방식 캐릭터는 학년과 가방을 그대로 두고 날짜만 맞춰요
