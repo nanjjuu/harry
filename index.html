@@ -410,14 +410,21 @@ const IT={
  P02:{n:'박하 향 시약',p:0,c:'potion'},
  P03:{n:'은빛 관찰액',p:0,c:'potion'},
  P04:{n:'달빛 잉크 시료',p:0,c:'potion'},
- P05:{n:'뿌리 관찰액',p:0,c:'potion'}};
+ P05:{n:'뿌리 관찰액',p:0,c:'potion'},
+ // 마법생물
+ M001:{n:'솜털뭉치',p:783,c:'pet',k:'puff'},
+ M002:{n:'새끼 니플러',p:1972,c:'pet',k:'niffler'},
+ M003:{n:'보우트러클',p:1218,c:'pet',k:'bow'},
+ M004:{n:'새끼 히포그리프',p:2958,c:'pet',k:'hippo'},
+ M005:{n:'새끼 불사조',p:4930,c:'pet',k:'phoenix'},
+ M006:{n:'마법생물 먹이',p:5,c:'food'}};
 // 물건: c 분류, slot 방 칸, k 반려동물 종류, x 비행 보너스, q 한 번에 받는 수량, give 대신 받는 물건
 const CATN={mat:'재료',misc:'도구·문구',post:'편지지',seal:'인장',snack:'간식',food:'반려동물 먹이',fur:'가구',wear:'의류',acc:'반려동물 장식',pet:'반려동물',broom:'빗자루',kit:'관리 용품',potion:'완성품'};
 const SLOTS=[['bed','침구'],['desk','책상'],['deco','책상 장식'],['light','조명'],['wall','벽'],['floor','바닥'],['pet','반려동물 자리']];
 const SLOTN=Object.fromEntries(SLOTS);
 const rng=(p,a,b)=>{const o=[];for(let i=a;i<=b;i++)o.push(p+String(i).padStart(3,'0'));return o};
 const SHOPS={s:[['필기·우편',rng('S',1,10)],['약재·도구',rng('S',11,30)],['학용품·간식·반려동물',rng('S',31,40)],['기본 가구',rng('S',41,50)]],
- h:[['간식·외출',rng('H',1,10)],['문구·의류·놀이',rng('H',11,20)],['방 꾸미기',rng('H',21,35)],['반려동물·용품',rng('H',36,45)],['비행',rng('H',46,50)]]};
+ h:[['간식·외출',rng('H',1,10)],['문구·의류·놀이',rng('H',11,20)],['방 꾸미기',rng('H',21,35)],['반려동물·용품',rng('H',36,45)],['마법생물',rng('M',1,6)],['비행',rng('H',46,50)]]};
 const REC=[
  {id:'R01',out:'P01',need:[['S011',2],['S012',1],['S013',1]],sk:0,goal:'순서'},
  {id:'R02',out:'P02',need:[['S020',2],['S012',1],['S013',1]],sk:1,goal:'향 구별'},
@@ -426,7 +433,12 @@ const REC=[
  {id:'R04',out:'P04',need:[['S021',1],['S022',1],['S012',1],['S013',1]],sk:4,goal:'색 변화'}];
 const ICO={mat:['leaf','#4fae6e'],misc:['scroll','#e8d6a8'],post:['mail','#e8d6a8'],seal:['star','#e9b949'],snack:['berry','#e85aa0'],food:['jar','#e0a12e'],wear:['cloth','#b0457a'],acc:['ring','#8c1c1c'],broom:['broom','#e9b949'],kit:['bottle','#cfe6ee'],potion:['flask','#6a4fd0']};
 const SLOTI={bed:['bed','#8d7bb8'],desk:['desk','#a87547'],deco:['chest','#a87547'],light:['lamp','#f0b93a'],wall:['win','#33241a'],floor:['rug','#b0457a'],pet:['paw','#e9b949']};
-const PETS={owl:{n:'부엉이',s:'owl',c:'#a87547',gift:['S001','S002'],food:'S037',d:'양피지랑 편지지를 물어와요'},cat:{n:'고양이',s:'cat',c:'#4a3a55',gift:['S020','H002'],food:'S038',d:'어디선가 박하 잎이랑 젤리를 훔쳐와요'},toad:{n:'두꺼비',s:'toad',c:'#4fae6e',gift:['S011','S019'],food:'S039',d:'약초 잎이랑 뿌리를 입에 물고 와요'}};
+const PETS={owl:{n:'부엉이',s:'owl',c:'#a87547',gift:['S001','S002'],food:'S037',d:'양피지랑 편지지를 물어와요'},cat:{n:'고양이',s:'cat',c:'#4a3a55',gift:['S020','H002'],food:'S038',d:'어디선가 박하 잎이랑 젤리를 훔쳐와요'},toad:{n:'두꺼비',s:'toad',c:'#4fae6e',gift:['S011','S019'],food:'S039',d:'약초 잎이랑 뿌리를 입에 물고 와요'},
+ puff:{n:'솜털뭉치',s:'paw',c:'#f29cb8',gift:['H006','S002'],food:'M006',d:'민트 크림이랑 편지지를 털 속에 숨겨 와요',b:'털이 두 배로 부풀었어요. 아까보다 더 동그래요.'},
+ niffler:{n:'니플러',s:'paw',c:'#625e7a',gift:['S022','S007'],food:'M006',d:'은빛 모래랑 밀랍을 배 주머니에 담아 와요',b:'빗을 배 주머니에 넣으려고 했어요. 겨우 되찾았어요.'},
+ bow:{n:'보우트러클',s:'paw',c:'#8cbc4e',gift:['S018','S014'],food:'M006',d:'쑥 추출액이랑 말린 쐐기풀을 구해 와요',b:'잎에 앉은 먼지를 털어 줬더니 손가락을 꼭 잡았어요.'},
+ hippo:{n:'히포그리프',s:'paw',c:'#b07248',gift:['S015','S019'],food:'M006',d:'달팽이 표본이랑 데이지 뿌리를 파 와요',b:'먼저 고개 숙여 인사하자 얌전히 등을 내줬어요.'},
+ phoenix:{n:'불사조',s:'paw',c:'#f06a34',gift:['S004','S013'],food:'M006',d:'검정 잉크랑 빈 병을 물어와요',b:'깃털에서 따뜻한 불씨가 반짝 튀었어요. 뜨겁지는 않아요.'}};
 const itIco=id=>{const i=IT[id];if(!i)return ['scroll','#e8d6a8'];if(i.c==='pet')return [PETS[i.k].s,PETS[i.k].c];if(i.c==='fur')return SLOTI[i.slot];if(id==='S013'||id==='S012')return ['flask','#cfe6ee'];if(id==='S021'||id==='S022')return ['gem','#cfe6ee'];if(id==='S019')return ['root','#a87547'];return ICO[i.c]};
 const NI={handbook:'scroll',home:'castle',me:'hat',class:'scroll',spell:'wand',craft:'pot',shop:'chest',room:'bed',town:'sign',mail:'mail',rank:'trophy',inq:'search',race:'broom',admin:'key'};
 const gi=(n,c='#e9b949',sz=24)=>`<svg class="sp" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true">${SP[n](c)}</svg>`;
@@ -437,10 +449,10 @@ const POT=['P01','P02','P03','P04','P05','S004','S005','S018','H013'];for(const 
 // 재료, 문구, 간식, 용품 (Glionox Items pack)
 for(const k of 'S002 S007 S008 S009 S010 S012 S013 S014 S015 S016 S020 S021 S022 S023 S024 S026 S027 S028 S029 S032 S033 S034 S036 S038 S039 S040 H003 H004 H005 H008 H009 H010 H011 H012 H014 H018 H043 H044 H045 H046 H047 H048 H049 H050'.split(' ')){PIX[k]='item_'+k;POT.push(k)}
 // 에트라 도트 (#000000). 원본 32픽셀을 3배로 키워 둔 그림이라 어떤 크기로 줄여도 또렷해요
-const ETRA='S001 S006 S011 S017 S019 S030 S031 S037 H006'.split(' ');for(const k of ETRA)PIX[k]='etra_'+k;
+const ETRA='M006 S001 S006 S011 S017 S019 S030 S031 S037 H006'.split(' ');for(const k of ETRA)PIX[k]='etra_'+k;
 // 반려동물 도트는 직접 그렸어요. 입학 때 데려온 아이는 종류마다 첫 번째 모습이에요
-const PETPIX=['H036','H037','H038','H039','H040','H041','H042'];for(const k of PETPIX)PIX[k]='pet_'+k;
-const petId=p=>PIX[p.item]?p.item:{owl:'H036',cat:'H039',toad:'H041'}[p.k];
+const PETPIX=['H036','H037','H038','H039','H040','H041','H042','M001','M002','M003','M004','M005'];for(const k of PETPIX)PIX[k]='pet_'+k;
+const petId=p=>PIX[p.item]?p.item:{owl:'H036',cat:'H039',toad:'H041',puff:'M001',niffler:'M002',bow:'M003',hippo:'M004',phoenix:'M005'}[p.k];
 const PIXC='<p class="sub rcredit">개구리 초콜릿, 젤리, 버터맥주, 호박 주스, 깃펜 도트: 먹티(SSEMIM)</p>';
 const POTC='<p class="sub rcredit">마법약과 물건 도트: Glionox · <a href="https://glionox.itch.io/potions16" target="_blank" rel="noopener noreferrer">Potions pack</a> · <a href="https://glionox.itch.io/items16" target="_blank" rel="noopener noreferrer">Items pack</a></p>';
 const ETRAC='<p class="sub rcredit">양피지, 봉투, 약초 등 도트: <a href="https://www.postype.com/@sharp-000000/post/21822105" target="_blank" rel="noopener noreferrer">#000000 배포계</a></p>';
@@ -1528,9 +1540,9 @@ function pupilArt(){
 }
 const pupil=()=>blockArt(...pupilArt());
 // 방 안의 작은 모습도 데려온 아이의 털빛을 따라가요
-const PETHUE={H037:'#7d8796',H038:'#dfe7f0',H040:'#3a3a4e',H042:'#b07c3e'};
+const PETHUE={H037:'#7d8796',H038:'#dfe7f0',H040:'#3a3a4e',H042:'#b07c3e',M001:'#f29cb8',M002:'#4c4862',M003:'#8cbc4e',M004:'#a86c44',M005:'#f06a34'};
 function petArt(k,id){
- return [({cat:['.x.....x...','.xhxxxhx...','.xhhhhhx..x','.xwfhfwx..x','.xhfmfhx.xh','..xhhhx..xh','..xhhhxxxh.','..xwwwwxx..'],owl:['x.......x','xhxxxxxhs','xhhhhhhhx','xwwwhwwwx','xwfwgwfwx','xhwwgwwhx','xhhwwwhhx','.xhhhhhx.','..gg.gg..'],toad:['..xx..xx..','.xwwxxwwx.','.xwfhhfwx.','xhhhhhhhhx','xhhffffhhx','.xwwwwwwx.','hhh....hhh']})[k],{x:'#251925',h:PETHUE[id]||(k==='toad'?'#779644':k==='cat'?'#ba7243':'#8c6552'),f:id==='H040'?'#f4c62c':'#211627',m:'#efa39b',w:id==='H040'?'#55566e':'#fff2d5',g:'#ffa728',s:'#251925'}]
+ return [({cat:['.x.....x...','.xhxxxhx...','.xhhhhhx..x','.xwfhfwx..x','.xhfmfhx.xh','..xhhhx..xh','..xhhhxxxh.','..xwwwwxx..'],owl:['x.......x','xhxxxxxhs','xhhhhhhhx','xwwwhwwwx','xwfwgwfwx','xhwwgwwhx','xhhwwwhhx','.xhhhhhx.','..gg.gg..'],puff:['...x.x...','..xhxhx..','.xhhhhhx.','xhhhhhhhx','xhfhhhfhx','xhhhmhhhx','xhhhhhhhx','.xhhhhhx.','..xxxxx..'],niffler:['..xxxxx..','.xhhhhhx.','.xhfhfhx.','.xmmmmmx.','xhhhhhhhx','xhmgggmhx','xhhgggmhx','.xhhhhhx.','..mm.mm..'],bow:['.hh...hh.','.hhh.hhh.','...hxh...','..xhhhx..','.xhfhfhx.','sxhhhhhxs','.xhhhhhx.','..xhhhx..','..s...s..'],hippo:['..x.x.x..','..xxxxx..','.xwwwwwx.','.xwfwfwx.','.xwwgwwx.','xwxwwwxwx','xhhwwwhhx','.xhhhhhx.','..gg.gg..'],phoenix:['...g.g...','...ggg...','..xxxxx..','.xhhhhhx.','.xhfhfhx.','xhhhghhhx','xhhgggggx','.xhgggxgg','..g..g...'],toad:['..xx..xx..','.xwwxxwwx.','.xwfhhfwx.','xhhhhhhhhx','xhhffffhhx','.xwwwwwwx.','hhh....hhh']})[k],{x:'#251925',h:PETHUE[id]||(k==='toad'?'#779644':k==='cat'?'#ba7243':'#8c6552'),f:id==='H040'?'#f4c62c':'#211627',m:'#efa39b',w:id==='H040'?'#55566e':'#fff2d5',g:'#ffa728',s:'#251925'}]
 }
 const petDot=k=>blockArt(...petArt(k));
 function dormScene(r,ed){
@@ -1680,7 +1692,7 @@ function vHome(){const t=houseTotals(),top=Object.keys(t).sort((a,b)=>t[b]-t[a])
  <div class="card dayend"><div><h3>오늘 남은 시간</h3><p class="sub">오늘 수업 ${S.d.cls} / 3 · 받지 않은 보상 ${DQ.filter(([k,,n])=>q[k]>=n&&!q.got.includes(k)).length}개 · ${untilRoll()} 뒤, 새벽 4시에 날이 바뀌어요. 남은 횟수와 받지 않은 보상은 다음 날로 넘어가지 않아요.</p></div></div>
  </div>`}
 
-const catTxt=id=>{const i=IT[id];return i.c==='fur'?`가구 · ${SLOTN[i.slot]} 칸`:i.c==='pet'?`반려동물 · ${PETS[i.k].n}`:i.c==='food'?`${PETS[i.k].n} 먹이`:i.c==='broom'?`빗자루 · 비행 실습 성적 +${i.x}`:CATN[i.c]};
+const catTxt=id=>{const i=IT[id];return i.c==='fur'?`가구 · ${SLOTN[i.slot]} 칸`:i.c==='pet'?`반려동물 · ${PETS[i.k].n}`:i.c==='food'?`${i.k?PETS[i.k].n:'마법생물'} 먹이`:i.c==='broom'?`빗자루 · 비행 실습 성적 +${i.x}`:CATN[i.c]};
 const scholCard=()=>{const n=SCHOL[S.sch],top=SCHOL[SCHOL.length-1][0];return `<div class="schol"><b>이번 학년 성적 ${S.exp.toLocaleString()}점</b><div class="bar" role="img" aria-label="성적 ${S.exp}점, 장학금 최고 단계 ${top}점"><i style="width:${Math.min(100,S.exp/top*100)}%"></i></div>
  <ol>${SCHOL.map(([p,c],i)=>`<li class="${i<S.sch?'got':''}"><b>${p.toLocaleString()}점</b>${money(c)}<small>${i<S.sch?'받음':''}</small></li>`).join('')}</ol>
  <p class="sub">${isProf()?'교수일 때는 장학금을 받지 않아요.':n?`다음 장학금까지 ${Math.max(0,n[0]-S.exp)}점 남았어요.`:'이번 학년 장학금을 모두 받았어요.'} 1,000점을 채우면 「우등생」 칭호도 받아요. 진급하면 성적 10점이 기숙사 점수 1점(최대 100점)으로 바뀌고 0부터 새로 시작해요.</p></div>`};
@@ -2106,7 +2118,7 @@ const TSHOP={
  wear:{n:'마법 옷가게',ids:['H015','H016','H017','H018'],hi:'줄자가 혼자 날아와 어깨너비를 재기 시작했어요.',sub:'옷과 장신구를 팔아요.'},
  joke:{n:'종코의 장난감 가게',ids:['H019','H020'],hi:'발을 들이자마자 바닥에서 방귀 소리가 났어요. 점원이 배를 잡고 웃어요.',sub:'친구와 함께 즐길 놀이를 팔아요.'},
  home:{n:'포근한 가구점',ids:rng('H',21,35),hi:'의자들이 서로 앉아 보라고 삐걱거려요.',sub:'방 꾸미기 가구를 팔아요. 사면 내 방 가구함에 들어가요.'},
- pet:{n:'마법 동물 가게',ids:rng('H',36,45),hi:'부엉이, 고양이, 두꺼비가 한꺼번에 이쪽을 쳐다봐요.',sub:'반려동물과 용품을 팔아요. 데려오면 바로 방에서 함께 지낼 수 있어요.'},
+ pet:{n:'마법 동물 가게',ids:[...rng('H',36,45),...rng('M',1,6)],hi:'부엉이, 고양이, 두꺼비가 한꺼번에 이쪽을 쳐다봐요. 안쪽 우리에서는 마법생물들이 꼼지락거려요.',sub:'반려동물과 용품을 팔아요. 데려오면 바로 방에서 함께 지낼 수 있어요.'},
  broom:{n:'빗자루 가게',ids:rng('H',46,50),hi:'새 빗자루가 유리 진열장 안에서 살짝 떠 있어요.',sub:'빗자루와 비행 용품을 팔아요.'}};
 const TKIND={shop:['가게','들어가서 물건을 살 수 있어요'],job:['일터','4학년부터 아르바이트를 할 수 있어요'],forest:['산책길','하루 두 번 숲길을 걸을 수 있어요'],spot:['조사','재료를 찾아요. 빈손일 때도 있어요'],clue:['단서','학교 수수께끼 단서를 얻어요. 학교 단서와 합쳐 하루 두 개까지예요'],event:['사건','뜻밖의 일이 벌어져요. 돈이나 점수를 잃을 때도 있고, 능력치 판정에 도전할 때도 있어요'],coin:['동전','떨어진 동전을 주워요'],food:['먹을거리','간식을 하나 받아요'],start:['입구','학교로 돌아가는 길이에요']};
 const TDICE=5,townLabel=i=>{const c=TBOARD[i];return !c?'갈림길':(c[5]&&c[5]!==c[1]?c[5]+' ':'')+c[1]},townLeft=()=>isProf()?99:Math.max(0,TDICE-S.d.tn),townSeen=i=>S.d.tseen.includes(String(i)),canLook=i=>!!TBOARD[i]&&!['shop','job','forest','start'].includes(TBOARD[i][0])&&!townSeen(i);
@@ -3266,7 +3278,7 @@ const A={
   if(prev>=5&&SLOTS.every(([k])=>!S.room[k]))flag('T067');if(S.room.light)addU('lights',S.room.light);ui.rd=null;ui.msg='방을 저장했어요.'},
  pat(){const p=cp();if(!p||p.pat===S.day)return;p.pat=S.day;ui.msg=pick(['가만히 눈을 감아요. 싫지는 않은 모양이에요.','손가락을 살짝 깨물었어요. 애정 표현이래요, 아마도.','배를 보이고 드러누웠어요.'])+careFirst(p)},
  feed(){const p=cp(),f=p&&PETS[p.k].food;if(!p||p.fed===S.day||!has(f))return;add(f,-1);p.fs=p.fed===S.day-1?p.fs+1:1;p.fsMax=Math.max(p.fsMax,p.fs);p.fed=S.day;ui.msg=`${objectName(IT[f].n)} 순식간에 해치웠어요. 연속 ${p.fs}일째 밥을 챙겨줬어요.`+careFirst(p)},
- brush(){const p=cp();if(!p||p.brush===S.day||!has('S040'))return;p.brush=S.day;if(p.k==='owl')inc('owlBrush');ui.msg=(p.k==='owl'?'깃털이 반질반질해졌어요.':p.k==='cat'?'털이 한 줌 빠졌어요. 그래도 좋아해요.':'두꺼비는 빗질이 뭔지 모르는 눈치예요. 그래도 가만히 있어줬어요.')+careFirst(p)},
+ brush(){const p=cp();if(!p||p.brush===S.day||!has('S040'))return;p.brush=S.day;if(p.k==='owl')inc('owlBrush');ui.msg=(p.k==='owl'?'깃털이 반질반질해졌어요.':p.k==='cat'?'털이 한 줌 빠졌어요. 그래도 좋아해요.':PETS[p.k].b?PETS[p.k].b:'두꺼비는 빗질이 뭔지 모르는 눈치예요. 그래도 가만히 있어줬어요.')+careFirst(p)},
  rename(){const p=cp(),n=str(ui.pn.trim(),8);if(!p||!n)return;p.n=n;p.named=1;ui.pn='';ui.msg=`새 이름은 「${n}」입니다.`},
  comp(){if(S.pets.length)S.comp=(S.comp+1)%S.pets.length},
  owl(){const o=[-1,...owls()];S.owl=o[(o.indexOf(S.owl)+1)%o.length]},
