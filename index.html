@@ -226,6 +226,7 @@ main{padding-bottom:150px}
 <link rel="stylesheet" href="owl-post.css">
 <link rel="stylesheet" href="board.css">
 <link rel="stylesheet" href="duel.css">
+<link rel="stylesheet" href="class.css">
 <link rel="preload" href="art/lobby/map.webp" as="image" fetchpriority="high">
 <link rel="preload" href="art/lobby/frontispiece.webp" as="image">
 <link rel="stylesheet" href="lobby.css?v=12">
@@ -435,7 +436,7 @@ const PIXC='<p class="sub rcredit">개구리 초콜릿, 젤리, 버터맥주, �
 const ic=(id,sz=40)=>{if(PIX[id]){const f=PIX[id]==='quill'?'quill_'+(HOUSES[S.house]?S.house:'sol'):PIX[id];return `<img class="sp pix" src="items/${f}.png" width="${sz}" height="${sz}" alt="">`}const [n,c]=itIco(id);return gi(n,c,sz)};
 // 예전 저장 데이터의 물건을 새 물건으로 옮기는 표
 const OLD={moonleaf:'S011',ember:'S014',root:'S019',stardust:'S021',mistgem:'S022',feather:'S015',honey:'S020',glass:'S013',paper:'S001',wood:'S016',cloth:'S018',p_energy:'P01',tea:'H008',jelly:'H002',p_focus:'P02',bracelet:'S008',bed:'S042',desk:'S044',lamp:'S046',plant:'S048',rug:'S049',sofa:'H021',clock:'H027',win:'H028',chest:'H030',cat:'H033',shelf:'S047',flag:'H035',pot:'S045',orb:'H026',firefly:'H024',b1:'H048',b2:'H049',b3:'H050'};
-IT.P01.use={exp:15};IT.P01.t='마시면 경험치 +15';IT.P02.use={focus:1};IT.P02.t='마시면 다음 수업 경험치 2배';['P03','P04','P05'].forEach(k=>IT[k].t='관찰용 시료예요. 친구에게 선물하기 좋아요');
+IT.P01.use={exp:15};IT.P01.t='마시면 성적 +15';IT.P02.use={focus:1};IT.P02.t='마시면 다음 수업 성적 2배';['P03','P04','P05'].forEach(k=>IT[k].t='관찰용 시료예요. 친구에게 선물하기 좋아요');
 const ACC={H043:'owl',H044:'cat',H045:'toad'};
 const WLEN=['23cm','25cm','28cm','30cm','33cm'];
 const SPOTS=[['restricted','도서관','제한 구역',[]],['lib','도서관','서가',[]],['green','온실','화분',['S011','S019','S020']],['common','휴게실','책상',['S013','S041']],['yard','안뜰','분수',['S012']],['tower','천문탑','관측대',['S021','S022']]];
@@ -660,18 +661,27 @@ const SUB={
 const STAT=[['자질',['spell','trans'],'',v=>`공격 다이스 ${diceN(v)}개 · 비행과 동물 수업 뛰어남 ${pct(flairP(v))}`],
  ['용기',['guard','fly','beast'],'sol',v=>`공격값 +${valor(v)} · 조사 재도전 ${pct(nerveP(v))}${v>=40?` · 다시 굴리기 하루 ${v>=80?2:1}번`:''}`],
  ['야망',['potion','numbers','divination'],'noc',v=>`치명타 ${pct(critP(v))} · 마법약 한 병 더 ${pct(extraP(v))}`],
- ['지혜',['hist','star','muggle'],'tem',v=>`마법 성공률 ${pct(castP(v))} · 룬 보는 시간 +${pct(v*.006)} · 재도전 ${pct(retryP(v))}`],
+ ['지혜',['hist','star','muggle'],'tem',v=>`마법 성공률 ${pct(castP(v))} · 강의 시간 −${pct(v*.004)} · 룬 보는 시간 +${pct(v*.006)} · 재도전 ${pct(retryP(v))}`],
  ['인내',['herb','runes'],'ver',v=>`방어 다이스 ${diceN(v)}개 · 주문 숙련 속도 +${v}%`]];
 const [GIFT,NERVE,DRIVE,WIT,GRIT]=[0,1,2,3,4];
 const pct=x=>Math.round(x*100)+'%';
 const diceN=v=>1+Math.floor(v/20),valor=v=>Math.floor(v/8),critP=v=>.05+v*.004,castP=v=>Math.min(.98,.6+v*.004);
 const flairP=v=>v*.005,nerveP=v=>.1+v*.006,extraP=v=>v*.002,retryP=v=>v*.004;
-// 5에서 시작해 수업마다 1씩, 50을 넘으면 두 번에 1씩 올라요. 최대 100
-const stat=i=>{const n=5+(S.house&&STAT[i][2]===S.house?5:0)+STAT[i][1].reduce((a,k)=>a+(S.sk[k]|0),S.plus[i]|0);return Math.min(100,n>50?50+Math.floor((n-50)/2):n)};
-// 수업 말고 오르는 길: 1~2학년의 그날 첫 마법약은 야망, 하루 주문 연습 세 번은 인내. 하루 한 번씩만 올라요
-function statUp(i){if(S.d.up.includes(String(i)))return '';S.d.up.push(String(i));const was=stat(i);S.plus[i]=(S.plus[i]|0)+1;const now=stat(i);
- return now>was?` ${STAT[i][0]} ${was} → ${now}`:was<100?` ${STAT[i][0]} 한 번 더 쌓으면 +1`:''}
-const upNote=(i,t)=>stat(i)>=100?'':` <b>${S.d.up.includes(String(i))?`오늘 ${STAT[i][0]} 보너스는 받았어요.`:t}</b>`;
+// 능력치는 경험치로 올라요. 다음 1을 올리는 데 5 + 능력치÷5만큼 필요하고, 학년마다 상한이 있어요. 모두 5에서 시작해요
+const CAPS=[40,55,70,80,90,95,100],SCHOOL={year:1},WAY={min:60,exp:30,xp:10,win:12,miss:8};
+const needXp=l=>5+Math.floor(l/5),TOT=[];for(let l=5,t=0;l<=100;t+=needXp(l++))TOT[l]=t;
+const statCap=()=>CAPS[S.year-1],homeXp=i=>S.house&&STAT[i][2]===S.house?TOT[10]:0;
+const lvOf=x=>{let l=5;while(l<100&&x>=TOT[l+1])l++;return l};
+const stat=i=>Math.min(statCap(),lvOf(S.xp[i]+homeXp(i)));
+const statXp=i=>{const l=stat(i);return l>=statCap()?null:[S.xp[i]+homeXp(i)-TOT[l],needXp(l)]};
+const capTxt=()=>S.year<7||statCap()<100?`${S.year}학년 상한`:'최대치';
+// 상한에 닿으면 더 쌓이지 않아요
+function addXp(i,n){const was=stat(i);if(was>=statCap())return `${STAT[i][0]} ${was} (${capTxt()})`;
+ S.xp[i]=Math.min(TOT[statCap()]-homeXp(i),S.xp[i]+n);const now=stat(i);
+ return `${STAT[i][0]} 경험치 +${n}${now>was?` · ${STAT[i][0]} ${was} → ${now}`:''}`}
+// 수업 말고 오르는 길: 1~2학년의 그날 첫 마법약은 야망, 하루 주문 연습 세 번은 인내. 하루 한 번씩, 강의 하나만큼 쌓여요
+function statUp(i){if(S.d.up.includes(String(i)))return '';S.d.up.push(String(i));return ' '+addXp(i,WAY.xp)}
+const upNote=(i,t)=>stat(i)>=statCap()?'':` <b>${S.d.up.includes(String(i))?`오늘 ${STAT[i][0]} 보너스는 받았어요.`:t}</b>`;
 const chance=p=>Math.random()<p;
 const statOf=k=>STAT.findIndex(x=>x[1].includes(k));
 const BROOM=Object.fromEntries(['H048','H049','H050'].map(k=>[k,IT[k]]));
@@ -699,7 +709,7 @@ const SPELLS=[
 /* ───────── 결투 규칙 ─────────
    공격값 = 자질 다이스 + 마법 보정치 + 용기 + 3, 방어값 = 인내 다이스 + 마법 보정치, 대미지 = 공격값 − 방어값(최소 1).
    마법이 실패하면 값이 절반이 되고, 치명타는 방어를 무시해요. 보조 마법은 공격 대신 써요. */
-const HPY=[24,34,45,55,64,72,80],LATE=[0,2,3,5,6,7,8],DLV=[5,18,33,46,55,63,70,76],BASIC={a:{id:'a0',n:'기본 공격',ty:'a',pw:0},d:{id:'d0',n:'막기',ty:'d',pw:0}};
+const HPY=[24,34,45,55,64,72,80],LATE=[0,2,3,5,6,7,8],DUE=[18,33,44,52,60,67,74],BASIC={a:{id:'a0',n:'기본 공격',ty:'a',pw:0},d:{id:'d0',n:'막기',ty:'d',pw:0}};
 const uses=s=>Math.max(2,Math.min(5,7-s.pw));
 const mast=id=>Math.min(100,S.mast[id]|0),mastUp=(id,n)=>{S.mast[id]=Math.min(100,mast(id)+Math.floor(n*(1+stat(GRIT)/100)))};
 // 보조 마법 효과. k는 성공이면 1, 실패면 절반
@@ -723,9 +733,9 @@ function clash(at,df,a,d){
  const dmg=miss?0:Math.max(1,A-D);df.hp=Math.max(0,df.hp-dmg);
  const out={a,d,okA,okD,da,dd,pa,pd,v,plus,nb,cut:at.cut,dc:df.dc,crit,miss,A,D,dmg};
  at.nb=at.cut=0;df.ev=df.dc=0;return out}
-// 상대는 학년 진도와 내 실력에 맞춰 만들고, 주문도 내가 배운 만큼만 세게 써요. 기숙사 능력치가 조금 더 높아요
-function rival(){const n=pick(NPC),mine=STAT.reduce((a,_,i)=>a+stat(i),0)/5,y=S.year-1,due=DLV[y]+(DLV[y+1]-DLV[y])*((S.day-1)%YEARDAYS)/YEARDAYS;
- const lv=Math.max(4,Math.round(Math.min(mine+3,(mine+due)/2))),best=STAT.findIndex(x=>x[2]===n.house),gap=Math.round(lv*.25);
+// 상대는 학년 평균과 내 실력에 맞춰 만들고, 주문도 내가 배운 만큼만 세게 써요. 기숙사 능력치가 조금 더 높아요
+function rival(){const n=pick(NPC),mine=STAT.reduce((a,_,i)=>a+stat(i),0)/5,y=S.year-1;
+ const lv=Math.max(4,Math.round(Math.min(mine,(mine+DUE[y])/2))),best=STAT.findIndex(x=>x[2]===n.house),gap=Math.round(lv*.25);
  const st=STAT.map((_,i)=>Math.max(1,Math.min(100,lv+(i===best?gap:-Math.round(gap/4))))),cap=Math.floor(lv/4)+2,know=known(),top=Object.fromEntries(['a','d','t'].map(t=>[t,Math.min(cap,Math.max(y?S.year+1:0,...know.filter(s=>s.ty===t).map(s=>s.pw)))])),path=pick(['dawn','dusk']);
  const bag=SPELLS.filter(s=>s.pw<=top[s.ty]&&(!s.fac||S.year>1&&s.fac===path)&&(s.ty!=='t'||lv>=12&&AID[s.id]));
  return {p:n,name:n.name,st,lv,bag:['a','d','t'].flatMap(t=>shuffle(bag.filter(s=>s.ty===t)).slice(0,t==='t'?1:3))}}
@@ -876,7 +886,7 @@ const fresh=()=>({v:2,pid:Math.random().toString(36).slice(2,10),name:'',house:'
  focus:0,ev:0,evDone:false,evRes:'',inbox:[],got:[],friends:[],reply:[],tab:'home',savedAt:0,
  wand:null,fac:'',titles:[],title:'',clue:0,solved:0,jobs:0,wage:0,betWin:0,broke:0,duelWin:0,made:0,sent:0,pink:0,raceRes:'',clsN:0,aff:Object.fromEntries(Object.keys(SUB).map(k=>[k,0])),pp:100,
  broom:'',brooms:[],pets:[],comp:0,owl:-1,wear:'',dq:{c:0,l:0,m:0,q:0,got:[]},fort:{d:0,i:0,sub:'spell'},
- d:freshD(),n:{},fl:{},clsBy:{},found:{},prac:{},mast:{},plus:{},yrSubs:[],papers:[],recs:[],places:[],helpProfs:[],helpYears:[],bought:[],lights:[],catPlaces:[],snacks:[],sentBox:[],drafts:[],lowEver:[],
+ d:freshD(),n:{},fl:{},clsBy:{},found:{},prac:{},mast:{},xp:[0,0,0,0,0],lec:[],lecAt:0,lecN:0,lecLog:[],yrSubs:[],papers:[],recs:[],places:[],helpProfs:[],helpYears:[],bought:[],lights:[],catPlaces:[],snacks:[],sentBox:[],drafts:[],lowEver:[],
  goal:'',goalWage:0,goalDay:0,lastSend:0,lastCm:0,lastCheer:'',lastLost:'',bpos:0,rt:0});
 const numMap=(o,max=1e6)=>{const r={};if(o&&typeof o==='object')for(const k in o){const v=+o[k];if(isFinite(v))r[k]=Math.max(0,Math.min(max,Math.floor(v)))}return r};
 const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o};
@@ -906,7 +916,11 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  s.titles=[...new Set(s.titles.filter(t=>typeof t==='string'&&(TITLES.some(x=>x.id===t)||(t.startsWith('c:')&&t.length>2&&t.length<=16))))];if(!s.titles.includes(s.title))s.title='';
  for(const k of['clue','solved','jobs','wage','betWin','broke','duelWin','made','sent','pink','clsN','coin','pts','exp','day','goalWage','goalDay','lastSend','lastCm'])s[k]=Math.max(0,s[k]|0);
  s.bpos=Math.max(0,s.bpos|0)%BOARD.length;s.day=Math.max(1,s.day);s.rt=o.rt?1:0;s.year=Math.max(1,Math.min(7,s.year|0));s.raceRes=str(s.raceRes,300);if(!IT[s.goal])s.goal='';
- s.n=numMap(o.n);s.fl=numMap(o.fl,1e9);s.clsBy=numMap(o.clsBy);s.found=numMap(o.found);s.prac=numMap(o.prac);s.plus=numMap(o.plus,1000);
+ // 경험치가 생기기 전 저장은 들은 수업 한 번을 10으로 옮겨요
+ s.xp=STAT.map(([,subs,h],i)=>Array.isArray(o.xp)?Math.max(0,Math.min(TOT[100],o.xp[i]|0)):Math.min(TOT[CAPS[s.year-1]]-(h&&h===s.house?TOT[10]:0),10*(subs.reduce((a,k)=>a+s.sk[k],0)+((o.plus&&o.plus[i])|0))));delete s.plus;
+ s.lec=(Array.isArray(o.lec)?o.lec:[]).filter(l=>l&&Object.hasOwn(SUB,l.s)).slice(0,6).map(l=>({s:l.s,d:l.d|0,k:l.k|0,ms:Math.max(0,Math.min(864e5,+l.ms||0))}));s.lecAt=Math.max(0,+o.lecAt||0);s.lecN=Math.max(0,o.lecN|0);
+ s.lecLog=(Array.isArray(o.lecLog)?o.lecLog:[]).filter(x=>typeof x==='string').slice(0,6).map(x=>str(x,300));
+ s.n=numMap(o.n);s.fl=numMap(o.fl,1e9);s.clsBy=numMap(o.clsBy);s.found=numMap(o.found);s.prac=numMap(o.prac);
  // 숙련도가 생기기 전 저장은 연습 횟수로 옮기고, 능력치 순서가 바뀐 옛 기록은 비워요
  if(o.mast)s.mast=numMap(o.mast,100);else{for(const k in s.prac)s.mast[k]=Math.min(100,s.prac[k]*4);s.lowEver=[]}
  s.inbox=s.inbox.filter(l=>l&&typeof l==='object').slice(0,40);s.sentBox=s.sentBox.filter(l=>l&&typeof l==='object').slice(0,20);s.drafts=s.drafts.filter(l=>l&&typeof l==='object').slice(0,5);
@@ -921,14 +935,13 @@ const ui={...initialUI};
 const KEY='asterin-save-v1';
 const loadLocal=()=>{try{return fix(JSON.parse(localStorage.getItem(lkey())))}catch(e){return fresh()}};
 
-// 학사 달력: 날짜는 서버 시각으로 정하고, 하루는 한국 시간 새벽 4시에 넘어가요. 한 학년은 30일이에요.
-const CAL={start:20261223},DAYMS=86400000,ROLL=4,YEARDAYS=30;
+// 학사 달력: 날짜는 서버 시각으로 정하고, 하루는 한국 시간 새벽 4시에 넘어가요. 학년은 관리자가 올려요.
+const CAL={start:20261223},DAYMS=86400000,ROLL=4;
 let clockOff=0; // 서버 시각 − 기기 시각 (서버에 물어보지 못하면 0)
 const nowMs=()=>Date.now()+clockOff;
 const dayIndex=ms=>Math.floor((ms+(9-ROLL)*3600000)/DAYMS);
 const startIndex=()=>{const n=CAL.start;return Date.UTC(Math.floor(n/10000),Math.floor(n/100)%100-1,n%100)/DAYMS};
 const today=()=>Math.max(1,dayIndex(nowMs())-startIndex()+1);
-const calYear=d=>Math.min(7,1+Math.floor((d-1)/YEARDAYS));
 const untilRoll=()=>{const m=Math.ceil((DAYMS-((nowMs()+(9-ROLL)*3600000)%DAYMS))/60000);return (m>=60?Math.floor(m/60)+'시간 ':'')+(m%60)+'분'};
 const has=id=>S.inv[id]||0;
 const add=(id,n)=>{S.inv[id]=has(id)+n;if(S.inv[id]<=0)delete S.inv[id]};
@@ -959,11 +972,11 @@ function checkTitles(){if(!S.name)return;const nw=TITLES.filter(t=>!S.titles.inc
 const myId=()=>uid||S.pid;
 
 function gain(fx){const out=[];
- if(fx.exp){S.exp+=fx.exp;out.push(`경험치 +${fx.exp}`);
+ if(fx.exp){S.exp+=fx.exp;out.push(`성적 +${fx.exp}`);
 }
  if(fx.coin){S.coin=Math.max(0,S.coin+fx.coin);out.push(`${fx.coin>0?'+':''}${money(fx.coin)}`);if(S.coin===493)flag('T053')}
  if(fx.pts){S.pts=Math.max(0,S.pts+fx.pts);out.push(`기숙사 점수 ${fx.pts>0?'+':''}${fx.pts}`)}
- if(fx.focus){S.focus=1;out.push('다음 수업 경험치 2배')}
+ if(fx.focus){S.focus=1;out.push('다음 수업 성적 2배')}
  for(const id in fx.items||{}){add(id,fx.items[id]);out.push(`${IT[id].n} +${fx.items[id]}`)}
  return out.join(', ')}
 
@@ -1463,30 +1476,30 @@ function vHome(){const t=houseTotals(),top=Object.keys(t).sort((a,b)=>t[b]-t[a])
  <div class="btns"><button class="b g" data-a="go" data-id="handbook">학교생활 안내서</button></div>
  <p>기숙사 대항전은 지금 ${tag(top)} 선두예요. <button class="b g" data-a="go" data-id="rank">기숙사 순위 보기</button></p>${fr.map(x=>`<p>${x}</p>`).join('')}${news.map(x=>`<p>${x}</p>`).join('')}</div></div>
  <div class="card fort"><div class="h4">TODAY'S FORTUNE</div><div class="tarot">${gi(f?'star':'moon','#e9b949',84)}</div>
- ${f?`<p>"${FORT[f.i]}"</p><p style="font-size:13px;color:#e9b949;margin-top:8px">행운의 과목 · ${SUB[f.sub].n}<br>오늘 이 수업 경험치 +10</p>`:`<p class="sub">오늘의 운세는 하루에 한 번 뽑을 수 있어요.</p><div class="btns" style="justify-content:center"><button class="b a" data-a="fort">카드 뽑기</button></div>`}</div>
+ ${f?`<p>"${FORT[f.i]}"</p><p style="font-size:13px;color:#e9b949;margin-top:8px">행운의 과목 · ${SUB[f.sub].n}<br>오늘 이 수업 성적 +10</p>`:`<p class="sub">오늘의 운세는 하루에 한 번 뽑을 수 있어요.</p><div class="btns" style="justify-content:center"><button class="b a" data-a="fort">카드 뽑기</button></div>`}</div>
  <div class="card dayend"><div><h3>오늘 남은 시간</h3><p class="sub">오늘 수업 ${S.d.cls} / 3 · 받지 않은 보상 ${DQ.filter(([k,,n])=>q[k]>=n&&!q.got.includes(k)).length}개 · ${untilRoll()} 뒤, 새벽 4시에 날이 바뀌어요. 남은 횟수와 받지 않은 보상은 다음 날로 넘어가지 않아요.</p></div></div>
  </div>`}
 
-const catTxt=id=>{const i=IT[id];return i.c==='fur'?`가구 · ${SLOTN[i.slot]} 칸`:i.c==='pet'?`반려동물 · ${PETS[i.k].n}`:i.c==='food'?`${PETS[i.k].n} 먹이`:i.c==='broom'?`빗자루 · 비행 실습 경험치 +${i.x}`:CATN[i.c]};
+const catTxt=id=>{const i=IT[id];return i.c==='fur'?`가구 · ${SLOTN[i.slot]} 칸`:i.c==='pet'?`반려동물 · ${PETS[i.k].n}`:i.c==='food'?`${PETS[i.k].n} 먹이`:i.c==='broom'?`빗자루 · 비행 실습 성적 +${i.x}`:CATN[i.c]};
 function vMe(){if(ui.wq&&!S.wand)return vWand();const nu=S.inbox.filter(l=>giftKind(l.gift)&&!l.read).length,w=S.wand,p=cp(),nt=note();
  const P=p&&PETS[p.k],lv=p&&(p.love>=15?'단짝':p.love>=5?'친해지는 중':'낯을 가리는 중'),fs=S.fac?SPELLS.filter(s=>s.fac===S.fac):[];
  const wears=Object.keys(S.inv).filter(id=>IT[id].c==='wear'),hid=TITLES.filter(t=>t.h&&!S.titles.includes(t.id)).length,open=TITLES.filter(t=>!t.h&&!S.titles.includes(t.id));
  const done=p&&p.care===S.day;
  return `<div class="cols">${nt?`<div style="grid-column:1/-1">${nt}</div>`:''}
  <div class="card" style="text-align:center"><div class="bigav">${avFull(meP(),240)}</div><h2 style="font-size:30px">${esc(S.name)}</h2><div class="h4" style="margin:6px 0 10px">${HE[S.house]} · YEAR ${S.year}</div>${S.title?`<span class="ttl">칭호 · ${esc(titleName(S.title))}</span>`:'<span class="sub">단 칭호가 없어요</span>'}
- <div style="text-align:left;margin-top:18px">${STAT.map((x,i)=>`<div class="st"><span>${x[0]}</span><i><b style="width:${stat(i)}%"></b></i><span>${stat(i)}</span><small>${x[3](stat(i))}</small></div>`).join('')}
- <p class="sub" style="margin-top:14px">이번 학년 성적 ${S.exp}점. 학년은 30일마다 모두 함께 올라가고, 성적은 진급할 때 기숙사 점수로 바뀌어요. 수업을 하나 마칠 때마다 그 과목 능력치가 1씩 오르고, 50부터는 두 번에 1씩 올라요.</p>
+ <div style="text-align:left;margin-top:18px">${STAT.map((x,i)=>`<div class="st"><span>${x[0]}</span><i><b style="width:${statXp(i)?statXp(i)[0]/statXp(i)[1]*100:100}%"></b></i><span>${stat(i)}</span><small>${statXp(i)?`다음까지 ${statXp(i).join(' / ')}`:capTxt()}<br>${x[3](stat(i))}</small></div>`).join('')}
+ <p class="sub" style="margin-top:14px">이번 학년 성적 ${S.exp}점. 학년은 교장실에서 모두 함께 올리고, 성적은 진급할 때 기숙사 점수로 바뀌어요. 수업을 들으면 능력치 경험치가 쌓이고, 가득 차면 1 올라요. ${S.year}학년은 ${statCap()}까지 올릴 수 있어요.</p>
  <details class="bhelp"><summary>능력치 올리는 방법</summary><ul class="facts">${STAT.map((x,i)=>`<li><b>${x[0]}</b><span>${x[1].map(k=>SUB[k].n+(SUB[k].yr?`(${SUB[k].yr}학년부터)`:'')).join(', ')}${i===DRIVE?'<br>1~2학년은 그날 첫 마법약 만들기':i===GRIT?'<br>하루 주문 연습 세 번 채우기':''}</span></li>`).join('')}</ul></details>
  <label>옷차림</label><div class="tg">${wears.length?wears.map(id=>`<button data-a="wear" data-id="${id}" aria-pressed="${S.wear===id}">${IT[id].n}</button>`).join(''):'<div class="lk">갖고 있는 옷이 없어요</div>'}</div>
  ${stylist(S)} <label>머리색</label><div class="sw">${HAIR.map((c,i)=>`<button data-a="hair" data-id="${i}" aria-pressed="${S.hair==i}" aria-label="머리색 ${i+1}" style="background:${c}"></button>`).join('')}</div>
  <label>피부색</label><div class="sw">${SKIN.map((c,i)=>`<button data-a="skin" data-id="${i}" aria-pressed="${S.skin==i}" aria-label="피부색 ${i+1}" style="background:${c}"></button>`).join('')}</div></div></div>
  <div class="card"><div class="h4">EQUIPMENT · 지팡이와 반려동물</div>
- <div class="c2">${gi('wand','#e9b949',56)}${w?`<div><b>${WOOD[w.w].n} 지팡이</b><span>${CORE[w.c].n} · ${esc(w.l)} · ${esc(w.f)}<br>${SUB[WOOD[w.w].sub].n} 수업 경험치 +10 · 결투에서 ${TY[CORE[w.c].ty]} 마법 +1</span></div>`:`<div><b>지팡이가 아직 없어요</b><span>지팡이가 있어야 결투대에 설 수 있어요</span></div><div class="btns"><button class="b a" data-a="wqIntro">올리밴더스 가기</button></div>`}</div>
+ <div class="c2">${gi('wand','#e9b949',56)}${w?`<div><b>${WOOD[w.w].n} 지팡이</b><span>${CORE[w.c].n} · ${esc(w.l)} · ${esc(w.f)}<br>${SUB[WOOD[w.w].sub].n} 수업 성적 +10 · 결투에서 ${TY[CORE[w.c].ty]} 마법 +1</span></div>`:`<div><b>지팡이가 아직 없어요</b><span>지팡이가 있어야 결투대에 설 수 있어요</span></div><div class="btns"><button class="b a" data-a="wqIntro">올리밴더스 가기</button></div>`}</div>
  <div class="c2">${gi(p?P.s:'paw',p?P.c:'#e9b949',56)}${p?`<div><b>${P.n} "${esc(p.n)}"${S.pets.length>1?` <span class="sub">(${S.comp+1}/${S.pets.length})</span>`:''}</b><span>${lv} · 친밀도 ${p.love}${p.acc?` · ${IT[p.acc].n} 착용`:''} · ${P.d}<br>${done?'오늘 첫 돌보기를 마쳤어요. 내일 또 친밀도가 올라요.':'오늘 처음 돌봐주면 친밀도 +1'}</span></div>
  <div class="btns"><button class="b a" data-a="pat" ${p.pat===S.day?'disabled':''}>${p.pat===S.day?'쓰다듬었어요':'쓰다듬기'}</button><button class="b" data-a="feed" ${p.fed===S.day||!has(P.food)?'disabled':''}>${p.fed===S.day?'배불러요':`${IT[P.food].n} 주기 (${has(P.food)})`}</button><button class="b" data-a="brush" ${p.brush===S.day||!has('S040')?'disabled':''}>${!has('S040')?'반려동물용 빗이 없어요':p.brush===S.day?'빗질했어요':'빗질하기'}</button>${S.pets.length>1?'<button class="b g" data-a="comp">동행 바꾸기</button>':''}</div>
  <div class="btns" style="align-items:end"><input data-k="pn" maxlength="8" value="${esc(ui.pn)}" placeholder="새 이름" aria-label="반려동물 새 이름" style="max-width:140px;margin:0"><button class="b g" data-a="rename">이름 짓기</button></div>`
  :`<div><b>반려동물이 아직 없어요</b><span>${S.year<3?'3학년부터 호그스미드 상점에서 데려올 수 있어요':'호그스미드 상점의 반려동물 코너에서 데려올 수 있어요'}</span></div>`}</div>
- <div class="c2">${gi('broom','#e9b949',56)}<div><b>${BROOM[S.broom]?BROOM[S.broom].n:'빗자루 미선택'}</b><span>${BROOM[S.broom]?`비행 실습 경험치 +${BROOM[S.broom].x}${S.brooms.length>1?` · 가진 빗자루 ${S.brooms.length}개`:''}`:'3학년부터 호그스미드 상점에서 살 수 있어요'}</span></div>
+ <div class="c2">${gi('broom','#e9b949',56)}<div><b>${BROOM[S.broom]?BROOM[S.broom].n:'빗자루 미선택'}</b><span>${BROOM[S.broom]?`비행 실습 성적 +${BROOM[S.broom].x}${S.brooms.length>1?` · 가진 빗자루 ${S.brooms.length}개`:''}`:'3학년부터 호그스미드 상점에서 살 수 있어요'}</span></div>
  ${S.brooms.length?`<div class="btns">${S.brooms.length>1?S.brooms.map(b=>`<button class="b g" data-a="broomEq" data-id="${b}" ${S.broom===b?'disabled':''}>${IT[b].n}</button>`).join(''):''}<button class="b" data-a="kit" ${!has('H046')||S.d.kit?'disabled':''}>${!has('H046')?'관리 키트가 없어요':S.d.kit?'오늘 손질했어요':'관리 키트로 손질하기'}</button></div>`:''}</div>
  <div class="c2">${gi(S.fac==='dawn'?'sun':'moon',S.fac==='dawn'?'#f2c65a':'#9d7bff',56)}${S.fac?`<div><b>진영 · ${FAC[S.fac].n}</b><span>전용 주문 ${fs.filter(s=>known().includes(s)).length} / ${fs.length}개 배움</span></div>`:`<div><b>진영을 아직 안 골랐어요</b><span>${S.year<2?'2학년부터 고를 수 있어요':'주문 화면에서 길을 고를 수 있어요'}</span></div>`}</div>
  <div class="h4" style="margin-top:26px">PART-TIME · 마을 아르바이트</div>
@@ -1514,6 +1527,9 @@ function vWand(){const q=ui.wq;let line,ch,two='';
   ch=`<button data-a="wqTalk"><b>올리밴더스 추천 받기</b><span>질문 세 개에 답하면 공방에서 어울리는 지팡이를 권해줘요.</span></button><button data-a="wqPick"><b>직접 비교하며 고르기</b><span>나무, 심, 길이, 탄력을 내가 하나씩 골라요.</span></button><div class="btns"><button class="b g" data-a="wqBack">나중에 올게요</button></div>`}
  return `<div class="shop">${NPCSVG}<div class="ch${two}">${ch}</div><div class="dlg"><div class="who">올리밴더스 · 지팡이 추천</div><p>${line}</p></div></div>`}
 
+const lecMs=()=>Math.round(WAY.min*6e4*(1-stat(WIT)*.004)),timeTxt=ms=>{const m=Math.max(1,Math.ceil(ms/6e4));return [m>=60&&Math.floor(m/60)+'시간',m%60&&m%60+'분'].filter(Boolean).join(' ')};
+const lecLeft=()=>S.lec[0]?timeTxt(S.lecAt+S.lec[0].ms-nowMs()):'';
+const lecCard=()=>`${S.lecLog.length?`<div class="leclog" role="status">${S.lecLog.map(x=>`<p>${esc(x)}</p>`).join('')}<button class="b" data-a="lecRead">확인했어요</button></div>`:''}${S.lec.length?`<div class="lecs">${S.lec.map((l,i)=>`<div class="lec"><b>${SUB[l.s].n}</b><span class="lbtn"><button class="b ${i?'':'a'}" data-a="lecNow" data-id="${l.k}">직접 끝내기</button>${i&&l.d===S.day?`<button class="b g" data-a="lecOff" data-id="${l.k}">예약 취소</button>`:''}</span>${i?'':`<div class="bar"><i style="width:${Math.max(0,Math.min(100,(nowMs()-S.lecAt)/Math.max(1,l.ms)*100))}%"></i></div>`}<small>${i?`${i+1}번째 차례 · ${timeTxt(l.ms)}`:`강의 듣는 중 · ${lecLeft()} 남음`}</small></div>`).join('')}</div>`:''}`;
 const clsMs=()=>Math.round(rules[S.year-1].ms*(1+stat(WIT)*.006)),FLAIR=['fly','beast'];
 function vClass(){const c=ui.cls;
  if(c){const s=SUB[c.sub],seq=`<div class="runes">${c.seq.map(i=>`<span>${RUNES[i]}</span>`).join('')}</div>`;
@@ -1527,13 +1543,14 @@ function vClass(){const c=ui.cls;
  const pk=left>0?(SUB[ui.pick]&&!st(ui.pick)?ui.pick:keys.find(k=>!st(k))):'',level={...rules[S.year-1],ms:clsMs()};
  const info=k=>{const s=SUB[k],nx=SPELLS.filter(x=>x.sk===k&&S.sk[k]<x.lv)[0];
   return `<div class="card wide pickcard"><div class="h4">SELECTED · 고른 과목</div><h3>${s.n}</h3><p>${s.prof}: "${s.line}"</p>
-  <ul class="facts"><li><b>오르는 능력치</b>${STAT[statOf(k)][0]} · 지금까지 ${S.sk[k]}번 들었어요</li><li><b>쓰는 횟수</b>오늘 수업 1회. 시작을 눌러야 줄어요</li><li><b>진행</b>룬 ${level.count}개를 ${+(level.ms/1000).toFixed(1)}초 동안 보여 줘요. 같은 순서로 누르면 재료를 하나 더 받아요</li><li><b>얻는 재료</b>${s.drop.map(d=>IT[d].n).join(', ')}</li>${nx?`<li><b>다음 주문</b>${nx.lv}번째 수업에 ${nx.n} 습득</li>`:''}${FLAIR.includes(k)?`<li><b>자질의 도움</b>성공하면 ${pct(flairP(stat(GIFT)))} 확률로 뛰어남. 경험치 1.5배에 재료를 하나 더 받아요</li>`:''}${k==='star'?'<li><b>참고</b>들은 날 밤에는 천문탑을 조사할 수 있어요</li>':''}</ul>
-  <div class="btns"><button class="b a" data-a="cls" data-id="${k}">수업 시작 · 1회 사용</button></div></div>`};
- return `<div class="wrap">${lessonFactor()>1?'<p class="note">이벤트 · 수업 기본 경험치 ×'+lessonFactor()+'</p>':''}${note()}<div class="grid">
- <div class="card wide"><h3>오늘의 시간표</h3><p class="clsleft">오늘 ${S.d.cls}회 수강 · ${left}회 남음</p><p class="sub">하루에 세 과목까지, 같은 과목은 하루에 한 번만 들을 수 있어요. 과목을 살펴보는 것만으로는 횟수가 줄지 않아요.${S.focus?' <b>박하 향 시약 효과로 다음 수업 경험치가 2배예요.</b>':''}</p></div>
- ${pk?info(pk):left<1?'<div class="card wide"><h3>오늘 수업을 모두 마쳤어요</h3><p>남은 시간에는 학교를 둘러보거나 방에서 쉬어도 좋아요.</p><div class="btns"><button class="b a" data-a="go" data-id="inq">학교 조사하기</button></div></div>':''}
+  <div class="ways">${[['lec','강의 듣기','예약해 두면 저절로 끝나요. 창을 닫아도 시간이 흘러요.',timeTxt(lecMs()),WAY.xp,WAY.exp,'1개','강의 예약하기',''],
+   ['cls','직접 공부하기',`룬 ${level.count}개를 ${+(level.ms/1000).toFixed(1)}초 동안 외워 순서대로 맞히면 바로 끝나요.`,'바로',`성공 ${WAY.win} · 실패 ${WAY.miss}`,`성공 ${level.win} · 실패 ${level.miss}`,'성공 2개 · 실패 1개','바로 공부하기','a']].map(([a,t,p,time,xp,ex,mt,go,c])=>`<div class="way"><h4>${t}</h4><p>${p}</p><dl><dt>걸리는 시간</dt><dd>${time}</dd><dt>${STAT[statOf(k)][0]} 경험치</dt><dd>${statXp(statOf(k))?xp:`${capTxt()}이라 쌓이지 않아요`}</dd><dt>성적</dt><dd>${ex}</dd><dt>재료</dt><dd>${mt}</dd></dl><button class="b ${c}" data-a="${a}" data-id="${k}">${go}</button></div>`).join('')}</div>
+  <ul class="facts"><li><b>얻는 재료</b>${s.drop.map(d=>IT[d].n).join(', ')}</li>${nx?`<li><b>다음 주문</b>${nx.lv}번째 수업에 ${nx.n} 습득 (지금 ${S.sk[k]}번)</li>`:''}${FLAIR.includes(k)?`<li><b>자질의 도움</b>직접 공부에 성공하면 ${pct(flairP(stat(GIFT)))} 확률로 뛰어남. 성적과 능력치 경험치가 1.5배예요</li>`:''}${k==='star'?'<li><b>참고</b>마친 날 밤에는 천문탑을 조사할 수 있어요</li>':''}</ul></div>`};
+ return `<div class="wrap">${lessonFactor()>1?'<p class="note">이벤트 · 수업 기본 성적 ×'+lessonFactor()+'</p>':''}${note()}<div class="grid">
+ <div class="card wide"><h3>오늘의 시간표</h3><p class="clsleft">오늘 ${S.d.cls}회 수강 · ${left}회 남음</p><p class="sub">하루에 세 과목까지, 같은 과목은 하루에 한 번만 들을 수 있어요. 강의와 직접 공부를 합쳐서 세요.${S.focus?' <b>박하 향 시약 효과로 다음 수업 성적이 2배예요.</b>':''}</p>${lecCard()}</div>
+ ${pk?info(pk):left<1?`<div class="card wide"><h3>${S.lec.length?'오늘 수업을 모두 정했어요':'오늘 수업을 모두 마쳤어요'}</h3><p>${S.lec.length?'강의가 끝나면 이 화면에 결과가 나와요. ':''}남은 시간에는 학교를 둘러보거나 방에서 쉬어도 좋아요.</p><div class="btns"><button class="b a" data-a="go" data-id="inq">학교 조사하기</button></div></div>`:''}
  ${keys.map(k=>{const s=SUB[k],t=st(k);
-  return `<div class="card subj${t?' off':''}"><h3>${s.n}</h3><p class="sub">${s.prof} · ${STAT[statOf(k)][0]} 쪽 수업 ${S.sk[k]}번</p><div class="btns"><button class="b" data-a="pick" data-id="${k}" aria-pressed="${pk===k}" ${t||left<1?'disabled':''}>${t===2?`${s.yr}학년부터`:t===1?'오늘 수강 완료':left<1?'오늘 횟수를 다 썼어요':pk===k?'고른 과목':'살펴보기'}</button></div></div>`}).join('')}
+  return `<div class="card subj${t?' off':''}"><h3>${s.n}</h3><p class="sub">${s.prof} · ${STAT[statOf(k)][0]} 쪽 수업 ${S.sk[k]}번</p><div class="btns"><button class="b" data-a="pick" data-id="${k}" aria-pressed="${pk===k}" ${t||left<1?'disabled':''}>${t===2?`${s.yr}학년부터`:t===1?(S.lec.some(l=>l.s===k)?'강의 예약됨':'오늘 수강 완료'):left<1?'오늘 횟수를 다 썼어요':pk===k?'고른 과목':'살펴보기'}</button></div></div>`}).join('')}
  <div class="card wide"><h3>교수님 일 돕기</h3>${S.year>=4?`<p>4학년부터는 마을 아르바이트로 용돈을 벌어요. 그동안 쌓은 친밀도는 그대로 남아 있어요.</p>`:`<p class="sub">1~3학년만 할 수 있어요. 교수님 한 분당 하루 한 번, 도와드리면 친밀도가 2 올라요. 수업 준비를 도우면 재료도 하나 받아요.</p>
  <label for="prof">도울 교수님</label><select id="prof" data-k="prof">${Object.keys(SUB).filter(k=>!SUB[k].yr||S.year>=SUB[k].yr).map(k=>`<option value="${k}" ${ui.prof===k?'selected':''}>${SUB[k].prof} · ${SUB[k].n} (친밀도 ${S.aff[k]})${S.d.help.includes(k)?' · 오늘 도와드림':''}</option>`).join('')}</select>
  <div class="btns">${HELP.map(h=>`<button class="b" data-a="help" data-id="${h[0]}" ${S.d.help.includes(ui.prof)?'disabled':''}>${h[1]}</button>`).join('')}</div>`}
@@ -1885,7 +1902,7 @@ function vTown(){const td=termDay(),day=visitDays.includes(td),nx=visitDays.find
 const PIPS=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
 const dieFace=n=>Array.from({length:9},(_,i)=>`<i${PIPS[n].includes(i+1)?' class="on"':''}></i>`).join('');
 const placeDot=(i,k=1)=>i>=LAND?`<span class="mk k-${BOARD[i][0]}" aria-hidden="true"></span>`:`<span class="pdot" style="--i:${BOARD[i][4]==='common'?19+Math.max(0,Object.keys(HOUSES).indexOf(S.house)):i};--k:${k}" aria-hidden="true"></span>`;
-const lootDot=([k,n])=>`<li><span class="ldot${PIX[k]?' px':''}" ${PIX[k]?'':`style="--i:${LOOT.indexOf(k)}"`} aria-hidden="true">${PIX[k]?ic(k,40):''}</span>${{exp:'경험치',coin:'동전',pts:'기숙사 점수',clue:'단서'}[k]||esc(IT[k].n)} <b>${n>0?'+':'−'}${k==='coin'?money(Math.abs(n)):Math.abs(n)}</b></li>`;
+const lootDot=([k,n])=>`<li><span class="ldot${PIX[k]?' px':''}" ${PIX[k]?'':`style="--i:${LOOT.indexOf(k)}"`} aria-hidden="true">${PIX[k]?ic(k,40):''}</span>${{exp:'성적',coin:'동전',pts:'기숙사 점수',clue:'단서'}[k]||esc(IT[k].n)} <b>${n>0?'+':'−'}${k==='coin'?money(Math.abs(n)):Math.abs(n)}</b></li>`;
 const pathSvg=(pts,o)=>pts.map(([x,y])=>`M${x-1-o} ${y-1-o}h${2+2*o}v${2+2*o}h-${2+2*o}z`).join('');
 const ROADSVG=`<svg class="roads" viewBox="0 0 324 432" shape-rendering="crispEdges" aria-hidden="true"><path fill="#f8ecca" d="${pathSvg(ROADPT.flat(),1)}"/><path fill="#3a2618" d="${pathSvg(ROADPT.flat(),0)}"/></svg>`;
 const mapAt=(x,y)=>`left:${(x/3.24).toFixed(2)}%;top:${(y/4.32).toFixed(2)}%`;
@@ -1936,7 +1953,7 @@ for(const [id,item] of Object.entries(IT)){
  const group=({pet:'반려동물',acc:'반려동물',food:'반려동물',wear:'의상과 장비',broom:'의상과 장비',fur:'기숙사 가구',mat:'약초와 재료',potion:'마법약'})[item.c]||'상점 아이템';
  const spec={n:textField('아이템 이름')};
  if(item.p>0)spec.p=numberField('가격 (크넛)',1,99999);
- if(item.c==='broom')spec.x=numberField('비행 수업 추가 경험치',0,100);
+ if(item.c==='broom')spec.x=numberField('비행 수업 추가 성적',0,100);
  register(group,id,id+' · '+item.n,item,spec)
 }
 SPOTS.forEach((s,i)=>register('학교 탐사','spot'+i,s[1]+' · '+s[2],s,{1:textField('장소'),2:textField('조사 대상')}));
@@ -1946,12 +1963,15 @@ DQ.forEach((d,i)=>register('일일 과제','quest'+i,d[1],d,{3:numberField('보�
 REC.forEach((r,i)=>register('제작 실습',r.id,IT[r.out].n,r,{sk:numberField('필요한 마법약 수업 레벨',0,30)}));
 NEWS.forEach((n,i)=>register('학교 소식','news'+i,'소식 '+(i+1),NEWS,{[i]:textField('소식 내용',160)}));
 FORT.forEach((n,i)=>register('오늘의 운세','fortune'+i,'운세 '+(i+1),FORT,{[i]:textField('카드 문구',120)}));
+register('학년 진급','grade','전체 학년',SCHOOL,{year:numberField('전체 학생의 학년',1,7)});
+register('능력치 상한','cap','능력치 상한',CAPS,Object.fromEntries(CAPS.map((_,i)=>[i,numberField((i+1)+'학년 상한',10,100)])));
+register('수업 방식','way','수업 방식',WAY,{min:numberField('강의 시간 (분)',1,600),exp:numberField('강의 성적',0,300),xp:numberField('강의 능력치 경험치',1,100),win:numberField('직접 공부 성공 능력치 경험치',1,100),miss:numberField('직접 공부 실패 능력치 경험치',0,100)});
 register('학사 일정','calendar','개학일',CAL,{start:numberField('개학일 (연월일 8자리, 예: 20261223)',20260101,20991231)});
-rules.forEach((r,i)=>register('학년별 난이도','year'+i,(i+1)+'학년',r,{count:numberField('기억할 룬 개수',2,9),ms:numberField('룬 표시 시간 (밀리초)',1000,15000),win:numberField('성공 경험치',1,300),miss:numberField('실패 경험치',0,300)}));
+rules.forEach((r,i)=>register('학년별 난이도','year'+i,(i+1)+'학년',r,{count:numberField('기억할 룬 개수',2,9),ms:numberField('룬 표시 시간 (밀리초)',1000,15000),win:numberField('성공 성적',1,300),miss:numberField('실패 성적',0,300)}));
 function validValues(row,v){
  return row&&Array.isArray(v)&&row.fields.length===v.length&&row.fields.every(({min,max},i)=>min===undefined?
  typeof v[i]==='string'&&v[i].trim().length>0&&v[i].length<=max&&!/[<>\x00-\x1f]/.test(v[i]):
- Number.isInteger(v[i])&&v[i]>=min&&v[i]<=max)&&(!row.id.startsWith('year')||v[3]<=v[2])
+ Number.isInteger(v[i])&&v[i]>=min&&v[i]<=max)&&(!row.id.startsWith('year')||v[3]<=v[2])&&(row.id!=='cap'||v.every((x,i)=>!i||x>=v[i-1]))
 }
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 let versions=new Map(),recordEpoch=0,recordsReady=false,recordBusy=false;
@@ -1988,7 +2008,7 @@ async function saveRecord(d){
  if(!isAdmin||!uid||!sb||!row||recordBusy||!recordsReady)return;
  const draft=drafts.get(row.id);if(!draft){ui.msg="변경한 내용이 없습니다.";return}
  const v=draft.values.slice(),me=uid;
- if(!validValues(row,v)){ui.msg='입력 범위와 빈칸을 확인해 주세요. 실패 경험치는 성공 경험치 이하여야 합니다.';return}
+ if(!validValues(row,v)){ui.msg='입력 범위와 빈칸을 확인해 주세요. 실패 성적은 성공 성적 이하, 능력치 상한은 아래 학년보다 낮지 않아야 합니다.';return}
  const body=recordTag+JSON.stringify([row.id,v]);
  if(body.length>300){ui.msg='입력한 문구를 조금 줄여 주세요.';return}
  recordBusy=true;render();
@@ -2045,7 +2065,7 @@ function unpackEvents(rows){
 }
 function eventCard(e,admin=false){
  const state=eventState(e);
- return `<article class="festival"><small>${state}　·　${e.boost===1?'학교 행사':'수업 기본 경험치 ×'+e.boost}</small>
+ return `<article class="festival"><small>${state}　·　${e.boost===1?'학교 행사':'수업 기본 성적 ×'+e.boost}</small>
  <strong>${esc(e.title)}</strong><p>${esc(e.body)}</p>
  <small>${kst(e.start).replace('T',' ')} ~ ${kst(e.end).replace('T',' ')} KST</small>
  ${admin?`<div class="btns"><button class="b g" data-a="repeatEvent" data-id="${esc(e.id)}">복사해 만들기</button><button class="b g" data-a="removeEvent" data-id="${esc(e.id)}">${state==='예약'?'예약 취소':state==='진행 중'?'조기 종료':'기록 삭제'}</button></div>`:''}</article>`
@@ -2058,7 +2078,7 @@ function eventPanel(){
  <fieldset ${eventBusy?'disabled':''}>${field('이벤트 이름','title','text',36)}
  <label>학생에게 보여 줄 안내<textarea data-festival="body" maxlength="120">${esc(formEvent.body)}</textarea></label>
  <div class="datepair">${field('시작 일시','start','datetime-local',16)}${field('종료 일시','end','datetime-local',16)}</div>
- <label>이벤트 효과<select data-festival="boost">${[1,1.5,2,3].map(n=>`<option value="${n}" ${Number(formEvent.boost)===n?'selected':''}>${n===1?'행사 안내만':'수업 기본 경험치 ×'+n}</option>`).join('')}</select></label>
+ <label>이벤트 효과<select data-festival="boost">${[1,1.5,2,3].map(n=>`<option value="${n}" ${Number(formEvent.boost)===n?'selected':''}>${n===1?'행사 안내만':'수업 기본 성적 ×'+n}</option>`).join('')}</select></label>
  <div class="btns"><button class="b a" data-a="createEvent" data-id="later">예약 등록</button><button class="b" data-a="createEvent" data-id="now">지금 시작</button><button class="b g" data-a="eventClear">입력 초기화</button></div></fieldset>
  <p role="status">${esc(eventStatus)}</p></div>
  <div class="card history"><h3>이벤트 일정 · ${rows.length}건</h3>${rows.map(e=>eventCard(e,true)).join('')||'<p>해당하는 이벤트가 없습니다.</p>'}</div>`;
@@ -2069,7 +2089,7 @@ async function eventWrite(d,remove=false){
  let target,body;
  if(remove){
   target=scheduled.find(e=>e.id===d.id);
-  if(!target||!window.confirm('「'+target.title+'」 일정을 삭제할까요? 이미 받은 경험치는 유지됩니다.'))return
+  if(!target||!window.confirm('「'+target.title+'」 일정을 삭제할까요? 이미 받은 성적은 유지됩니다.'))return
  }else{
   const e={title:formEvent.title.trim(),body:formEvent.body.trim(),boost:Number(formEvent.boost),start:d.id==='now'?now:fromKST(formEvent.start),end:fromKST(formEvent.end)};
   body=eventTag+JSON.stringify(e);
@@ -2124,7 +2144,7 @@ async function checkAdminStorage(manual=false){
  }
 }
 
-const offices=[['학생 관리','명부 · 조정 · 공지'],['게임 내용 편집','아이템 · 탐사 · 문구'],['학년별 난이도','수업 규칙 · 경험치'],['이벤트','등록 · 예약 · 종료']];
+const offices=[['학생 관리','명부 · 조정 · 공지'],['게임 내용 편집','아이템 · 탐사 · 문구'],['학년과 수업','진급 · 상한 · 난이도'],['이벤트','등록 · 예약 · 종료']];
 function edited(r){return !same(r.get(),r.original)}
 function fieldPanel(group){
  const rows=groups.get(group)||[],row=rows.find(x=>x.id===ui.rowKey)||rows[0];
@@ -2140,6 +2160,14 @@ function fieldPanel(group){
  <p class="sub">${!recordsReady?'학교 설정을 불러오는 중입니다. 연결을 확인해 주세요.':group==='학년별 난이도'?'새로 시작하는 수업부터 적용됩니다. 1,000밀리초는 1초입니다.':'선택한 항목만 저장합니다. 모든 학생에게 약 30초 안에 적용됩니다.'}</p></section>`
 }
 
+const GRADEG=['학년 진급','능력치 상한','수업 방식','학년별 난이도'];
+// 전체 학생을 한 번에 진급시키는 화면
+function gradePanel(ps){const set=versions.has('grade'),y=set?SCHOOL.year:Math.max(1,...ps.map(p=>p.year|0)),cnt=Array.from({length:7},(_,i)=>ps.filter(p=>p.year===i+1).length),off=recordsReady&&!recordBusy?'':'disabled';
+ return `<section class="card settingsEditor"><h3>학년 진급</h3><p>${set?`지금 전체 학년은 <b>${SCHOOL.year}학년</b>이에요.`:'아직 전체 학년을 정하지 않았어요. 정하기 전에는 학생들의 학년이 바뀌지 않아요.'}</p>
+ <p class="sub">학생 분포: ${cnt.map((n,i)=>n?`${i+1}학년 ${n}명`:'').filter(Boolean).join(' · ')||'아직 학생이 없어요'}</p>
+ <p class="sub">접속 중인 학생은 약 30초 안에, 나머지는 다음에 들어올 때 바뀌어요. 진급하면 성적이 기숙사 점수로 바뀌고 새로 시작돼요.</p>
+ <div class="btns">${!set&&y<=7?`<button class="b" data-a="grade" data-id="${y}" ${off}>모두 ${y}학년으로 맞추기</button>`:''}${y<7?`<button class="b a" data-a="grade" data-id="${y+1}" ${off}>모두 ${y+1}학년으로 진급</button>`:''}${set&&y>1?`<button class="b g" data-a="grade" data-id="${y-1}" ${off}>${y-1}학년으로 되돌리기</button>`:''}</div>
+ <p class="sub">학년별 능력치 상한: ${CAPS.map((c,i)=>`${i+1}학년 ${c}`).join(' · ')}</p></section>`}
 const adminLabels=['배경과 음악','학교 공지','보상과 벌점','학생 명부'];
 function vAdmin(){if(!isAdmin)return vHome();const ps=people().filter(p=>!p.npc);
  const pages=[scenePanel,()=>`<div class="card"><h3>교장실 공지</h3><p class="sub">올리면 모든 학생의 학교 소식 맨 위에 떠요. 최근 다섯 개까지 보여요.</p>
@@ -2165,8 +2193,8 @@ function vAdmin(){if(!isAdmin)return vHome();const ps=people().filter(p=>!p.npc)
   list=[3,2,1].map(i=>link('adminPage',i,adminLabels[i],ui.adminPage===i)).join('');
   main=pages[ui.adminPage]();
  }else if(tab===2){
-  list=groups.get('학년별 난이도').map(row=>link('chooseRow',row.id,row.label,ui.rowKey===row.id,drafts.has(row.id)?'작성 중':edited(row)?'고침':'')).join('');
-  main=fieldPanel('학년별 난이도');
+  list=GRADEG.flatMap(g=>groups.get(g)).map(row=>link('chooseRow',row.id,row.id==='grade'?'학년 진급':/^year/.test(row.id)?row.label+' 난이도':row.label,ui.rowKey===row.id,row.id==='grade'?SCHOOL.year+'학년':drafts.has(row.id)?'작성 중':edited(row)?'고침':'')).join('');
+  main=ui.rowKey==='grade'?gradePanel(ps):fieldPanel(GRADEG.find(g=>groups.get(g).some(x=>x.id===ui.rowKey))||'학년별 난이도');
  }else{
   list=categories.map(([title,items],i)=>{
    const opened=ui.fold===i;
@@ -2427,7 +2455,7 @@ function schoolShell(W){
  $('#plate').innerHTML=`<button class="t-utility" lang="ko" data-a="go" data-id="me" aria-label="Profile 프로필, ${esc(S.name)}" aria-current="${area==='profile'}">학생증</button><button class="t-utility" lang="ko" data-a="go" data-id="craft" aria-label="Bag 가방">가방</button>`;
  $('#where').innerHTML=`<button class="t-logo" lang="en" data-a="go" data-id="home" aria-label="Hogwarts 홈으로">Hogwarts</button>`;
  $('#stat').innerHTML=`<button class="t-utility" lang="ko" data-a="go" data-id="mail" aria-label="Mail 편지${mailOn?`, 새 소식 ${nm||1}건`:''}">편지${mailOn?`<i>${nm||'●'}</i>`:''}</button><details class="ah-set"><summary class="t-utility" lang="ko" aria-label="Settings 설정">설정</summary><div><button class="sound" data-a="sound" aria-pressed="${music||!!showPreview()}">배경음악 ${music||showPreview()?'끄기':'켜기'}</button>${isAdmin?'<button data-a="go" data-id="admin">운영 관리</button>':''}<button data-a="gateBack">첫 화면으로</button></div></details>`;
- $('#tabs').innerHTML=MENU.map(([ar,en,ko,act,id])=>`<button class="t-nav" data-a="${act}" data-id="${id}" aria-label="${en} ${ko}" aria-current="${area===ar?'page':'false'}">${vignette(id||'home')}<span lang="en">${en}</span><small>${ko}</small></button>`).join('')+
+ $('#tabs').innerHTML=MENU.map(([ar,en,ko,act,id])=>`<button class="t-nav" data-a="${act}" data-id="${id}" aria-label="${en} ${ko}" aria-current="${area===ar?'page':'false'}">${vignette(id||'home')}<span lang="en">${en}</span><small>${ko}</small>${id==='class'&&S.lecLog.length?`<i class="ndot" role="img" aria-label="끝난 강의 ${S.lecLog.length}개"></i>`:''}</button>`).join('')+
  (active&&ui.minimized?`<button class="resume t-button" data-a="resume" title="${title} 다시 열기">복원 · ${title}</button>`:'');
  if(!opened||!['shop','town'].includes(S.tab))shopSections.clear();
  if(!opened)return desktop();
@@ -2453,7 +2481,7 @@ function render(){
  {const ft=$('.fgtabs'),cur=ft&&ft.querySelector&&ft.querySelector('[aria-current=true]');if(cur&&ft.scrollWidth>ft.clientWidth)ft.scrollLeft=cur.offsetLeft-(ft.clientWidth-cur.offsetWidth)/2}
  $('#m').inert=!!ui.sending;const pe=$('#pw');if(pe&&'value' in pe)pe.value=ui.pw;
  const p=$('#pop');
- if(!ui.pop&&ui.evOpen&&on&&!g&&!S.evDone){const e=EV[S.ev],k=known().map(s=>s.id),HN={coin:'크넛',pts:'기숙사 점수',exp:'경험치',items:'물건'};p.hidden=false;
+ if(!ui.pop&&ui.evOpen&&on&&!g&&!S.evDone){const e=EV[S.ev],k=known().map(s=>s.id),HN={coin:'크넛',pts:'기숙사 점수',exp:'성적',items:'물건'};p.hidden=false;
   p.innerHTML=`<div class="card ev" role="dialog" aria-modal="true"><div class="evav">${av({...meP(),pink:e.c.some(c=>c.pink)||S.pink===S.day},104)}</div><div class="e">TODAY'S INCIDENT</div><h3>${e.t}</h3><p>${e.b}</p>
   <div class="opts">${e.c.map((c,i)=>{const lock=c.need&&!k.includes(c.need);return `<button class="op" data-a="ev" data-id="${i}" ${lock?'disabled':''}><b>${c.l}</b><span>${lock?`${SPELLS.find(s=>s.id===c.need).n} 주문이 필요해요`:c.gamble?'판돈 20크넛':c.clue?'단서 +1 · 머리는 분홍 그대로':Object.keys(c.fx).map(x=>HN[x]+(c.fx[x]<0?' 소모':'')).join(' · ')}</span></button>`}).join('')}</div>
   <div class="btns" style="justify-content:center;margin-top:18px"><button class="b g" data-a="evClose">나중에 고를게요</button></div></div>`;return}
@@ -2477,14 +2505,20 @@ function newDay(old,g){const unrep=S.inbox.filter(l=>l.fid&&!l.replied).length,g
  S.pets.forEach(p=>{if(p.fed<S.day-1)p.fs=0});
  if(cp()&&cp().love>=5&&Math.random()<.5){const gf=pick(PETS[cp().k].gift);add(gf,1);pm=` ${cp().n} 녀석이 머리맡에 ${objectName(IT[gf].n)} 물어다 놨어요.`}
  if(Math.floor((g-1)/10)>Math.floor((old-1)/10)){S.coin+=ALLOW;pm+=` 새 학기 용돈 ${money(ALLOW)}이 들어왔어요.`;if(S.coin===493)flag('T053')}
- const steps=Math.floor((g-1)/YEARDAYS)-Math.floor((old-1)/YEARDAYS);
- if(steps>0){const bonus=Math.min(100,Math.floor(S.exp/10)),was=S.year;S.exp=0;S.yrSubs=[];S.pts+=bonus;S.year=Math.min(7,S.year+steps);
-  const grade=bonus?` 지난 학년 성적 덕분에 기숙사 점수가 ${bonus}점 올랐어요.`:'';
-  if(!ui.pop)ui.pop=S.year>was?{t:`${S.year}학년으로 진급했어요`,b:(S.year===3?'외출 메뉴에 보호자 허가서를 등록하면 학기 1·4·7일에 호그스미드에 갈 수 있어요.':S.year===4?'이제 마을에서 아르바이트를 할 수 있어요. 교수님 일 돕기는 후배들에게 넘겨줬어요.':'새 학년 시간표가 나왔어요. 수업 룬도 조금 더 길어져요.')+grade}:{t:'새 학년이 시작됐어요',b:'성적표가 새로 시작돼요.'+grade}}
  S.evDone=false;S.evRes='';let n=rnd(EV.length);if(n===S.ev)n=(n+1)%EV.length;S.ev=n;
  const rep=S.reply;S.reply=[];rep.forEach(id=>{const p=NPC.find(x=>x.id===id);if(p)S.inbox.unshift({id:'r'+S.day+id,from:p.name,fid:p.id,text:p.say,gift:Math.random()<.5?pick(['H002','S011','S020','S001']):null,day:S.day,read:false,seen:0})});
  if(S.day%3===2){const p=NPC[(S.day/3|0)%NPC.length];S.inbox.unshift({id:'d'+S.day,from:p.name,fid:p.id,text:pick(['오늘 대연회장에 나온 스튜 봤어? 노래하더라. 진짜로.','복도에서 주웠어. 네가 좋아할 것 같아서 보내!','시험 범위 들었어? 온실 화분이 다 떠벌리고 다닌대.']),gift:pick(['H002','S013','S014']),day:S.day,read:false,seen:0})}
  S.inbox=S.inbox.slice(0,40);ui.msg=`${S.day}일째 아침이에요.`+(gap>1?` ${gap-1}일 동안 자리를 비웠어요. 지난 날의 수업 횟수와 보상은 넘어오지 않아요.`:'')+(S.inbox.some(l=>l.day===S.day)?' 밤사이 편지가 왔어요.':'')+pm}
+// 관리자가 정한 전체 학년에 맞춰요. 관리자가 한 번도 정하지 않았으면 그대로 둬요
+function syncYear(){const to=SCHOOL.year;if(!S.name||!uid||!recordsReady||!versions.has('grade')||S.year===to||midTask())return false;
+ const was=S.year;S.year=to;
+ if(to<was){ui.pop={t:`${to}학년으로 바뀌었어요`,b:'교장실에서 전체 학년을 다시 정했어요. 그동안 배운 것과 능력치 경험치는 그대로 남아 있어요.'};return true}
+ const bonus=Math.min(100,Math.floor(S.exp/10));S.exp=0;S.yrSubs=[];S.pts+=bonus;
+ ui.pop={t:`${to}학년으로 진급했어요`,b:(was<3&&to>=3?'외출 메뉴에 보호자 허가서를 등록하면 학기 1·4·7일에 호그스미드에 갈 수 있어요.':was<4&&to>=4?'이제 마을에서 아르바이트를 할 수 있어요. 교수님 일 돕기는 후배들에게 넘겨줬어요.':'새 학년 시간표가 나왔어요. 수업 룬도 조금 더 길어져요.')+` 능력치는 이제 ${statCap()}까지 올릴 수 있어요.`+(bonus?` 지난 학년 성적 덕분에 기숙사 점수가 ${bonus}점 올랐어요.`:'')};return true}
+// 예약한 강의를 시간이 된 순서대로 마쳐요. 창을 닫은 사이에 끝난 강의도 한꺼번에 정리해요
+function syncLec(){if(!S.name||!S.lec.length||midTask())return false;const now=nowMs();let n=0;if(S.lecAt>now)S.lecAt=now;
+ while(S.lec[0]&&now>=S.lecAt+S.lec[0].ms){const l=S.lec.shift();S.lecAt+=l.ms;S.lecLog.unshift(`${SUB[l.s].n} 강의를 마쳤어요. ${finishClass(l.s,'lec').res}`);n++}
+ S.lecLog=S.lecLog.slice(0,6);return !!n}
 // 수업·결투·제작·방 꾸미기 도중에는 날짜를 바꾸지 않고, 끝난 뒤에 넘겨요.
 const midTask=()=>!!(ui.cls&&ui.cls.phase!=='done')||!!(ui.duel&&!ui.duel.res)||!!ui.brew||!!ui.rd||!!ui.sending||ui.rolling;
 // 운영자가 정한 개학일을 서버에서 읽은 뒤에만 날짜를 맞춰요. 서버 없이 할 때는 바로 맞춰요.
@@ -2547,10 +2581,12 @@ const A={
  filterEvents(d){if(isAdmin)eventFilter=d.id},
  repeatEvent(d){if(!isAdmin||eventBusy)return;const old=scheduled.find(x=>x.id===d.id);if(old){formEvent={...blankEvent(),title:old.title,body:old.body,boost:String(old.boost)};eventStatus='시작과 종료 일시를 새로 선택해 주세요.';scrollTo(0,0)}},
  eventClear(){if(isAdmin&&!eventBusy){formEvent=blankEvent();eventStatus=''}},
- office(d){if(!isAdmin||!offices[+d.id])return;ui.officeTab=+d.id;ui.adminPage=ui.officeTab===0?3:0;ui.rowKey=ui.officeTab===2?'year0':'';ui.msg='';preview=-1},
+ office(d){if(!isAdmin||!offices[+d.id])return;ui.officeTab=+d.id;ui.adminPage=ui.officeTab===0?3:0;ui.rowKey=ui.officeTab===2?'grade':'';ui.msg='';preview=-1},
  adminPage(d){if(!isAdmin||!adminLabels[+d.id])return;ui.adminPage=+d.id;ui.officeTab=ui.adminPage?0:1;if(!ui.adminPage){ui.category='배경과 음악';ui.fold=5}ui.msg='';preview=-1},
  fold(d){if(isAdmin&&categories[+d.id])ui.fold=ui.fold===+d.id?-1:+d.id},
  category(d){if(!isAdmin||!categories.some(x=>x[1].includes(d.id)))return;ui.category=d.id;ui.rowKey='';ui.msg='';preview=-1},
+ grade(d){const y=+d.id,row=registry.get('grade');if(!isAdmin||!recordsReady||recordBusy||!(y>=1&&y<=7))return;const down=versions.has('grade')&&y<SCHOOL.year;
+  ui.pop={t:`모든 학생을 ${y}학년으로 바꿀까요?`,b:down?'이미 기숙사 점수로 바뀐 성적은 돌아오지 않아요.':`${y}학년보다 아래인 학생은 성적이 기숙사 점수로 바뀌고 새 학년을 시작해요. 이미 ${y}학년이면 그대로예요.`,opts:[['취소',null,'g'],[`${y}학년으로 바꾸기`,()=>{drafts.set('grade',{before:row.get(),values:[y]});return A.saveRecord({id:'grade'}).then(()=>{drafts.delete('grade');if(SCHOOL.year===y&&versions.has('grade')){ui.msg=`전체 학년을 ${y}학년으로 정했어요.`;syncYear()}save();render()})},'a']]}},
  chooseRow(d){if(isAdmin&&registry.has(d.id)){ui.rowKey=d.id;ui.msg=''}},
  saveRecord,
  revertRecord(d){if(isAdmin){drafts.delete(d.id);ui.msg='편집을 취소했습니다.'}},
@@ -2606,7 +2642,7 @@ const A={
  ask(d){const o=ui.pop?.opts?.[+d.id];ui.pop=null;if(o?.[1])return o[1]()},
  syncNow(){saveDirty=true;clearTimeout(saveT);return pushSave()},
  popEq(){if(ui.pop&&S.titles.includes(ui.pop.eq))S.title=ui.pop.eq;ui.pop=null},
- enter(){if(uid||ui.setup){ui.minimized=S.tab!=='home'||ui.journal;ui.gate=false;syncDay();scrollTo(0,0);if(S.name&&window.matchMedia?.("(prefers-reduced-motion:no-preference)").matches)$("#m").classList.add("lobby-arrival")}},
+ enter(){if(uid||ui.setup){ui.minimized=S.tab!=='home'||ui.journal;ui.gate=false;syncDay();syncYear();syncLec();scrollTo(0,0);if(S.name&&window.matchMedia?.("(prefers-reduced-motion:no-preference)").matches)$("#m").classList.add("lobby-arrival")}},
  authMode(){joinMode=!joinMode;ui.err='';ui.pw=''},
  login(){doAuth('in')},
  signup(){doAuth('up')},
@@ -2624,15 +2660,18 @@ const A={
  skin(d){if(S.name)S.skin=+d.id;else ui.skin=+d.id},
  ep(d){ui.ep=PETS[d.id]?d.id:''},
  enroll(){const n=ui.nm.trim(),h=ui.sort&&ui.sort.res;if(S.name||!n||!HOUSES[h])return;
-  S.name=str(n,12);S.house=h;S.rt=1;if(calReady()){S.day=today();S.year=calYear(S.day)}ui.sort=null;S.hair=ui.hair;S.skin=ui.skin;S.ev=rnd(EV.length);for(const k in looks)S[k]=ui[k]||0;
+  S.name=str(n,12);S.house=h;S.rt=1;if(calReady()){S.day=today();S.year=versions.has('grade')?SCHOOL.year:1}ui.sort=null;S.hair=ui.hair;S.skin=ui.skin;S.ev=rnd(EV.length);for(const k in looks)S[k]=ui[k]||0;
   if(PETS[ui.ep]){S.pets.push({k:ui.ep,n:PETS[ui.ep].n,love:0,care:0,pat:0,fed:0,brush:0,fs:0,fsMax:0,named:0,acc:''});S.comp=0;add(PETS[ui.ep].food,3)}
   ui.pop={t:`${HOUSES[S.house].n}에 오신 걸 환영해요`,b:`입학 준비금 ${money(ALLOW)}과 양피지, 편지지, 첫 수업 재료를 받았어요.${PETS[ui.ep]?` ${PETS[ui.ep].n}도 먹이 세 봉지랑 같이 따라왔어요.`:''} 먼저 학생증 화면에서 지팡이부터 골라봐요.`}},
  ev(d){const e=EV[S.ev],c=e.c[+d.id];if(S.evDone||!c)return;let r=c.r,fx=c.fx;
   if(c.need&&!known().some(s=>s.id===c.need))return;if(c.gamble&&S.coin<20){ui.pop={t:'판돈이 부족해요',b:'20크넛이 필요해요.'};return}if(c.gamble){const w=Math.random()<.5;r=w?'마지막 한 숟갈 차이로 이겼어요! 판돈은 내 거.':'푸딩이 생각보다 뜨거웠어요. 20크넛이 날아갔네요.';fx={coin:w?20:-20}}
   if(c.clue)S.clue++;if(c.pink)S.pink=S.day;const g=gain(fx);S.evDone=true;S.evRes=r+(g?` (${g})`:'');ui.evOpen=false;if(!ui.pop)ui.pop={t:e.t,b:S.evRes}},
- cls(d){const s=SUB[d.id];if(!s||S.d.cls>=3||S.d.subs.includes(d.id)||(s.yr&&S.year<s.yr))return;S.d.cls++;S.d.subs.push(d.id);ui.msg='';const level=rules[S.year-1],n=level.count;
-  ui.cls={level:{...level,ms:clsMs()},sub:d.id,seq:Array.from({length:n},()=>rnd(RUNES.length)),phase:'show',inp:[]};const c=ui.cls;
-  setTimeout(()=>{if(ui.cls===c&&c.phase==='show'){c.phase='in';render()}},c.level.ms)},
+ // 직접 공부. 예약한 강의를 직접 끝낼 때는 횟수를 다시 쓰지 않아요
+ cls(d){if(!takeClass(d.id))return;study(d.id,0)},
+ lec(d){if(!takeClass(d.id))return;if(!S.lec.length)S.lecAt=nowMs();S.lec.push({s:d.id,d:S.day,k:++S.lecN,ms:lecMs()});ui.msg=`${SUB[d.id].n} 강의를 예약했어요.`},
+ lecNow(d){const l=S.lec.find(x=>x.k===+d.id);if(l&&!ui.cls)study(l.s,l.k)},
+ lecOff(d){const i=S.lec.findIndex(x=>x.k===+d.id),l=S.lec[i];if(i<1||l.d!==S.day)return;S.lec.splice(i,1);S.d.cls=Math.max(0,S.d.cls-1);S.d.subs=S.d.subs.filter(x=>x!==l.s);ui.msg=`${SUB[l.s].n} 예약을 취소했어요. 오늘 횟수가 돌아왔어요.`},
+ lecRead(){S.lecLog=[]},
  rune(d){const c=ui.cls;if(!c||c.phase!=='in')return;c.inp.push(+d.id);const i=c.inp.length-1;
   if(c.seq[i]!==c.inp[i]){if(!c.retry&&chance(retryP(stat(WIT)))){c.retry=1;c.inp.pop()}else endClass(false)}else if(c.inp.length===c.seq.length)endClass(true)},
  clsEnd(){ui.cls=null},
@@ -2848,15 +2887,23 @@ function duelTurn(u,at,df,s,g){const mine=!!at.me;at.was=at.hp;df.was=df.hp;u.in
  else{t.c=clash(at,df,s,g);t.dmg=t.c.dmg}
  u.at=Date.now();u.turn=mine?'op':'me';
  if(!df.hp){if(mine)S.duelWin++;u.res=(mine?'이겼어요! ':'아깝게 졌어요. ')+gain(mine?{pts:10,coin:15,exp:10}:{exp:5})}}
-function endClass(ok){const c=ui.cls,s=SUB[c.sub],x=S.focus?2:1,si=statOf(c.sub),before=STAT.map((_,i)=>stat(i));S.focus=0;S.sk[c.sub]++;
- const great=c.great=ok&&FLAIR.includes(c.sub)&&chance(flairP(stat(GIFT))),items={};for(let i=0;i<(ok?2:1)+(great?1:0);i++){const d=pick(s.drop);items[d]=(items[d]||0)+1}
- if(c.sub==='hist'||c.sub==='star')S.d[c.sub+'Complete']=1;S.clsN++;S.dq.c++;S.clsBy[c.sub]=(S.clsBy[c.sub]|0)+1;addU('yrSubs',c.sub);
- const p=cp(),fb=c.sub==='fly'&&BROOM[S.broom];if(fb&&S.fl.firstBroom&&S.broom==='H0'+S.fl.firstBroom)inc('firstBroomFly');
- const wb=(S.wand&&WOOD[S.wand.w].sub===c.sub?10:0)+(S.fort.d===S.day&&S.fort.sub===c.sub?10:0)+(fb?BROOM[S.broom].x:0);c.ok=ok;c.phase='done';c.res=gain({exp:Math.floor((ok?c.level.win:c.level.miss)*x*(great?1.5:1)*lessonFactor())+wb,items})+(stat(si)>before[si]?`, ${STAT[si][0]} ${before[si]} → ${stat(si)}`:before[si]<100?`, ${STAT[si][0]} 한 번 더 들으면 +1`:'');
+function takeClass(id){const s=SUB[id];if(ui.cls||!s||S.d.cls>=3||S.d.subs.includes(id)||(s.yr&&S.year<s.yr))return false;S.d.cls++;S.d.subs.push(id);ui.msg='';return true}
+function study(sub,lec){const level=rules[S.year-1],c=ui.cls={level:{...level,ms:clsMs()},sub,lec,seq:Array.from({length:level.count},()=>rnd(RUNES.length)),phase:'show',inp:[]};ui.msg='';
+ setTimeout(()=>{if(ui.cls===c&&c.phase==='show'){c.phase='in';render()}},c.level.ms)}
+function endClass(ok){const c=ui.cls,i=c.lec?S.lec.findIndex(l=>l.k===c.lec):-1;if(i>=0){S.lec.splice(i,1);if(!i)S.lecAt=nowMs()}
+ const o=finishClass(c.sub,ok?'win':'miss',c.level);c.ok=ok;c.phase='done';c.great=o.great;c.res=o.res}
+// 수업 하나를 마쳐요. how: win 성공, miss 실패, lec 강의
+function finishClass(sub,how,level){const s=SUB[sub],x=S.focus?2:1,si=statOf(sub),before=STAT.map((_,i)=>stat(i)),ok=how==='win';S.focus=0;S.sk[sub]++;
+ const great=ok&&FLAIR.includes(sub)&&chance(flairP(stat(GIFT))),items={};for(let i=0;i<(ok?2:1)+(great?1:0);i++){const d=pick(s.drop);items[d]=(items[d]||0)+1}
+ if(sub==='hist'||sub==='star')S.d[sub+'Complete']=1;S.clsN++;S.dq.c++;S.clsBy[sub]=(S.clsBy[sub]|0)+1;addU('yrSubs',sub);
+ const p=cp(),fb=sub==='fly'&&BROOM[S.broom];if(fb&&S.fl.firstBroom&&S.broom==='H0'+S.fl.firstBroom)inc('firstBroomFly');
+ const wb=(S.wand&&WOOD[S.wand.w].sub===sub?10:0)+(S.fort.d===S.day&&S.fort.sub===sub?10:0)+(fb?BROOM[S.broom].x:0);
+ const res=gain({exp:Math.floor((how==='lec'?WAY.exp:level[how])*x*(great?1.5:1)*lessonFactor())+wb,items})+', '+addXp(si,how==='lec'?WAY.xp:Math.round(WAY[how]*(great?1.5:1)));
  const now=STAT.map((_,i)=>stat(i)),mn=Math.min(...before);if(before.filter(v=>v===mn).length===1)addU('lowEver',String(before.indexOf(mn)));
  const mx=Math.max(...now);if(now.filter(v=>v===mx).length===1&&S.lowEver.includes(String(now.indexOf(mx))))flag('T020');
- const nw=SPELLS.filter(q=>q.sk===c.sub&&S.sk[c.sub]===q.lv&&(!q.fac||q.fac===S.fac));
- if(nw.length&&!ui.pop)ui.pop={t:`새 주문 ${nw.map(q=>q.n).join(', ')}`,b:`${nw[0].d}. 주문 노트에 적어뒀어요. 주문서에서 익히고 결투 클럽이나 사건에서 써먹을 수 있어요.`}}
+ const nw=SPELLS.filter(q=>q.sk===sub&&S.sk[sub]===q.lv&&(!q.fac||q.fac===S.fac));
+ if(nw.length&&!ui.pop)ui.pop={t:`새 주문 ${nw.map(q=>q.n).join(', ')}`,b:`${nw[0].d}. 주문 노트에 적어뒀어요. 주문서에서 익히고 결투 클럽이나 사건에서 써먹을 수 있어요.`}
+ return {res,great}}
 
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset?.recordChoice!=null&&isAdmin){A.chooseRow({id:t.value});render();return}
@@ -2875,7 +2922,7 @@ document.addEventListener('click',e=>{
  const recipient=friend?.name||S.name;
  presentPost({recipient,from:S.name,day:S.day,text:ui.draft.trim()||'오늘 저녁, 천문탑에서 별을 함께 볼까요?'},true);
 });
-document.addEventListener('click',async e=>{if(ui.sending||ui.rolling)return;const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(!f)return;if(!ui.gate)syncDay();const task=f(b.dataset);if(task?.then)await task;if(S.name&&!ui.gate){checkTitles();save()}render()});
+document.addEventListener('click',async e=>{if(ui.sending||ui.rolling)return;const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(!f)return;if(!ui.gate){syncDay();syncYear();syncLec()}const task=f(b.dataset);if(task?.then)await task;if(S.name&&!ui.gate){checkTitles();save()}render()});
 document.addEventListener('submit',e=>{e.preventDefault();if(!uid&&sb)doAuth(joinMode?'up':'in')});
 document.addEventListener('input',e=>{const t=e.target,r=registry.get(t.dataset?.record);
  if(isAdmin&&!eventBusy&&Object.hasOwn(formEvent,t.dataset?.festival)){formEvent[t.dataset.festival]=t.value;return}
@@ -2892,7 +2939,9 @@ document.addEventListener('keydown',e=>{
 });
 let lastPhase='';
 if(window.setInterval)window.setInterval(()=>{const state=scheduled.map(e=>eventState(e)).join();if(lastPhase!==state){lastPhase=state;if(!ui.gate&&S.name)soft()}
- if(!ui.gate&&S.name&&(!S.rt||today()!==S.day)&&syncDay()){checkTitles();save();soft()}},1000);
+ if(!ui.gate&&S.name){const a=(!S.rt||today()!==S.day)&&syncDay(),b=syncYear(),c=syncLec(),m=S.tab==='class'&&!ui.cls&&S.lec.length?lecLeft():'';
+  if(a||b||c){checkTitles();save();soft()}else if(m&&m!==lastLeft)soft();lastLeft=m}},1000);
+let lastLeft='';
 render();boot();
 }
 </script>
