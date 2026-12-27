@@ -141,46 +141,50 @@ body.school.playing .oldmap .mapbox .loot .minus b{color:#f0a493!important}
 .card:has(>.oldmap)>h3{position:absolute!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;overflow:hidden;clip-path:inset(50%)}
 #m .card:has(>.oldmap)>.sub{max-width:none}
 /* 화면 전체를 지도로 써요 */
-@media(min-width:1000px){
 
- body.school.playing #m .schoolwindow.paper:has(.oldmap){position:relative;width:calc(100% - 132px)!important;max-width:1680px;margin:4px auto 0;padding:0;background:none;border:0;box-shadow:none}
- #m .schoolwindow:has(.oldmap)::before,#m .schoolwindow:has(.oldmap)::after,.schoolwindow:has(.oldmap)>.crumb{display:none}
- .schoolwindow:has(.oldmap)>.caption{position:absolute!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;overflow:hidden;clip-path:inset(50%)}
- .schoolwindow:has(.oldmap)>.fgtabs{position:absolute;z-index:9;left:50%;top:16px;width:max-content;margin:0!important;transform:translateX(-50%);text-shadow:0 1px 4px #000}
- .schoolwindow:has(.oldmap)>.wrap{width:100%;max-width:none;margin:0;padding:72px 0 0}
- .schoolwindow:has(.oldmap)>.wrap:has(>.grid:first-child .card>h3+.oldmap){padding-top:0}
- #m .card:has(>.oldmap){padding:0;margin:0;background:none;border:0;box-shadow:none}
- .card:has(>.oldmap)>:not(.oldmap,h3),.schoolwindow:has(.oldmap) .card:has(>.oldmap)~.card{width:min(100%,1012px);margin-inline:auto}
-}
+body.school.playing #m .schoolwindow.paper:has(.oldmap){position:relative;width:calc(100% - 132px)!important;max-width:1680px;margin:4px auto 0;padding:0;background:none;border:0;box-shadow:none}
+#m .schoolwindow:has(.oldmap)::before,#m .schoolwindow:has(.oldmap)::after,.schoolwindow:has(.oldmap)>.crumb{display:none}
+.schoolwindow:has(.oldmap)>.caption{position:absolute!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;overflow:hidden;clip-path:inset(50%)}
+.schoolwindow:has(.oldmap)>.fgtabs{position:absolute;z-index:9;left:50%;top:16px;display:flex!important;flex-wrap:nowrap!important;width:max-content!important;max-width:none!important;white-space:nowrap;margin:0!important;transform:translateX(-50%);text-shadow:0 1px 4px #000}
+.schoolwindow:has(.oldmap)>.wrap{width:100%;max-width:none;margin:0;padding:72px 0 0}
+.schoolwindow:has(.oldmap)>.wrap:has(>.grid:first-child .card>h3+.oldmap){padding-top:0}
+#m .card:has(>.oldmap){padding:0;margin:0;background:none;border:0;box-shadow:none}
+.card:has(>.oldmap)>:not(.oldmap,h3),.schoolwindow:has(.oldmap) .card:has(>.oldmap)~.card{width:min(100%,1012px);margin-inline:auto}
 @media(min-width:1000px) and (hover:hover) and (pointer:fine){.oldmap .dpad{display:none}}
 @media(max-width:999px){
- .oldmap .mapbox{padding-bottom:52px}
- .oldmap .mview,.oldmap .mview.far{height:clamp(460px,72vh,620px)}
- .oldmap .mview.far{height:auto;aspect-ratio:1260/1540}
- .oldmap .mapbox::before{inset:0 0 52px;background:linear-gradient(#0d0a07d9,#0d0a0700 90px),linear-gradient(0deg,#0d0a07e6,#0d0a0700 170px)}
- .mfil{left:auto;right:12px;top:6px;bottom:auto;width:auto;padding:0;overflow:visible;background:none}
+ /* 폰도 옆 여백 없이. 위 메뉴와 아래 단추 사이를 지도가 채워요 */
+ body.school.playing #m:has(.oldmap){padding-inline:0;margin-top:0}
+ body.school.playing #m .schoolwindow.paper:has(.oldmap){width:100%!important;margin:0}
+ .schoolwindow:has(.oldmap)>.fgtabs{top:6px}
+ .oldmap .mview,.oldmap .mview.far{height:clamp(430px,calc(100vh - 200px),900px);height:clamp(430px,calc(100svh - 200px),900px)}
+ .oldmap .mapbox::before{background:linear-gradient(#0d0a07f2,#0d0a07c7 84px,#0d0a0700 150px),linear-gradient(0deg,#0d0a07f2,#0d0a07d9 60px,#0d0a0700 210px);box-shadow:none}
+ .card:has(>.oldmap)>:not(.oldmap,h3),.schoolwindow:has(.oldmap) .card:has(>.oldmap)~.card{width:calc(100% - 40px)}
+ .card:has(>.oldmap)>.oldmap+*{margin-top:18px}
+ .mfil{left:auto;right:14px;top:54px;bottom:auto;width:auto;padding:0;overflow:visible;background:none}
  body.school.playing .oldmap .mfil .mfh{width:auto;min-height:44px;margin-left:auto;padding:0 2px;font-size:15px;text-shadow:0 1px 3px #000;cursor:pointer;pointer-events:auto}
  .mfh::after{content:"";width:7px;height:7px;margin:-4px 0 0 8px;border:solid #d9cba8;border-width:0 1.5px 1.5px 0;rotate:45deg}
  .mfl{display:none}
- .mfil.open{z-index:9;width:216px;top:6px;right:8px;padding:0 16px 10px;background:#14100bf5;box-shadow:0 0 0 1px #a88f62,0 14px 34px #000b}
- .mfil.open .mfl{display:block;max-height:420px;overflow:auto}
+ .mfil.open{z-index:9;width:216px;top:54px;right:8px;padding:0 16px 10px;background:#14100bf5;box-shadow:0 0 0 1px #a88f62,0 14px 34px #000b}
+ .mfil.open .mfl{display:block;max-height:calc(100svh - 370px);min-height:260px;overflow:auto}
  body.school.playing .oldmap .mfil .mfr{min-height:44px}
  body.school.playing .oldmap .mfil select{font-size:16px;min-height:44px}
- .mcomp{right:10px;top:48px;width:76px;height:76px}
+ .mcomp{right:12px;top:100px;width:76px;height:76px}
  .oldmap .mapbox:has(.far) .mcomp{display:none}
- .oldmap .vnhud{inset:6px auto auto 12px;gap:8px 12px;text-shadow:0 1px 3px #000}
+ .oldmap .vnhud{inset:54px auto auto 14px;gap:8px 12px;text-shadow:0 1px 3px #000}
  .oldmap .mbar{right:14px;bottom:4px;gap:18px}.mbw{display:none}
  .oldmap .zkeys{right:auto;left:14px;bottom:4px}
- .oldmap .vnlay{left:0;bottom:52px;padding:8px}
+ .oldmap .vnlay{left:0;bottom:52px;padding:8px 14px}
  .oldmap .vnrow{order:0;display:grid;grid-template-columns:144px minmax(0,1fr);width:100%;padding:0}
  .oldmap .vnpick{justify-content:flex-end}
  body.school .board.oldmap .vnpick .vnb{padding:0 12px;background:#14100bcc!important}
  body.school .board.oldmap .vnbox{width:100%;padding:12px 10px 8px;background:none}
- .pcard{left:8px;right:8px;bottom:60px;width:auto;max-height:70%;overflow:auto}
+ .pcard{left:8px;right:8px;bottom:58px;width:auto;max-height:calc(100% - 160px);overflow:auto}
  body.school.playing .oldmap .pcard h4{padding:30px 20px 2px;font-size:18px}
  .pcard .bsay{padding:0 20px 10px}
+ .pbtn{position:sticky;bottom:0;padding:4px 20px 6px;background:#241c15}
  body.school.playing .oldmap .pcard h5{padding:10px 20px 4px}body.school.playing .oldmap .pgoal{padding:0 20px 12px}.pgift{padding:0 20px}
  .oldmap .mapbox:has(.pcard) .vnlay{visibility:hidden}.oldmap .mapbox:has(.pcard) .dpad button{pointer-events:none}
  .oldmap .mf{font-size:42px}.oldmap .far .mp{scale:1.3}
 }
+@media(max-width:999px) and (max-height:720px){.pcard .bsay+h5,.pcard .pgoal{display:none!important}.pcard h4::after{height:84px}}
 @media(prefers-reduced-motion:reduce){.oldmap .mp i{transition:none}}

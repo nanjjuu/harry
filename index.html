@@ -226,7 +226,7 @@ main{padding-bottom:150px}
 <link rel="stylesheet" href="type.css?v=1">
 <link rel="stylesheet" href="hat.css?v=1">
 <link rel="stylesheet" href="wings.css?v=1">
-<link rel="stylesheet" href="oldmap.css?v=2">
+<link rel="stylesheet" href="oldmap.css?v=3">
 </head>
 <body>
 <div class="folio-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -3087,7 +3087,7 @@ let WALK=null,HOLD=[],walkOn=0,footN=0;
 const oldMap=()=>S.tab!=='town',wideMap=()=>window.innerWidth>=1000;
 // 학교 조사 그림은 성 바깥 산까지 그려져 있어서 칸 좌표보다 왼쪽으로 900, 위로 130 넓어요: [왼쪽, 위, 너비, 높이]
 const mapArt=()=>oldMap()?[900,130,3000,1760]:[0,0,1200,1500],mapLeft=()=>oldMap()&&wideMap()?230:0; // 왼쪽 표시 목록 너비
-const VNH=()=>isFar()?0:oldMap()&&ui.peek>=0?(wideMap()?0:290):oldMap()&&wideMap()?120:150; // 대화창 높이
+const VNH=()=>isFar()?0:oldMap()&&ui.peek>=0?(wideMap()?0:($('#pcard')?.offsetHeight||250)-42):oldMap()&&wideMap()?120:150; // 대화창 높이
 const VP=()=>$('#mview'),isFar=()=>!!ui.far;
 // 휠, 두 손가락, +와 − 단추로 배율 ui.z를 바꿔요. 많이 줄이면 장소 이름 대신 구역 이름이 보여요
 // 넓은 화면의 학교 조사는 성 둘레 풍경까지 보이게 조금 멀리서 시작해요
