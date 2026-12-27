@@ -66,6 +66,22 @@ assert.equal(fix({...S,tab:'admin'}).tab,'home');assert(fix({...S,house:'missing
 console.log('gameplay passed');
 `)
 ctx.test(`
+// 버프: 하루 개수, 겹치기 제한, 효과가 쓰이고 사라지는 때
+{const keep=S,rnd0=Math.random,rdy=recordsReady,off0=clockOff;S=fix(JSON.parse(JSON.stringify(S)));S.d=freshD();S.buf=[];S.focus=0;S.lec=[];S.year=1;S.xp=[0,0,0,0,0];S.house='';ui.cls=ui.duel=ui.brew=null;ui.pop=null;S.wand=S.wand||{w:'acacia',c:Object.keys(CORE)[0]};S.sk.spell=5;
+ for(const k in BUFF){assert(IT[k].c==='potion'||IT[k].c==='snack');S.inv[k]=9}for(const k in IT)if(IT[k].c==='snack')assert(BUFF[k],k);
+ const eat=id=>{S.d.snk=S.d.pot=0;A[IT[id].c==='potion'?'use':'eat']({id})};
+ A.use({id:'P01'});assert(buffOn('P01'));A.use({id:'P03'});assert(!buffOn('P03'));assert.equal(has('P03'),9);A.eat({id:'H006'});A.eat({id:'S036'});assert.equal(has('S036'),9);A.eat({id:'S035'});A.eat({id:'H008'});assert.equal(has('H008'),9);assert.equal(S.d.snk,2);
+ S=fix(JSON.parse(JSON.stringify(S)));assert.equal(S.buf.join(),'P01,H006,S035');assert.equal(S.d.snk,2);
+ const l0=lecMs();A.lec({id:'hist'});assert(!buffOn('S035'));assert.equal(lecMs()-l0,6e5);assert.equal(S.lec[0].ms,l0);clockOff+=l0+1000;syncLec();assert.equal(S.xp[WIT],15);assert(!buffOn('P01'));clockOff=off0;
+ A.duel();assert.equal(ui.duel.me.cb,.05);assert(!duelBuff());ui.duel=null;eat('P05');A.duel();assert([Math.round(HPY[0]*1.15),Math.round((HPY[0]+LATE[0])*1.15)].includes(ui.duel.me.max));assert.equal(ui.duel.op.hb,0);render();ui.duel=null;
+ eat('H005');A.duel();ui.duel.turn='me';A.cast({id:'a0'});assert.equal(ui.duel.last.c.nb,3);assert.equal(ui.duel.me.fb,0);ui.duel=null;
+ eat('H003');const c0=clsMs();A.cls({id:'spell'});assert.equal(ui.cls.level.ms,c0);assert.equal(clsMs(),c0-500);ui.cls.phase='in';for(const id of [...ui.cls.seq])A.rune({id});A.clsEnd();ui.pop=null;
+ eat('H008');const sp=known()[0].id;S.mast[sp]=0;A.prac({id:sp});assert.equal(S.mast[sp],8);A.prac({id:sp});assert.equal(S.mast[sp],12);
+ const rr=rerolls();eat('H001');assert.equal(rerolls(),rr+1);S.d.die=3;ui.rolling=false;A.reroll();assert.equal(rerolls(),rr);S.d.die=0;const left=rollsLeft();eat('H010');assert.equal(rollsLeft(),left+1);
+ eat('P03');eat('H007');assert.equal(retryUp(),.1);Math.random=()=>0;S.clue=4;assert(!searchSpot('green').includes('뒤졌지만'));eat('H009');const h=has('S011');searchSpot('green');assert.equal(has('S011'),h+2);Math.random=rnd0;
+ eat('P02');assert(S.focus);const p2=has('P02');eat('P02');assert.equal(has('P02'),p2);S.buf=[];for(let i=0;i<40;i++){S.buf=[];eat('H002');S.inv.H002=5;assert(S.buf.every(k=>IT[k].c==='snack'&&k!=='H002'))}
+ S.buf=['P03','H007','H008'];newDay(S.day,S.day+1);assert.equal(S.buf.join(),'H008');assert.equal(S.d.pot,0);ui.pop=null;A.go({id:'craft'});render();assert($('#m').innerHTML.includes('지금 효과'));for(const id of ['class','duel','inq'])A.go({id}),render(),assert($('#m').innerHTML.includes('지금 효과'),id);
+ S=keep;ui.msg='';ui.pop=null;ui.cls=ui.duel=null;console.log('buffs passed')}
 // 리얼타임제: 며칠을 비워도 하루치만 채우고, 학년은 관리자가 정할 때만 올라가요
 const rr=recordsReady,off=clockOff;recordsReady=true;ui.cls=ui.duel=ui.brew=ui.rd=null;ui.pop=null;S.year=1;S.exp=250;S.pts=0;S.d.cls=3;const c=S.coin,d=S.day,pp=S.pp;
 gain({exp:500});assert.equal(S.year,1);S.exp=250;
@@ -81,7 +97,12 @@ globalThis.gradeTest=async()=>{const u=uid,ad=isAdmin,osb=sb,rr0=recordsReady;le
   isAdmin=false;S.year=1;S.exp=40;applyRecords([]);assert(!syncYear());await readRecords(uid);A.go({id:'class'});ui.cls={phase:'show'};assert(!syncYear());ui.cls=null;assert(syncYear());assert.equal(S.year,2);assert.equal(S.pts,29);assert(!syncYear());
   isAdmin=true;A.grade({id:1});await A.ask({id:1});assert.equal(S.year,1);assert.equal(S.pts,29);assert.equal(db.length,1);
   drafts.set('cap',{before:CAPS.slice(),values:[50,40,70,80,90,95,100]});await A.saveRecord({id:'cap'});assert.equal(CAPS[0],40);drafts.clear();
-  applyRecords([]);S=JSON.parse(S0);ui.pop=null;uid=u;isAdmin=ad;sb=osb;recordsReady=rr0;console.log('admin-only grade promotion passed')};
+  // 교수: 관리자만 켤 수 있고, 조사와 외출이 모두 열려요
+  S=JSON.parse(S0);S.year=1;S.d=freshD();S.fl.consent=0;S.bpos=0;ui.pop=null;isAdmin=false;A.prof();assert(!S.prof);S.prof=1;assert(!isProf()&&!canVisit()&&spotLock('restricted'));S.prof=0;isAdmin=true;A.prof();assert(isProf()&&canVisit()&&!spotLock('restricted')&&!spotLock('tower'));
+  const pt=S.pts,seenN=BOARD.length;for(let i=1;i<seenN;i++){A.step({id:i});S.coin=500}assert(S.d.seen.includes('13')&&S.d.seen.includes('17'));assert.equal(S.pts,pt);assert.equal(S.d.rolls,0);const ex=S.exp;S.bpos=0;A.step({id:13});assert.equal(S.exp,ex);assert.equal(S.year,1);
+  A.go({id:'inq'});A.peek({id:1});render();assert($('#m').innerHTML.includes('여기로 이동')&&!$('#m').innerHTML.includes('id="broll"'));A.go({id:'town'});render();assert($('#m').innerHTML.includes('속삭임 숲 산책'));assert.equal(cleanP(card(),'x').year,8);assert.equal(fix(JSON.parse(JSON.stringify(S))).prof,1);
+  A.go({id:'admin'});A.office({id:2});render();assert($('#m').innerHTML.includes('학생으로 돌아가기'));A.prof();assert(!isProf()&&!canVisit());assert(takeClass('runes')===false);A.go({id:'inq'});render();assert($('#m').innerHTML.includes('id="broll"'));
+  applyRecords([]);S=JSON.parse(S0);ui.pop=null;uid=u;isAdmin=ad;sb=osb;recordsReady=rr0;console.log('admin-only grade promotion and professor passed')};
 clockOff-=DAYMS*2;assert(syncDay());assert.equal(S.day,d+43);assert.equal(S.d.cls,0);
 // 예전 방식 캐릭터는 학년과 가방을 그대로 두고 날짜만 맞춰요
 const keep=S;S=fix({...JSON.parse(JSON.stringify(keep)),rt:0,day:300,year:5});assert(!S.rt);assert(syncDay());assert.equal(S.day,today());assert.equal(S.year,5);assert(S.rt);assert(!syncDay());S=keep;
