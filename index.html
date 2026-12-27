@@ -432,8 +432,14 @@ const NI={handbook:'scroll',home:'castle',me:'hat',class:'scroll',spell:'wand',c
 const gi=(n,c='#e9b949',sz=24)=>`<svg class="sp" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true">${SP[n](c)}</svg>`;
 // 먹티(SSEMIM)님이 배포한 아이템 도트(80×80). 색이나 모양은 손대지 않고 크기만 맞춰서 써요
 const PIX={H001:'frog',H002:'beans',H007:'butterbeer',S035:'pumpkin',S003:'quill',H030:'quill'};
+// 마법약과 잉크 병 (Glionox Potions pack, 16픽셀 원본이라 정수배로만 키워요)
+const POT=['P01','P02','P03','P04','P05','S004','S005','S018','H013'];for(const k of POT)PIX[k]='potion_'+k;
+// 재료, 문구, 간식, 용품 (Glionox Items pack)
+for(const k of 'S001 S002 S006 S007 S008 S009 S010 S011 S012 S013 S014 S015 S016 S017 S019 S020 S021 S022 S023 S024 S026 S027 S028 S029 S030 S031 S032 S033 S034 S036 S037 S038 S039 S040 H003 H004 H005 H006 H008 H009 H010 H011 H012 H014 H018 H043 H044 H045 H046 H047 H048 H049 H050'.split(' ')){PIX[k]='item_'+k;POT.push(k)}
 const PIXC='<p class="sub rcredit">개구리 초콜릿, 젤리, 버터맥주, 호박 주스, 깃펜 도트: 먹티(SSEMIM)</p>';
-const ic=(id,sz=40)=>{if(PIX[id]){const f=PIX[id]==='quill'?'quill_'+(HOUSES[S.house]?S.house:'sol'):PIX[id];return `<img class="sp pix" src="items/${f}.png" width="${sz}" height="${sz}" alt="">`}const [n,c]=itIco(id);return gi(n,c,sz)};
+const POTC='<p class="sub rcredit">마법약과 물건 도트: Glionox · <a href="https://glionox.itch.io/potions16" target="_blank" rel="noopener noreferrer">Potions pack</a> · <a href="https://glionox.itch.io/items16" target="_blank" rel="noopener noreferrer">Items pack</a></p>';
+const pixCred=ids=>(ids.some(k=>PIX[k]&&!POT.includes(k))?PIXC:'')+(ids.some(k=>POT.includes(k))?POTC:'');
+const ic=(id,sz=40)=>{if(PIX[id]){const f=PIX[id]==='quill'?'quill_'+(HOUSES[S.house]?S.house:'sol'):PIX[id];return `<img class="sp pix${POT.includes(id)?' pot':''}" src="items/${f}.png" width="${sz}" height="${sz}" alt="">`}const [n,c]=itIco(id);return gi(n,c,sz)};
 // 예전 저장 데이터의 물건을 새 물건으로 옮기는 표
 const OLD={moonleaf:'S011',ember:'S014',root:'S019',stardust:'S021',mistgem:'S022',feather:'S015',honey:'S020',glass:'S013',paper:'S001',wood:'S016',cloth:'S018',p_energy:'P01',tea:'H008',jelly:'H002',p_focus:'P02',bracelet:'S008',bed:'S042',desk:'S044',lamp:'S046',plant:'S048',rug:'S049',sofa:'H021',clock:'H027',win:'H028',chest:'H030',cat:'H033',shelf:'S047',flag:'H035',pot:'S045',orb:'H026',firefly:'H024',b1:'H048',b2:'H049',b3:'H050'};
 // 버프: d는 다음 결투 한 판(하나만), day는 오늘 하루, 나머지는 쓸 때까지 남아요. 마법약은 하루 1병, 간식은 하루 2개
@@ -449,7 +455,7 @@ function takeBuff(id){const it=IT[id],pot=it.c==='potion',key=pot?'pot':'snk',ma
  const no=buffNo(id);if(no){ui.msg=no;return ''}
  let k=id;if(id==='H002')k=pick(Object.keys(BUFF).filter(x=>IT[x].c==='snack'&&x!=='H002'&&!buffNo(x)));
  S.d[key]++;add(id,-1);setBuff(k);return (id==='H002'?IT[k].n+' 맛이 났어요! ':'')+BUFF[k].t}
-const buffBar=()=>{const l=Object.keys(BUFF).filter(buffOn);return l.length?`<p class="buffs" role="note"><b>지금 효과</b>${l.map(k=>`<span>${IT[k].n} · ${BUFF[k].t}</span>`).join('')}</p>`:''};
+const buffBar=()=>{const l=Object.keys(BUFF).filter(buffOn);return l.length?`<p class="buffs" role="note"><b>지금 효과</b>${l.map(k=>`<span>${POT.includes(k)?ic(k,32):''}${IT[k].n} · ${BUFF[k].t}</span>`).join('')}</p>`:''};
 const ACC={H043:'owl',H044:'cat',H045:'toad'};
 const WLEN=['23cm','25cm','28cm','30cm','33cm'];
 const SPOTS=[['restricted','도서관','쇠사슬 책장',[]],['lib','도서관','신간 서가',[]],['green','온실','화분',['S011','S019','S020']],['common','휴게실','벽난로 앞',['S013','S041']],['yard','안뜰','분수',['S012']],['tower','천문탑','망원경',['S021','S022']]];
@@ -1688,7 +1694,7 @@ function vMe(){if(ui.wq&&!S.wand)return vWand();const nu=S.inbox.filter(l=>giftK
  <div class="btns"><button class="b a" data-a="pat" ${p.pat===S.day?'disabled':''}>${p.pat===S.day?'쓰다듬었어요':'쓰다듬기'}</button><button class="b" data-a="feed" ${p.fed===S.day||!has(P.food)?'disabled':''}>${p.fed===S.day?'배불러요':`${IT[P.food].n} 주기 (${has(P.food)})`}</button><button class="b" data-a="brush" ${p.brush===S.day||!has('S040')?'disabled':''}>${!has('S040')?'반려동물용 빗이 없어요':p.brush===S.day?'빗질했어요':'빗질하기'}</button>${S.pets.length>1?'<button class="b g" data-a="comp">동행 바꾸기</button>':''}</div>
  <div class="btns" style="align-items:end"><input data-k="pn" maxlength="8" value="${esc(ui.pn)}" placeholder="새 이름" aria-label="반려동물 새 이름" style="max-width:140px;margin:0"><button class="b g" data-a="rename">이름 짓기</button></div>`
  :`<div><b>반려동물이 아직 없어요</b><span>${yr()<3?'3학년부터 호그스미드 상점에서 데려올 수 있어요':'호그스미드 마법 동물 가게에서 데려올 수 있어요'}</span></div>`}</div>
- <div class="c2">${gi('broom','#e9b949',56)}<div><b>${BROOM[S.broom]?BROOM[S.broom].n:'빗자루 미선택'}</b><span>${BROOM[S.broom]?`비행 실습 성적 +${BROOM[S.broom].x}${S.brooms.length>1?` · 가진 빗자루 ${S.brooms.length}개`:''}`:'3학년부터 호그스미드 상점에서 살 수 있어요'}</span></div>
+ <div class="c2">${BROOM[S.broom]?ic(S.broom,56):gi('broom','#e9b949',56)}<div><b>${BROOM[S.broom]?BROOM[S.broom].n:'빗자루 미선택'}</b><span>${BROOM[S.broom]?`비행 실습 성적 +${BROOM[S.broom].x}${S.brooms.length>1?` · 가진 빗자루 ${S.brooms.length}개`:''}`:'3학년부터 호그스미드 상점에서 살 수 있어요'}</span></div>
  ${S.brooms.length?`<div class="btns">${S.brooms.length>1?S.brooms.map(b=>`<button class="b g" data-a="broomEq" data-id="${b}" ${S.broom===b?'disabled':''}>${IT[b].n}</button>`).join(''):''}<button class="b" data-a="kit" ${!has('H046')||S.d.kit?'disabled':''}>${!has('H046')?'관리 키트가 없어요':S.d.kit?'오늘 손질했어요':'관리 키트로 손질하기'}</button></div>`:''}</div>
  <div class="c2">${gi(S.fac==='dawn'?'sun':'moon',S.fac==='dawn'?'#f2c65a':'#9d7bff',56)}${S.fac?`<div><b>진영 · ${FAC[S.fac].n}</b><span>전용 주문 ${fs.filter(s=>known().includes(s)).length} / ${fs.length}개 배움</span></div>`:`<div><b>진영을 아직 안 골랐어요</b><span>${yr()<2?'2학년부터 고를 수 있어요':'주문 화면에서 길을 고를 수 있어요'}</span></div>`}</div>
  <div class="h4" style="margin-top:26px">PART-TIME · 마을 아르바이트</div>
@@ -1794,18 +1800,18 @@ const bagAct=id=>{const i=IT[id];if(i.c==='snack')return `<button class="b" data
  if(i.c==='acc'){const p=cp();return p&&ACC[id]===p.k?`<button class="b" data-a="acc" data-id="${id}">${esc(p.n)}에게 달아주기</button>`:''}return ''};
 function vCraft(){const b=ui.brew;
  if(b){const r=REC[b.i];
-  return `<div class="wrap">${note()}<div class="grid"><div class="card wide" style="text-align:center">${cauldron()}<h3>${IT[r.out].n} 만드는 중</h3>
+  return `<div class="wrap">${note()}<div class="grid"><div class="card wide" style="text-align:center">${cauldron()}<h3>${ic(r.out,64)}${IT[r.out].n} 만드는 중</h3>
   <p>${b.demo?'무료 연습 · 재료 넣는 순서<br>약초 잎 → 맑은 물 → 빈 병':'제작 노트에 적힌 순서대로 재료를 넣어요.'}</p><p class="sub">순서가 틀려도 재료는 사라지지 않아요. 처음부터 다시 넣어 보세요. (${b.step} / ${r.need.length})</p>
   <div class="btns" style="justify-content:center">${b.order.map(k=>`<button class="b ${r.need.slice(0,b.step).some(x=>x[0]===k)?'g':''}" data-a="brewIn" data-id="${k}" ${r.need.slice(0,b.step).some(x=>x[0]===k)?'disabled':''}>${r.need.slice(0,b.step).some(x=>x[0]===k)?`✓ ${r.need.findIndex(x=>x[0]===k)+1}번째 · `:''}${IT[k].n}</button>`).join('')}</div>
   <div class="btns" style="justify-content:center"><button class="b g" data-a="brewStop">그만두기</button></div></div></div></div>`}
  const lack=r=>r.need.filter(([k,n])=>has(k)<n),sold=k=>SHOPS.s.some(([,ids])=>ids.includes(k)),rs=REC[ui.recSel];
  return `<div class="wrap">${note()}${rs?`<p class="note" role="status">${IT[rs.out].n} 재료를 다시 확인했어요. ${lack(rs).length?lack(rs).map(([k,n])=>`${IT[k].n} ${n-has(k)}개 부족`).join(', ')+'.':'이제 만들 수 있어요. 재료는 만들기를 눌러야 쓰여요.'}</p>`:''}<div class="grid">
  <div class="card">${cauldron()}<h3>제작 노트</h3><div class="btns"><button class="b g" data-a="demo" ${S.d.demo?'disabled':''}>무료 연습 · 재료 소모 없음</button></div><p class="sub">마법약 수업을 들을수록 새 제조법이 열려요. 재료는 적힌 순서대로 넣어야 해요.${S.year<3?upNote(DRIVE,'1~2학년은 그날 첫 마법약을 만들면 야망이 올라요.'):''}</p>${REC.map((r,i)=>{const it=IT[r.out],lock=S.sk.potion<r.sk,ok=!lock&&r.need.every(([k,n])=>has(k)>=n);
-  return row(r.out,`<b>${it.n}</b><span class="sub">${it.t||''}${it.t?'<br>':''}${lock?`마법약 수업 ${r.sk}번 들으면 열려요`:`넣는 순서: ${r.need.map(([k,n])=>`${IT[k].n} ${n}`).join(', ')}<br>${needTxt(r.need)}${!lock&&!ok?`<br><b class="lack">${lack(r).map(([k,n])=>`${IT[k].n} ${n-has(k)}개 부족`).join(' · ')}</b>${lack(r).some(([k])=>sold(k))?'':'<br>수업을 듣거나 학교를 조사하면 얻을 수 있어요'}`:''}`}</span>`,!lock&&!ok&&lack(r).some(([k])=>sold(k))?`<button class="b" data-a="shopFor" data-id="${i}">상점에서 찾기</button>`:`<button class="b a" data-a="make" data-id="${i}" ${ok?'':'disabled'}>만들기</button>`)}).join('')}</div>
+  return row(r.out,`<b>${it.n}</b><span class="sub">${it.t||''}${it.t?'<br>':''}${lock?`마법약 수업 ${r.sk}번 들으면 열려요`:`넣는 순서: ${r.need.map(([k,n])=>`${IT[k].n} ${n}`).join(', ')}<br>${needTxt(r.need)}${!lock&&!ok?`<br><b class="lack">${lack(r).map(([k,n])=>`${IT[k].n} ${n-has(k)}개 부족`).join(' · ')}</b>${lack(r).some(([k])=>sold(k))?'':'<br>수업을 듣거나 학교를 조사하면 얻을 수 있어요'}`:''}`}</span>`,!lock&&!ok&&lack(r).some(([k])=>sold(k))?`<button class="b" data-a="shopFor" data-id="${i}">상점에서 찾기</button>`:`<button class="b a" data-a="make" data-id="${i}" ${ok?'':'disabled'}>만들기</button>`)}).join('')}${POTC}</div>
  </div></div>`}
 function vBag(){const inv=Object.keys(S.inv).sort();
  return `<div class="wrap">${note()}<div class="grid">
- <div class="card"><h3>가진 물건</h3><p class="sub">오늘 마법약 ${S.d.pot}/1병 · 간식 ${S.d.snk}/2개. 결투 효과는 한 판에 하나만 쓸 수 있어요.</p>${buffBar()}${inv.length?inv.map(id=>{const it=IT[id],u=placed(id);return row(id,`<b>${it.n} × ${S.inv[id]}</b><span class="sub">${catTxt(id)}${u?` · ${u}개 사용 중`:''}${it.t?` · ${it.t}`:''}</span>`,bagAct(id))}).join(''):'<p class="sub">가방이 텅 비었어요. 수업을 듣거나 매점에 들러봐요.</p>'}${inv.some(id=>PIX[id])?PIXC:''}
+ <div class="card"><h3>가진 물건</h3><p class="sub">오늘 마법약 ${S.d.pot}/1병 · 간식 ${S.d.snk}/2개. 결투 효과는 한 판에 하나만 쓸 수 있어요.</p>${buffBar()}${inv.length?inv.map(id=>{const it=IT[id],u=placed(id);return row(id,`<b>${it.n} × ${S.inv[id]}</b><span class="sub">${catTxt(id)}${u?` · ${u}개 사용 중`:''}${it.t?` · ${it.t}`:''}</span>`,bagAct(id))}).join(''):'<p class="sub">가방이 텅 비었어요. 수업을 듣거나 매점에 들러봐요.</p>'}${pixCred(inv)}
  ${S.snacks.length?`<div class="h4" style="margin-top:18px">SNACK BOOK · 간식 도감 ${S.snacks.length} / ${Object.keys(IT).filter(k=>IT[k].c==='snack').length}</div><p class="sub">${S.snacks.map(k=>IT[k].n).join(', ')}</p>`:''}</div>
  </div></div>`}
 
@@ -1820,7 +1826,7 @@ const shopCard=(t,sub,secs)=>{
   ${purse(S.coin)}<p class="sub">${sub} 1갈레온 = 17시클 = 493크넛</p>
   ${secs.length>1?`<div class="departments" role="group" aria-label="상품 분류">${['전체',...secs.map(([n])=>n)].map((n,i)=>`<button type="button" data-shelf="${i-1}" aria-pressed="${selected===i-1}">${esc(n)}</button>`).join('')}</div>`:''}
   ${secs.map(([n,ids],i)=>`<section class="stock" ${selected===-1||i===selected?'':'hidden'}>${secs.length>1?`<div class="h4">${n}</div>`:''}${ids.map(shopRow).join('')}</section>`).join('')}
-  ${secs.some(([n,ids])=>ids.some(id=>PIX[id]))?PIXC:''}</div>`
+  ${pixCred(secs.flatMap(x=>x[1]))}</div>`
 };
 document.addEventListener('click',e=>{
  const button=e.target.closest('[data-shelf]');if(!button)return;
@@ -2221,7 +2227,7 @@ const PIPS=[[],[5],[1,9],[1,5,9],[1,3,7,9],[1,3,5,7,9],[1,3,4,6,7,9]];
 // 걷기 전에만 다시 굴릴 수 있어요
 const canReroll=()=>S.d.die>0&&S.d.die===S.d.thr&&rerolls()>0;
 const dieFace=n=>Array.from({length:9},(_,i)=>`<i${(PIPS[n]||[]).includes(i+1)?' class="on"':''}></i>`).join('');
-const lootDot=([k,n])=>`<li${n<0?' class="minus"':''}><span class="ldot${PIX[k]?' px':''}" ${PIX[k]?'':`style="--i:${LOOT.indexOf(k)}"`} aria-hidden="true">${PIX[k]?ic(k,40):''}</span>${{exp:'성적',coin:'동전',pts:'기숙사 점수',clue:'단서'}[k]||esc(IT[k].n)} <b>${n>0?'+':'−'}${k==='coin'?money(Math.abs(n)):Math.abs(n)}</b></li>`;
+const lootDot=([k,n])=>`<li${n<0?' class="minus"':''}><span class="ldot${PIX[k]?' px':''}" ${PIX[k]?'':`style="--i:${LOOT.indexOf(k)}"`} aria-hidden="true">${PIX[k]?ic(k,POT.includes(k)?32:40):''}</span>${{exp:'성적',coin:'동전',pts:'기숙사 점수',clue:'단서'}[k]||esc(IT[k].n)} <b>${n>0?'+':'−'}${k==='coin'?money(Math.abs(n)):Math.abs(n)}</b></li>`;
 const AREAS_FAR=[['금지된 숲',190,190],['퀴디치 경기장',1010,172],['교실동',350,660],['안뜰',600,660],['도서관',940,640],['대연회장',494,936],['호수',1122,860],['온실',104,770],['지하층',600,1330],['그리핀도르',205,384],['래번클로',995,384],['천문탑',600,238]];
 // 두 지도가 함께 쓰는 틀: 큰 지도, 작은 지도, 방향 단추
 const mapBox=m=>`<div class="mapcol"><div class="mapbox"><div id="mview" class="mview${ui.far?' far':''}"><div id="msize"><div id="mworld" class="mworld"><img src="art/${m.img}.svg" width="1200" height="1500" alt="" draggable="false">
