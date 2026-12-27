@@ -31,6 +31,11 @@ assert.equal(S.d.cls,3);A.go({id:'spell'});assert(known().length);A.prac({id:kno
  while(!u.res&&n++<400){const c=u.me.bag.filter(s=>(s.ty==='d')===(u.turn==='op')&&u.me.left[s.id]>0),s=c.length&&rnd(5)?pick(c):BASIC[u.turn==='me'?'a':'d'];A[u.turn==='me'?'cast':'guard']({id:s.id});const h=$('#m');render();assert(!/undefined|NaN/.test(h.innerHTML));const l=u.last;if(l.c)assert(l.c.miss?!l.dmg:l.dmg===Math.max(1,l.c.A-l.c.D));assert(Object.values(u.me.left).concat(Object.values(u.op.left)).every(v=>v>=0))}
  assert(u.res);A.duelEnd()}S=fix(JSON.parse(keep));}
 {const o=fix({v:2,name:'옛',house:'sol',sk:{guard:3},prac:{pien:5},lowEver:['5']});assert.equal(o.mast.pien,20);assert.equal(o.lowEver.length,0);const k=S;S=o;assert.equal(stat(NERVE),13);assert.equal(stat(WIT),5);S.sk.guard=60;assert.equal(stat(NERVE),60);S.d.die=3;assert.equal(rerolls(),1);{ui.rolling=false;A.reroll();assert(S.d.rr===1&&S.d.die!==3);const die=S.d.die;A.reroll();assert.equal(S.d.die,die)}S=k}
+// 수업 말고 오르는 길: 하루 한 번, 야망은 1~2학년만. 저장해도 남아요
+{const keep=JSON.stringify(S);S.house='';S.plus={};for(const k in S.sk)S.sk[k]=2;S.d=freshD();S.year=1;const id=known()[0].id,brew=()=>{for(const [k,n] of REC[0].need)add(k,n);A.make({id:0});for(const [id] of REC[0].need)A.brewIn({id})};
+ const g=stat(GRIT),v=stat(DRIVE);A.prac({id});A.prac({id});assert.equal(stat(GRIT),g);A.prac({id});assert.equal(stat(GRIT),g+1);assert(ui.msg.includes('인내'));brew();assert.equal(stat(DRIVE),v+1);brew();assert.equal(stat(DRIVE),v+1);
+ S=fix(JSON.parse(JSON.stringify(S)));assert.equal(stat(DRIVE),v+1);brew();assert.equal(stat(DRIVE),v+1);S.d=freshD();S.year=3;brew();assert.equal(stat(DRIVE),v+1);const n=stat(NERVE);S.sk.beast++;assert.equal(stat(NERVE),n+1);
+ A.go({id:'duel'});S.sk.spell=1;S.sk.guard=0;render();assert(ui.duel===null&&$('#m').innerHTML.includes('1번 더 들으면'));S.sk.spell=2;render();assert(!$('#m').innerHTML.includes('dtip'));S=fix(JSON.parse(keep));ui.msg=''}
 // 결투 밖 효과: 확률을 끝까지 올리거나 내려서 확인해요
 {const keep=JSON.stringify(S),R=Math.random;S.house='';for(const k in S.sk)S.sk[k]=200;S.d=freshD();S.year=3;
  Math.random=()=>0;A.cls({id:'fly'});ui.cls.phase='in';A.rune({id:5});assert(ui.cls.retry&&ui.cls.phase==='in');A.rune({id:5});assert.equal(ui.cls.phase,'done');assert(!ui.cls.great);A.clsEnd();
@@ -55,7 +60,7 @@ console.log('gameplay passed');
 ctx.test(`
 isAdmin=false;A.go({id:'home'});A.popOk();render();
 const markup=()=>$('#m').innerHTML;
-assert.equal(new Set(Object.values(AREAS).flat().filter(k=>k!=='home'&&k!=='admin')).size,12);assert.equal((markup().match(/class="ticket"/g)||[]).length,4);assert(markup().includes('Potion Workshop'));assert.equal(($('#tabs').innerHTML.match(/class="t-nav"/g)||[]).length,6);for(const m of ['Classes','Map','Dormitory','Shop','Journal','Friends'])assert($('#tabs').innerHTML.includes('>'+m+'<'),m);
+assert.equal(new Set(Object.values(AREAS).flat().filter(k=>k!=='home'&&k!=='admin')).size,13);assert.equal((markup().match(/class="ticket"/g)||[]).length,4);assert(markup().includes('Potion Workshop'));assert.equal(($('#tabs').innerHTML.match(/class="t-nav"/g)||[]).length,7);for(const m of ['Classes','Map','Duel','Dormitory','Shop','Journal','Friends'])assert($('#tabs').innerHTML.includes('>'+m+'<'),m);
 assert(!markup().includes('data-id="admin"'));assert.equal(A.go({id:'admin'}),false);
 A.journal();render();assert(markup().includes('DAILY QUEST'));A.expand();render();assert(markup().includes('schoolwindow full'));
 A.go({id:'room'});A.roomEdit();A.mirror();A.take({id:BED});const current=JSON.stringify(ui.rd.furn);
