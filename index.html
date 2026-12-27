@@ -232,6 +232,8 @@ main{padding-bottom:150px}
 <link rel="stylesheet" href="lobby.css?v=12">
 <script defer src="lobby.js?v=12"></script>
 <link rel="stylesheet" href="storybook.css?v=10">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&display=swap">
+<link rel="stylesheet" href="ember.css?v=1">
 </head>
 <body>
 <div class="folio-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -2760,13 +2762,13 @@ function schoolShell(W){
  $('#plate').innerHTML=`<button class="t-utility" lang="ko" data-a="go" data-id="me" aria-label="Profile 프로필, ${esc(S.name)}" aria-current="${area==='profile'}">학생증</button><button class="t-utility" lang="ko" data-a="go" data-id="craft" aria-label="Bag 가방">가방</button>`;
  $('#where').innerHTML=`<button class="t-logo" lang="en" data-a="go" data-id="home" aria-label="Hogwarts 홈으로">Hogwarts</button>`;
  $('#stat').innerHTML=`<button class="t-utility" lang="ko" data-a="go" data-id="mail" aria-label="Mail 편지${mailOn?`, 새 소식 ${nm||1}건`:''}">편지${mailOn?`<i>${nm||'●'}</i>`:''}</button><details class="ah-set"><summary class="t-utility" lang="ko" aria-label="Settings 설정">설정</summary><div><button class="sound" data-a="sound" aria-pressed="${music||!!showPreview()}">배경음악 ${music||showPreview()?'끄기':'켜기'}</button>${isAdmin?'<button data-a="go" data-id="admin">운영 관리</button>':''}<button data-a="gateBack">첫 화면으로</button></div></details>`;
- $('#tabs').innerHTML=MENU.map(([ar,en,ko,act,id])=>`<button class="t-nav" data-a="${act}" data-id="${id}" aria-label="${en} ${ko}" aria-current="${area===ar?'page':'false'}">${vignette(id||'home')}<span lang="en">${en}</span><small>${ko}</small>${id==='class'&&S.lecLog.length?`<i class="ndot" role="img" aria-label="끝난 강의 ${S.lecLog.length}개"></i>`:''}</button>`).join('')+
+ $('#tabs').innerHTML=`<button class="t-key" data-a="navStep" data-id="-1" aria-label="이전 메뉴" title="이전 메뉴">L</button>`+MENU.map(([ar,en,ko,act,id])=>`<button class="t-nav" data-a="${act}" data-id="${id}" aria-label="${en} ${ko}" aria-current="${area===ar?'page':'false'}">${vignette(id||'home')}<span lang="en">${en}</span><small>${ko}</small>${id==='class'&&S.lecLog.length?`<i class="ndot" role="img" aria-label="끝난 강의 ${S.lecLog.length}개"></i>`:''}</button>`).join('')+`<button class="t-key" data-a="navStep" data-id="1" aria-label="다음 메뉴" title="다음 메뉴">R</button>`+
  (active&&ui.minimized?`<button class="resume t-button" data-a="resume" title="${title} 다시 열기">복원 · ${title}</button>`:'');
  if(!opened||!['shop','town'].includes(S.tab))shopSections.clear();
  if(!opened)return desktop();
  const subs=AREAS[area].length>1?AREAS[area]:[],cur=id=>id==='home'?!!ui.journal:!ui.journal&&S.tab===id;
  return `<section data-book="${ui.journal?'home':S.tab}" class="schoolwindow ${ui.expanded?'full ':''}paper ${area==='dorm'||area==='map'?'roomy':''}"><div class="crumb t-meta" role="navigation" aria-label="현재 위치"><button data-a="go" data-id="home">홈</button> › ${AREAKO[area]!==title?`<span>${AREAKO[area]}</span> › `:''}<b>${title}</b></div>
- <div class="caption">${vignette(ui.journal?'home':S.tab)}<h2 class="ink-heading">${esc(title)}</h2></div>${subs.length?`<div class="fgtabs" role="navigation" aria-label="${AREAKO[area]} 안의 화면">${subs.map(id=>`<button class="t-button" data-a="${id==='home'?'journal':'go'}" data-id="${id==='home'?'':id}" aria-current="${cur(id)}">${id==='home'?'학교 일지':names[id]}</button>`).join('')}</div>`:''}
+ <div class="caption">${vignette(ui.journal?'home':S.tab)}<h2 class="ink-heading" data-en="${ui.journal?'School Journal':W[0].toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase())}">${esc(title)}</h2></div>${subs.length?`<div class="fgtabs" role="navigation" aria-label="${AREAKO[area]} 안의 화면">${subs.map(id=>`<button class="t-button" data-a="${id==='home'?'journal':'go'}" data-id="${id==='home'?'':id}" aria-current="${cur(id)}">${id==='home'?'학교 일지':names[id]}</button>`).join('')}</div>`:''}
  ${ui.journal?vHome():VIEWS[S.tab]()}</section>`;
 }
 
@@ -2955,6 +2957,7 @@ document.addEventListener('keyup',e=>{if(DIRK[e.code])holdDir(DIRK[e.code],false
 if(window.addEventListener)window.addEventListener('blur',()=>{HOLD=[]});
 document.addEventListener('click',e=>{const v=e.target.closest?.('#mview');if(!v||!isFar()||ui.rolling)return;const b=v.getBoundingClientRect(),z=mapZoom(v);ui.far=0;ui.cam=[(e.clientX-b.left+v.scrollLeft)/z,(e.clientY-b.top+v.scrollTop)/z];render()});
 const A={
+ navStep(d){const i=S.tab==='home'&&!ui.journal?(d.id>0?-1:0):MENU.findIndex(m=>m[0]===areaOf(ui.journal?'home':S.tab)),m=MENU[(i+ +d.id+MENU.length)%MENU.length];return A[m[3]]({id:m[4]})},
  probe(){return checkAdminStorage(true)},
  createEvent(d){return eventWrite(d)},
  removeEvent(d){return eventWrite(d,true)},
