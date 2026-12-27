@@ -8,7 +8,7 @@ ctx.test(`
 clockOff=startIndex()*DAYMS-(9-ROLL)*3600000+3600000-Date.now();assert.equal(today(),1);
 A.enter();render(); A.sortStart();assert(ui.pop);A.popOk();ui.nm='테스트';A.ep({id:'cat'});A.sortStart();
 for(let i=0;i<SORTQ.length;i++){A.sortAns({id:0});render()}
-if(ui.sort.tie)A.sortTie({id:ui.sort.tie[0]});A.enroll();assert(S.house);render();
+assert(!ui.sort.res);A.sortBack();assert.equal(ui.sort.a.length,SORTQ.length-1);A.sortAns({id:0});render();A.sortHush({id:''});if(ui.sort.tie){render();A.sortTie({id:ui.sort.tie[0]})}render();assert($('#m').innerHTML.includes(HOUSES[ui.sort.res].n));A.sortLook();render();A.enroll();assert(S.house);render();
 isAdmin=true;for(let y=1;y<=7;y++){S.year=y;for(const [id] of TABS){A.go({id});render();assert($('#m').innerHTML.length>10,id);checkTitles()}}
 console.log('tabs',TABS.length,'years 1-7'); A.gateBack();render();assert(ui.gate);A.enter();
 `)
@@ -180,8 +180,10 @@ A.go({id:'class'});A.ask({id:2});assert(!ui.rd);assert.equal(S.tab,'class');
 // 날이 바뀌면 한 번만 넘어가요. 하루 마치기 버튼은 없어요
 clockOff+=DAYMS;assert(syncDay());assert.equal(S.day,3);assert(!syncDay());assert.equal(S.day,3);A.go({id:'home'});render();assert(markup().includes('schooldesk'));
 S.dq.c=2;A.journal();assert(ui.journal);render();assert(markup().includes('오늘 남은 시간'));assert(!A.rest&&!A.sleep);S.dq.c=0;A.go({id:'home'});
+// 관리자의 첫 화면 테스트는 내 캐릭터를 건드리지 않아요
+{const adm=isAdmin,was=JSON.stringify(S),nm=ui.nm;isAdmin=false;A.trial();assert(!ui.trial);isAdmin=true;A.trial();render();assert(markup().includes('테스트 중'));ui.nm='시험';A.sortStart();for(const x of SORTQ)A.sortAns({id:1});A.sortHush({id:'ver'});if(ui.sort.tie)A.sortTie({id:ui.sort.tie[0]});A.sortLook();render();A.hair({id:1});A.lookRand();A.enroll();assert(!ui.trial);assert(ui.pop);ui.pop=null;assert.equal(ui.nm,nm);assert.equal(JSON.stringify(S),was);A.trial();A.gateBack();assert(!ui.trial);assert(ui.gate);A.enter();isAdmin=adm}
 // 수업: 살펴보기만으로는 횟수가 줄지 않고, 도중에 나가면 물어봐요
-A.go({id:'class'});render();assert(markup().includes('오늘 0회 수강 · 3회 남음'));const sub0=Object.keys(SUB).find(k=>!SUB[k].yr);A.pick({id:sub0});render();assert.equal(S.d.cls,0);assert(markup().includes('바로 공부하기'));
+A.go({id:'class'});render();assert(markup().includes('오늘 0회 수강 · 3회 남음'));const sub0=Object.keys(SUB).find(k=>!SUB[k].yr);for(const w of WINGS){A.wing({id:w[0]});render();assert(markup().includes('winghead'));assert(!markup().includes('undefined'))}assert.equal(Object.keys(LOC).sort().join(),Object.keys(SUB).sort().join());A.pick({id:sub0});render();assert.equal(S.d.cls,0);assert(markup().includes('바로 공부하기'));
 const sk0=S.sk[sub0];A.cls({id:sub0});assert.equal(S.d.cls,1);render();assert(markup().includes('순서를 기억하세요'));
 A.go({id:'home'});assert.equal(S.tab,'class');assert(ui.pop.b.includes('이미 수업 1회를 사용했어요'));A.ask({id:0});assert(ui.cls);
 A.go({id:'home'});A.ask({id:1});assert(!ui.cls);assert.equal(S.tab,'home');assert.equal(S.d.cls,1);assert.equal(S.sk[sub0],sk0+1);ui.pop=null;
