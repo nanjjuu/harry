@@ -631,6 +631,10 @@ function money(value){
  const n=Math.abs(value),units=[Math.floor(n/493),Math.floor(n%493/29),n%29];
  return (value<0?'−':'')+(units.map((v,i)=>v?v+['갈레온','시클','크넛'][i]:'').filter(Boolean).join(' ')||'0크넛');
 }
+// 돈을 갈레온, 시클, 크넛 동전으로 보여 줘요. coins는 글줄 안의 작은 동전, purse는 가진 만큼 쌓이는 지갑이에요
+const coinSplit=v=>[['갈레온','g',Math.floor(v/493),1],['시클','s',Math.floor(v%493/29),2],['크넛','k',v%29,4]];
+const coins=v=>`<span class="coins" role="img" aria-label="${money(v)}">${coinSplit(v).map(([,k,n],i)=>n||!v&&i===2?`<span aria-hidden="true"><i class="cn ${k}"></i>${n.toLocaleString()}</span>`:'').join('')}</span>`;
+const purse=v=>`<div class="purse" role="img" aria-label="보유 금액 ${money(v)}">${coinSplit(v).map(([t,k,n,per])=>`<div class="${n?'':'zero'}" aria-hidden="true"><span class="cstack ${k}">${'<u></u>'.repeat(n?Math.min(7,Math.ceil(n/per)-1):0)}<i class="cn big ${k}"></i></span><b>${n.toLocaleString()}</b><small>${t}</small></div>`).join('')}</div>`;
 const termDay=()=>1+(S.day-1)%10;
 const season=()=>['가을','겨울','봄','여름'][Math.floor(((S.day-1)%30)*4/30)];
 const morning=()=>!S.d.cls&&!S.d.jobs.length&&!S.d.forest&&!S.d.race;
@@ -1620,7 +1624,7 @@ function vMe(){if(ui.wq&&!S.wand)return vWand();const nu=S.inbox.filter(l=>giftK
  return `<div class="cols">${nt?`<div style="grid-column:1/-1">${nt}</div>`:''}
  <div class="card" style="text-align:center"><div class="bigav">${avFull(meP(),240)}</div><h2 style="font-size:30px">${esc(S.name)}</h2><div class="h4" style="margin:6px 0 10px">${HE[S.house]} · ${isProf()?'PROFESSOR':'YEAR '+S.year}</div>${S.title?`<span class="ttl">칭호 · ${esc(titleName(S.title))}</span>`:'<span class="sub">단 칭호가 없어요</span>'}
  <div style="text-align:left;margin-top:18px">${STAT.map((x,i)=>`<div class="st"><span>${x[0]}</span><i><b style="width:${statXp(i)?statXp(i)[0]/statXp(i)[1]*100:100}%"></b></i><span>${stat(i)}</span><small>${statXp(i)?`다음까지 ${statXp(i).join(' / ')}`:capTxt()}<br>${x[3](stat(i))}</small></div>`).join('')}
- ${scholCard()}<p class="sub" style="margin-top:14px">수업을 들으면 능력치 경험치가 쌓이고, 가득 차면 1 올라요. ${S.year}학년은 ${statCap()}까지 올릴 수 있어요.</p>
+ ${purse(S.coin)}${scholCard()}<p class="sub" style="margin-top:14px">수업을 들으면 능력치 경험치가 쌓이고, 가득 차면 1 올라요. ${S.year}학년은 ${statCap()}까지 올릴 수 있어요.</p>
  <details class="bhelp"><summary>능력치 올리는 방법</summary><ul class="facts">${STAT.map((x,i)=>`<li><b>${x[0]}</b><span>${x[1].map(k=>SUB[k].n+(SUB[k].yr?`(${SUB[k].yr}학년부터)`:'')).join(', ')}${i===DRIVE?'<br>1~2학년은 그날 첫 마법약 만들기':i===GRIT?'<br>하루 주문 연습 세 번 채우기':''}</span></li>`).join('')}</ul></details>
  <label>옷차림</label><div class="tg">${wears.length?wears.map(id=>`<button data-a="wear" data-id="${id}" aria-pressed="${S.wear===id}">${IT[id].n}</button>`).join(''):'<div class="lk">갖고 있는 옷이 없어요</div>'}</div>
  ${stylist(S)} <label>머리색</label><div class="sw">${HAIR.map((c,i)=>`<button data-a="hair" data-id="${i}" aria-pressed="${S.hair==i}" aria-label="머리색 ${i+1}" style="background:${c}"></button>`).join('')}</div>
@@ -1757,7 +1761,7 @@ const shopSections=new Map();
 const shopCard=(t,sub,secs)=>{
  const selected=shopSections.get(t)??-1;
  return `<div class="card catalogue" data-market="${esc(t)}"><h3>${t}</h3>
-  <div class="balance">보유 금액 <strong>${money(S.coin)}</strong></div><p class="sub">${sub} 1갈레온 = 17시클 = 493크넛</p>
+  ${purse(S.coin)}<p class="sub">${sub} 1갈레온 = 17시클 = 493크넛</p>
   ${secs.length>1?`<div class="departments" role="group" aria-label="상품 분류">${['전체',...secs.map(([n])=>n)].map((n,i)=>`<button type="button" data-shelf="${i-1}" aria-pressed="${selected===i-1}">${esc(n)}</button>`).join('')}</div>`:''}
   ${secs.map(([n,ids],i)=>`<section class="stock" ${selected===-1||i===selected?'':'hidden'}>${secs.length>1?`<div class="h4">${n}</div>`:''}${ids.map(shopRow).join('')}</section>`).join('')}
   ${secs.some(([n,ids])=>ids.some(id=>PIX[id]))?PIXC:''}</div>`
@@ -2150,7 +2154,7 @@ function vVillage(){const at=S.tpos,here=TBOARD[at],left=townLeft(),rt=MT.routes
   else if(j){const done=S.d.jobs.includes(j[0]);picks=pickBtn(done?'오늘 일을 마쳤어요':yr()<4?'아르바이트는 4학년부터':'일하기 · 일당 '+money(WAGE),'job',j[0],yr()<4||done?'disabled':'')}
   else if(canLook(at))picks=pickBtn(left?'여기 조사하기':'오늘 조사는 끝났어요','tact','',left?'':'disabled')}
  return `<div class="wrap">${note()}<div class="grid"><div class="card wide"><h3>호그스미드 마을 지도</h3>${buffBar()}
- <div class="board town">${mapBox({img:'hogsmeade',lab:TLAB,areas:AREAS_TOWN,ways:TWAYS,cells,n:TBOARD.length,pad:!ui.rolling,name,say,picks,who:!!ev,list,hud:`<b>${money(S.coin)}</b><span>${isProf()?'조사 제한 없음':`마을 조사 ${left}번 남음`}</span>`})}</div>
+ <div class="board town">${mapBox({img:'hogsmeade',lab:TLAB,areas:AREAS_TOWN,ways:TWAYS,cells,n:TBOARD.length,pad:!ui.rolling,name,say,picks,who:!!ev,list,hud:`<b>${coins(S.coin)}</b><span>${isProf()?'조사 제한 없음':`마을 조사 ${left}번 남음`}</span>`})}</div>
  <details class="bhelp"><summary>노는 방법과 칸 종류</summary><p>주사위 없이 자유롭게 걸어 다녀요. 가게 계산대에 가면 들어가서 물건을 살 수 있고, 마을 조사는 하루 ${TDICE}번까지 할 수 있어요.</p><dl>${Object.entries(TKIND).map(([k,[n,d]])=>`<div><dt><span class="mk k-${k}" aria-hidden="true"></span></dt><dd><b>${n} <small>${TBOARD.filter(x=>x[0]===k).length}곳</small></b>${d}</dd></div>`).join('')}</dl></details>${PIXC}</div>
  </div></div>`}
 function vTownShop(s){return `<div class="wrap">${note()}<div class="grid inshop"><div class="card wide"><h3>${s.n}에 들어왔어요</h3><p>${s.hi}</p><div class="btns"><button class="b a" data-a="tout">가게에서 나가기</button></div></div>
@@ -2644,7 +2648,7 @@ function vHandbook(){
  const current=Object.hasOwn(handbook,ui.chapter)?ui.chapter:'네 기숙사';
  return `<div class="wrap"><div class="grid">
  <div class="card wide"><h3>학생 수첩</h3>
- <p>현재 ${myYear()} · ${season()} · 학기 ${termDay()}일째 · 지갑 ${money(S.coin)}</p>
+ <p>현재 ${myYear()} · ${season()} · 학기 ${termDay()}일째 · 지갑 ${coins(S.coin)}</p>
  <p class="sub">1갈레온은 17시클, 1시클은 29크넛이에요. 교내에서 교수님을 돕는 건 3학년까지, 마을에서 일하는 건 4학년부터예요. 마을 방문은 3학년부터 매 학기 1·4·7일에 가능해요.</p>
  <div class="btns">${Object.keys(handbook).map(k=>`<button class="b ${k===current?'a':'g'}" data-a="chapter" data-id="${k}" aria-pressed="${k===current}">${k}</button>`).join('')}</div>
  <p class="sub">도감에 나온 마법약과 생물은 세계관 자료예요. 실제 제조법은 제작, 함께할 수 있는 반려동물은 상점에서 확인하세요.</p></div>
@@ -2725,7 +2729,7 @@ function desktop(){
   <section class="student-leaf">
    <h2 class="t-section" lang="en">My Profile</h2>
    <button class="pupil" data-a="go" data-id="me">${avFull(meP(),128)}<span><strong>${esc(S.name)}</strong>${HOUSES[S.house].n} · ${myYear()}<br>성적 ${S.exp.toLocaleString()}점</span></button>
-   <button class="record-line" data-a="go" data-id="shop"><span>지갑</span><b>${money(S.coin)}</b></button>
+   <button class="record-line" data-a="go" data-id="shop"><span>지갑</span><b>${coins(S.coin)}</b></button>
    <button class="record-line" data-a="go" data-id="rank"><span>기숙사 ${myRank}위</span><b>${tot[S.house].toLocaleString()}점</b></button>
    <div class="shortcuts">${[['craft','가방'],['room','내 방'],['mail','부엉이 편지'],['handbook','학교 안내서']].map(([k,v])=>`<button data-a="go" data-id="${k}">${v}</button>`).join('')}</div>
   </section>
@@ -2775,7 +2779,7 @@ function render(){
  document.body.className=g?'gate':on&&S.tab==='home'?'inlobby':'';const W=!on?(ui.sort?['THE SORTING','기숙사 배정식']:['ENROLLMENT','입학 원서']):S.tab==='me'&&ui.wq&&!S.wand?['THE WANDMAKER','지팡이 고르기']:WHERE[S.tab];
  $('#plate').innerHTML='';
  $('#where').innerHTML=`<div class="e">${W[0]}</div><div class="k">${!on&&!g?scrollHeading(W[1],'admit'):W[1]}${on&&S.tab==='home'?` · ${season()} ${termDay()}일 · ${phases[phase()]}`:''}</div>`;
- $('#stat').innerHTML=on?`<span class="chip" title="오늘 들은 수업">${gi('scroll','#4fae6e',26)}수업 <b>${S.d.cls}</b>/3</span><span class="chip" title="1갈레온 = 17시클 = 493크넛">${gi('coin','#e9b949',26)}<b>${money(S.coin)}</b></span>`:'';
+ $('#stat').innerHTML=on?`<span class="chip" title="오늘 들은 수업">${gi('scroll','#4fae6e',26)}수업 <b>${S.d.cls}</b>/3</span><span class="chip" title="1갈레온 = 17시클 = 493크넛">${coins(S.coin)}</span>`:'';
  if(!g&&!on)$('#stat').innerHTML+='<button class="b g gateBack" data-a="gateBack">첫 화면</button>';
  $('#m').innerHTML=g?vTitle():on?schoolShell(W):vCreate();
  {const m=$('#m');if(m.querySelectorAll)m.querySelectorAll('.card>h3,.card>div>h3,.rhead>h3').forEach(h=>{if(h.closest('.hallcta,.dcard')||h.querySelector('svg'))return;const k=HEADI.find(([re])=>re.test(h.textContent));h.insertAdjacentHTML('afterbegin',`<i class="hi">${li(k?k[1]:LIOF[S.tab]||'star',17)}</i>`)})}
