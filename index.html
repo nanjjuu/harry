@@ -226,7 +226,7 @@ main{padding-bottom:150px}
 <link rel="stylesheet" href="type.css?v=1">
 <link rel="stylesheet" href="hat.css?v=1">
 <link rel="stylesheet" href="wings.css?v=1">
-<link rel="stylesheet" href="oldmap.css?v=4">
+<link rel="stylesheet" href="oldmap.css?v=5">
 </head>
 <body>
 <div class="folio-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -2306,7 +2306,7 @@ const lootDot=([k,n])=>`<li${n<0?' class="minus"':''}><span class="ldot${lootPic
 const AREAS_FAR=[['금지된 숲',190,190],['퀴디치 경기장',1010,172],['교실동',350,660],['안뜰',600,660],['도서관',940,640],['대연회장',494,936],['호수',1122,860],['온실',104,770],['지하층',600,1330],['그리핀도르',205,384],['래번클로',995,384],['천문탑',600,238]];
 // 두 지도가 함께 쓰는 틀: 큰 지도, 작은 지도, 방향 단추
 const mapBox=m=>`<div class="mapcol"><div class="mapbox"><div id="mview" class="mview${ui.far?' far':''}"><div id="msize"><div id="mworld" class="mworld">${m.old?'<img class="oldart" src="art/castle-old.webp" width="3000" height="1760" alt="" draggable="false">':`<img src="art/${m.img}.svg" width="1200" height="1500" alt="" draggable="false">`}
- ${m.lab.map(([t,x,y,z,k,a])=>`<span class="ml c${k}${a?' s':''}" style="left:${x}px;top:${y}px;font-size:${z}px">${t}</span>`).join('')}<div role="group" aria-label="조사할 수 있는 곳 ${m.n}곳">${m.cells}</div>${m.areas.map(([t,x,y])=>`<span class="mf" style="left:${x}px;top:${y}px">${t}</span>`).join('')}
+ ${m.lab.map(([t,x,y,z,k,a])=>`<span class="ml c${k}${a?' s':''}" style="left:${x}px;top:${y}px;font-size:${m.old?+(z*1.1).toFixed(1):z}px">${t}</span>`).join('')}<div role="group" aria-label="조사할 수 있는 곳 ${m.n}곳">${m.cells}</div>${m.areas.map(([t,x,y])=>`<span class="mf" style="left:${x}px;top:${y}px">${t}</span>`).join('')}
  ${m.ways.map(([x,y])=>`<i class="mw" style="left:${x}px;top:${y}px"></i>`).join('')}<span id="btoken" class="mwalk" role="img" aria-label="내 위치"><span>${avFull(meP(),54)}</span></span></div></div></div>${m.old||''}
  ${ui.far?'':`${m.old?'':`<div class="mini" aria-hidden="true"><img src="art/${m.img}.svg" alt=""><i id="mframe"></i><u id="mdot"></u></div>`}<div class="zkeys"><button type="button" class="zk-in" data-a="zoomKey" data-id="1" aria-label="지도 크게"></button><button type="button" class="zk-out" data-a="zoomKey" data-id="-1" aria-label="지도 작게"></button></div><div class="vnhud">${m.hud}</div>
  <div class="vnlay"><div class="vnrow">${m.pad?`<div class="dpad" role="group" aria-label="직접 움직이기">${[['up','위로'],['left','왼쪽으로'],['right','오른쪽으로'],['down','아래로']].map(([d,t])=>`<button type="button" class="d-${d}" data-dir="${d}" aria-label="${t}"></button>`).join('')}</div>`:'<span></span>'}<div class="vnpick">${m.picks}</div></div>
