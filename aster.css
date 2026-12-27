@@ -465,3 +465,6 @@ body .card .rank.who{display:grid;grid-template-columns:44px minmax(0,1fr) auto;
 .pix.pot{image-rendering:pixelated}
 h3>.pix.pot{display:block;margin:0 auto 8px;box-shadow:none;background:none}
 .buffs .pix.pot{vertical-align:middle;margin-right:4px}
+.row .pix.pot,.c2>.pix.pot{image-rendering:pixelated}
+.c2>.sp.pix.pot{box-sizing:border-box;padding:4px}
+.ldot.px{display:grid;place-items:center}
