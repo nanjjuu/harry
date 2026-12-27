@@ -5,10 +5,10 @@
 :root{--night:#101925;--night2:#18243a;--candle:#EDC984;--brass:#B39762;--paperc:#F3E6CA;--inkc:#30251D;--focus:#A5DEDA;
  --bg:#101925;--deep:#0b121c;--fg-ink:#101925;--fg-ink2:#18243a;--fg-paper:#F3E6CA;--fg-brown:#30251D;--fg-brass:#B39762;--fg-brass-d:#7f6c47;--fg-soft:#b9b09a;--fg-line:#B397624d;
  --card:#F3E6CA;--ink:#F3E6CA;--soft:#b9b09a;--line:#B397624d;--gold:#B39762;--t1:100ms;--t2:180ms;--t3:400ms}
-body *{font-family:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif!important}
-h1,h2,h3,.caption span,.hallplace h2,.hallcta h3,.bookmark b,.idcard strong,.card h3,.who b,.bigav+h2,.phead b{font-family:'Noto Serif KR','Gowun Batang',serif!important}
-.h4,.eyebrow,.title h1,.hallplace small{font-family:Cinzel,'Noto Serif KR',serif!important;font-weight:500}
-.letter,.letter *,.paper .ltxt,.paper textarea{font-family:'Gowun Batang','Noto Serif KR',serif!important}
+body *{font-family:var(--sans)-serif!important}
+h1,h2,h3,.caption span,.hallplace h2,.hallcta h3,.bookmark b,.idcard strong,.card h3,.who b,.bigav+h2,.phead b{font-family:var(--myungjo)!important}
+.h4,.eyebrow,.title h1,.hallplace small{font-family:var(--sans)!important;font-weight:500}
+.letter,.letter *,.paper .ltxt,.paper textarea{font-family:var(--myungjo)!important}
 body{background:var(--deep);font-size:16px;line-height:1.55;color:var(--fg-paper)}
 ::selection{background:#A5DEDA55}
 
@@ -27,7 +27,7 @@ body{background:var(--deep);font-size:16px;line-height:1.55;color:var(--fg-paper
 .idcard span{display:grid;line-height:1.25}.idcard strong{font-size:16px;font-weight:600}.idcard small{font-size:13px;color:var(--fg-soft)}
 .playing #where{display:grid;justify-items:center;gap:0;text-align:center;line-height:1.3}
 .playing #where span{font-size:13px;color:var(--fg-soft);letter-spacing:.04em}
-.playing #where b{font-family:'Noto Serif KR',serif!important;font-size:18px;font-weight:600;color:var(--fg-paper);letter-spacing:.06em}
+.playing #where b{font-family:var(--myungjo)!important;font-size:18px;font-weight:600;color:var(--fg-paper);letter-spacing:.06em}
 .playing .exitDesk{min-height:44px;padding-inline:12px;border-left:1px solid var(--fg-line)}
 
 /* 대연회장 홈: 가운데는 비워 두고, 오른쪽에 일지 책갈피, 왼쪽 아래에 지금 할 일 하나 */
@@ -156,11 +156,11 @@ body.gate .title{position:relative;overflow:hidden;background:#121a22;align-item
 .title .opening{position:absolute;inset:0;width:100%;height:100%;z-index:0}
 .title .box,.title .side,.title .foot{z-index:1}
 .title .box{position:relative;width:min(340px,100%);margin-top:clamp(110px,27vh,280px);gap:10px}
-.title .otop{margin:0;font-family:Cinzel,serif!important;font-size:13px;letter-spacing:.42em;padding-left:.42em;color:#f1dba8;text-shadow:0 1px 6px #0009}
-.title h2{font-family:'Cinzel Decorative',Cinzel,serif!important;font-size:clamp(44px,7.4vw,104px);line-height:1;letter-spacing:.02em;white-space:nowrap;margin:0 -200px;
+.title .otop{margin:0;font-family:var(--sans)!important;font-size:13px;letter-spacing:.42em;padding-left:.42em;color:#f1dba8;text-shadow:0 1px 6px #0009}
+.title h2{font-family:var(--sans)!important;font-size:clamp(44px,7.4vw,104px);line-height:1;letter-spacing:.02em;white-space:nowrap;margin:0 -200px;
  background:linear-gradient(#fff3c4 8%,#e7c06a 38%,#a9782c 62%,#f0d48a 84%,#8a5f20);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 2px #1b1408cc) drop-shadow(0 0 26px #f6d58a55)}
 .title h2:before{content:none}
-.title h2 small{display:block;margin-top:14px;font-family:'Noto Serif KR',serif!important;font-size:clamp(14px,1.5vw,19px);font-weight:600;letter-spacing:.9em;padding-left:.9em;background:linear-gradient(#f6e2ad,#c79a4a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.title h2 small{display:block;margin-top:14px;font-family:var(--myungjo)!important;font-size:clamp(14px,1.5vw,19px);font-weight:600;letter-spacing:.9em;padding-left:.9em;background:linear-gradient(#f6e2ad,#c79a4a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .title .sp8{min-height:clamp(6px,2vh,22px)}
 .title .box .who{color:var(--fg-paper)}
 .title #auth label{color:var(--fg-paper)!important;letter-spacing:.06em}
@@ -187,7 +187,7 @@ body.gate .title{position:relative;overflow:hidden;background:#121a22;align-item
 .playing .fgtabs button{display:inline-flex;align-items:center;justify-content:center}
 
 /* ───── 설계안 2~5번: 수업, 편지, 제작, 방, 하루 마치기 ───── */
-.clsleft{margin:4px 0 6px;font-family:'Noto Serif KR',serif!important;font-size:24px;font-weight:600;color:var(--fg-paper);letter-spacing:.04em}
+.clsleft{margin:4px 0 6px;font-family:var(--myungjo)!important;font-size:24px;font-weight:600;color:var(--fg-paper);letter-spacing:.04em}
 .facts{list-style:none;margin:12px 0 4px;padding:0;display:grid;gap:7px}
 .facts li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;font-size:16px;line-height:1.55}
 .facts li b{font-weight:400;color:var(--brass)}
@@ -199,7 +199,7 @@ body .card.pickcard{border-top:2px solid var(--candle)}
 .card.subj{padding:16px 18px}.card.subj h3{border:0;padding:0;margin:0 0 2px}.card.subj .btns{margin-top:10px}
 .card.subj.off{opacity:.6}
 .card.subj button.b[aria-pressed=true]{background:none;color:var(--focus);box-shadow:inset 0 0 0 1px var(--focus)}
-.lstep{margin:12px 0 0}.lstep b{font-family:'Noto Serif KR',serif!important;font-size:24px;font-weight:600}
+.lstep{margin:12px 0 0}.lstep b{font-family:var(--myungjo)!important;font-size:24px;font-weight:600}
 .lstep.ok b{color:var(--focus)}.lstep.no b{color:#f0a48f}
 .runes span,.runes button{width:60px;height:60px;font-size:28px}
 .runes .wait{opacity:.4}.runes .hit{box-shadow:inset 0 0 0 1px var(--focus)}
@@ -279,8 +279,8 @@ body .card.dayend{grid-column:1/-1;display:flex;align-items:center;justify-conte
 .dcard{padding:14px 16px 12px;background:linear-gradient(170deg,#121c2cde,#0b121ce6);border:1px solid var(--fg-line);box-shadow:0 12px 30px #0007;backdrop-filter:blur(8px)}
 .dcard h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding-bottom:9px;border-bottom:1px dotted #B3976280;font-weight:400}
 .dcard h4 i{display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--brass);border-radius:50%;color:var(--candle)}
-.dcard h4 b{font-family:'Noto Serif KR',serif!important;font-size:16px;font-weight:600;color:var(--fg-paper);letter-spacing:.04em}
-.dcard h4 small{font-family:Cinzel,serif!important;font-size:13px;color:var(--fg-soft);letter-spacing:.08em}
+.dcard h4 b{font-family:var(--myungjo)!important;font-size:16px;font-weight:600;color:var(--fg-paper);letter-spacing:.04em}
+.dcard h4 small{font-family:var(--sans)!important;font-size:13px;color:var(--fg-soft);letter-spacing:.08em}
 .dcard h4 em{margin-left:auto;font-style:normal;font-size:13px;color:var(--fg-soft)}
 .schooldesk .dlinks{display:flex;justify-content:flex-end;gap:4px;margin-top:6px}
 .schooldesk .dlinks button{min-height:36px;padding:0 8px;font-size:14px;color:var(--brass)}
@@ -291,7 +291,7 @@ body .card.dayend{grid-column:1/-1;display:flex;align-items:center;justify-conte
 .schooldesk button.dpface:hover{border-color:var(--candle);filter:none}
 .dpface svg{display:block;image-rendering:pixelated}
 .dpinfo{display:grid;gap:3px;align-content:center;min-width:0}
-.dpinfo b{font-family:'Noto Serif KR',serif!important;font-size:24px;font-weight:600;color:var(--fg-paper);margin-bottom:4px;overflow-wrap:anywhere}
+.dpinfo b{font-family:var(--myungjo)!important;font-size:24px;font-weight:600;color:var(--fg-paper);margin-bottom:4px;overflow-wrap:anywhere}
 .dpinfo span{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--fg-soft);min-width:0}
 .dpinfo span .li{color:var(--brass)}
 .dlv{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:12px;font-size:13px;color:var(--fg-soft)}
@@ -320,8 +320,8 @@ body .card.dayend{grid-column:1/-1;display:flex;align-items:center;justify-conte
 .schooldesk button.dtile:hover,.schooldesk button.dtile:focus-visible{border-color:var(--candle);background:linear-gradient(165deg,#22314ce6,#131d2ce6);text-decoration:none;filter:none}
 .schooldesk button.dtile:active{transform:translateY(1px)}
 .dtile .li{color:var(--candle)}
-.dtile b{font-family:'Noto Serif KR',serif!important;font-size:16px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
-.dtile small{font-family:Cinzel,'Gowun Dodum',sans-serif!important;font-size:13px;letter-spacing:.14em;color:var(--fg-soft);white-space:nowrap}
+.dtile b{font-family:var(--myungjo)!important;font-size:16px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.dtile small{font-family:var(--sans)-serif!important;font-size:13px;letter-spacing:.14em;color:var(--fg-soft);white-space:nowrap}
 .dtile u{position:absolute;right:6px;top:6px;min-width:18px;padding:0 5px;border-radius:9px;background:#d9573f;color:#fff;font-size:13px;font-weight:700;text-decoration:none;line-height:18px}
 .schooldesk button.dtile.big{grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;justify-items:start;column-gap:14px;min-height:72px;padding:10px 16px;border-color:#B3976299}
 .dtile.big>.li:first-child{grid-row:1/3;align-self:center}.dtile.big b{font-size:24px;align-self:end}.dtile.big small{grid-column:2;align-self:start;font-size:13px}
@@ -352,8 +352,8 @@ body .card.dayend{grid-column:1/-1;display:flex;align-items:center;justify-conte
 .title .box .who.gprofile{display:flex;gap:16px;align-items:center;width:100%;padding:14px 16px;background:#0b121cb8;box-shadow:inset 0 0 0 1px #B3976299;backdrop-filter:blur(6px);text-shadow:none}
 .gprofile svg.avf{flex:none;image-rendering:pixelated}
 .gprofile>div{display:grid;gap:3px;min-width:0;text-align:left}
-.gprofile small{font-family:Cinzel,serif!important;font-size:13px;letter-spacing:.3em;color:var(--candle)}
-.gprofile b{font-family:'Noto Serif KR',serif!important;font-size:24px;font-weight:600;color:var(--fg-paper);margin-bottom:4px}
+.gprofile small{font-family:var(--sans)!important;font-size:13px;letter-spacing:.3em;color:var(--candle)}
+.gprofile b{font-family:var(--myungjo)!important;font-size:24px;font-weight:600;color:var(--fg-paper);margin-bottom:4px}
 .gprofile span{display:flex;align-items:center;gap:6px;font-size:14px;color:#d9d2bd}
 .gprofile span .li{color:var(--brass)}
 /* 가운데 칸은 화면에 붙여 두어 '지금 할 일'이 늘 아래 메뉴 위에 보이게 */

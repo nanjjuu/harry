@@ -2,7 +2,7 @@
 :root{
  --soot:#34251c;--brown:#62432c;--red:#79292e;--ruby:#5c1a20;--brass:#987139;
  --line:#8c633856;--leaf:linear-gradient(112deg,#fffdf4df,#fff8e6d9),var(--rag) center/810px;
- --text:MaruBuri,"Gowun Batang","Noto Serif KR",serif;--script:Ephesis,"Great Vibes",cursive;
+ --text:var(--myungjo);--script:var(--en);
 }
 body.gate,body.school,body:has(.gateBack){color:var(--soot);font-family:var(--text);--c-ink:var(--soot);--c-title:var(--soot);--c-muted:var(--brown);--wine:var(--red);--c-active:var(--red)}
 body:is(.gate,.school) button{touch-action:manipulation}

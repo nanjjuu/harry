@@ -16,3 +16,5 @@ Vercel에서 이 저장소를 Import하면 빌드 설정 없이 바로 게시돼
 - 홈의 구름 위 학교 도트 그림 `art/school.webp`: 프로젝트 주인이 제공한 그림을 크기 그대로 썼어요. 같은 폴더의 열쇠, 회중시계, 모래시계, 깃펜, 밀랍 인장 도트는 이 프로젝트에서 직접 찍었고, `art/tour.png`는 `hall.webp`를 도트로 줄인 그림이에요.
 - 학교 지도의 바탕과 장소, 물건 도트 `art/map.png`, `art/places.png`, `art/loot.png`: 이 프로젝트에서 직접 그렸어요.
 - 학교 지도 글꼴 [Galmuri11](https://github.com/quiple/galmuri): Lee Minseo 제작, SIL Open Font License 1.1 (`fonts/galmuri-OFL.txt`).
+- 게임 글꼴(`type.css`에서 관리): 제목과 이야기는 조선일보명조체(조선일보사, `fonts/chosunilbo-myungjo.woff`), 버튼과 작은 글씨는 [Pretendard](https://github.com/orioncactus/pretendard)(길형진, SIL Open Font License 1.1, `fonts/pretendard-OFL.txt`)예요. Pretendard는 용량을 줄이려고 자주 쓰는 글자와 드문 글자로 나눴어요.
+- 영어 제목은 Blacksword(Youssef Habchi, 개인 용도 무료)로 지정돼 있어요. 파일은 저장소에 없어서, 기기에 깔려 있지 않으면 Ephesis로 보여요.

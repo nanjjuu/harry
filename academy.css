@@ -1,14 +1,14 @@
 /* Winter term */
 body.gate .title{background:radial-gradient(ellipse 26% 62% at center,#080d19a8,transparent),linear-gradient(transparent 70%,#08070bcc),url(winter.webp) center/cover #111928;align-items:center;padding:64px 20px 112px}
 .title .box{width:min(310px,100%);gap:12px;align-items:center}
-.title h2{font:700 clamp(34px,5vw,64px)/1.1 Cinzel,Georgia,serif;letter-spacing:.045em;color:#ffebbd;text-shadow:0 3px 4px #130b08,0 0 24px #f8ab5555;margin:0}
-.title h2:before{content:'☽  ✧  ☾';display:block;font:24px Georgia;color:#efc680;margin-bottom:14px}
-.title h2 small{font:700 18px 'Gowun Batang',serif;color:#ffebc6;letter-spacing:.33em}
+.title h2{font:700 clamp(34px,5vw,64px)/1.1 var(--sans);letter-spacing:.045em;color:#ffebbd;text-shadow:0 3px 4px #130b08,0 0 24px #f8ab5555;margin:0}
+.title h2:before{content:'☽  ✧  ☾';display:block;font:24px var(--myungjo);color:#efc680;margin-bottom:14px}
+.title h2 small{font:700 18px var(--myungjo);color:#ffebc6;letter-spacing:.33em}
 .title .sp8{min-height:clamp(8px,4vh,48px)}
 .title .box .who{width:100%;text-align:left;background:transparent;box-shadow:none;padding:0;color:#ffe9c5;text-shadow:0 1px 4px #000}
-.title #auth label{color:#f8dfb0!important;font:700 14px 'Gowun Batang',serif;letter-spacing:.1em}
+.title #auth label{color:#f8dfb0!important;font:700 14px var(--myungjo);letter-spacing:.1em}
 .title #auth input{background:#100e13ad;border:1px solid #c9a573aa;color:white;box-shadow:inset 0 1px 8px #0008;border-radius:2px;min-height:44px;width:100%}
-.title button.b.a{margin-top:6px;background:linear-gradient(#93512b,#56251b);border:1px solid #eaca88;box-shadow:inset 0 0 0 3px #512413,inset 0 0 0 4px #dea755,0 6px 22px #09060899;color:#fff3d3;font:700 18px 'Gowun Batang',serif}
+.title button.b.a{margin-top:6px;background:linear-gradient(#93512b,#56251b);border:1px solid #eaca88;box-shadow:inset 0 0 0 3px #512413,inset 0 0 0 4px #dea755,0 6px 22px #09060899;color:#fff3d3;font:700 18px var(--myungjo)}
 .title button.b:not(.a),.title .side button{background:none;box-shadow:none;color:#ffe7be;text-shadow:0 2px 5px #000;border:0}
 .title .side{right:4%;bottom:6%}.title .side button:after{content:'  ✧';color:#efc680}
 .title .foot{color:#e1cda8;letter-spacing:.12em;pointer-events:none}
@@ -41,33 +41,33 @@ nav[hidden]{display:none!important}
 .playing #bg:after{background:linear-gradient(90deg,#0b080fc9,transparent 36% 67%,#0e070a80),linear-gradient(transparent 48%,#0e070a96 85%,#080609d9)}
 .playing header{position:sticky;top:0;z-index:4;background:#110e12f2;border-bottom:1px solid #997349}
 .playing header .wrap{max-width:none;padding:0 2.1vw;display:flex;align-items:center;min-height:50px;gap:20px}
-.playing #where{order:0;font:14px 'Gowun Batang',serif;color:#e3caaa;padding:0}
+.playing #where{order:0;font:14px var(--myungjo);color:#e3caaa;padding:0}
 .playing #stat{margin:0 0 0 auto;align-items:center;gap:14px}
 .playing #stat .chip{font-size:14px;box-shadow:none;padding:0;background:none}
 .playing #wallclock{font-variant-numeric:tabular-nums;border-left:1px solid #785e40;padding-left:16px}
 .playing .brand,.playing .exitDesk,.schooldesk button:not(.b),.caption button{font:inherit;cursor:pointer;color:inherit;border:0;background:none;padding:0}
-.playing .brand{font:700 20px Cinzel,Georgia,serif;letter-spacing:.07em;color:#f6d79e}
+.playing .brand{font:700 20px var(--sans);letter-spacing:.07em;color:#f6d79e}
 .playing .exitDesk{font-size:13px;border-left:1px solid #725339;padding-left:16px}
 .playing main{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
 .schooldesk{display:grid;grid-template-columns:278px minmax(0,1fr) 278px;align-items:start;padding:clamp(20px,5vh,60px) 3vw 0;min-height:calc(100dvh - 154px)}
 .launchers{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,2.6vh,32px) 2px}
-.schooldesk button.shortcut{position:relative;display:grid;place-items:center;gap:7px;padding:6px 0;font:700 14px 'Gowun Batang',serif;color:#fff1cc;text-shadow:0 1px 4px black,0 2px 6px black}
+.schooldesk button.shortcut{position:relative;display:grid;place-items:center;gap:7px;padding:6px 0;font:700 14px var(--myungjo);color:#fff1cc;text-shadow:0 1px 4px black,0 2px 6px black}
 .shortcut>span{position:relative;display:grid;place-items:center;width:56px;height:56px;border:1px solid #e1b574;border-radius:16px 16px 12px 12px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--tint) 40%,#201515),#150f14 85%);box-shadow:0 4px 12px #000a,inset 0 0 0 3px #1d1315,inset 0 0 0 4px #a9875666;transition:transform .18s}
 .shortcut .sp,.caption .sp,.playing nav .sp{stroke:#462a18;filter:drop-shadow(0 2px 2px #0009)}
 .shortcut:hover>span,.shortcut:focus-visible>span{transform:translateY(-3px);border-color:#fff2bc;filter:brightness(1.3)}
 .shortcut i{position:absolute;right:-3px;top:-3px;width:12px;height:12px;border-radius:50%;background:#da4630;border:1px solid #ffdfa1}
 .diary{grid-column:3;padding:19px 20px 13px;background:linear-gradient(145deg,#2b1b15ef,#120e14ee);border:1px solid #c89757;box-shadow:0 8px 28px #0007,inset 0 0 0 4px #1c1210,inset 0 0 0 5px #80603b;border-radius:5px}
 .diary .identity{display:flex;align-items:center;gap:14px;width:100%;text-align:left}
-.identity>span{flex:1;min-width:0}.identity strong{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:700 20px 'Gowun Batang',serif}.identity .bar{display:block;height:5px;margin-top:7px}
+.identity>span{flex:1;min-width:0}.identity strong{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:700 20px var(--myungjo)}.identity .bar{display:block;height:5px;margin-top:7px}
 .diary small,.diary em{color:#e8c891;font-style:normal;font-size:13px}
 .diaryline,.schooldesk button.task{display:flex;align-items:center;justify-content:space-between;width:100%}
-.diaryline{margin:16px 0 6px;padding-top:14px;border-top:1px solid #93714077;font:700 16px 'Gowun Batang',serif}
+.diaryline{margin:16px 0 6px;padding-top:14px;border-top:1px solid #93714077;font:700 16px var(--myungjo)}
 .schooldesk button.task{font-size:14px;min-height:34px}
 .schooldesk button.journalLink{width:100%;font-size:14px;color:#f0c87c;border-top:1px solid #93714077;margin-top:8px;padding:12px 0 4px}
 .diary button:hover,.caption button:hover,.brand:hover,.exitDesk:hover{filter:brightness(1.3);text-decoration:underline}
 .dispatch{grid-area:1/2;align-self:end;text-align:center;margin-bottom:3vh;text-shadow:0 2px 8px #000,0 1px 3px #000}
-.eyebrow{color:#f1d099;letter-spacing:.24em;font:700 13px Cinzel,serif}
-.dispatch h2{font:700 clamp(22px,2vw,34px)/1.35 'Gowun Batang',serif;word-break:keep-all;margin:8px 0 16px;color:#fff1cf}
+.eyebrow{color:#f1d099;letter-spacing:.24em;font:700 13px var(--sans)}
+.dispatch h2{font:700 clamp(22px,2vw,34px)/1.35 var(--myungjo);word-break:keep-all;margin:8px 0 16px;color:#fff1cf}
 .dispatch button.b{padding:12px 32px}
 .playing nav{bottom:calc(12px + env(safe-area-inset-bottom))}
 .playing nav .wrap{padding:6px 10px;gap:2px;background:#140e11f5;border:1px solid #ab814d;border-radius:12px}
@@ -77,7 +77,7 @@ nav[hidden]{display:none!important}
 .schoolwindow{width:min(94%,1400px);min-height:calc(100dvh - 210px);margin:26px auto 0;background:#140e10ed;border:1px solid #bc935c;box-shadow:0 16px 48px #000a;padding-bottom:20px}
 .schoolwindow.full{width:100%;max-width:none;margin-top:0;min-height:calc(100dvh - 150px)}
 .caption{position:sticky;top:50px;z-index:3;display:flex;align-items:center;background:linear-gradient(#463022,#271a16);border-bottom:1px solid #b78c53;padding-left:16px;margin-bottom:14px}
-.caption span{display:flex;gap:10px;align-items:center;margin-right:auto;font:700 18px 'Gowun Batang',serif}
+.caption span{display:flex;gap:10px;align-items:center;margin-right:auto;font:700 18px var(--myungjo)}
 .caption button{font-size:24px;width:44px;height:44px}
 .schoolwindow .cta{min-height:0;padding:14px}
 @media(max-width:960px){
@@ -121,26 +121,26 @@ nav[hidden]{display:none!important}
 @media(max-width:850px){.phaseGrid{grid-template-columns:1fr}.playing #where{display:none}}
 @media(max-width:510px){.playing .brand{font-size:0}.playing .brand:before{content:'✧';font-size:24px}.playing .sound{padding:4px;font-size:13px}.playing #stat{gap:5px}}
 .officeMenu{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
-.officeMenu button{min-height:44px;background:#180f0c;border:1px solid #866139;color:#e9d7b6;font:700 16px 'Gowun Batang',serif;cursor:pointer}
+.officeMenu button{min-height:44px;background:#180f0c;border:1px solid #866139;color:#e9d7b6;font:700 16px var(--myungjo);cursor:pointer}
 .officeMenu button[aria-pressed=true]{background:#71321f;color:#fff1c3;border-color:#edbe73}
 @media(max-width:600px){.officeMenu{grid-template-columns:1fr 1fr}}
 
 /* Headmaster's office */
 .office{max-width:1270px;margin:auto;padding:16px clamp(12px,3vw,42px) 42px;color:#f6e8c9}
 .officeTitle{display:flex;gap:20px;align-items:center;margin:0 0 20px}
-.officeTitle small{font:13px Cinzel,serif;letter-spacing:.25em;color:#d5ac70}
-.officeTitle h2{font:700 36px 'Gowun Batang',serif;margin:0}
+.officeTitle small{font:13px var(--sans);letter-spacing:.25em;color:#d5ac70}
+.officeTitle h2{font:700 36px var(--myungjo);margin:0}
 .office .officeMenu{display:flex;gap:0;border-bottom:1px solid #c2975d;margin-bottom:32px}
 .officeMenu button{padding:15px 24px;text-align:left;min-width:0;min-height:62px;border-bottom:none}
 .officeMenu button+button{border-left:0}
 .officeMenu button b{font-size:18px}
-.officeMenu small{display:block;margin-top:6px;font:13px 'Gowun Dodum',sans-serif;opacity:.78}
+.officeMenu small{display:block;margin-top:6px;font:13px var(--sans)-serif;opacity:.78}
 .officeMenu button[aria-pressed=true]{background:#ebcc93;color:#271b12}
 .officeBody{display:grid;grid-template-columns:minmax(200px,24%) minmax(0,1fr);gap:clamp(14px,2vw,32px);align-items:start}
-.officeBody aside button{cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;border:1px solid #856339;background:#241915;padding:12px 14px;color:#f1dcaf;text-align:left;font:700 16px 'Gowun Batang',serif;margin-bottom:7px}
+.officeBody aside button{cursor:pointer;display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;border:1px solid #856339;background:#241915;padding:12px 14px;color:#f1dcaf;text-align:left;font:700 16px var(--myungjo);margin-bottom:7px}
 .officeBody aside button[aria-expanded=true],.officeBody aside>button[aria-pressed=true]{background:#71311e;border-color:#d3a963}
 .officeBody .branch>div{margin:0 0 16px 10px;border-left:1px solid #bc935a}
-.officeBody .branch>div button{margin:0;padding:9px 13px;background:none;border:none;min-height:40px;font:14px 'Gowun Dodum',sans-serif}
+.officeBody .branch>div button{margin:0;padding:9px 13px;background:none;border:none;min-height:40px;font:14px var(--sans)-serif}
 .officeBody .branch>div button[aria-pressed=true]{color:#ffda89;box-shadow:inset 3px 0 #e9b949;background:#d69a421c}
 .officeBody button:hover{filter:brightness(1.25)}
 .officeBody aside em{font:13px sans-serif;color:#fff1d1;background:#8b3125;padding:3px 6px}
@@ -169,7 +169,7 @@ nav[hidden]{display:none!important}
 .checkline button.b{font-size:13px;min-height:36px;padding:5px 12px}
 .festival{margin:14px 0;padding:14px;background:linear-gradient(135deg,#50231f,#281914);border:1px solid #b78948;overflow-wrap:anywhere}
 .festival strong,.festival small{display:block;color:#ffd994}
-.festival strong{font:700 20px 'Gowun Batang',serif;margin:5px 0}
+.festival strong{font:700 20px var(--myungjo);margin:5px 0}
 .festival p{white-space:pre-line;font-size:14px;color:#fff4e0}
 .festival small{font-size:13px;margin-top:4px}
 .history{margin-top:16px}
@@ -212,13 +212,13 @@ nav[hidden]{display:none!important}
 .rhelp{margin-top:8px;color:#cdb685;font-size:13px}.rhelp summary{cursor:pointer;color:#e9b949}.rhelp p{margin-top:6px;line-height:1.6}
 .rside{display:flex;flex-direction:column;box-shadow:0 0 0 1px #8a6d3b inset;background:#120b09}
 .rtabs{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid #8a6d3b}
-.rtabs button{padding:10px 0;border:0;background:none;color:#a8926a;font:400 13px 'Gowun Batang',serif;cursor:pointer;min-height:40px}
+.rtabs button{padding:10px 0;border:0;background:none;color:#a8926a;font:400 13px var(--myungjo);cursor:pointer;min-height:40px}
 .rtabs button+button{border-left:1px solid #8a6d3b44}
 .rtabs button[aria-selected=true]{background:#2a1712;color:#ffe08a;box-shadow:inset 0 -2px 0 #e9b949}
 .rtabs button:hover{color:#f3e6c4}.rtabs button:focus-visible,.slot:focus-visible{outline:2px solid #e8c283;outline-offset:-2px}
 .rbody{padding:10px;min-height:300px}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;aspect-ratio:1;padding:4px;border:0;background:#1d1310;box-shadow:0 0 0 1px #8a6d3b66 inset;color:#e9d9b4;font:400 13px 'Gowun Batang',serif;cursor:pointer;min-width:0}
+.slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;aspect-ratio:1;padding:4px;border:0;background:#1d1310;box-shadow:0 0 0 1px #8a6d3b66 inset;color:#e9d9b4;font:400 13px var(--myungjo);cursor:pointer;min-width:0}
 .slot.none{cursor:default;background:#150e0b;box-shadow:0 0 0 1px #8a6d3b33 inset}
 .slot .fth{image-rendering:pixelated;image-rendering:crisp-edges}
 .slot .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -236,7 +236,7 @@ nav[hidden]{display:none!important}
 .bigav{width:max-content;height:auto;margin:8px auto 14px;padding:14px 34px 8px;border-radius:0;background:radial-gradient(ellipse at 50% 92%,#00000066 0 22%,transparent 23%),linear-gradient(#2a1b17,#150d0b);box-shadow:0 0 0 1px #8a6d3b inset,0 0 0 4px #0b0706 inset,0 0 0 5px #8a6d3b66 inset}
 .avf{display:block;max-width:100%;height:auto}
 .ltabs{display:flex;gap:0;margin-top:16px;border-bottom:1px solid #8a6d3b}
-.ltabs button{flex:1;min-height:40px;padding:8px 0;border:0;background:none;color:#a8926a;font:400 14px 'Gowun Batang',serif;cursor:pointer}
+.ltabs button{flex:1;min-height:40px;padding:8px 0;border:0;background:none;color:#a8926a;font:400 14px var(--myungjo);cursor:pointer}
 .ltabs button[aria-selected=true]{background:#2a1712;color:#ffe08a;box-shadow:inset 0 -2px 0 #e9b949}
 .ltabs button:hover{color:#f3e6c4}.ltabs button:focus-visible{outline:2px solid #e8c283;outline-offset:-2px}
 .ltabs .lrand{flex:none;padding:8px 14px;color:#e9b949;border-left:1px solid #8a6d3b66}

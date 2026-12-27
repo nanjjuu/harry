@@ -2,8 +2,8 @@
 @font-face{font-family:"Water Brush";src:url("fonts/water-brush.woff2") format("woff2");font-display:swap}
 @font-face{font-family:Ephesis;src:url("fonts/ephesis.woff2") format("woff2");font-display:swap}
 :root{
- --font-script:"Water Brush","Great Vibes",cursive;
- --pen:Ephesis,"Great Vibes",cursive;
+ --font-script:var(--en);
+ --pen:var(--en);
  --rag:url("art/vellum.webp");
  --page:linear-gradient(112deg,#fff9ebcf,#fff9ebaa),var(--rag) center/670px;
  --fold:linear-gradient(140deg,#fff9e7a6,#ffedd57d),var(--rag) center/600px;

@@ -2,10 +2,10 @@
    세로형 홈 「Aster Hall」 기준. 값은 디자인 시스템 문서의 토큰을 그대로 옮겼어요.
    학교 안은 body.school, 로그인과 입학은 하단의 전용 규칙을 적용합니다. */
 :root{
- --font-kr:"MaruBuri","AppleMyungjo","Noto Serif KR","Batang",serif;
- --font-letter:"Gowun Batang",var(--font-kr);
- --font-latin:"Cormorant Garamond",Georgia,var(--font-kr);
- --font-script:"Allura","Apple Chancery",cursive;
+ --font-kr:var(--myungjo);
+ --font-letter:var(--myungjo);
+ --font-latin:var(--sans);
+ --font-script:var(--en);
  --c-paper:#F3EBD7;--c-sheet:#FBF5E8;--c-ticket:#EDE0C5;--c-title:#30251B;--c-ink:#443729;--c-muted:#675744;--c-sepia:#786850;
  --c-accent:#78502D;--c-active:#675928;--c-action:#55491F;--c-hover:#423815;--c-pressed:#332B12;--c-inverse:#FFF9E7;
  --c-rule:#C9B898;--c-edge:#857252;--c-focus:#34586A;--c-danger:#8B3028;--c-success:#385838;
