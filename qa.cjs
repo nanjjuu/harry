@@ -78,6 +78,11 @@ for(let a=0;a<M1.L.length;a++){const got=new Set();for(const d in DIRV){const k=
 {const o=JSON.parse(JSON.stringify(S));delete o.mv;o.bpos=30;o.d.seen=['5'];o.d.die=4;const f=fix(o);assert(f.bpos===0&&!f.d.seen.length&&!f.d.die&&f.mv===2)}
 S.d.rolls=0;S.d.die=3;S.bpos=0;const r0=S.d.rolls;A.roll();assert.equal(S.d.rolls,r0);A.step({id:0});assert.equal(S.d.die,3);assert.equal(fix(JSON.parse(JSON.stringify(S))).d.die,3);S.d.die=0;
 for(const pass of [0,1])for(let from=0;from<BOARD.length;from++)for(let t=0;t<12;t++){S.d.libPass=S.d.starComplete=pass;S.d.rolls=0;S.d.spots=[];if(t%3)S.d.seen=[];S.bpos=from;S.clue=t%5;S.coin=t;move();assert(!S.d.die);assert(!['stairs','passage'].includes(BOARD[S.bpos][0]));assert(ui.bev.b.length&&!ui.bev.b.join().includes('undefined'));if(BOARD[S.bpos][4]==='restricted'&&!pass)assert(!S.d.spots.includes('restricted'))}
+// 불이익과 판정: 글과 보상이 바르고, 돈과 점수는 0 아래로 내려가지 않아요
+for(const [t,l] of MISHAP.flat()){assert(t&&(l.coin<0||l.pts<0));assert(!(l.coin<-20||l.pts<-2))}
+for(const j of DARE.flat()){assert(j.length===7&&STAT[j[1]]&&(j[6].coin<0||j[6].pts<0));for(const k in j[4].items||{})assert(LOOT.includes(k)||PIX[k])}
+for(const tb of ['inq','town'])for(const j of DARE.flat())for(let n=0;n<12;n++){S.tab=tb;const key=tb==='town'?'tev':'bev';S.coin=n%3*7;S.pts=n%2;ui[key]={t:'x',b:[j[0]],loot:[],ask:j};A.dare({id:n%4?1:0});assert(S.coin>=0&&S.pts>=0&&!ui[key].ask&&ui[key].b.length&&!ui[key].b.join().includes('undefined'));const c0=S.coin;A.dare({id:1});assert.equal(S.coin,c0)}
+S.tab='inq';ui.tev=ui.bev=null;
 S.d.rolls=DICE;assert.equal(fix({...S,bpos:PN+WAYS.length+1}).bpos,1);assert.equal(fix({...S,bpos:undefined}).bpos,0);render();
 A.go({id:'race'});A.amt({id:10});A.bet({id:0});assert(S.d.race);render();
 ui.draft='테스트 편지';A.draftSave();assert(S.drafts.length);A.fort();clockOff+=DAYMS;assert(syncDay());assert.equal(S.day,2);assert(!S.d.cls);render();
