@@ -34,7 +34,7 @@ body.school.playing .mapbox:has(.mfil){background:#0d0a07;box-shadow:none;overfl
 .oldmap .ml{color:var(--ink);font-weight:400;letter-spacing:.06em;opacity:.86;text-shadow:0 0 4px #a89b80,0 0 2px #a89b80}
 .oldmap .ml.c1{color:#4a130d}.oldmap .ml.c2{color:#d3dfda;text-shadow:0 1px 3px #0b1413}.oldmap .ml.c3{color:#241a10}
 .oldmap .mf{z-index:5;display:grid;justify-items:center;gap:4px;padding:0;font-size:32px;font-weight:400;line-height:1.2;color:#f1e6cb;background:none;border:0;text-shadow:0 1px 3px #000,0 0 8px #000,0 0 14px #000}
-.oldmap .mf::before{content:"";width:38px;height:38px;background:url("data:image/svg+xml,%3Csvg fill='%23f3e3c4' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 4h3v3h2.500V4h3v3H16V4h3v7l-2 2v7h-3v-4a2 2 0 0 0-4 0v4H7v-7l-2-2z'/%3E%3C/svg%3E") center/26px no-repeat,#9c5a30;border:1px solid #d99a62;box-shadow:0 2px 8px #000a}
+.oldmap .mf::before{content:"";width:38px;height:38px;background:url("data:image/svg+xml,%3Csvg fill='%23f3e3c4' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h3.500v2.500h1.800V3h3.400v2.500h1.800V3H19v6l-2.500 2 1.500 10H6l1.500-10L5 9z'/%3E%3C/svg%3E") center/26px no-repeat,#9c5a30;border:1px solid #d99a62;box-shadow:0 2px 8px #000a}
 .oldmap .low .mf{font-size:26px}.oldmap .low .mf::before{width:30px;height:30px;background-size:20px}
 /* 칸 표시: 바탕 없이 선으로만. 사건만 금색 마름모 */
 .oldmap .mp i,.oldmap .mk{box-sizing:border-box;position:relative;display:block;width:22px;height:22px;border:0;border-radius:0;background:none!important;box-shadow:none!important;opacity:1;filter:drop-shadow(0 1px 1px #000c)}
@@ -177,7 +177,7 @@ body.school.playing .oldmap .mapbox .loot .minus b{color:#f0a493!important}
  body.school .board.oldmap .vnpick .vnb{padding:0 12px;background:#14100bcc!important}
  body.school .board.oldmap .vnbox{width:100%;padding:12px 10px 8px;background:none}
  .pcard{left:8px;right:8px;bottom:60px;width:auto;max-height:70%;overflow:auto}
- body.school.playing .oldmap .pcard h4{padding:20px 20px 2px;font-size:18px}
+ body.school.playing .oldmap .pcard h4{padding:30px 20px 2px;font-size:18px}
  .pcard .bsay{padding:0 20px 10px}
  body.school.playing .oldmap .pcard h5{padding:10px 20px 4px}body.school.playing .oldmap .pgoal{padding:0 20px 12px}.pgift{padding:0 20px}
  .oldmap .mapbox:has(.pcard) .vnlay{visibility:hidden}.oldmap .mapbox:has(.pcard) .dpad button{pointer-events:none}
