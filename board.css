@@ -5,12 +5,12 @@ body.school .board,body.school .board *{font-family:Galmuri11,var(--font-kr)!imp
 .board{--px:2px;margin:12px 0}
 .mapcol{min-width:0}
 .mapbox{position:relative;box-shadow:0 0 0 3px #4a3426,0 6px 14px #3c2a1444}
-.mview{position:relative;height:clamp(480px,84vh,760px);overflow:auto;scrollbar-width:none;background:#dcc08c;overscroll-behavior:auto;cursor:grab}
+.mview{position:relative;touch-action:pan-x pan-y;height:clamp(480px,84vh,760px);overflow:auto;scrollbar-width:none;background:#dcc08c;overscroll-behavior:auto;cursor:grab}
 .mview::-webkit-scrollbar{display:none}
 .mview:active{cursor:grabbing}
 .mview.far{cursor:zoom-in;overflow:hidden;height:auto;aspect-ratio:4/5;max-height:86vh}
 .mview.far #msize{margin:0 auto}
-#msize{position:relative;overflow:hidden}
+#msize{position:relative;margin:0 auto;overflow:hidden}
 .mworld{position:absolute;left:0;top:0;width:1200px;height:1500px;transform-origin:0 0;user-select:none;-webkit-user-select:none}
 .mworld>img{display:block;width:1200px;height:1500px;max-width:none}
 body.school .board .mworld :is(.ml,.mf,.mp b){font-family:var(--font-kr)!important}
@@ -31,7 +31,7 @@ body.school .board .mworld :is(.ml,.mf,.mp b){font-family:var(--font-kr)!importa
 .mp:is(:hover,.sel){z-index:2;opacity:1}
 .mp:is(:hover,.sel) b{color:#fff2cf;background:#7c2620}
 .mp.sel i{box-shadow:0 0 0 1.5px #3a2618,0 0 0 6px #ffd95e;animation:none}
-.far .mp{pointer-events:none;margin:-22px 0 0 -22px}.far :is(.mp b,.ml){display:none}
+.far .mp{pointer-events:none;margin:-22px 0 0 -22px}:is(.far,.low) :is(.mp b,.ml),.mview:not(.far,.low) .mf{display:none}.low .mp{scale:1.6}.low .mwalk{scale:1.5}
 .mf{position:absolute;transform:translate(-50%,-50%);padding:4px 10px;font-size:30px;font-weight:700;white-space:nowrap;color:#3d2817;background:#f8ecca;border:2px solid #3d2817;border-radius:6px;pointer-events:none}
 /* 걸어 다니는 내 캐릭터 */
 .mwalk{position:absolute;z-index:4;width:0;height:0;pointer-events:none}
@@ -47,12 +47,12 @@ body.school .board .mworld :is(.ml,.mf,.mp b){font-family:var(--font-kr)!importa
 .mini img{display:block;width:100%;height:100%}
 .mini i{position:absolute;box-sizing:border-box;border:2px solid #b3261e}
 .mini u{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#b3261e;border:1px solid #fff}
-.dpad{display:grid;grid-template:repeat(3,46px)/repeat(3,46px);touch-action:none;pointer-events:none}
-.dpad button{pointer-events:auto;position:relative;padding:0;border:0;border-radius:8px;background:#fff8e4ee;box-shadow:0 0 0 2px #4a3426;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;margin:1px}
-.dpad button::after{content:"";position:absolute;inset:0;margin:auto;width:0;height:0;border:9px solid transparent;border-top-width:0;border-bottom:13px solid #4a3426}
-.dpad button:active{background:#e8c98a}
+.dpad{display:grid;grid-template:repeat(3,48px)/repeat(3,48px);touch-action:none;pointer-events:none}
+.dpad button,.zkeys button{pointer-events:auto;width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:0;background:url("art/ui-keys.png") calc(var(--n)*-48px) 0/288px 96px no-repeat;box-shadow:none;image-rendering:pixelated;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
+:is(.dpad,.zkeys) button:active,.dpad button.on{background-position-y:-48px}
+.d-up{--n:0}.d-left{--n:1}.d-down{--n:2}.d-right{--n:3}.zk-in{--n:4}.zk-out{--n:5}
+.zkeys{position:absolute;right:10px;top:148px;z-index:6;display:flex;gap:4px;pointer-events:none}.zkeys button:disabled{opacity:.45;cursor:default}
 .d-up{grid-area:1/2}.d-left{grid-area:2/1}.d-right{grid-area:2/3}.d-down{grid-area:3/2}
-.d-left::after{rotate:-90deg}.d-right::after{rotate:90deg}.d-down::after{rotate:180deg}
 .mtools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.mtools select{flex:1 1 220px;min-width:0;min-height:44px}
 /* 도움말의 작은 점 */
 .mk{display:block;flex:none;width:16px;height:16px;border-radius:50%;background:var(--k0);border:2px solid #fff6dc;box-shadow:0 0 0 1.5px #3a2618}
@@ -82,7 +82,6 @@ body.school .board .mworld :is(.ml,.mf,.mp b){font-family:var(--font-kr)!importa
 .bdice{display:flex;gap:8px;margin:2px}
 .bdice.big{position:absolute;left:0;right:0;top:34%;justify-content:center;gap:24px;margin:0}.big .bdie{width:84px;height:84px;padding:12px;gap:5px;border-radius:12px;box-shadow:0 0 0 3px #3a2618,0 10px 18px #2a180a77,inset -4px -4px 0 #d8c79f}
 /* 호그스미드: 가게와 일터는 크고 네모나게 */
-.mp:is(.k-shop,.k-job,.k-forest) i{left:11px;top:11px;width:22px;height:22px;border-radius:6px}
 .mp:is(.k-shop,.k-job,.k-forest) i::after{content:"";position:absolute;inset:4px;background:#fff6dc;clip-path:polygon(50% 0,100% 45%,85% 45%,85% 100%,60% 100%,60% 62%,40% 62%,40% 100%,15% 100%,15% 45%,0 45%)}
 .mp:is(.k-shop,.k-job,.k-forest) b{top:35px;font-weight:700}
 .mk:is(.k-shop,.k-job,.k-forest){border-radius:5px}
@@ -106,7 +105,7 @@ body.school .board .bsay .vns{font-size:14px;color:#6d5a41!important}
 .vnbox .loot{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.vnbox .loot li{color:#3a2618;gap:8px;font-size:14px;box-shadow:0 0 0 1px #c9a86c;border-radius:4px}
 .vnwho{position:absolute;right:26px;bottom:100%;pointer-events:none}.vnwho svg{display:block;filter:drop-shadow(0 0 1px #fff6dc) drop-shadow(0 0 2px #fff6dc) drop-shadow(0 6px 10px #2a180a88)}
 @media(max-width:767px){
- .vnlay{padding:8px}.vnrow{grid-template-columns:138px minmax(0,1fr);gap:10px}.vnpick{gap:8px}
+ .vnlay{padding:8px}.vnrow{grid-template-columns:144px minmax(0,1fr);gap:10px}.vnpick{gap:8px}
  body.school .board .vnb{font-size:15px;padding:8px 12px}
  .vnbox{padding:24px 14px 12px}body.school .board .bsay p{font-size:15px}
  .vnwho{right:10px}.vnwho svg{height:140px;width:auto}
@@ -115,3 +114,24 @@ body.school .board .bsay .vns{font-size:14px;color:#6d5a41!important}
 .vnbox .loot .minus{background:#fbe3da;box-shadow:0 0 0 1px #b3564a}.loot .minus b{color:#9c2a20}
 body.school .board .bsay .vnr{display:inline-block;margin-bottom:6px;padding:1px 12px;font-size:14px;color:#fff6dc!important;border-radius:3px}
 .vnr.ok{background:#3f6b3a}.vnr.no{background:#9c2a20}
+
+/* 지도의 둥근 단추: art/ui-buttons.png는 가로로 나옴, 반쯤, 눌림, 납작. 세로는 색이에요 */
+.k-start,.k-event{--b:0}.k-spot{--b:1}.k-clue{--b:2}.k-coin,.k-food,.k-again{--b:3}.k-stairs,.k-passage,.k-job{--b:4}.k-clock,.mp.locked{--b:5}.k-shop{--b:6}.k-forest{--b:7}
+.mp i,.mk{width:36px;height:36px;border:0;border-radius:0!important;box-shadow:none!important;background:url("art/ui-buttons.png") 0 calc(var(--b)*-36px)/144px 288px no-repeat!important;image-rendering:pixelated}
+.mp i{left:4px;top:0}.mp b,.mp:is(.k-shop,.k-job,.k-forest) b{top:36px}
+.mp:is(.k-shop,.k-job,.k-forest) i::after{inset:auto;left:11px;top:8px;width:14px;height:14px}
+.mp:is(.seen,.locked) i{background-position-x:-72px!important}.mp.seen i{opacity:.6}
+.mp.go i{animation:mpush 1.2s step-end infinite}
+@keyframes mpush{0%,100%{background-position-x:0}55%{background-position-x:-36px}65%{background-position-x:-72px}85%{background-position-x:-36px}}
+.mp:active i{background-position-x:-72px!important}
+.mp.sel i{filter:drop-shadow(0 0 0 #ffd95e) drop-shadow(0 0 4px #ffd95e) drop-shadow(0 0 4px #ffd95e)}
+@media(hover:hover){.mp{cursor:url("art/ui-hand.png") 9 1,pointer}}
+.uix{display:inline-block;vertical-align:middle;margin-right:8px;image-rendering:pixelated}
+.mhint{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin:12px 0 0;font-size:14px}
+.mhint span{display:inline-flex;align-items:center;gap:4px}.mhint img{image-rendering:pixelated;margin-right:4px}
+.kc{width:32px;height:32px;background:url("art/ui-keys.png") 0 0/192px 64px no-repeat;image-rendering:pixelated}.kc.k1{background-position-x:-32px}.kc.k2{background-position-x:-64px}.kc.k3{background-position-x:-96px;margin-right:4px}
+.kw{width:48px;height:40px;margin-right:4px;background:url("art/ui-wheel.png") 0 0/96px 40px no-repeat;image-rendering:pixelated;animation:kwheel 1s step-end infinite}
+@keyframes kwheel{50%{background-position-x:-48px}}
+.mhint.mouse{display:none}@media(hover:hover) and (pointer:fine){.mhint.mouse{display:flex}.mhint.touch{display:none}}
+@media(prefers-reduced-motion:reduce){.kw,.mp.go i{animation:none}}
+body.school.playing .mapbox .mp:is(:hover,.sel) b{color:#fff2cf}
