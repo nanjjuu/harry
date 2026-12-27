@@ -481,25 +481,24 @@ const BOARD=[['start','출발',689,936,'','중앙 현관'],['clue','거미 둥�
  ['spot','먼지 상자',540,1376,'','지하 저장고','','S013 S001'],['event','반성문 책상',628,1376,'반성문 책상','벌 받는 방'],['clue','낙서 벽',698,1376,'낙서 벽','벌 받는 방'],['passage','작은 배',786,1376,'','비밀 수로'],['clue','물 새는 벽',876,1376,'물 새는 벽','비밀 수로'],['event','뜨거운 관',974,1376,'뜨거운 관','보일러실'],
  ['spot','석탄 더미',1086,1376,'','보일러실','','S022 S013'],['event','횃불 복도',400,1330,'dungeon'],['event','물 떨어지는 복도',738,1330,'물 떨어지는 복도'],['spot','거미줄 벽감',560,1330,'','','','S013 S015'],['spot','물통 더미',1040,1330,'','','','S012 S013'],['spot','달빛 연못',259,103,'','금지된 숲','','S021 S012'],
  ['clue','옛 표지판',96,172,'옛 표지판','금지된 숲'],['spot','갈대밭',1135,958,'','검은 호수','','S012 S020'],['clue','별지도',600,276,'별지도','천문탑']];
-const WAYS=[[209,850],[350,470],[350,850],[850,470],[850,850],[502,470],[502,850],[698,470],[698,850],[205,398],[995,398],[600,252],[600,470],[209,920],[880,850],[502,712],[698,712],[600,850],[350,528],[350,616],[350,704],[350,792],[850,528],[850,616],
- [850,704],[850,792],[850,535],[940,535],[940,756],[359,410],[359,470],[512,410],[512,470],[693,410],[693,470],[846,410],[846,470],[308,850],[566,936],[448,936],[689,850],[689,896],[820,888],[820,850],[932,850],[147,1256],[325,1256],[325,1330],
- [489,1256],[489,1330],[634,1256],[634,1330],[785,1256],[785,1330],[1004,1330],[159,1376],[159,1330],[337,1376],[337,1330],[500,1376],[500,1330],[663,1376],[663,1330],[831,1376],[831,1330],[1032,1376],[1032,1330],[131,408],[184,850],[1040,850],[184,494],[184,584],
- [184,692],[184,774],[184,856],[1040,1000],[1128,396],[236,1330],[689,1062]];
-const ROADS=[[106,154],[154,183],[107,183],[107,158],[158,185],[165,185],[110,165],[110,187],[160,187],[108,160],[108,189],[156,189],[109,156],[113,153],[113,190],[155,190],
- [111,155],[111,159],[159,170],[170,193],[161,193],[112,161],[112,196],[157,196],[157,167],[167,197],[154,171],[171,172],[100,172],[100,173],[173,174],[155,174],
- [156,175],[175,179],[176,179],[176,177],[103,177],[103,178],[157,178],[158,168],[101,168],[101,159],[102,160],[102,169],[161,169],[79,162],[80,162],[81,163],
- [82,163],[152,164],[85,152],[85,86],[86,165],[83,164],[84,164],[153,166],[98,166],[99,166],[30,229],[31,229],[37,168],[34,37],[34,38],[38,169],
- [35,165],[34,35,592,711,584,710,578,707,572,703,567,699,562,694,558,688,555,682,553,677,551,671,550,665,550,660,550,655,551,649,552,644,554,638,557,633,560,628,564,623,569,619,575,615,582,612,591,611,600,610],[34,36],[36,170],[39,40],[40,171],[41,42],[41,171],[43,44],[44,172],[45,46],[45,172],[47,48],[48,173],[49,50],[49,173],
- [51,52],[52,174],[53,54],[53,174],[55,56],[56,175],[57,58],[58,176],[59,60],[60,177],[61,62],[62,178],[67,68],[63,179],[63,180],[64,180],
- [65,180],[65,66],[66,67],[67,181],[69,181],[70,181],[71,182],[72,182],[182,183],[73,184],[74,184],[184,185],[75,186],[76,186],[186,187],[77,188],
- [78,188],[188,189],[87,190],[90,191],[91,192],[88,192],[89,192],[89,191],[0,191],[0,194],[193,194],[92,194],[93,195],[94,195],[195,196],[95,96],
- [97,197],[209,230],[200,230],[200,211],[145,211],[145,202],[202,213],[147,213],[147,204],[204,215],[146,215],[146,206],[206,217],[207,217],[207,219],[148,219],
- [120,198],[121,198],[122,199],[123,199],[199,200],[124,201],[125,201],[201,202],[126,203],[127,203],[203,204],[128,205],[129,205],[205,206],[130,131],[131,132],
- [131,207],[133,208],[134,208],[208,209],[135,210],[136,210],[210,211],[137,212],[138,212],[212,213],[139,214],[140,214],[214,215],[141,216],[142,216],[216,217],
- [143,218],[144,218],[218,219],[5,6,211,196,213,202,216,207,218,213,221,218,224,223,232,235,240,247,245,254],[2,5,199,102,192,110,188,117,187,125,187,134,189,143,193,151,197,160,205,176,208,183],[4,5,141,217,148,216,154,214,161,212,168,210,176,208,183,205,192,201,200,196],[4,150,113,220,107,217,103,212,100,205,97,197,96,187,96,176],[1,150,105,130,102,142,99,153,97,165],[2,149,220,95,229,95,238,96,246,98,254,101],[3,149,289,133,285,126,280,120,274,114,268,109],[11,12],[11,13],[11,14],[11,15],[6,220,237,270,224,276,210,282,197,286,184,291,172,296,161,301,151,307,143,314,136,322,132,332,131,345],[220,223,131,440,132,441,135,442,139,443,151,444,158,445,164,446,170,448,176,450,180,453,183,457,184,462],
- [223,224],[104,224],[104,225],[225,226],[221,226],[221,227],[16,17],[17,220],[153,221],[18,19],[19,223],[20,21],[21,224],[22,23],[23,225],[24,25],
- [25,226],[26,27],[27,227],[28,29],[0,231],[119,231],[105,166,225,1003,216,988,211,972,209,954],[105,118,238,1016,253,1027,272,1036,294,1044,318,1051,345,1056,374,1059],[114,118,440,1062,406,1061],[114,115],[115,231],[116,231],[116,117],[117,228,1000,1062,1007,1062,1013,1060,1019,1058,1024,1055,1028,1051,1031,1046,1034,1040,1036,1034,1038,1027,1039,1018,1040,1010],[33,222],[32,33],
- [222,228],[9,228],[9,151,1096,995,1109,988,1119,982,1126,974,1132,966],[8,151,1132,914,1135,923,1136,932,1137,941,1137,950],[7,8,1132,751,1135,768,1136,784,1136,800,1135,816,1134,831,1130,860,1129,873,1128,885,1128,896],[9,10,1087,1003,1093,1007,1099,1011,1104,1016,1108,1021,1111,1028,1114,1034,1116,1041,1118,1048,1119,1055,1120,1063],[87,230,308,1160,236,1160],[106,162,205,470],[109,163,995,470],[197,222],[96,167,880,978],[198,209,147,1330],[29,227,184,944],[32,229,1041,489,1043,479,1047,471,1052,465,1058,460,1065,455,1072,452,1081,449,1099,443,1108,440,1118,436],[15,229,1080,262,1087,267,1094,271,1100,276,1106,281,1111,287,1115,293,1119,299,1122,306,1125,313,1127,322,1128,330,1128,340]];
+const WAYS=[[209,850],[350,470],[350,850],[850,470],[850,850],[502,470],[502,850],[698,470],[698,850],[205,398],[995,398],[600,252],[880,850],[502,712],[698,712],[600,850],[350,528],[350,616],[350,704],[350,792],[850,528],[850,616],[850,704],[850,792],
+ [940,535],[940,756],[359,410],[512,410],[693,410],[846,410],[308,850],[566,936],[448,936],[689,896],[820,888],[820,850],[932,850],[147,1256],[325,1256],[325,1330],[489,1256],[489,1330],[634,1256],[634,1330],[785,1256],[785,1330],[1004,1330],[159,1376],
+ [159,1330],[337,1376],[500,1376],[663,1376],[663,1330],[831,1376],[831,1330],[1032,1376],[131,408],[184,850],[1040,850],[184,494],[184,584],[184,692],[184,774],[1040,1000],[236,1330],[689,1062]];
+const ROADS=[[106,154],[107,154,359,470],[107,158],[110,158,600,470,512,470],[110,160,693,470],[108,160],[108,156,846,470],[109,156],[113,153],[113,183],[155,183],[111,155],[111,159],[159,168],[168,161,689,850],[112,161],
+ [112,188],[157,188],[157,165],[165,189],[154,169],[169,170],[100,170],[100,171],[171,172],[155,172],[156,173],[174,173,850,535],[174,175],[103,175],[103,176],[157,176],
+ [158,166],[101,166],[101,159],[102,160],[102,167],[161,167],[79,162],[80,162],[81,163],[82,163],[152,164],[85,152],[85,86],[86,110,600,470],[83,164],[84,164],
+ [153,98,209,920],[99,98,209,920],[31,30,1128,396],[37,166],[34,37],[34,38],[38,167],[35,110,600,470],[34,35,592,711,584,710,578,707,572,703,567,699,562,694,558,688,555,682,553,677,551,671,550,665,550,660,550,655,551,649,552,644,554,638,557,633,560,628,564,623,569,619,575,615,582,612,591,611,600,610],[34,36],[36,168],[39,40],[40,169],[41,42],[41,169],[43,44],
+ [44,170],[45,46],[45,170],[47,48],[48,171],[49,50],[49,171],[51,52],[52,172],[53,54],[53,172],[55,56],[56,173],[57,58],[58,174],[59,60],
+ [60,175],[61,62],[62,176],[67,68],[63,173,850,535],[63,177],[64,177],[65,177],[65,66],[66,67],[67,178],[69,178],[70,178],[71,179],[72,179],[179,154,359,470],
+ [73,180],[74,180],[180,158,512,470],[75,181],[76,181],[181,160,693,470],[77,182],[78,182],[182,156,846,470],[87,183],[90,184],[91,185],[88,185],[89,185],[89,184],[0,184],
+ [0,186],[161,186,689,850],[92,186],[93,187],[94,187],[187,188],[95,96],[97,189],[201,217],[192,217],[145,192,337,1330],[145,194],[147,194,500,1330],[147,196],[196,205],[146,205],
+ [146,198],[198,207],[199,207],[199,148,1032,1330],[120,190],[121,190],[122,191],[123,191],[191,192],[124,193],[125,193],[193,194],[126,195],[127,195],[195,196],[128,197],
+ [129,197],[197,198],[130,131],[131,132],[131,199],[133,200],[134,200],[200,201],[135,202],[136,202],[202,192,337,1330],[137,203],[138,203],[203,194,500,1330],[139,204],[140,204],
+ [204,205],[141,206],[142,206],[206,207],[143,208],[144,208],[208,148,1032,1330],[5,6,211,196,213,202,216,207,218,213,221,218,224,223,232,235,240,247,245,254],[2,5,199,102,192,110,188,117,187,125,187,134,189,143,193,151,197,160,205,176,208,183],[4,5,141,217,148,216,154,214,161,212,168,210,176,208,183,205,192,201,200,196],[4,150,113,220,107,217,103,212,100,205,97,197,96,187,96,176],[1,150,105,130,102,142,99,153,97,165],[2,149,220,95,229,95,238,96,246,98,254,101],[3,149,289,133,285,126,280,120,274,114,268,109],[11,12],[11,13],
+ [11,14],[11,15],[6,209,237,270,224,276,210,282,197,286,184,291,172,296,161,301,151,307,143,314,136,322,132,332,131,345],[209,212,131,440,132,441,135,442,139,443,151,444,158,445,164,446,170,448,176,450,180,453,183,457,184,462],[212,213],[104,213],[104,214],[214,215],[210,215],[16,17],[17,209],[153,210],[18,19],[19,212],[20,21],[21,213],
+ [22,23],[23,214],[24,25],[25,215],[26,27],[27,210,184,856],[28,29],[0,218],[119,218],[105,98,225,1003,216,988,211,972,209,954,209,920],[105,118,238,1016,253,1027,272,1036,294,1044,318,1051,345,1056,374,1059],[114,118,440,1062,406,1061],[114,115],[115,218],[116,218],[116,117],
+ [117,216,1000,1062,1007,1062,1013,1060,1019,1058,1024,1055,1028,1051,1031,1046,1034,1040,1036,1034,1038,1027,1039,1018,1040,1010],[33,211],[32,33],[211,216],[9,216],[9,151,1096,995,1109,988,1119,982,1126,974,1132,966],[8,151,1132,914,1135,923,1136,932,1137,941,1137,950],[7,8,1132,751,1135,768,1136,784,1136,800,1135,816,1134,831,1130,860,1129,873,1128,885,1128,896],[9,10,1087,1003,1093,1007,1099,1011,1104,1016,1108,1021,1111,1028,1114,1034,1116,1041,1118,1048,1119,1055,1120,1063],[87,217,308,1160,236,1160],[106,162,205,470],[109,163,995,470],[189,211],[96,165,880,978],[190,201,147,1330],[29,210,184,944,184,856],
+ [32,30,1041,489,1043,479,1047,471,1052,465,1058,460,1065,455,1072,452,1081,449,1099,443,1108,440,1118,436,1128,396],[15,30,1080,262,1087,267,1094,271,1100,276,1106,281,1111,287,1115,293,1119,299,1122,306,1125,313,1127,322,1128,330,1128,340,1128,396]];
 const MAPLAB=[['금지된 숲',190,54,17,0,0],['검은 호수',1124,626,17,2,0],['퀴디치 경기장',1010,54,17,0,0],['오두막',73,388,12.5,0,0],['호박밭',101,473,13.5,0,0],['마법 생물 우리',101,563,13.5,0,0],['제1온실',101,669,13.5,0,0],['제2온실',101,751,13.5,0,0],
  ['제3온실',101,833,13.5,0,0],['묘목장',101,923,13.5,0,0],['부엉이장',1128,368,13.5,0,0],['안뜰',600,512,16,0,0],['마법 주문 교실',275,505,13.5,0,0],['어둠의 마법 방어술',426,505,13.5,0,0],['변신술 교실',275,593,13.5,0,0],['고대 룬 문자 교실',426,593,13.5,0,0],
  ['마법의 역사 교실',275,681,13.5,0,0],['산술점 교실',426,681,13.5,0,0],['점술 교실',275,769,13.5,0,0],['머글 연구 교실',426,769,13.5,0,0],['천문학 교실',774,505,13.5,0,0],['열람실',774,593,13.5,0,0],['교장실 입구',774,681,13.5,0,0],['교수 연구실',774,769,13.5,0,0],
@@ -2603,7 +2602,7 @@ function leaveGuard(next){
  return false;
 }
 // 날이 바뀌었을 때 한 번 실행해요. 며칠을 비웠어도 일일 횟수와 보상은 하루치만 채워요.
-function newDay(old,g){const unrep=S.inbox.filter(l=>l.fid&&!l.replied).length,gap=g-old;S.day=g;S.buf=S.buf.filter(k=>!BUFF[k].day);ui.amt=0;ui.bev=null;WALK=WS=null;S.d=freshD();S.d.unrep=unrep;S.raceRes='';S.pp=Math.min(999,S.pp+20);S.dq={c:0,l:0,m:0,q:0,got:[]};let pm='';
+function newDay(old,g){const unrep=S.inbox.filter(l=>l.fid&&!l.replied).length,gap=g-old;S.day=g;S.buf=S.buf.filter(k=>!BUFF[k].day);ui.amt=0;ui.bev=null;WALK=null;S.d=freshD();S.d.unrep=unrep;S.raceRes='';S.pp=Math.min(999,S.pp+20);S.dq={c:0,l:0,m:0,q:0,got:[]};let pm='';
  S.pets.forEach(p=>{if(p.fed<S.day-1)p.fs=0});
  if(cp()&&cp().love>=5&&Math.random()<.5){const gf=pick(PETS[cp().k].gift);add(gf,1);pm=` ${cp().n} 녀석이 머리맡에 ${objectName(IT[gf].n)} 물어다 놨어요.`}
  if(Math.floor((g-1)/10)>Math.floor((old-1)/10)){S.coin+=ALLOW;pm+=` 새 학기 용돈 ${money(ALLOW)}이 들어왔어요.`;if(S.coin===493)flag('T053')}
@@ -2651,9 +2650,9 @@ function arrive(from,to,path){if(isProf()){S.dq.q++;inc('inq')}
  const was={exp:S.exp,coin:S.coin,pts:S.pts,clue:S.clue,...S.inv},b=[];
  S.d.die=0;ui.peek=-1;ui.far=0;S.bpos=to;const hop=landOn(b);
  ui.bev={t:cellLabel(BOARD[S.bpos]),b,loot:[...LOOT,'H001','H002','S035'].map(k=>[k,(k in S&&!IT[k]?S[k]:has(k))-(was[k]||0)]).filter(x=>x[1])};
- if(!animated()||!path.length&&!hop.length){WALK=WS=null;if(hop.length)ui.cam=null;return}
+ if(!animated()||!path.length&&!hop.length){WALK=null;if(hop.length)ui.cam=null;return}
  ui.rolling=true;save();if(path.length){if(!WALK){const [x,y]=at2(from);WALK={x,y,face:1,run:0}}}else{const [x,y]=at2(to);WALK={x,y,face:1,run:0}}ui.cam=ui.cam&&Math.hypot(ui.cam[0]-WALK.x,ui.cam[1]-WALK.y)<260?ui.cam:[WALK.x,WALK.y];render();
- return walkMap(path.length?from:to,path,hop).finally(()=>{ui.rolling=false;WALK=WS=null;ui.cam=null;focusBoard();setTimeout(()=>showOnPhone('.bmid','nearest'))})}
+ return walkMap(path.length?from:to,path,hop).finally(()=>{ui.rolling=false;WALK=null;ui.cam=null;focusBoard();setTimeout(()=>showOnPhone('.bmid','nearest'))})}
 function landOn(b){const cell=BOARD[S.bpos],[k,,,,id,,house,loot]=cell,lock=cellLock(cell),me=String(S.bpos),moved=to=>{S.bpos=to;return [to,...landOn(b)]};
  if(k==='stairs'){const to=pick(nextTo(S.bpos));b.push(`계단이 멋대로 돌아가서 ${cellLabel(BOARD[to])} 쪽에 내려줬어요.`);return moved(to)}
  if(k==='passage'){const open=BOARD.map((x,i)=>i).filter(i=>BOARD[i][0]==='spot'&&!cellLock(BOARD[i])),fresh=open.filter(i=>!S.d.seen.includes(String(i))),to=pick(fresh.length?fresh:open);
@@ -2679,7 +2678,7 @@ async function tumble(a,b){const ds=()=>[$('#bdie'),$('#bdie2')];
  for(let i=0;i<8;i++){ds().forEach((d,j)=>{if(d){d.classList.add('tumble');d.innerHTML=dieFace(i<7?1+rnd(6):j?b:a)}});await wait(80)}
  ds().forEach(d=>d?.classList.remove('tumble'));await wait(300)}
 const showOnPhone=(q,block)=>{if(window.innerWidth<768)$(q)?.scrollIntoView?.({block,behavior:'smooth'})};
-// ── 지도 위의 캐릭터. WALK는 지금 서 있는 좌표예요. 칸 사이에 멈춰 있을 수도 있어서 S.bpos와 따로 둬요
+// ── 지도 위의 캐릭터. WALK는 뛰는 동안의 좌표와 바라보는 쪽이에요
 let WALK=null,HOLD=[],walkOn=0,footN=0;
 const VP=()=>$('#mview'),isFar=()=>!!ui.far;
 const mapZoom=v=>isFar()?Math.min(v.clientWidth/1200,v.clientHeight/1500):v.clientWidth<520?.92:1;
@@ -2689,64 +2688,52 @@ function frameMini(){const v=VP(),f=$('#mframe');if(!v||!f)return;const z=mapZoo
  const d=$('#mdot'),[x,y]=herePt();if(d){d.style.left=p(x/12);d.style.top=p(y/15)}}
 // 화면을 새로 그린 뒤에 지도 크기와 보던 위치를 되돌려요
 function placeMap(){const v=VP();if(!v?.style)return;const z=mapZoom(v),w=$('#mworld');w.style.transform=`scale(${z})`;$('#msize').style.width=1200*z+'px';$('#msize').style.height=1500*z+'px';
- drawWalker(false);setCam(...(ui.cam||herePt()));
+ drawWalker();setCam(...(ui.cam||herePt()));
  v.onscroll=()=>{const q=mapZoom(v);ui.cam=[(v.scrollLeft+v.clientWidth/2)/q,(v.scrollTop+v.clientHeight/2)/q];frameMini()}}
-function drawWalker(moving){const t=$('#btoken');if(!t?.style)return;const [x,y]=herePt();t.style.left=x+'px';t.style.top=y+'px';t.classList.toggle('walking',!!moving);if(WALK)t.classList.toggle('flip',WALK.face<0)}
+function drawWalker(lift=0,squash=0){const t=$('#btoken');if(!t?.style)return;const [x,y]=herePt();t.style.left=x+'px';t.style.top=y+'px';t.style.setProperty('--up',lift.toFixed(1)+'px');t.style.setProperty('--sq',squash.toFixed(3));if(WALK)t.classList.toggle('flip',WALK.face<0)}
 const footprint=(x,y,dx,dy)=>{const w=$('#mworld');if(!w||!animated())return;const f=document.createElement('i'),k=footN++%2?4:-4,l=Math.hypot(dx,dy)||1;f.className='foot';f.style.left=x-dy/l*k+'px';f.style.top=y+dx/l*k+'px';f.style.rotate=Math.atan2(dy,dx)*180/Math.PI+90+'deg';w.appendChild(f);setTimeout(()=>f.remove(),2600)};
-function moveTo(x,y){const o=WALK||{x,y,face:1,run:0},dx=x-o.x,dy=y-o.y,d=Math.hypot(dx,dy);WALK={x,y,face:Math.abs(dx)>.2?Math.sign(dx):o.face,run:o.run+d};if(Math.floor(o.run/15)<Math.floor(WALK.run/15))footprint(x,y,dx,dy);
- drawWalker(true);if(!isFar()){const c=ui.cam||[x,y];setCam(c[0]+(x-c[0])*.14,c[1]+(y-c[1])*.14)}else frameMini()}
+const follow=()=>{if(isFar())return frameMini();const [x,y]=herePt(),c=ui.cam||[x,y];setCam(c[0]+(x-c[0])*.16,c[1]+(y-c[1])*.16)};
 const frame=()=>new Promise(f=>requestAnimationFrame(f));
-// 정해진 길을 따라 걸어요. hop은 계단이나 통로로 옮겨진 곳이라 건너뛰어요
-async function walkMap(from,path,hop){const pts=[[WALK.x,WALK.y]];let a=from;
- if(WS?.link&&path.length){const P=WS.link.pts;if(WS.link.to===path[0]&&WS.from===from){pts.push(...P.slice(WS.seg));a=path[0];path=path.slice(1)}else if(WS.from===from)pts.push(...P.slice(0,WS.seg).reverse());else pts.push(...P.slice(WS.seg))}
- for(const to of path){const k=LINKS[a].find(l=>l.to===to);pts.push(...k.pts.slice(1));a=to}
- const len=pts.slice(1).reduce((t,p,i)=>t+Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1]),0),v=Math.max(190,len/3.6);let last=performance.now(),i=1;
- while(i<pts.length){await frame();const now=performance.now();let go=v*Math.min(.05,(now-last)/1000);last=now;let x=WALK.x,y=WALK.y;
-  while(go>0&&i<pts.length){const [X,Y]=pts[i],d=Math.hypot(X-x,Y-y);if(d<=go){x=X;y=Y;go-=d;i++}else{x+=(X-x)/d*go;y+=(Y-y)/d*go;go=0}}
-  moveTo(x,y)}
- drawWalker(false);for(const to of hop){await wait(450);const [x,y]=at2(to);WALK={...WALK,x,y};drawWalker(false);setCam(x,y)}
+// 옆 칸으로 톡 뛰어요. 뛰고, 살짝 눌렸다 펴지고, 잠깐 쉬어요. fast가 작을수록 빨라요
+async function hopTo(k,fast=1){const P=k.pts,[ax,ay]=P[0],[bx,by]=P[P.length-1],face=Math.abs(bx-ax)>2?Math.sign(bx-ax):WALK?.face||1;
+ if(!animated()){WALK={x:bx,y:by,face};drawWalker();setCam(bx,by);return}
+ for(let i=0;i<2;i++)footprint(ax,ay,P[1][0]-ax,P[1][1]-ay);
+ const T1=(190+Math.min(130,k.len*.7))*fast,T2=110*fast,high=12+Math.min(12,k.len*.08),t0=performance.now();
+ for(;;){await frame();const t=performance.now()-t0,u=Math.min(1,t/T1);let d=(u<.5?2*u*u:1-2*(1-u)*(1-u))*k.len,x=bx,y=by;
+  if(u<1)for(let i=1;i<P.length;i++){const [px,py]=P[i-1],[qx,qy]=P[i],l=Math.hypot(qx-px,qy-py);if(d<=l){x=px+(qx-px)*d/(l||1);y=py+(qy-py)*d/(l||1);break}d-=l}
+  WALK={x,y,face};const w=Math.min(1,Math.max(0,(t-T1)/T2));drawWalker(4*high*u*(1-u),u<1?0:Math.sin(w*Math.PI)*.14);follow();
+  if(t>=T1+T2)break}
+ drawWalker()}
+// 정해진 길을 한 칸씩 뛰어가요. hop은 계단이나 통로로 옮겨진 곳이라 건너뛰어요
+async function walkMap(from,path,hop){let a=from;const fast=Math.min(1,10/(path.length||1));
+ for(const to of path){await hopTo(LINKS[a].find(l=>l.to===to),fast);a=to}
+ for(const to of hop){await wait(450);const [x,y]=at2(to);WALK={...WALK,x,y};drawWalker();setCam(x,y)}
  await wait(250)}
-// 직접 움직이기: 누르고 있는 방향으로 길을 따라가요. 장소에 닿을 때마다 한 칸을 써요
+// 직접 움직이기: 한 번 누르면 한 칸, 누르고 있으면 한 칸씩 이어서 뛰어요
 const DIRV={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]},DIRK={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right'};
 const canWalk=()=>S.tab==='inq'&&!ui.gate&&!ui.minimized&&!ui.pop&&!ui.rolling&&!isFar()&&(isProf()||S.d.die>0);
 const heading=(p,q,v)=>{const x=q[0]-p[0],y=q[1]-p[1];return (x*v[0]+y*v[1])/(Math.hypot(x,y)||1)};
 // 길 하나를 고를 때 처음 30만큼의 방향을 봐요
-const linkDir=(k,v)=>{const p=k.pts[0];let q=k.pts[1];for(const t of k.pts.slice(1)){q=t;if(Math.hypot(t[0]-p[0],t[1]-p[1])>=30)break}return Math.max(heading(p,k.pts[1],v),heading(p,q,v)*.95,heading(p,k.pts[k.pts.length-1],v)*.85)};
-// w: 지금 위치. node에 서 있거나, link 위에서 seg번째 점을 향해 가는 중이에요
-function walkStep(w,dir,go){const v=DIRV[dir];let guard=0;
- while(go>0&&guard++<60){
-  if(w.node!=null){const near=[...LINKS[w.node]].map(k=>[linkDir(k,v),k]).filter(x=>x[1].to!==w.back||w.fresh||LINKS[w.node].length===1||x[0]>.9).sort((a,b)=>b[0]-a[0])[0];
-   if(!near||near[0]<.45){
-    // 바로 옆 갈림길에서 꺾을 수 있으면 그쪽으로 조금 걸어가요
-    const side=LINKS[w.node].filter(k=>k.to>=PN&&k.len<=26&&LINKS[k.to].some(j=>j.to!==w.node&&linkDir(j,v)>.8)).sort((a,b)=>a.len-b.len)[0];
-    if(!side)return false;w.link=side}
-   else w.link=near[1];
-   w.from=w.node;w.node=null;w.seg=1;w.fresh=false}
-  const P=w.link.pts,here=[w.x,w.y];
-  if(w.fresh){w.fresh=false;const f=heading(here,P[w.seg],v);if(f<-.3){const o=LINKS[w.link.to].find(k=>k.to===w.from&&Math.abs(k.len-w.link.len)<.01);w.seg=P.length-w.seg;w.from=w.link.to;w.link=o;continue}
-   if(Math.abs(f)<=.3){// 길과 직각으로 누르면 가까운 갈림길로 붙어요
-    const ends=[[w.link.to,P.slice(w.seg)],[w.from,P.slice(0,w.seg).reverse()]].map(([n,l])=>[n,[here,...l].reduce((t,p,i,a)=>i?t+Math.hypot(p[0]-a[i-1][0],p[1]-a[i-1][1]):0,0)]).filter(([n,d])=>d<=26&&LINKS[n].some(k=>linkDir(k,v)>.8)).sort((a,b)=>a[1]-b[1])[0];
-    if(!ends){// 굽은 길에서는 끝이 그쪽에 있는 방향으로 가요
-     const e=[w.link.to,w.from].map(n=>heading(here,at2(n),v));if(Math.max(...e)<.6){w.fresh=true;return false}if(e[0]>=e[1])continue;
-     const o=LINKS[w.link.to].find(k=>k.to===w.from&&Math.abs(k.len-w.link.len)<.01);w.seg=P.length-w.seg;w.from=w.link.to;w.link=o;continue}
-    if(ends[0]===w.from){const o=LINKS[w.link.to].find(k=>k.to===w.from&&Math.abs(k.len-w.link.len)<.01);w.seg=P.length-w.seg;w.from=w.link.to;w.link=o;continue}}}
-  const [X,Y]=P[w.seg],d=Math.hypot(X-w.x,Y-w.y);
-  if(d>go){w.x+=(X-w.x)/d*go;w.y+=(Y-w.y)/d*go;return true}
-  w.x=X;w.y=Y;go-=d;w.seg++;
-  if(w.seg>=P.length){w.back=w.from;w.node=w.link.to;w.link=null;if(w.node!==S.bpos){S.bpos=w.node;if(!isProf())S.d.die--;w.touch=1;return true}}}
- return true}
-let WS=null;
-async function walkFree(){if(walkOn)return;walkOn=1;ui.peek=-1;ui.bev=null;let last=performance.now(),dir='',end=false;
- // 멈춰 있던 자리에서 이어서 걸어요
- if(!WS||!WALK||Math.hypot(WS.x-WALK.x,WS.y-WALK.y)>1){const [x,y]=at2(S.bpos);WS={x,y,node:S.bpos}}
- WALK=WALK||{x:WS.x,y:WS.y,face:1,run:0};
- while(HOLD.length&&canWalk()){await frame();const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;const d=HOLD[HOLD.length-1];if(!d)break;if(d!==dir){dir=d;WS.fresh=true}
-  const ok=walkStep(WS,d,200*dt);if(ok)moveTo(WS.x,WS.y);else drawWalker(false);
-  if(WS.touch){WS.touch=0;save();const e=$('#bleft');if(e&&!isProf())e.textContent=S.d.die+'칸 남음';const h=$('#bhere');if(h)h.textContent=cellLabel(BOARD[S.bpos]);if(!isProf()&&S.d.die<=0){end=true;break}}}
- walkOn=0;drawWalker(false);if(S.tab!=='inq')return;
+const linkDir=(k,v)=>{const p=k.pts[0],far=n=>k.pts.slice(1).find(t=>Math.hypot(t[0]-p[0],t[1]-p[1])>=n)||k.pts[k.pts.length-1];return Math.max(heading(p,far(21),v),heading(p,far(30),v)*.95,heading(p,far(1e9),v)*.85)};
+// 그 방향에 있는 옆 칸. 누르고 있을 때는 방금 온 칸(back)으로 되돌아가지 않아요
+function pickLink(node,dir,back=-1){const v=DIRV[dir],L=LINKS[node],best=L.map(k=>[linkDir(k,v),k]).filter(([d,k])=>k.to!==back||L.length===1||d>.9).sort((a,b)=>b[0]-a[0])[0];
+ if(best&&best[0]>=.45)return best[1];
+ // 바로 옆 갈림길에서 꺾을 수 있으면 그쪽으로 가요
+ return L.filter(k=>k.to>=PN&&k.len<=26&&LINKS[k.to].some(j=>j.to!==node&&linkDir(j,v)>.8)).sort((a,b)=>a.len-b.len)[0]}
+let TAP='';
+async function walkFree(){if(walkOn)return;walkOn=1;let last='',back=-1,end=false,moved=false;
+ while(canWalk()){const d=TAP||HOLD[HOLD.length-1];if(!d)break;const tap=!!TAP;TAP='';
+  const k=pickLink(S.bpos,d,!tap&&d===last?back:-1);if(!k){last=d;break}
+  if(!moved){moved=true;ui.peek=-1;$('.bpeek')?.remove?.()}
+  back=S.bpos;last=d;S.bpos=k.to;if(!isProf())S.d.die--;save();
+  await hopTo(k);
+  const e=$('#bleft');if(e&&!isProf())e.textContent=S.d.die+'칸 남음';const h=$('#bhere');if(h)h.textContent=cellLabel(BOARD[S.bpos]);
+  if(!isProf()&&S.d.die<=0){end=true;break}}
+ walkOn=0;TAP='';if(S.tab!=='inq'||!moved)return;
+ WALK=WALK&&{...WALK,x:at2(S.bpos)[0],y:at2(S.bpos)[1]};
  if(end){HOLD=[];A.look({end:1});checkTitles();save()}
  render()}
-function holdDir(d,on){HOLD=HOLD.filter(x=>x!==d);if(on)HOLD.push(d);if(on&&canWalk())walkFree()}
+function holdDir(d,on){HOLD=HOLD.filter(x=>x!==d);if(on){HOLD.push(d);if(canWalk()){TAP=d;walkFree()}}}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-dir]');if(b){e.preventDefault();holdDir(b.dataset.dir,true);return}
  // 마우스로는 지도를 끌어서 둘러봐요
  const v=e.target.closest?.('#mview');if(v&&e.pointerType==='mouse'&&!isFar()&&!e.target.closest('button')){const x=e.clientX,y=e.clientY,l=v.scrollLeft,t=v.scrollTop,mv=q=>{const c=VP();if(c){c.scrollLeft=l-(q.clientX-x);c.scrollTop=t-(q.clientY-y)}},up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up)};document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up)}});
@@ -2766,7 +2753,7 @@ const A={
  adminPage(d){if(!isAdmin||!adminLabels[+d.id])return;ui.adminPage=+d.id;ui.officeTab=ui.adminPage?0:1;if(!ui.adminPage){ui.category='배경과 음악';ui.fold=5}ui.msg='';preview=-1},
  fold(d){if(isAdmin&&categories[+d.id])ui.fold=ui.fold===+d.id?-1:+d.id},
  category(d){if(!isAdmin||!categories.some(x=>x[1].includes(d.id)))return;ui.category=d.id;ui.rowKey='';ui.msg='';preview=-1},
- prof(){if(!isAdmin||midTask())return;S.prof=S.prof?0:1;S.d.die=0;ui.peek=-1;WALK=WS=null;ui.msg=S.prof?'이제 교수로 활동해요. 학교 조사와 외출이 모두 열렸어요.':`${S.year}학년 학생으로 돌아왔어요.`},
+ prof(){if(!isAdmin||midTask())return;S.prof=S.prof?0:1;S.d.die=0;ui.peek=-1;WALK=null;ui.msg=S.prof?'이제 교수로 활동해요. 학교 조사와 외출이 모두 열렸어요.':`${S.year}학년 학생으로 돌아왔어요.`},
  grade(d){const set=versions.has('grade'),y=+d.id||+ui.gy||(set?SCHOOL.year:1),row=registry.get('grade');if(!isAdmin||!recordsReady||recordBusy||!(y>=1&&y<=7))return;if(set&&y===SCHOOL.year){ui.msg=`이미 전체 학년이 ${y}학년이에요.`;return}
   ui.pop={t:`모든 학생을 ${y}학년으로 바꿀까요?`,b:(y>1?`${y}학년보다 아래인 학생은 성적이 기숙사 점수로 바뀌고 새 학년을 시작해요. `:'')+(y<7?`${y}학년보다 위인 학생은 ${y}학년으로 내려가요. 배운 것과 능력치 경험치는 남지만, 능력치는 ${CAPS[y-1]}까지만 쓸 수 있어요.`:''),opts:[['취소',null,'g'],[`${y}학년으로 바꾸기`,()=>{drafts.set('grade',{before:row.get(),values:[y]});return A.saveRecord({id:'grade'}).then(()=>{drafts.delete('grade');if(SCHOOL.year===y&&versions.has('grade')){ui.gy='';ui.msg=`전체 학년을 ${y}학년으로 정했어요.`;syncYear()}save();render()})},'a']]}},
  chooseRow(d){if(isAdmin&&registry.has(d.id)){ui.rowKey=d.id;ui.msg=''}},
@@ -2947,7 +2934,7 @@ const A={
   S.d.rolls++;S.dq.q++;inc('inq');return A.throwDie(1+rnd(6),1+rnd(6))},
  // 용기 40과 80에서 하루 한 번씩, 눈이 마음에 안 들 때 다른 눈으로 다시 굴려요
  reroll(){if(ui.rolling||walkOn||!canReroll())return;if(!useBuff('H001'))S.d.rr++;let a,b;do{a=1+rnd(6);b=1+rnd(6)}while(a+b===S.d.thr);return A.throwDie(a,b)},
- throwDie(a,b){if(![a,b].every(n=>n>=1&&n<=6))return;S.d.die=S.d.thr=a+b;S.d.d1=a;ui.bev=null;ui.peek=-1;ui.far=0;WALK=WS=null;
+ throwDie(a,b){if(![a,b].every(n=>n>=1&&n<=6))return;S.d.die=S.d.thr=a+b;S.d.d1=a;ui.bev=null;ui.peek=-1;ui.far=0;WALK=null;
   if(!animated())return;
   ui.rolling=true;save();render();
   return tumble(a,b).finally(()=>{ui.rolling=false;setTimeout(()=>showOnPhone('.mapbox','center'))})},
