@@ -606,7 +606,8 @@ const season=()=>['가을','겨울','봄','여름'][Math.floor(((S.day-1)%30)*4/
 const morning=()=>!S.d.cls&&!S.d.jobs.length&&!S.d.forest&&!S.d.race;
 const visitDays=[1,4,7];
 // 교수: 관리자 본인만 켤 수 있어요. 학년은 그대로 두고 드나드는 제한만 풀어요
-const isProf=()=>isAdmin&&!!S.prof,yr=()=>isProf()?7:S.year,yearTxt=y=>y===8?'교수':y+'학년',myYear=()=>yearTxt(isProf()?8:S.year);
+// WHO: 관리자가 학생 명부에서 한 명씩 정한 학년(1~7)이나 교수(8). 없으면 전체 학년을 따라요
+const WHO=new Map(),isProf=()=>isAdmin&&!!S.prof||!!uid&&WHO.get(uid)===8,yr=()=>isProf()?7:S.year,yearTxt=y=>y===8?'교수':y+'학년',myYear=()=>yearTxt(isProf()?8:S.year);
 const canVisit=()=>isProf()||S.year>=3&&S.fl.consent===1&&visitDays.includes(termDay());
 const visitStatus=()=>isProf()?'교수님은 언제든 호그스미드에 갈 수 있어요.':canVisit()?'오늘은 호그스미드 방문일입니다.':!S.fl.consent?'보호자 허가서를 먼저 등록해 주세요.':'다음 방문까지 '+(visitDays.map(n=>(n-termDay()+10)%10).sort((a,b)=>a-b)[0])+'일 남았어요.';
 
@@ -975,7 +976,7 @@ const fresh=()=>({v:2,pid:Math.random().toString(36).slice(2,10),name:'',house:'
  wand:null,fac:'',titles:[],title:'',clue:0,solved:0,jobs:0,wage:0,betWin:0,broke:0,duelWin:0,made:0,sent:0,pink:0,raceRes:'',clsN:0,aff:Object.fromEntries(Object.keys(SUB).map(k=>[k,0])),pp:100,
  broom:'',brooms:[],pets:[],comp:0,owl:-1,wear:'',dq:{c:0,l:0,m:0,q:0,got:[]},fort:{d:0,i:0,sub:'spell'},
  d:freshD(),n:{},fl:{},clsBy:{},found:{},prac:{},mast:{},buf:[],prof:0,xp:[0,0,0,0,0],lec:[],lecAt:0,lecN:0,lecLog:[],yrSubs:[],papers:[],recs:[],places:[],helpProfs:[],helpYears:[],bought:[],lights:[],catPlaces:[],snacks:[],sentBox:[],drafts:[],lowEver:[],
- goal:'',goalWage:0,goalDay:0,lastSend:0,lastCm:0,lastCheer:'',lastLost:'',bpos:0,mv:2,rt:0});
+ goal:'',goalWage:0,goalDay:0,lastSend:0,lastCm:0,lastCheer:'',lastLost:'',bpos:0,mv:2,pf:0,rt:0});
 const numMap=(o,max=1e6)=>{const r={};if(o&&typeof o==='object')for(const k in o){const v=+o[k];if(isFinite(v))r[k]=Math.max(0,Math.min(max,Math.floor(v)))}return r};
 const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o};
  if(o.v<2){// 설정집 v1.3 이전 저장 데이터 옮기기
@@ -1003,7 +1004,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  s.pp=o.pp==null?100:Math.max(0,Math.min(999,o.pp|0));
  s.titles=[...new Set(s.titles.filter(t=>typeof t==='string'&&(TITLES.some(x=>x.id===t)||(t.startsWith('c:')&&t.length>2&&t.length<=16))))];if(!s.titles.includes(s.title))s.title='';
  for(const k of['clue','solved','jobs','wage','betWin','broke','duelWin','made','sent','pink','clsN','coin','pts','exp','day','goalWage','goalDay','lastSend','lastCm'])s[k]=Math.max(0,s[k]|0);
- s.bpos=o.mv===2?Math.max(0,s.bpos|0)%(PN+WAYS.length):0;s.day=Math.max(1,s.day);s.rt=o.rt?1:0;s.prof=o.prof?1:0;s.buf=[...new Set(Array.isArray(o.buf)?o.buf:[])].filter(k=>typeof k==='string'&&Object.hasOwn(BUFF,k)&&k!=='P02').slice(0,20);s.year=Math.max(1,Math.min(7,s.year|0));s.raceRes=str(s.raceRes,300);if(!IT[s.goal])s.goal='';
+ s.bpos=o.mv===2?Math.max(0,s.bpos|0)%(PN+WAYS.length):0;s.day=Math.max(1,s.day);s.rt=o.rt?1:0;s.prof=o.prof?1:0;s.pf=o.pf?1:0;s.buf=[...new Set(Array.isArray(o.buf)?o.buf:[])].filter(k=>typeof k==='string'&&Object.hasOwn(BUFF,k)&&k!=='P02').slice(0,20);s.year=Math.max(1,Math.min(7,s.year|0));s.raceRes=str(s.raceRes,300);if(!IT[s.goal])s.goal='';
  // 경험치가 생기기 전 저장은 들은 수업 한 번을 10으로 옮겨요
  s.xp=STAT.map(([,subs,h],i)=>Array.isArray(o.xp)?Math.max(0,Math.min(TOT[100],o.xp[i]|0)):Math.min(TOT[CAPS[s.year-1]]-(h&&h===s.house?TOT[10]:0),10*(subs.reduce((a,k)=>a+s.sk[k],0)+((o.plus&&o.plus[i])|0))));delete s.plus;
  s.lec=(Array.isArray(o.lec)?o.lec:[]).filter(l=>l&&Object.hasOwn(SUB,l.s)).slice(0,6).map(l=>({s:l.s,d:l.d|0,k:l.k|0,ms:Math.max(0,Math.min(864e5,+l.ms||0))}));s.lecAt=Math.max(0,+o.lecAt||0);s.lecN=Math.max(0,o.lecN|0);
@@ -1020,7 +1021,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  const ft=o.fort&&typeof o.fort==='object'?o.fort:{};s.fort={d:ft.d|0,i:Math.abs(ft.i|0)%FORT.length,sub:SUB[ft.sub]?ft.sub:'spell'};
  for(const k of['energy','jobN','bets','tea','focus2'])delete s[k];return s};
 let S=fresh();
-const initialUI={rolling:false,far:0,cam:null,bev:null,peek:-1,places:false,lsel:null,pick:'',back:null,recSel:-1,localFail:false,officeTab:1,category:'배경과 음악',fold:5,rowKey:'',adminPage:0,journal:false,minimized:false,expanded:false,gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',gy:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
+const initialUI={asg:{},rolling:false,far:0,cam:null,bev:null,peek:-1,places:false,lsel:null,pick:'',back:null,recSel:-1,localFail:false,officeTab:1,category:'배경과 음악',fold:5,rowKey:'',adminPage:0,journal:false,minimized:false,expanded:false,gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',gy:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
 const ui={...initialUI};
 const KEY='asterin-save-v1';
 const loadLocal=()=>{try{return fix(JSON.parse(localStorage.getItem(lkey())))}catch(e){return fresh()}};
@@ -1078,7 +1079,7 @@ const SUPABASE_KEY='sb_publishable_SO1jzwkOxvm99ngfWCGZ_w_TdxWxXkj';
 
 let sb=null,uid=null,others={},saveT=0,saveBusy=false,saveDirty=false,lastCard='',pollT=0,isAdmin=false,notices=[],ext=true;
 const lkey=()=>KEY+(uid?'-'+uid:'');
-const card=()=>({name:S.name,house:S.house,year:S.prof?8:S.year,pts:S.pts,hair:S.hair,skin:S.skin,day:S.day,title:str(titleName(S.title),20),pet:cp()?str(PETS[cp().k].n+' '+cp().n,20):''});
+const card=()=>({name:S.name,house:S.house,year:S.prof||isProf()||!recordsReady&&S.pf?8:S.year,pts:S.pts,hair:S.hair,skin:S.skin,day:S.day,title:str(titleName(S.title),20),pet:cp()?str(PETS[cp().k].n+' '+cp().n,20):''});
 const cleanP=(x,id)=>({id,name:str(x?.name,12)||'이름 없는 학생',house:HOUSES[x?.house]?x.house:'sol',year:Math.max(1,Math.min(8,x?.year|0)),pts:Math.max(0,x?.pts|0),hair:x?.hair|0,skin:x?.skin|0,day:x?.day|0,title:str(x?.title,20),pet:str(x?.pet,20)});
 function save(){S.savedAt=Date.now();let local=true;try{localStorage.setItem(lkey(),JSON.stringify(S))}catch(e){local=false}ui.localFail=!local;
  if(!sb||!uid)return;saveDirty=true;clearTimeout(saveT);saveT=setTimeout(pushSave,1500)}
@@ -2091,10 +2092,10 @@ async function readRecords(me){
  try{
   const r=await sb.from('notices').select('id,body').like('body',recordTag+'%').order('created_at',{ascending:false}).limit(1000);
   if(seq!==recordEpoch||uid!==me||r.error)return;
-  applyRecords(r.data);scheduled=unpackEvents(r.data);recordsReady=true
+  applyRecords(r.data);unpackWho(r.data);scheduled=unpackEvents(r.data);recordsReady=true
  }catch{}
 }
-function resetRecords(){recordEpoch++;applyRecords([]);drafts.clear();recordsReady=recordBusy=false}
+function resetRecords(){recordEpoch++;WHO.clear();applyRecords([]);drafts.clear();recordsReady=recordBusy=false}
 function draftFor(row){
  if(!drafts.has(row.id))drafts.set(row.id,{before:row.get(),values:row.get()});
  return drafts.get(row.id)
@@ -2133,6 +2134,14 @@ const categories=[
  ['문구 · 안내',['학교 소식','오늘의 운세']],
  ['화면 · 소리',['배경과 음악']]
 ];
+// 한 사람씩 정한 학년도 관리자만 쓸 수 있는 같은 통로에 저장해요. 가장 최근 것이 적용돼요
+const whoTag=recordTag+'who:';
+function unpackWho(rows){WHO.clear();for(const x of rows){if(!x.body.startsWith(whoTag))continue;try{const [id,y]=JSON.parse(x.body.slice(whoTag.length));if(typeof id==='string'&&Number.isInteger(y)&&y>=1&&y<=8&&!WHO.has(id))WHO.set(id,y)}catch{}}}
+const readWho=async id=>{const q=await sb.from('notices').select('id,body').like('body',whoTag+(id?'["'+id+'",%':'%')).order('created_at',{ascending:false}).limit(1000);if(q.error)throw q.error;return q.data};
+// y가 0이면 따로 정한 것을 지워요
+async function setWho(id,y){const old=await readWho(id);if(y){const q=await sb.from('notices').insert({body:whoTag+JSON.stringify([id,y])}).select('id').single();if(q.error)throw q.error}
+ for(const x of old)await sb.from('notices').delete().eq('id',x.id)}
+const roleOf=p=>p.me&&S.prof?8:WHO.get(p.me?uid:p.id)||0;
 // Timed events share the admin-only notice channel, separate from normal notices.
 const eventTag=recordTag+'event:',probeTag=recordTag+'probe:';
 let scheduled=[],eventBusy=false,eventStatus='',eventFilter='all',probeStatus='',probing=false;
@@ -2265,9 +2274,10 @@ function gradePanel(ps){const set=versions.has('grade'),y=SCHOOL.year,gy=+ui.gy|
  <label for="gy">모든 학생에게 적용할 학년</label><select id="gy" data-k="gy">${CAPS.map((_,i)=>`<option value="${i+1}" ${gy===i+1?'selected':''}>${i+1}학년${set&&y===i+1?' (지금)':''}</option>`).join('')}</select>
  <div class="btns"><button class="b a" data-a="grade" ${off}>고른 학년으로 맞추기</button>${set&&y<7?`<button class="b" data-a="grade" data-id="${y+1}" ${off}>모두 ${y+1}학년으로 진급</button>`:''}</div>
  <p class="sub">학년별 능력치 상한: ${CAPS.map((c,i)=>`${i+1}학년 ${c}`).join(' · ')}</p>
- <h3>교수 · 관리자용</h3><p>지금 나는 <b>${myYear()}</b>${isProf()?'예요':'이에요'}. 교수 권한은 내 계정에만 적용되고 다른 학생에게는 영향이 없어요.</p>
+ <h3>교수 · 관리자용</h3><p>지금 나는 <b>${myYear()}</b>${isProf()?'예요':'이에요'}. 다른 사람을 교수로 임명하려면 학생 관리의 학생 명부에서 정해 주세요.</p>
  <ul class="facts"><li><b>학교 조사</b>주사위 없이 어디든 이동하고 횟수 제한이 없어요. 제한 구역과 천문탑도 열려요</li><li><b>방문</b>호그스미드와 상점, 아르바이트를 날짜와 허가서 없이 이용해요</li><li><b>수업</b>3학년 과목과 진영 선택도 열려요</li><li><b>기숙사 점수</b>공정하도록 교수일 때는 조사나 결투로 오르내리지 않아요</li></ul>
  <div class="btns"><button class="b ${isProf()?'g':'a'}" data-a="prof">${isProf()?'학생으로 돌아가기':'교수로 활동하기'}</button></div></section>`}
+const whoState=p=>{const y=roleOf(p),to=y||(versions.has('grade')?SCHOOL.year:0);return (y?' · 따로 정함':'')+(to&&p.year!==to?` · <b>${yearTxt(to)}${to===8?'로':'으로'} 바뀔 예정</b>`:'')};
 const adminLabels=['배경과 음악','학교 공지','보상과 벌점','학생 명부'];
 function vAdmin(){if(!isAdmin)return vHome();const ps=people().filter(p=>!p.npc);
  const pages=[scenePanel,()=>`<div class="card"><h3>교장실 공지</h3><p class="sub">올리면 모든 학생의 학교 소식 맨 위에 떠요. 최근 다섯 개까지 보여요.</p>
@@ -2280,7 +2290,8 @@ function vAdmin(){if(!isAdmin)return vHome();const ps=people().filter(p=>!p.npc)
  <label for="aitem">물건 (종류가 물건일 때)</label><select id="aitem" data-k="aitem">${Object.keys(IT).map(id=>`<option value="${id}" ${ui.aitem===id?'selected':''}>${IT[id].n}</option>`).join('')}</select>
  <label for="amemo">편지 내용</label><textarea id="amemo" data-k="amemo" maxlength="200" placeholder="교장실에서 알립니다.">${esc(ui.amemo)}</textarea>
  <div class="btns"><button class="b a" data-a="admSend">보내기</button></div></div>
- `,()=>`<div class="card wide"><h3>학생 명부</h3><p class="sub">가입해서 캐릭터를 만든 학생 ${ps.length}명</p>${ps.map(p=>`<div class="rank">${av(p,44)}<div><b>${esc(p.name)}${p.me?' (나)':''}</b> ${tag(p.house)}${p.title?` <span class="ttl">${esc(p.title)}</span>`:''}<br><span class="sub">${yearTxt(p.year)} · ${p.day}일째${p.pet?' · '+esc(p.pet):''}</span></div><b>${p.pts}점</b></div>`).join('')}</div>
+ `,()=>`<div class="card wide"><h3>학생 명부</h3><p class="sub">가입해서 캐릭터를 만든 학생 ${ps.length}명 · 전체 학년 ${versions.has('grade')?SCHOOL.year+'학년':'아직 안 정함'}</p><p class="sub">한 사람씩 학년이나 교수를 정할 수 있어요. 따로 정한 사람은 전체 학년보다 이 설정이 먼저예요.</p>${ps.map(p=>`<div class="rank who">${av(p,44)}<div><b>${esc(p.name)}${p.me?' (나)':''}</b> ${tag(p.house)}${p.title?` <span class="ttl">${esc(p.title)}</span>`:''}<br><span class="sub">${yearTxt(p.year)} · ${p.day}일째${p.pet?' · '+esc(p.pet):''}${whoState(p)}</span></div><b>${p.pts}점</b>
+  <div class="whoset"><select data-asg="${esc(p.id)}" aria-label="${esc(p.name)} 학년">${[0,1,2,3,4,5,6,7,8].map(y=>`<option value="${y}" ${Number(ui.asg[p.id]??roleOf(p))===y?'selected':''}>${y?yearTxt(y):'전체 학년 따르기'}</option>`).join('')}</select><button class="b" data-a="assign" data-id="${esc(p.id)}" ${recordsReady&&!recordBusy?'':'disabled'}>정하기</button></div></div>`).join('')}</div>
  `];
  const tab=ui.officeTab;
  const top=offices.map(([title,desc],i)=>`<button data-a="office" data-id="${i}" aria-pressed="${tab===i}"><b>${title}</b><small>${desc}</small></button>`).join('');
@@ -2610,10 +2621,13 @@ function newDay(old,g){const unrep=S.inbox.filter(l=>l.fid&&!l.replied).length,g
  const rep=S.reply;S.reply=[];rep.forEach(id=>{const p=NPC.find(x=>x.id===id);if(p)S.inbox.unshift({id:'r'+S.day+id,from:p.name,fid:p.id,text:p.say,gift:Math.random()<.5?pick(['H002','S011','S020','S001']):null,day:S.day,read:false,seen:0})});
  if(S.day%3===2){const p=NPC[(S.day/3|0)%NPC.length];S.inbox.unshift({id:'d'+S.day,from:p.name,fid:p.id,text:pick(['오늘 대연회장에 나온 스튜 봤어? 노래하더라. 진짜로.','복도에서 주웠어. 네가 좋아할 것 같아서 보내!','시험 범위 들었어? 온실 화분이 다 떠벌리고 다닌대.']),gift:pick(['H002','S013','S014']),day:S.day,read:false,seen:0})}
  S.inbox=S.inbox.slice(0,40);ui.msg=`${S.day}일째 아침이에요.`+(gap>1?` ${gap-1}일 동안 자리를 비웠어요. 지난 날의 수업 횟수와 보상은 넘어오지 않아요.`:'')+(S.inbox.some(l=>l.day===S.day)?' 밤사이 편지가 왔어요.':'')+pm}
-// 관리자가 정한 전체 학년에 맞춰요. 관리자가 한 번도 정하지 않았으면 그대로 둬요
-function syncYear(){const to=SCHOOL.year;if(!S.name||!uid||!recordsReady||!versions.has('grade')||S.year===to||midTask())return false;
+// 관리자가 정한 학년에 맞춰요. 명부에서 따로 정한 학년이 먼저이고, 없으면 전체 학년이에요. 둘 다 없으면 그대로 둬요
+function syncYear(){if(!S.name||!uid||!recordsReady||midTask())return false;const own=WHO.get(uid)||0,pf=own===8?1:0;
+ if(pf!==(S.pf|0)){S.pf=pf;S.d.die=0;ui.peek=-1;ui.bev=null;WALK=null;
+  ui.pop=pf?{t:'교수로 임명됐어요',b:'학교 조사는 주사위 없이 어디든 갈 수 있고, 외출과 모든 과목이 열렸어요. 대신 교수일 때는 기숙사 점수가 오르내리지 않아요.'}:{t:'학생으로 돌아왔어요',b:`교장실에서 다시 학생으로 정했어요. 배운 것과 가진 물건은 그대로예요.`};return true}
+ const to=pf?0:own||(versions.has('grade')?SCHOOL.year:0);if(!to||S.year===to)return false;
  const was=S.year;S.year=to;
- if(to<was){ui.pop={t:`${to}학년으로 바뀌었어요`,b:'교장실에서 전체 학년을 다시 정했어요. 그동안 배운 것과 능력치 경험치는 그대로 남아 있어요.'};return true}
+ if(to<was){ui.pop={t:`${to}학년으로 바뀌었어요`,b:'교장실에서 학년을 다시 정했어요. 그동안 배운 것과 능력치 경험치는 그대로 남아 있어요.'};return true}
  const bonus=Math.min(100,Math.floor(S.exp/10));S.exp=0;S.yrSubs=[];S.pts+=bonus;
  ui.pop={t:`${to}학년으로 진급했어요`,b:(was<3&&to>=3?'외출 메뉴에 보호자 허가서를 등록하면 학기 1·4·7일에 호그스미드에 갈 수 있어요.':was<4&&to>=4?'이제 마을에서 아르바이트를 할 수 있어요. 교수님 일 돕기는 후배들에게 넘겨줬어요.':'새 학년 시간표가 나왔어요. 수업 룬도 조금 더 길어져요.')+` 능력치는 이제 ${statCap()}까지 올릴 수 있어요.`+(bonus?` 지난 학년 성적 덕분에 기숙사 점수가 ${bonus}점 올랐어요.`:'')};return true}
 // 예약한 강의를 시간이 된 순서대로 마쳐요. 창을 닫은 사이에 끝난 강의도 한꺼번에 정리해요
@@ -2753,9 +2767,23 @@ const A={
  adminPage(d){if(!isAdmin||!adminLabels[+d.id])return;ui.adminPage=+d.id;ui.officeTab=ui.adminPage?0:1;if(!ui.adminPage){ui.category='배경과 음악';ui.fold=5}ui.msg='';preview=-1},
  fold(d){if(isAdmin&&categories[+d.id])ui.fold=ui.fold===+d.id?-1:+d.id},
  category(d){if(!isAdmin||!categories.some(x=>x[1].includes(d.id)))return;ui.category=d.id;ui.rowKey='';ui.msg='';preview=-1},
- prof(){if(!isAdmin||midTask())return;S.prof=S.prof?0:1;S.d.die=0;ui.peek=-1;WALK=null;ui.msg=S.prof?'이제 교수로 활동해요. 학교 조사와 외출이 모두 열렸어요.':`${S.year}학년 학생으로 돌아왔어요.`},
- grade(d){const set=versions.has('grade'),y=+d.id||+ui.gy||(set?SCHOOL.year:1),row=registry.get('grade');if(!isAdmin||!recordsReady||recordBusy||!(y>=1&&y<=7))return;if(set&&y===SCHOOL.year){ui.msg=`이미 전체 학년이 ${y}학년이에요.`;return}
-  ui.pop={t:`모든 학생을 ${y}학년으로 바꿀까요?`,b:(y>1?`${y}학년보다 아래인 학생은 성적이 기숙사 점수로 바뀌고 새 학년을 시작해요. `:'')+(y<7?`${y}학년보다 위인 학생은 ${y}학년으로 내려가요. 배운 것과 능력치 경험치는 남지만, 능력치는 ${CAPS[y-1]}까지만 쓸 수 있어요.`:''),opts:[['취소',null,'g'],[`${y}학년으로 바꾸기`,()=>{drafts.set('grade',{before:row.get(),values:[y]});return A.saveRecord({id:'grade'}).then(()=>{drafts.delete('grade');if(SCHOOL.year===y&&versions.has('grade')){ui.gy='';ui.msg=`전체 학년을 ${y}학년으로 정했어요.`;syncYear()}save();render()})},'a']]}},
+ prof(){if(!isAdmin||midTask())return;if(WHO.get(uid)===8){ui.msg='학생 명부에서 교수로 임명된 계정이에요. 명부에서 학년을 바꿔 주세요.';return}S.prof=S.prof?0:1;S.d.die=0;ui.peek=-1;WALK=null;ui.msg=S.prof?'이제 교수로 활동해요. 학교 조사와 외출이 모두 열렸어요.':`${S.year}학년 학생으로 돌아왔어요.`},
+ grade(d){const set=versions.has('grade'),y=+d.id||+ui.gy||(set?SCHOOL.year:1),row=registry.get('grade');if(!isAdmin||!recordsReady||recordBusy||!(y>=1&&y<=7))return;const solo=[...WHO.values()].filter(x=>x<8).length;if(set&&y===SCHOOL.year&&!solo){ui.msg=`이미 전체 학년이 ${y}학년이에요.`;return}
+  ui.pop={t:`모든 학생을 ${y}학년으로 바꿀까요?`,b:(y>1?`${y}학년보다 아래인 학생은 성적이 기숙사 점수로 바뀌고 새 학년을 시작해요. `:'')+(y<7?`${y}학년보다 위인 학생은 ${y}학년으로 내려가요. 배운 것과 능력치 경험치는 남지만, 능력치는 ${CAPS[y-1]}까지만 쓸 수 있어요. `:'')+(solo?`명부에서 따로 정한 ${solo}명의 학년도 풀려요. `:'')+([...WHO.values()].includes(8)?'교수로 임명한 사람은 그대로 교수예요.':''),opts:[['취소',null,'g'],[`${y}학년으로 바꾸기`,async()=>{if(!(set&&SCHOOL.year===y)){drafts.set('grade',{before:row.get(),values:[y]});await A.saveRecord({id:'grade'});drafts.delete('grade')}
+   if(SCHOOL.year===y&&versions.has('grade')){ui.gy='';ui.msg=`전체 학년을 ${y}학년으로 정했어요.`;
+    if(solo){recordBusy=true;try{for(const x of await readWho())if(!/,8\]$/.test(x.body))await sb.from('notices').delete().eq('id',x.id);await readRecords(uid);if([...WHO.values()].some(x=>x<8))throw 0}catch{ui.msg+=' 따로 정한 학년은 다 풀지 못했어요. 학생 명부에서 확인해 주세요.'}finally{recordBusy=false}}
+    syncYear()}save();render()},'a']]}},
+ // 명부에서 한 사람의 학년이나 교수를 정해요
+ assign(d){const p=people().find(x=>!x.npc&&x.id===d.id);if(!isAdmin||!p||!uid||!sb||!recordsReady||recordBusy||midTask())return;const cur=roleOf(p),y=Number(ui.asg[p.id]??cur),id=p.me?uid:p.id,nm=p.name;
+  if(!(Number.isInteger(y)&&y>=0&&y<=8))return;if(y===cur){ui.msg=`${nm} 학생은 이미 그렇게 되어 있어요. 목록에서 다른 학년을 골라 주세요.`;return}
+  const from=p.me?S.year:p.year,to=y||SCHOOL.year,lab=y?yearTxt(y):'전체 학년 따르기';
+  const b=y===8?'주사위 없이 모든 곳을 조사하고, 외출과 모든 과목이 열려요. 교수일 때는 기숙사 점수가 오르내리지 않아요. 관리 메뉴는 열리지 않아요.':!y&&!versions.has('grade')?'따로 정한 것을 풀어요. 전체 학년을 아직 정하지 않아서 지금 학년에 머물러요.':to>from?`${to}학년으로 진급해요. 지금까지의 성적은 기숙사 점수로 바뀌고 새로 시작해요.`:to<from&&from<8?`${to}학년으로 내려가요. 배운 것과 경험치는 남지만 능력치는 ${CAPS[to-1]}까지만 쓸 수 있어요.`:`${to}학년 학생이 돼요.`;
+  ui.pop={t:`${nm}: ${lab}`,b:b+(p.me?'':' 접속 중이면 약 30초 안에, 아니면 다음에 들어올 때 바뀌어요.'),opts:[['취소',null,'g'],[y===8?'교수로 임명하기':'이대로 정하기',async()=>{const me=uid;recordBusy=true;render();
+   try{if(p.me){S.prof=y===8?1:0;S.d.die=0;ui.peek=-1;WALK=null}
+    const want=p.me&&y===8?0:y;if((WHO.get(id)||0)!==want){await setWho(id,want);if(me!==uid)return;await readRecords(me);if(me!==uid)return;if((WHO.get(id)||0)!==want)throw 0}
+    delete ui.asg[p.id];ui.msg=y?`${nm} 학생을 ${y===8?'교수로 임명':y+'학년으로 정'}했어요.`:`${nm} 학생은 이제 전체 학년을 따라요.`}
+   catch{if(me===uid)ui.msg='저장하지 못했어요. 연결과 관리자 권한을 확인해 주세요.'}
+   finally{if(me===uid){recordBusy=false;if(p.me){syncYear()}save();render()}}},'a']]}},
  chooseRow(d){if(isAdmin&&registry.has(d.id)){ui.rowKey=d.id;ui.msg=''}},
  saveRecord,
  revertRecord(d){if(isAdmin){drafts.delete(d.id);ui.msg='편집을 취소했습니다.'}},
@@ -3076,6 +3104,7 @@ function finishClass(sub,how,level){const s=SUB[sub],x=S.focus?2:1,si=statOf(sub
 
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='bsel'){if(t.value===''){ui.peek=-1}else{ui.peek=+t.value;const [x,y]=at2(ui.peek);ui.cam=[x,y]}render();return}
+ if(t.dataset?.asg!=null&&isAdmin){ui.asg[t.dataset.asg]=t.value;return}
  if(t.dataset?.recordChoice!=null&&isAdmin){A.chooseRow({id:t.value});render();return}
  if(t.dataset?.wall!=null){chooseFile(t);return}
  if(t.dataset?.scene&&isAdmin&&!working){

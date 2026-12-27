@@ -431,3 +431,8 @@ body:has(.gateBack) .ltabs button {min-width:44px;flex:1}
   body.gate .title .box .who.gprofile {padding:10px;gap:8px;overflow-wrap:anywhere}
   body.school #nav .t-nav {min-height:54px}
 }
+/* 학생 명부: 한 사람씩 학년과 교수 정하기 */
+body .card .rank.who{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px 12px}
+.whoset{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
+.whoset select{flex:0 1 220px;min-width:0;width:auto;min-height:44px;margin:0}
+.whoset .b{flex:none;margin:0}
