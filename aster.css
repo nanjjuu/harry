@@ -483,3 +483,7 @@ body.school .schoolwindow .catalogue .row>.b{word-break:keep-all;overflow-wrap:n
 .clues .kp:last-child{margin-left:12px}
 .clues .no{opacity:.28;filter:grayscale(1)}
 .bsay .kp{vertical-align:middle;margin-right:6px}
+
+/* 제작 노트의 재료 사기 */
+.needb{display:grid;gap:8px;flex:none}.needb .b{margin:0;white-space:nowrap}.needb small{display:block;font-size:13px;opacity:.85}
+@media(max-width:767px){body.school .schoolwindow .row:has(.needb){flex-wrap:wrap}.row:has(.needb)>.g{flex:1 1 0;min-width:0}.needb{flex:1 1 100%;grid-template-columns:1fr 1fr}}

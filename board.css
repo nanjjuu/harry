@@ -117,13 +117,13 @@ body.school .board .bsay .vnr{display:inline-block;margin-bottom:6px;padding:1px
 
 /* 지도의 둥근 단추: art/ui-buttons.png는 가로로 나옴, 반쯤, 눌림, 납작. 세로는 색이에요 */
 .k-start,.k-event{--b:0}.k-spot{--b:1}.k-clue{--b:2}.k-coin,.k-food,.k-again{--b:3}.k-stairs,.k-passage,.k-job{--b:4}.k-clock,.mp.locked{--b:5}.k-shop{--b:6}.k-forest{--b:7}
-.mp i,.mk{width:36px;height:36px;border:0;border-radius:0!important;box-shadow:none!important;background:url("art/ui-buttons.png") 0 calc(var(--b)*-36px)/144px 288px no-repeat!important;image-rendering:pixelated}
-.mp i{left:4px;top:0}.mp b,.mp:is(.k-shop,.k-job,.k-forest) b{top:36px}
-.mp:is(.k-shop,.k-job,.k-forest) i::after{inset:auto;left:11px;top:8px;width:14px;height:14px}
-.mp:is(.seen,.locked) i{background-position-x:-72px!important}.mp.seen i{opacity:.6}
+.mp i,.mk{width:27px;height:27px;border:0;border-radius:0!important;box-shadow:none!important;background:url("art/ui-buttons.png") 0 calc(var(--b)*-27px)/108px 216px no-repeat!important;image-rendering:pixelated}
+.mp i{left:8.5px;top:7px}.mp b,.mp:is(.k-shop,.k-job,.k-forest) b{top:35px}
+.mp:is(.k-shop,.k-job,.k-forest) i::after{inset:auto;left:8px;top:6px;width:11px;height:11px}
+.mp:is(.seen,.locked) i{background-position-x:-54px!important}.mp.seen i{opacity:.6}
 .mp.go i{animation:mpush 1.2s step-end infinite}
-@keyframes mpush{0%,100%{background-position-x:0}55%{background-position-x:-36px}65%{background-position-x:-72px}85%{background-position-x:-36px}}
-.mp:active i{background-position-x:-72px!important}
+@keyframes mpush{0%,100%{background-position-x:0}55%{background-position-x:-27px}65%{background-position-x:-54px}85%{background-position-x:-27px}}
+.mp:active i{background-position-x:-54px!important}
 .mp.sel i{filter:drop-shadow(0 0 0 #ffd95e) drop-shadow(0 0 4px #ffd95e) drop-shadow(0 0 4px #ffd95e)}
 @media(hover:hover){.mp{cursor:url("art/ui-hand.png") 9 1,pointer}}
 .uix{display:inline-block;vertical-align:middle;margin-right:8px;image-rendering:pixelated}
