@@ -435,10 +435,13 @@ const PIX={H001:'frog',H002:'beans',H007:'butterbeer',S035:'pumpkin',S003:'quill
 // 마법약과 잉크 병 (Glionox Potions pack, 16픽셀 원본이라 정수배로만 키워요)
 const POT=['P01','P02','P03','P04','P05','S004','S005','S018','H013'];for(const k of POT)PIX[k]='potion_'+k;
 // 재료, 문구, 간식, 용품 (Glionox Items pack)
-for(const k of 'S001 S002 S006 S007 S008 S009 S010 S011 S012 S013 S014 S015 S016 S017 S019 S020 S021 S022 S023 S024 S026 S027 S028 S029 S030 S031 S032 S033 S034 S036 S037 S038 S039 S040 H003 H004 H005 H006 H008 H009 H010 H011 H012 H014 H018 H043 H044 H045 H046 H047 H048 H049 H050'.split(' ')){PIX[k]='item_'+k;POT.push(k)}
+for(const k of 'S002 S007 S008 S009 S010 S012 S013 S014 S015 S016 S020 S021 S022 S023 S024 S026 S027 S028 S029 S032 S033 S034 S036 S038 S039 S040 H003 H004 H005 H008 H009 H010 H011 H012 H014 H018 H043 H044 H045 H046 H047 H048 H049 H050'.split(' ')){PIX[k]='item_'+k;POT.push(k)}
+// 에트라 도트 (#000000). 원본 32픽셀을 3배로 키워 둔 그림이라 어떤 크기로 줄여도 또렷해요
+const ETRA='S001 S006 S011 S017 S019 S030 S031 S037 H006'.split(' ');for(const k of ETRA)PIX[k]='etra_'+k;
 const PIXC='<p class="sub rcredit">개구리 초콜릿, 젤리, 버터맥주, 호박 주스, 깃펜 도트: 먹티(SSEMIM)</p>';
 const POTC='<p class="sub rcredit">마법약과 물건 도트: Glionox · <a href="https://glionox.itch.io/potions16" target="_blank" rel="noopener noreferrer">Potions pack</a> · <a href="https://glionox.itch.io/items16" target="_blank" rel="noopener noreferrer">Items pack</a></p>';
-const pixCred=ids=>(ids.some(k=>PIX[k]&&!POT.includes(k))?PIXC:'')+(ids.some(k=>POT.includes(k))?POTC:'');
+const ETRAC='<p class="sub rcredit">양피지, 봉투, 약초 등 도트: <a href="https://www.postype.com/@sharp-000000/post/21822105" target="_blank" rel="noopener noreferrer">#000000 배포계</a></p>';
+const pixCred=ids=>(ids.some(k=>PIX[k]&&!POT.includes(k)&&!ETRA.includes(k))?PIXC:'')+(ids.some(k=>ETRA.includes(k))?ETRAC:'')+(ids.some(k=>POT.includes(k))?POTC:'');
 const ic=(id,sz=40)=>{if(PIX[id]){const f=PIX[id]==='quill'?'quill_'+(HOUSES[S.house]?S.house:'sol'):PIX[id];return `<img class="sp pix${POT.includes(id)?' pot':''}" src="items/${f}.png" width="${sz}" height="${sz}" alt="">`}const [n,c]=itIco(id);return gi(n,c,sz)};
 // 예전 저장 데이터의 물건을 새 물건으로 옮기는 표
 const OLD={moonleaf:'S011',ember:'S014',root:'S019',stardust:'S021',mistgem:'S022',feather:'S015',honey:'S020',glass:'S013',paper:'S001',wood:'S016',cloth:'S018',p_energy:'P01',tea:'H008',jelly:'H002',p_focus:'P02',bracelet:'S008',bed:'S042',desk:'S044',lamp:'S046',plant:'S048',rug:'S049',sofa:'H021',clock:'H027',win:'H028',chest:'H030',cat:'H033',shelf:'S047',flag:'H035',pot:'S045',orb:'H026',firefly:'H024',b1:'H048',b2:'H049',b3:'H050'};
