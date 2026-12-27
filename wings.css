@@ -1,0 +1,66 @@
+/* 수업: 왼쪽에서 갈 곳을 고르고 오른쪽에서 그 교실을 본다 */
+.route{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px;padding:0;list-style:none}
+.route li{position:relative;padding:12px 16px;border:1px dashed #c9a45a59;color:var(--e-muted)}
+.route li.on{border-style:solid;border-color:#c9a45a99;background:#2a2015}
+.route :is(small,b,span){display:block}.route small{font-size:13px;color:var(--e-gold)}
+.route b{font-size:17px;font-weight:600;color:var(--e-text)}.route .on b{color:var(--e-cream)}.route span{font-size:14px}
+.quest{display:grid;grid-template-columns:minmax(300px,5fr) 7fr;gap:32px;align-items:start;margin:8px 0 24px}
+.wings{display:grid;gap:8px}
+body.school.playing #m .winghead{
+ position:relative;display:block;width:100%;min-height:68px;padding:10px 48px 10px 40px;text-align:left;cursor:pointer;color:var(--e-text);
+ border:1px solid #c9a45a4d;border-radius:2px;
+ background:linear-gradient(90deg,#4a3618 34%,#4a3618b3 62%,#3a2a1366),var(--p) 100% 40%/62% auto no-repeat #3a2a13
+}
+body.school.playing #m .winghead:hover{border-color:#e6b450b3}
+body.school.playing #m .open>.winghead{border-color:#e6b450cc;background:linear-gradient(90deg,#84642d 34%,#84642db3 58%,#6b4f2240),var(--p) 100% 40%/62% auto no-repeat #6b4f22}
+.winghead:before{content:"";position:absolute;left:18px;top:50%;width:8px;height:8px;margin-top:-5px;border:solid var(--e-gold);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.open>.winghead:before{transform:rotate(45deg)}
+.winghead b{display:block;font-size:19px;font-weight:600;color:#fff3d6}.winghead small{display:block;font-size:14px;color:#e2d3b4;text-shadow:0 1px 2px #000a}
+.winghead em{position:absolute;right:14px;top:50%;width:26px;height:26px;margin-top:-13px;font:600 13px/26px var(--sans);text-align:center;color:#20170c;background:var(--e-gold);border-radius:50%}
+.stops{display:grid;gap:4px;margin:4px 0 4px 20px}
+body.school.playing #m .stop{
+ position:relative;display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:end;min-height:60px;padding:9px 16px;text-align:left;cursor:pointer;
+ color:var(--e-text);background:#241b12;border:1px solid #ffffff0d;border-radius:2px
+}
+body.school.playing #m .stop:hover{border-color:#c9a45a99}
+body.school.playing #m .stop[aria-pressed=true]{background:#33260f;border:2px solid var(--e-gold);padding:8px 15px}
+.stop[aria-pressed=true]:before{content:"";position:absolute;left:-13px;top:50%;width:22px;height:22px;margin-top:-11px;background:var(--e-diamond) center/contain no-repeat;filter:drop-shadow(0 0 8px #e6b450aa)}
+.stop b{grid-column:1/-1;font-size:17px;font-weight:600;color:var(--e-cream)}
+.stop small{display:flex;align-items:center;gap:4px;font-size:14px;color:#d0b069}.stop span{font-size:14px;color:var(--e-muted)}
+.stop.off b{color:var(--e-muted)}
+.dest{min-width:0;scroll-margin-top:16px}
+.dhead{display:flex;gap:18px;align-items:center;margin-bottom:14px}
+.dhead i{flex:none;display:grid;place-items:center;width:38px;height:38px;margin:6px;border:1px solid var(--e-gold);background:#2a2015;color:var(--e-gold);transform:rotate(45deg)}
+.dhead i svg{transform:rotate(-45deg)}
+body.school.playing #m .dest h3{margin:0;padding:0;background:none;border:0;font:400 27px/1.35 var(--myungjo);color:#fff3d6}
+.dhead small{font-size:15px;color:#d0b069}
+.view{position:relative;overflow:hidden;border:1px solid #c9a45a66}
+.view img,.arrive img{display:block;width:100%;height:auto;filter:sepia(.42) saturate(.85) brightness(.88)}
+.view span{position:absolute;left:12px;bottom:10px;display:flex;align-items:center;gap:5px;padding:4px 10px;font-size:14px;color:#fff3d6;background:#120c07d9}
+.dest>p{margin:12px 0 0;font:400 17px/1.75 var(--myungjo);color:var(--e-text);word-break:keep-all}
+.dest>.prof{color:var(--e-muted)}.dest>.prof b{font-weight:400;color:#d0b069}
+.dest>.sub{font:400 14px/1.6 var(--sans);color:var(--e-muted)}
+.dest .dl{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--e-rule);font:500 15px var(--sans);color:var(--e-muted)}
+.dest>.goal{display:flex;align-items:center;gap:10px;margin-top:6px;color:var(--e-cream)}
+.goal i{width:16px;height:16px;background:var(--e-diamond) center/contain no-repeat}.goal small{font:400 14px var(--sans);color:var(--e-muted)}
+.gets{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.gets span{display:flex;align-items:center;gap:6px;min-height:46px;padding:4px 12px;font-size:15px;color:var(--e-text);background:#241b12;border:1px solid #c9a45a4d}
+.gets b{font-weight:600;color:var(--e-cream)}
+.dest>.why{padding:10px 14px;font:500 15px/1.6 var(--sans);color:#ffe0a0;background:#3a2a13;border:1px solid #c9a45a80}
+.dest .ways{gap:12px}.dest .way{padding:16px}.dest .way h4{font-size:18px}.dest .way :is(p,dl){font-size:15px}.dest .way .b{align-self:stretch}
+/* 교실에 도착 */
+.arrive{position:relative;overflow:hidden;margin:0 0 16px;text-align:left;border:1px solid #c9a45a66}
+.arrive img{height:clamp(150px,22vw,240px);object-fit:cover}
+.arrive div{position:absolute;inset:auto 0 0;padding:44px 18px 14px;background:linear-gradient(transparent,#120c07f2 60%)}
+.arrive small{display:flex;align-items:center;gap:5px;font-size:14px;color:#ffd98a}.arrive b{font:400 17px/1.6 var(--myungjo);color:#fff3d6;word-break:keep-all}
+@media(prefers-reduced-motion:no-preference){.arrive.in img{animation:walk 1.4s ease-out both}@keyframes walk{from{transform:scale(1.18);opacity:.2}}}
+@media(max-width:899px){.quest{grid-template-columns:minmax(0,1fr);gap:24px}}
+@media(max-width:560px){.route{gap:4px}.route li{padding:8px}.route b{font-size:15px;line-height:1.35;word-break:keep-all}.route span{font-size:13px}.stops{margin-left:14px}}
+body.school.playing #m :is(.lec,.leclog){color:var(--e-text);background:#241b12;box-shadow:inset 0 0 0 1px #c9a45a66}
+body.school.playing #m .lec b{color:var(--e-cream)}body.school.playing #m .lec small{color:var(--e-muted)}
+.lesson>p{margin-inline:auto}
+/* 외울 룬은 또렷하게 */
+body.school.playing #m .lesson .runes:not(.pad) span{color:#fff3d6;background:#33260f;box-shadow:inset 0 0 0 1px #e6b450}
+body.school.playing #m .lesson .runes:not(.pad) span svg{color:inherit}
+body.school.playing #m .lesson .runes:not(.pad) span.wait{color:var(--e-muted);background:#1a130c;box-shadow:inset 0 0 0 1px #c9a45a59}
+body.school.playing #m .dest .way .b:disabled{color:var(--e-faint);background:#ffffff08;border-color:#ffffff1a;box-shadow:none;cursor:not-allowed}
