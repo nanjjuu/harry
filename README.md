@@ -8,6 +8,11 @@
 
 Vercel에서 이 저장소를 Import하면 빌드 설정 없이 바로 게시돼요.
 
+## 고친 뒤 확인하기
+
+- `node qa.cjs` 게임 규칙 확인
+- `node overlap.cjs` 화면마다 글자끼리 겹치는 곳이 없는지 PC, 태블릿, 폰 너비로 확인 (Playwright 필요). 효과와 알림이 모두 떠 있는 상태까지 봐요. 화면이나 CSS를 고쳤으면 꼭 돌려 주세요. `node overlap.cjs inq`처럼 한 화면만 볼 수도 있어요.
+
 ## 그림 출처
 
 - 내 방의 벽, 바닥, 가구 도트(`cosy.png`)는 [Cosy Cabin 타일셋](https://marie-pepo.itch.io/cosy-cabin)에서 가져왔어요. 제작자는 Marie Pepo이고, 출처를 밝히면 개인·상업 용도로 자유롭게 쓰고 고칠 수 있어요. 타일셋 자체를 되파는 건 안 돼요.

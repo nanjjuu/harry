@@ -140,14 +140,16 @@ body.school.playing .oldmap .mapbox .loot .minus b{color:#f0a493!important}
 .oldmap .dpad button:is(:active,.on){background:#5a4522!important}
 .card:has(>.oldmap)>h3{position:absolute!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;overflow:hidden;clip-path:inset(50%)}
 #m .card:has(>.oldmap)>.sub{max-width:none}
+.card:has(>.oldmap)>.buffs{margin-block:18px 4px}
 /* 화면 전체를 지도로 써요 */
 
 body.school.playing #m .schoolwindow.paper:has(.oldmap){position:relative;width:calc(100% - 132px)!important;max-width:1680px;margin:4px auto 0;padding:0;background:none;border:0;box-shadow:none}
 #m .schoolwindow:has(.oldmap)::before,#m .schoolwindow:has(.oldmap)::after,.schoolwindow:has(.oldmap)>.crumb{display:none}
 .schoolwindow:has(.oldmap)>.caption{position:absolute!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;overflow:hidden;clip-path:inset(50%)}
-.schoolwindow:has(.oldmap)>.fgtabs{position:absolute;z-index:9;left:50%;top:16px;display:flex!important;flex-wrap:nowrap!important;width:max-content!important;max-width:none!important;white-space:nowrap;margin:0!important;transform:translateX(-50%);text-shadow:0 1px 4px #000}
-.schoolwindow:has(.oldmap)>.wrap{width:100%;max-width:none;margin:0;padding:72px 0 0}
-.schoolwindow:has(.oldmap)>.wrap:has(>.grid:first-child .card>h3+.oldmap){padding-top:0}
+.schoolwindow:has(.oldmap)>.fgtabs{position:relative;top:0!important;z-index:9;box-sizing:border-box;height:60px;padding:16px 0 0!important;display:flex!important;flex-wrap:nowrap!important;width:max-content!important;max-width:none!important;white-space:nowrap;margin:0 auto!important;text-shadow:0 1px 4px #000}
+.schoolwindow:has(.oldmap)>.wrap{width:100%;max-width:none;margin:0;padding:12px 0 0}
+/* 탭은 제자리를 차지하고, 탭 바로 다음이 지도일 때만 지도를 탭 뒤로 끌어올려요. 사이에 알림이 끼면 저절로 아래로 밀려서 겹치지 않아요 */
+.schoolwindow:has(.oldmap)>.wrap:has(>.grid:first-child>.card:first-child>h3+.oldmap){margin-top:-60px;padding-top:0}
 #m .card:has(>.oldmap){padding:0;margin:0;background:none;border:0;box-shadow:none}
 .card:has(>.oldmap)>:not(.oldmap,h3),.schoolwindow:has(.oldmap) .card:has(>.oldmap)~.card{width:min(100%,1012px);margin-inline:auto}
 @media(min-width:1000px) and (hover:hover) and (pointer:fine){.oldmap .dpad{display:none}}
@@ -155,7 +157,8 @@ body.school.playing #m .schoolwindow.paper:has(.oldmap){position:relative;width:
  /* 폰도 옆 여백 없이. 위 메뉴와 아래 단추 사이를 지도가 채워요 */
  body.school.playing #m:has(.oldmap){padding-inline:0;margin-top:0}
  body.school.playing #m .schoolwindow.paper:has(.oldmap){width:100%!important;margin:0}
- .schoolwindow:has(.oldmap)>.fgtabs{top:6px}
+ .schoolwindow:has(.oldmap)>.fgtabs{height:50px;padding-top:6px!important}
+ .schoolwindow:has(.oldmap)>.wrap:has(>.grid:first-child>.card:first-child>h3+.oldmap){margin-top:-50px}
  .oldmap .mview,.oldmap .mview.far{height:clamp(430px,calc(100vh - 200px),900px);height:clamp(430px,calc(100svh - 200px),900px)}
  .oldmap .mapbox::before{background:linear-gradient(#0d0a07f2,#0d0a07c7 84px,#0d0a0700 150px),linear-gradient(0deg,#0d0a07f2,#0d0a07d9 60px,#0d0a0700 210px);box-shadow:none}
  .card:has(>.oldmap)>:not(.oldmap,h3),.schoolwindow:has(.oldmap) .card:has(>.oldmap)~.card{width:calc(100% - 40px)}
