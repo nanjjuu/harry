@@ -2,8 +2,8 @@
 @font-face{font-family:"Great Vibes";src:url("fonts/great-vibes.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Bodoni Moda";src:url("fonts/bodoni-moda.woff2") format("woff2");font-weight:500;font-style:italic;font-display:swap}
 :root {
-  --font-script:"Great Vibes",Allura,cursive;
-  --engraved:"Bodoni Moda",Georgia,var(--font-kr);
+  --font-script:var(--en);
+  --engraved:var(--sans);
   --c-ink:#37241e;--c-title:#241410;--c-paper:#f6eddd;--c-sheet:#fff9ef;
   --c-muted:#654c40;--c-ticket:#ebd9bf;--c-rule:#c9ad88;--c-edge:#937353;
   --c-action:#742e2c;--c-active:#702b26;--c-hover:#56201f;--c-pressed:#401916;
