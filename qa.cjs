@@ -27,19 +27,27 @@ A.roomEdit();A.roomClear();A.roomSave();assert(!S.room.bed);assert.equal(S.furn.
 A.go({id:'class'});for(const id of ['spell','hist','potion','herb']){A.cls({id});if(ui.cls){ui.cls.phase='in';for(const id of [...ui.cls.seq])A.rune({id});A.clsEnd()}}
 assert.equal(S.d.cls,3);A.go({id:'spell'});assert(known().length);A.prac({id:known()[0].id});A.go({id:'duel'});render();A.duel();render();{const w=S.duelWin;let n=0;while(!ui.duel.res&&n++<300){const u=ui.duel;A.duelEnd();assert(ui.duel);if(u.turn==='me')A.cast({id:'a0'});else A.guard({id:'d0'});render()}assert(ui.duel.res);assert(S.duelWin-w===(ui.duel.op.hp?0:1));A.duelEnd();assert(!ui.duel)}
 // 모든 주문과 학년으로 끝까지 겨뤄 보고, 규칙(최소 1, 실패 절반, 횟수 제한)을 확인해요
-{const keep=JSON.stringify(S);for(let y=1;y<=7;y++)for(const f of ['dawn','dusk'])for(let t=0;t<25;t++){S.year=y;S.fac=f;for(const k in S.sk)S.sk[k]=y*8;S.d.duel=0;A.duel();const u=ui.duel;assert(u.me.st.every(v=>v>=5&&v<=100));let n=0;
+{const keep=JSON.stringify(S);for(let y=1;y<=7;y++)for(const f of ['dawn','dusk'])for(let t=0;t<25;t++){S.year=y;S.fac=f;for(const k in S.sk)S.sk[k]=y*8;S.xp=S.xp.map(()=>y*180);S.d.duel=0;A.duel();const u=ui.duel;assert(u.me.st.every(v=>v>=5&&v<=100));let n=0;
  while(!u.res&&n++<400){const c=u.me.bag.filter(s=>(s.ty==='d')===(u.turn==='op')&&u.me.left[s.id]>0),s=c.length&&rnd(5)?pick(c):BASIC[u.turn==='me'?'a':'d'];A[u.turn==='me'?'cast':'guard']({id:s.id});const h=$('#m');render();assert(!/undefined|NaN/.test(h.innerHTML));const l=u.last;if(l.c)assert(l.c.miss?!l.dmg:l.dmg===Math.max(1,l.c.A-l.c.D));assert(Object.values(u.me.left).concat(Object.values(u.op.left)).every(v=>v>=0))}
  assert(u.res);A.duelEnd()}S=fix(JSON.parse(keep));}
-{const o=fix({v:2,name:'옛',house:'sol',sk:{guard:3},prac:{pien:5},lowEver:['5']});assert.equal(o.mast.pien,20);assert.equal(o.lowEver.length,0);const k=S;S=o;assert.equal(stat(NERVE),13);assert.equal(stat(WIT),5);S.sk.guard=60;assert.equal(stat(NERVE),60);S.d.die=3;assert.equal(rerolls(),1);{ui.rolling=false;A.reroll();assert(S.d.rr===1&&S.d.die!==3);const die=S.d.die;A.reroll();assert.equal(S.d.die,die)}S=k}
+{const o=fix({v:2,name:'옛',house:'sol',sk:{guard:3},prac:{pien:5},lowEver:['5']});assert.equal(o.mast.pien,20);assert.equal(o.lowEver.length,0);const k=S;S=o;assert.equal(o.xp[NERVE],30);assert.equal(stat(NERVE),14);assert.equal(stat(WIT),5);S.year=4;S.xp[NERVE]=TOT[60]-TOT[10];assert.equal(stat(NERVE),60);S.year=1;assert.equal(stat(NERVE),40);S.year=4;S.d.die=3;assert.equal(rerolls(),1);{ui.rolling=false;A.reroll();assert(S.d.rr===1&&S.d.die!==3);const die=S.d.die;A.reroll();assert.equal(S.d.die,die)}S=k}
 // 수업 말고 오르는 길: 하루 한 번, 야망은 1~2학년만. 저장해도 남아요
-{const keep=JSON.stringify(S);S.house='';S.plus={};for(const k in S.sk)S.sk[k]=2;S.d=freshD();S.year=1;const id=known()[0].id,brew=()=>{for(const [k,n] of REC[0].need)add(k,n);A.make({id:0});for(const [id] of REC[0].need)A.brewIn({id})};
- const g=stat(GRIT),v=stat(DRIVE);A.prac({id});A.prac({id});assert.equal(stat(GRIT),g);A.prac({id});assert.equal(stat(GRIT),g+1);assert(ui.msg.includes('인내'));brew();assert.equal(stat(DRIVE),v+1);brew();assert.equal(stat(DRIVE),v+1);
- S=fix(JSON.parse(JSON.stringify(S)));assert.equal(stat(DRIVE),v+1);brew();assert.equal(stat(DRIVE),v+1);S.d=freshD();S.year=3;brew();assert.equal(stat(DRIVE),v+1);const n=stat(NERVE);S.sk.beast++;assert.equal(stat(NERVE),n+1);
+{const keep=JSON.stringify(S);S.house='';S.xp=[0,0,0,0,0];for(const k in S.sk)S.sk[k]=2;S.d=freshD();S.year=1;const id=known()[0].id,brew=()=>{for(const [k,n] of REC[0].need)add(k,n);A.make({id:0});for(const [id] of REC[0].need)A.brewIn({id})};
+ A.prac({id});A.prac({id});assert.equal(S.xp[GRIT],0);A.prac({id});assert.equal(S.xp[GRIT],10);assert.equal(stat(GRIT),6);assert(ui.msg.includes('인내 경험치 +10'));brew();assert.equal(S.xp[DRIVE],10);brew();assert.equal(S.xp[DRIVE],10);
+ S=fix(JSON.parse(JSON.stringify(S)));assert.equal(S.xp[DRIVE],10);brew();assert.equal(S.xp[DRIVE],10);S.d=freshD();S.year=3;brew();assert.equal(S.xp[DRIVE],10);S.year=1;
+ // 경험치 곡선과 학년 상한
+ assert.equal(TOT[50],450);assert.equal(TOT[100],1425);S.xp[WIT]=0;for(let i=0;i<200;i++)addXp(WIT,10);assert.equal(stat(WIT),40);assert.equal(S.xp[WIT],TOT[40]);assert.equal(statXp(WIT),null);S.year=2;assert.equal(stat(WIT),40);addXp(WIT,13);assert.equal(stat(WIT),41);S.house='tem';assert.equal(stat(WIT),43);S.house='';S.year=7;S.xp[WIT]=9999;assert.equal(stat(WIT),100);S.year=1;
+ // 강의 예약: 차례대로 끝나고, 창을 닫아도 흐르고, 취소와 직접 끝내기가 돼요
+ const off=clockOff,H=36e5;S.d=freshD();S.xp=[0,0,0,0,0];S.lec=[];S.lecLog=[];A.go({id:'class'});const lm=lecMs();for(const k of ['spell','hist','guard'])A.lec({id:k});A.lec({id:'potion'});assert.equal(S.lec.length,3);assert.equal(S.d.cls,3);render();assert($('#m').innerHTML.includes('강의 듣는 중'));
+ A.lecOff({id:S.lec[0].k});assert.equal(S.lec.length,3);A.lecOff({id:S.lec[2].k});assert.equal(S.d.cls,2);assert(!S.d.subs.includes('guard'));assert(!syncLec());
+ clockOff+=lm+1000;assert(syncLec());assert.equal(S.lec.length,1);assert.equal(S.xp[GIFT],10);assert.equal(S.dq.c>0,true);render();assert($('#m').innerHTML.includes('마법 주문 강의를 마쳤어요'));assert($('#tabs').innerHTML.includes('ndot'));A.lecRead();ui.pop=null;
+ S=fix(JSON.parse(JSON.stringify(S)));A.lecNow({id:S.lec[0].k});assert.equal(S.d.cls,2);clockOff+=5*H;assert(!syncLec());ui.cls.phase='in';for(const id of [...ui.cls.seq])A.rune({id});assert.equal(S.lec.length,0);assert.equal(S.xp[WIT],12);render();assert($('#m').innerHTML.includes('지혜 경험치 +12'));A.clsEnd();ui.pop=null;
+ S.d=freshD();A.lec({id:'spell'});A.lec({id:'herb'});clockOff+=9*H;assert(syncLec());assert.equal(S.lec.length,0);assert.equal(S.lecLog.length,2);S.d=freshD();A.lec({id:'spell'});clockOff-=20*H;assert(!syncLec());assert(S.lecAt<=nowMs());clockOff=off;ui.pop=null;
  A.go({id:'duel'});S.sk.spell=1;S.sk.guard=0;render();assert(ui.duel===null&&$('#m').innerHTML.includes('1번 더 들으면'));S.sk.spell=2;render();assert(!$('#m').innerHTML.includes('dtip'));S=fix(JSON.parse(keep));ui.msg=''}
 // 결투 밖 효과: 확률을 끝까지 올리거나 내려서 확인해요
-{const keep=JSON.stringify(S),R=Math.random;S.house='';for(const k in S.sk)S.sk[k]=200;S.d=freshD();S.year=3;
+{const keep=JSON.stringify(S),R=Math.random;S.house='';for(const k in S.sk)S.sk[k]=200;S.xp=S.xp.map(()=>2000);S.lec=[];S.d=freshD();S.year=7;
  Math.random=()=>0;A.cls({id:'fly'});ui.cls.phase='in';A.rune({id:5});assert(ui.cls.retry&&ui.cls.phase==='in');A.rune({id:5});assert.equal(ui.cls.phase,'done');assert(!ui.cls.great);A.clsEnd();
- A.cls({id:'beast'});ui.cls.phase='in';const it=has('S015');for(const id of [...ui.cls.seq])A.rune({id});assert(ui.cls.great);assert.equal(has('S015'),it+3);assert(ui.cls.level.ms>rules[2].ms);render();A.clsEnd();
+ A.cls({id:'beast'});ui.cls.phase='in';const it=has('S015');for(const id of [...ui.cls.seq])A.rune({id});assert(ui.cls.great);assert.equal(has('S015'),it+3);assert(ui.cls.level.ms>rules[6].ms);render();A.clsEnd();
  for(const [k,n] of REC[0].need)add(k,n);const p=has('P01');A.make({id:0});for(const [id] of REC[0].need)A.brewIn({id});assert.equal(has('P01'),p+2);
  S.coin=50;const b=[];S.bpos=BOARD.findIndex(x=>x[0]==='clock');landOn(b);assert.equal(S.coin,50);
  Math.random=()=>.999;S.d.seen=[];landOn(b);assert(S.coin<50);
@@ -58,6 +66,29 @@ assert.equal(fix({...S,tab:'admin'}).tab,'home');assert(fix({...S,house:'missing
 console.log('gameplay passed');
 `)
 ctx.test(`
+// 리얼타임제: 며칠을 비워도 하루치만 채우고, 학년은 관리자가 정할 때만 올라가요
+const rr=recordsReady,off=clockOff;recordsReady=true;ui.cls=ui.duel=ui.brew=ui.rd=null;ui.pop=null;S.year=1;S.exp=250;S.pts=0;S.d.cls=3;const c=S.coin,d=S.day,pp=S.pp;
+gain({exp:500});assert.equal(S.year,1);S.exp=250;
+clockOff+=DAYMS*45;assert(syncDay());assert.equal(S.day,d+45);assert.equal(S.d.cls,0);
+assert.equal(S.year,1);assert.equal(S.exp,250);assert(!syncYear());ui.pop=null;
+assert(S.coin===c+ALLOW*(Math.floor((d+44)/10)>Math.floor((d-1)/10)?1:0));assert(S.pp<=pp+20);
+globalThis.gradeTest=async()=>{const u=uid,ad=isAdmin,osb=sb,rr0=recordsReady;let db=[],seq=0;uid='t';recordsReady=true;sb={from:()=>({select:()=>({like:(k,p)=>({order:()=>({limit:async n=>({data:db.filter(x=>x.body.startsWith(p.slice(0,-1))).slice(0,n)})})})}),insert:({body})=>({select:()=>({single:async()=>{db.unshift({body,id:'g'+(++seq)});return {data:db[0]}}})}),delete:()=>({eq:(k,id)=>{db=db.filter(x=>x.id!==id);return Promise.resolve({})}}),upsert:async()=>({})})};
+ applyRecords([]);const S0=JSON.stringify(S);S.pts=0;S.exp=250;S.year=1;isAdmin=false;A.grade({id:2});assert(!ui.pop);isAdmin=true;A.go({id:'admin'});A.office({id:2});render();assert($('#m').innerHTML.includes('2학년으로 진급'));
+  A.grade({id:2});assert.equal(S.year,1);await A.ask({id:1});assert.equal(SCHOOL.year,2);assert.equal(S.year,2);assert.equal(S.pts,25);assert.equal(S.exp,0);assert(ui.pop.t.includes('2학년으로 진급'));assert(!syncYear());ui.pop=null;render();assert($('#m').innerHTML.includes('1학년으로 되돌리기'));
+  // 다른 학생 화면: 다음 동기화 때 한 번만 진급하고, 수업 중에는 기다려요
+  isAdmin=false;S.year=1;S.exp=40;applyRecords([]);assert(!syncYear());await readRecords(uid);A.go({id:'class'});ui.cls={phase:'show'};assert(!syncYear());ui.cls=null;assert(syncYear());assert.equal(S.year,2);assert.equal(S.pts,29);assert(!syncYear());
+  isAdmin=true;A.grade({id:1});await A.ask({id:1});assert.equal(S.year,1);assert.equal(S.pts,29);assert.equal(db.length,1);
+  drafts.set('cap',{before:CAPS.slice(),values:[50,40,70,80,90,95,100]});await A.saveRecord({id:'cap'});assert.equal(CAPS[0],40);drafts.clear();
+  applyRecords([]);S=JSON.parse(S0);ui.pop=null;uid=u;isAdmin=ad;sb=osb;recordsReady=rr0;console.log('admin-only grade promotion passed')};
+clockOff-=DAYMS*2;assert(syncDay());assert.equal(S.day,d+43);assert.equal(S.d.cls,0);
+// 예전 방식 캐릭터는 학년과 가방을 그대로 두고 날짜만 맞춰요
+const keep=S;S=fix({...JSON.parse(JSON.stringify(keep)),rt:0,day:300,year:5});assert(!S.rt);assert(syncDay());assert.equal(S.day,today());assert.equal(S.year,5);assert(S.rt);assert(!syncDay());S=keep;
+assert(registry.has('calendar'));CAL.start=20990101;assert.equal(today(),1);CAL.start=20261223;recordsReady=rr;clockOff=off;syncDay();
+console.log('real-time calendar, no carry-over and migration passed')
+`)
+// 진급 테스트가 끝난 뒤에 홈 화면과 관리자실을 확인해요
+ctx.test(`gradeTest()`).then(()=>{
+ctx.test(`
 isAdmin=false;A.go({id:'home'});A.popOk();render();
 const markup=()=>$('#m').innerHTML;
 assert.equal(new Set(Object.values(AREAS).flat().filter(k=>k!=='home'&&k!=='admin')).size,13);assert.equal((markup().match(/class="ticket"/g)||[]).length,4);assert(markup().includes('Potion Workshop'));assert.equal(($('#tabs').innerHTML.match(/class="t-nav"/g)||[]).length,7);for(const m of ['Classes','Map','Duel','Dormitory','Shop','Journal','Friends'])assert($('#tabs').innerHTML.includes('>'+m+'<'),m);
@@ -75,7 +106,7 @@ A.go({id:'class'});A.ask({id:2});assert(!ui.rd);assert.equal(S.tab,'class');
 clockOff+=DAYMS;assert(syncDay());assert.equal(S.day,3);assert(!syncDay());assert.equal(S.day,3);A.go({id:'home'});render();assert(markup().includes('schooldesk'));
 S.dq.c=2;A.journal();assert(ui.journal);render();assert(markup().includes('오늘 남은 시간'));assert(!A.rest&&!A.sleep);S.dq.c=0;A.go({id:'home'});
 // 수업: 살펴보기만으로는 횟수가 줄지 않고, 도중에 나가면 물어봐요
-A.go({id:'class'});render();assert(markup().includes('오늘 0회 수강 · 3회 남음'));const sub0=Object.keys(SUB).find(k=>!SUB[k].yr);A.pick({id:sub0});render();assert.equal(S.d.cls,0);assert(markup().includes('수업 시작 · 1회 사용'));
+A.go({id:'class'});render();assert(markup().includes('오늘 0회 수강 · 3회 남음'));const sub0=Object.keys(SUB).find(k=>!SUB[k].yr);A.pick({id:sub0});render();assert.equal(S.d.cls,0);assert(markup().includes('바로 공부하기'));
 const sk0=S.sk[sub0];A.cls({id:sub0});assert.equal(S.d.cls,1);render();assert(markup().includes('순서를 기억하세요'));
 A.go({id:'home'});assert.equal(S.tab,'class');assert(ui.pop.b.includes('이미 수업 1회를 사용했어요'));A.ask({id:0});assert(ui.cls);
 A.go({id:'home'});A.ask({id:1});assert(!ui.cls);assert.equal(S.tab,'home');assert.equal(S.d.cls,1);assert.equal(S.sk[sub0],sk0+1);ui.pop=null;
@@ -190,16 +221,4 @@ console.log('scene permissions, playback, sync and phase tests passed')
 })()
 `).catch(e=>{console.error(e);process.exitCode=1})
 
-ctx.test(`
-// 리얼타임제: 며칠을 비워도 하루치만 채우고, 학년은 30일마다 달력으로 올라가요
-const rr=recordsReady,off=clockOff;recordsReady=true;ui.cls=ui.duel=ui.brew=ui.rd=null;ui.pop=null;S.year=1;S.exp=250;S.pts=0;S.d.cls=3;const c=S.coin,d=S.day,pp=S.pp;
-gain({exp:500});assert.equal(S.year,1);S.exp=250;
-clockOff+=DAYMS*45;assert(syncDay());assert.equal(S.day,d+45);assert.equal(S.d.cls,0);
-assert.equal(S.year,1+Math.floor((d+44)/30)-Math.floor((d-1)/30));assert.equal(S.exp,0);assert.equal(S.pts,25);
-assert(S.coin===c+ALLOW);assert(S.pp<=pp+20);assert(ui.pop.t.includes('진급'));ui.pop=null;
-clockOff-=DAYMS*2;assert(syncDay());assert.equal(S.day,d+43);assert.equal(S.d.cls,0);
-// 예전 방식 캐릭터는 학년과 가방을 그대로 두고 날짜만 맞춰요
-const keep=S;S=fix({...JSON.parse(JSON.stringify(keep)),rt:0,day:300,year:5});assert(!S.rt);assert(syncDay());assert.equal(S.day,today());assert.equal(S.year,5);assert(S.rt);assert(!syncDay());S=keep;
-assert(registry.has('calendar'));CAL.start=20990101;assert.equal(today(),1);CAL.start=20261223;recordsReady=rr;clockOff=off;syncDay();
-console.log('real-time calendar, no carry-over, yearly promotion and migration passed')
-`)
+}).catch(e=>{console.error(e);process.exitCode=1});
