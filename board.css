@@ -36,11 +36,9 @@ body.school .board .mworld :is(.ml,.mf,.mp b){font-family:var(--font-kr)!importa
 /* 걸어 다니는 내 캐릭터 */
 .mwalk{position:absolute;z-index:4;width:0;height:0;pointer-events:none}
 .mwalk::before{content:"";position:absolute;left:-14px;top:-5px;width:28px;height:10px;border-radius:50%;background:#2a180a55}
-.mwalk>span{position:absolute;left:-18px;top:-54px;width:35px;height:54px;transform-origin:50% 100%}
+.mwalk>span{position:absolute;left:-18px;top:-54px;width:35px;height:54px;transform-origin:50% 100%;transform:translateY(calc(var(--up,0px)*-1)) scale(calc(1 + var(--sq,0)*.7),calc(1 - var(--sq,0)))}
 .mwalk svg{display:block;filter:drop-shadow(0 0 1px #fff6dc) drop-shadow(0 0 1px #fff6dc)}
 .mwalk.flip svg{transform:scaleX(-1)}
-.mwalk.walking>span{animation:wbob .34s linear infinite}
-@keyframes wbob{0%,100%{transform:translateY(0) rotate(-3deg)}25%,75%{transform:translateY(-4px)}50%{transform:translateY(0) rotate(3deg)}}
 .far .mwalk{scale:2}
 .foot{position:absolute;z-index:1;width:5px;height:9px;margin:-4px 0 0 -2px;border-radius:50% 50% 45% 45%;background:#5a3518;pointer-events:none;animation:ffade 2.6s linear forwards}
 @keyframes ffade{0%{opacity:.6}100%{opacity:0}}
@@ -91,7 +89,7 @@ body.school .schoolwindow.paper #broll:disabled{background:none!important;color:
  .mini{width:80px;height:100px}
  .bmid{position:static;padding:16px 14px}.bsay{min-height:84px}
 }
-@media(prefers-reduced-motion:reduce){.mp.go i,.mwalk.walking>span{animation:none}.mp.go i{box-shadow:0 0 0 1.5px #3a2618,0 0 0 5px #ffd95e}}
+@media(prefers-reduced-motion:reduce){.mp.go i{animation:none}.mp.go i{box-shadow:0 0 0 1.5px #3a2618,0 0 0 5px #ffd95e}}
 .mw{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff6dc;box-shadow:0 0 0 1.5px #6d4d2f;pointer-events:none}
 .mleft{position:absolute;left:10px;top:10px;padding:6px 12px;font-size:16px;color:#fff2cf;background:#3a2618e8;box-shadow:0 0 0 2px #f1e2bb;pointer-events:none}
 .bdice{display:flex;gap:18px}
