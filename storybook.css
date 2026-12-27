@@ -20,7 +20,7 @@ body #pop .card[role=dialog]{
  padding:clamp(25px,5vw,42px);font:16px/1.75 var(--text);max-width:min(100%,480px)
 }
 body #pop .card[role=dialog] :is(h3,p,.sub){color:var(--soot);font-family:var(--text)!important}
-body #pop .card[role=dialog] h3{font-size:23px!important}
+body #pop .card[role=dialog] h3{font-size:24px!important}
 body #pop .card[role=dialog] p{white-space:pre-line}
 body #pop .card.introduction:before{content:"";display:block;width:100px;aspect-ratio:1;margin:0 auto 12px;background:url(art/plates.webp) 100% 50%/300% 300% no-repeat;mix-blend-mode:multiply}
 body #pop .card.introduction p{text-align:left}
@@ -47,7 +47,7 @@ body.school header #where .t-logo,body.school:not(.viewing) header #where .t-log
 body.school header #where .t-logo:before{content:"";display:inline-block;width:44px;height:51px;flex:none;background:url(art/lobby/crest.webp) center/contain no-repeat;mix-blend-mode:multiply;filter:sepia(.7) saturate(.6)}
 body.school header :is(#stat,#plate) .t-utility{
  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;
- color:var(--brown);font:500 15px/1.25 var(--text)!important;
+ color:var(--brown);font:500 16px/1.25 var(--text)!important;
  padding:6px 10px;letter-spacing:0;position:relative;cursor:pointer;text-decoration:none
 }
 body.school header .t-utility::before{content:"";width:20px;height:20px;background:currentColor;mask:var(--symbol) center/contain no-repeat}
@@ -82,7 +82,7 @@ body.school :is(#m,#pop) :is(.btn,.b.a:not(:disabled)){border-radius:2px}
 body.school #m :is(.btn,.schoolwindow.paper .b.a:not(:disabled)){
  background:linear-gradient(180deg,#852e34,#702328);color:#fff8ea;
  border:1px solid #662122;box-shadow:inset 0 0 0 3px #702328,inset 0 0 0 4px #d1a45c8f,0 2px 4px #3f1c091c;
- padding:10px 17px;font:600 15px/1.55 var(--text)!important;letter-spacing:0;min-height:44px;
+ padding:10px 17px;font:600 16px/1.55 var(--text)!important;letter-spacing:0;min-height:44px;
 }
 body.school #m :is(.btn,.schoolwindow.paper .b.a:not(:disabled)):hover{background:#5a1c22;box-shadow:inset 0 0 0 3px #5a1c22,inset 0 0 0 4px #ebc479}
 body.school #m .btn:focus-visible{outline:2px solid #422313;outline-offset:2px}
@@ -101,8 +101,8 @@ body.school .landscape{
 .landscape-text{width:43%;padding:26px 40px 29px 0;position:relative}
 .dateline{font:600 14px/1.5 var(--text);color:#78492a}
 .landscape h2[lang]{font:400 clamp(38px,4.1vw,57px)/1.2 var(--script)!important;letter-spacing:-.02em;color:var(--soot);margin:4px 0 15px;position:relative}
-body.school .landscape h3{font:700 22px/1.5 var(--text)!important;color:var(--soot);margin:0;letter-spacing:-.035em}
-body.school .landscape p{font:15px/1.7 var(--text)!important;color:var(--brown);margin:4px 0 19px;max-width:34em}
+body.school .landscape h3{font:700 24px/1.5 var(--text)!important;color:var(--soot);margin:0;letter-spacing:-.035em}
+body.school .landscape p{font:16px/1.7 var(--text)!important;color:var(--brown);margin:4px 0 19px;max-width:34em}
 body.school #m .landscape .btn{padding:11px 24px;min-width:175px}
 .landscape .btn span{display:inline-block;margin-left:15px}
 body.school .register,body.school .ah-sheet.torn,body.school .schoolwindow.paper,body:has(.gateBack) #m .card{
@@ -113,11 +113,11 @@ body.school .register{grid-template-columns:36% minmax(0,1fr);padding:27px 34px 
 body.school .student-leaf{padding-right:34px}
 body.school .register .pupil{gap:15px;min-height:125px;margin:0 0 10px}
 body.school .pupil svg.avf{width:100px;height:auto;max-width:42%;background:radial-gradient(ellipse at center,#d5ac5f36 1%,transparent 68%)}
-body.school .pupil strong{font-size:22px;color:var(--soot)}
+body.school .pupil strong{font-size:24px;color:var(--soot)}
 body.school .register .t-section,body.school .ahome .t-section{
  font:400 clamp(35px,3.4vw,43px)/1.12 var(--script)!important;letter-spacing:-.012em;margin:0 0 10px
 }
-body.school .register .record-line{font-size:15px}
+body.school .register .record-line{font-size:16px}
 body.school .register .lesson-line{gap:14px;border:0;background:linear-gradient(95deg,#bc8a4816,transparent);justify-content:flex-start;padding:8px 11px}
 .lesson-line .vignette{width:50px}
 .lesson-line>b{margin-left:auto}
@@ -126,7 +126,7 @@ body.school .register .lesson-line{gap:14px;border:0;background:linear-gradient(
 .class-ticks i{height:6px;width:26px;border-radius:1px;background:#dfd1b4}
 .class-ticks .filled{background:#7a2e2b}
 body.school .register .daily-leaf #ah-no{margin:22px 0 8px}
-body.school .register .daily-leaf .ah-list p{font:15px/1.65 var(--text)!important;color:var(--soot);padding:9px 0;display:flex;gap:14px}
+body.school .register .daily-leaf .ah-list p{font:16px/1.65 var(--text)!important;color:var(--soot);padding:9px 0;display:flex;gap:14px}
 body.school .register .daily-leaf .ah-list i{font:600 13px/1.6 var(--text)!important;min-width:42px;color:#734226;background:#bf8c501f;text-align:center;align-self:flex-start;padding:2px}
 body.school .register .daily-leaf .inline-link{display:block;margin:7px 0 0 auto;font-size:14px;padding:8px}
 body.school .ahome .ah-potion{margin:24px 0 0;position:relative}
@@ -139,7 +139,7 @@ body.school .ah-glass{width:100%;height:auto}
 body.school .ah-glass .vignette{width:100%;margin:auto}
 body.school .guide-links,body.school .imprint{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;background:none;position:static;width:100%;margin:18px auto 0;padding:8px;border:0}
 body.school .guide-links{border-block:1px solid var(--line)}
-body.school :is(.guide-links,.imprint) button{padding:8px 12px;min-height:40px;background:none;border:0;color:#5d3825;font:15px/1.5 var(--text)}
+body.school :is(.guide-links,.imprint) button{padding:8px 12px;min-height:40px;background:none;border:0;color:#5d3825;font:16px/1.5 var(--text)}
 body.school :is(.guide-links,.imprint) button:hover{color:var(--ruby);text-decoration:underline}
 body.school .imprint{margin-top:5px;font:13px/1.5 var(--text);color:var(--brown)}
 body.school .imprint .t-logo{font:36px/1.1 var(--script)!important}
@@ -153,18 +153,18 @@ body.school .schoolwindow.paper .crumb button{min-height:30px}
 body.school .schoolwindow.paper .caption{gap:15px;margin:-7px auto 16px}
 body.school .schoolwindow.paper .caption .vignette{width:78px}
 body.school .schoolwindow.paper .ink-heading{
- font:700 29px/1.3 var(--text)!important;letter-spacing:-.035em;color:#412619
+ font:700 28px/1.3 var(--text)!important;letter-spacing:-.035em;color:#412619
 }
 body.school .ink-heading:before,body.school .ink-heading:after{display:none}
 body.school .schoolwindow.paper .fgtabs{display:flex;flex-wrap:wrap;gap:4px 12px;overflow:visible;justify-content:center;margin:0 auto 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:3px 0;background:transparent}
 body.school .schoolwindow.paper .fgtabs button{
- padding:7px 14px;border:1px solid transparent;border-radius:2px;font:500 15px/1.5 var(--text)!important;
+ padding:7px 14px;border:1px solid transparent;border-radius:2px;font:500 16px/1.5 var(--text)!important;
  color:var(--brown);min-height:40px;white-space:nowrap
 }
 body.school .schoolwindow.paper .fgtabs button[aria-current=true]{color:var(--red);background:#aa79451a;border:1px solid #95734360}
 body.school .schoolwindow.paper .fgtabs button:hover{color:var(--red);background:#aa794525}
 body.school .schoolwindow.paper .card:not(.roomcard){padding:20px 6px 15px}
-body.school .schoolwindow.paper .card h3:not(.owl-name){color:#732a2e;font:700 19px/1.5 var(--text)!important;letter-spacing:-.02em;margin:0 0 14px;padding:0 0 9px}
+body.school .schoolwindow.paper .card h3:not(.owl-name){color:#732a2e;font:700 20px/1.5 var(--text)!important;letter-spacing:-.02em;margin:0 0 14px;padding:0 0 9px}
 body.school .schoolwindow.paper .card .h4{color:#4f3825;font-size:16px!important;padding:9px 0}
 body.school .schoolwindow.paper .card p.sub{line-height:1.8;word-break:normal;overflow-wrap:anywhere;color:var(--brown)}
 body.school .schoolwindow.paper .card .row{gap:12px;padding-block:12px;border-top-color:var(--line)}
@@ -176,9 +176,9 @@ body.school .schoolwindow.paper :is(select,input:not([type=range],[type=checkbox
 }
 body.school .schoolwindow.paper .balance{
  display:flex;align-items:center;justify-content:space-between;
- border:1px solid #9a713b54;background:#cfa7691c;padding:9px 15px;margin:8px auto 10px;color:#674024;font-size:15px
+ border:1px solid #9a713b54;background:#cfa7691c;padding:9px 15px;margin:8px auto 10px;color:#674024;font-size:16px
 }
-.balance strong{font-size:17px}
+.balance strong{font-size:18px}
 .departments{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}
 body.school #m .departments button{
  padding:8px 12px;min-height:40px;border:1px solid var(--line);border-radius:2px;color:#53361f;
@@ -206,7 +206,7 @@ body:has(.gateBack) .folio-frame,body.school .folio-frame{pointer-events:none}
  body.school .student-leaf{padding-right:20px}
  body.school #nav button.t-nav{column-gap:5px;padding-inline:2px}
  body.school #nav button.t-nav .vignette{width:37px}
- body.school #nav button.t-nav span{font-size:22px!important}
+ body.school #nav button.t-nav span{font-size:24px!important}
  body.school .landscape-text{padding-right:24px}
  body.school .landscape{min-height:272px}
  body.school .class-ticks i{width:18px}
@@ -219,7 +219,7 @@ body:has(.gateBack) .folio-frame,body.school .folio-frame{pointer-events:none}
  body.school #nav button.t-nav span{display:none}
  body.school #nav button.t-nav{min-height:55px;display:flex;justify-content:center;align-items:center;gap:7px}
  body.school #nav button.t-nav .vignette{width:34px}
- body.school #nav button.t-nav small{font-size:15px!important}
+ body.school #nav button.t-nav small{font-size:16px!important}
  body.school header .wrap{grid-template-columns:1fr auto 1fr;gap:8px}
  body.school header #where .t-logo,body.school:not(.viewing) header #where .t-logo{font-size:50px!important}
  body.school header #where .t-logo:before{width:30px;height:36px}
@@ -238,7 +238,7 @@ body:has(.gateBack) .folio-frame,body.school .folio-frame{pointer-events:none}
  body.school header #stat{grid-area:right;gap:0}
  body.school header #where .t-logo,body.school:not(.viewing) header #where .t-logo{font-size:clamp(39px,9.4vw,52px)!important;padding:0 2px;letter-spacing:-.038em}
  body.school header #where .t-logo:before{display:none}
- body.school header :is(#stat,#plate) .t-utility{flex-direction:column;gap:4px;font-size:12px!important;min-width:44px;min-height:46px;padding:3px 4px}
+ body.school header :is(#stat,#plate) .t-utility{flex-direction:column;gap:4px;font-size:13px!important;min-width:44px;min-height:46px;padding:3px 4px}
  body.school header .t-utility::before{width:18px;height:18px}
  body.school #nav .wrap{grid-template-columns:repeat(6,minmax(0,1fr));padding:0}
  body.school #nav button.t-nav:nth-child(n){display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;border:0;min-height:74px;padding:6px 0}
@@ -248,7 +248,7 @@ body:has(.gateBack) .folio-frame,body.school .folio-frame{pointer-events:none}
  body.school .landscape:before{display:block;position:relative;width:100%;height:clamp(160px,47vw,290px);background-size:114% auto;background-position:left 20%;mask-image:linear-gradient(#000 75%,transparent)}
  body.school .landscape-text{width:100%;padding:0 23px 22px;margin-top:-13px}
  body.school .landscape h2[lang]{font-size:37px!important;margin:4px 0}
- body.school .landscape h3{font-size:19px!important}
+ body.school .landscape h3{font-size:20px!important}
  body.school .landscape p{margin:3px 0 12px;font-size:14px!important}
  .dateline{font-size:13px}
  body.school #m .landscape .btn{width:100%}
@@ -261,7 +261,7 @@ body:has(.gateBack) .folio-frame,body.school .folio-frame{pointer-events:none}
  .lesson-line>b{white-space:nowrap}
  body.school .register .daily-leaf .ah-list p{gap:9px}
  body.school .register .daily-leaf #ah-no{margin-top:17px}
- body.school .ahome .ah-potion .t-section{padding:21px 18px 0;margin:0 0 -68px;font-size:32px!important;display:block;text-align:left}
+ body.school .ahome .ah-potion .t-section{padding:21px 18px 0;margin:0 0 -68px;font-size:36px!important;display:block;text-align:left}
  body.school .ah-potion .ah-sheet{padding:84px 18px 19px}
  body.school .ah-potion .vignette{top:13px;right:20px;transform:none;width:60px}
  body.school .ahome .ah-points{padding:22px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px;position:relative}
@@ -276,7 +276,7 @@ body:has(.gateBack) .folio-frame,body.school .folio-frame{pointer-events:none}
  body.school.viewing .schoolwindow.paper{width:var(--col);margin-top:12px;padding:13px 16px 22px}
  body.school .schoolwindow.paper .caption{margin:4px auto 14px;gap:12px}
  body.school .schoolwindow.paper .caption .vignette{width:55px}
- body.school .schoolwindow.paper .ink-heading{font-size:22px!important}
+ body.school .schoolwindow.paper .ink-heading{font-size:24px!important}
  body.school .schoolwindow.paper .card:not(.roomcard){padding:12px 0}
  body.school .schoolwindow.paper .card .row{gap:9px}
  body.school .schoolwindow.paper .fgtabs{gap:0;justify-content:space-around}
@@ -284,8 +284,8 @@ body:has(.gateBack) .folio-frame,body.school .folio-frame{pointer-events:none}
  body.school .schoolwindow.paper .card h3:not(.owl-name){font-size:18px!important}
  body.school .schoolwindow.paper .card .row button[data-a=buy]{min-width:72px;max-width:30%;padding-inline:9px}
  body.school #m .departments button{font-size:13px!important;padding:8px 10px}
- body.school .schoolwindow.paper .card .row .g>b{font-size:15px}
- body.school .schoolwindow.paper .roomcard .rhead h3{font-size:17px!important}
+ body.school .schoolwindow.paper .card .row .g>b{font-size:16px}
+ body.school .schoolwindow.paper .roomcard .rhead h3{font-size:18px!important}
  body:has(.gateBack) #m .card{padding:16px}
 }
 @media(max-width:380px){
