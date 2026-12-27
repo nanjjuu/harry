@@ -26,23 +26,24 @@ body.school .board.oldmap .mp b{font-family:var(--sans)!important}
 .oldmap .ml.c1{color:#4c120c}.oldmap .ml.c2{color:#d5e4df;text-shadow:0 1px 3px #0b1413,0 0 6px #0b1413}.oldmap .ml.c3{color:#1f140a}
 .oldmap .mf{z-index:5;padding:2px 22px;font-size:38px;font-weight:700;color:#f6e6bd;background:linear-gradient(90deg,#0d0a0600,#0d0a06d9 18% 82%,#0d0a0600);border:0}
 /* 마름모 표시 */
-.oldmap .mp i,.oldmap .mk{box-sizing:border-box;width:22px;height:22px;border-radius:2px;rotate:45deg;background:#17110a;border:1.5px solid var(--k0);box-shadow:0 0 0 1.5px #0d0a06cc,0 2px 5px #000a}
+.oldmap .mp i,.oldmap .mk{box-sizing:border-box;width:22px;height:22px;border-radius:2px;rotate:45deg;background:#17110a!important;border:1.5px solid var(--k0);box-shadow:0 0 0 1.5px #0d0a06cc,0 2px 5px #000a!important;opacity:1}
 .oldmap .mp i{left:11px;top:11px}
 .oldmap :is(.mp i,.mk)::after{content:"";position:absolute;inset:1.5px;rotate:-45deg;background:var(--k0);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
-.oldmap .mp:is(.k-event,.k-clue):not(.seen,.locked) i{background:var(--k0);border-color:#17110a;box-shadow:0 0 0 1.5px var(--k0),0 2px 6px #000a}
+.oldmap .mp:is(.k-event,.k-clue):not(.seen,.locked) i{background:var(--k0)!important;border-color:#17110a;box-shadow:0 0 0 1.5px var(--k0),0 2px 6px #000a!important}
 .oldmap .mp:is(.k-event,.k-clue):not(.seen,.locked) i::after{background:#17110a}
-.oldmap .mp.seen{--k0:#a08f70}.oldmap .mp.seen i{background:#2a2116}
+.oldmap .mp.seen{--k0:#a08f70}.oldmap .mp.seen i{background:#2a2116!important;opacity:1}
 .oldmap .mp.locked i{border-style:solid}
 .oldmap .mp.off{display:none}
 .oldmap .mp.dim{opacity:.55}
 body.school.playing .oldmap .mapbox .mp b{top:38px;padding:1px 5px;color:#f1e4c6;background:#120d08c4;border-radius:2px;font-weight:500}
 .oldmap .mp.go i{animation:ogo 1.3s ease-in-out infinite}
-@keyframes ogo{50%{box-shadow:0 0 0 1.5px #0d0a06,0 0 0 5px #ffdf8c99,0 0 16px 6px #ffcf6a88}}
+@keyframes ogo{50%{filter:drop-shadow(0 0 3px #ffe7a8) drop-shadow(0 0 9px #ffcf6a)}}
 .oldmap .mp:is(:hover,.sel){z-index:3;opacity:1}
-body.school.playing .oldmap .mapbox .mp:is(:hover,.sel) b{color:#17110a;background:#ecd59b}
-.oldmap .mp.sel i{animation:none;box-shadow:0 0 0 1.5px #0d0a06,0 0 0 4px #ffe2a0,0 0 20px 8px #ffd27a99}
+body.school.playing .oldmap .mapbox .mp:is(:hover,.sel) b{color:#17110a!important;background:#ecd59b}
+.oldmap .mp.sel i{animation:none;filter:none;box-shadow:0 0 0 1.5px #0d0a06,0 0 0 4px #ffe2a0,0 0 20px 8px #ffd27a99!important}
 .oldmap .mp.sel::before{content:"";position:absolute;inset:-9px;border:1px solid #ffe2a0cc;border-radius:50%;box-shadow:0 0 14px #ffd27a88,inset 0 0 14px #ffd27a55}
-.oldmap .far .mp{scale:1.15}.oldmap .far .mp:not(.go){opacity:.6}
+.oldmap :is(.far,.low) .mp{scale:1.15}.oldmap :is(.far,.low) .mp:not(.go,.sel){opacity:.6}.oldmap .low .mf{font-size:30px}
+.oldmap .low .mp:hover{scale:1.5;opacity:1}
 .oldmap .mw{width:6px;height:6px;margin:-3px 0 0 -3px;rotate:45deg;border-radius:1px;background:#e9d6a6;box-shadow:0 0 0 1px #1d130a}
 .oldmap .foot{background:#1b1108}
 .oldmap .mwalk::before{left:-20px;top:-9px;width:40px;height:18px;border:1.5px solid #ffe2a0;background:#ffd27a33;box-shadow:0 0 12px #ffd27a88}
@@ -104,16 +105,14 @@ body.school.playing .oldmap .mapbox .loot .minus b{color:#f0a493!important}
 .oldmap .vnbox .loot{padding:1px}
 .oldmap .vnbox .loot li{background:#241a10;box-shadow:0 0 0 1px #a9854988;border-radius:0}
 .oldmap .vnbox .loot .minus{background:#3a1912;box-shadow:0 0 0 1px #b3564a}
-.oldmap .dpad button{background:#120d08d9;border-radius:2px;box-shadow:0 0 0 1px #a98549}
-.oldmap .dpad button::after{border-bottom-color:#e6c98a}.oldmap .dpad button:active{background:#4a3719}
+.oldmap .zkeys{right:14px;top:246px}
 /* 지도 아래 안내 줄 */
 .oldmap .mtools{align-items:center;margin-top:16px}
-.mkeys{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 auto 0 0;font-size:14px;color:#cbbb97}
-.mkeys kbd{margin-right:8px;padding:3px 8px;font-size:12px;color:#f0dcae;background:#1a130c;border:1px solid #a9854988;border-radius:3px}
-.oldmap .mtools select{flex:0 1 260px}
+.oldmap .mhint{color:#cbbb97}
+.oldmap .mtools select{flex:0 1 300px}
 @media(max-width:999px){
  .oldmap .mview,.oldmap .mview.far{height:clamp(480px,78vh,660px)}
- .mfil{left:auto;right:10px;top:124px;bottom:auto;width:auto;padding:0;overflow:visible;background:none}
+ .mfil{left:auto;right:10px;top:164px;bottom:auto;width:auto;padding:0;overflow:visible;background:none}
  body.school.playing .oldmap .mfil .mfh{min-height:44px;margin:0;padding:0 12px;font-size:14px;background:#120d08e6!important;border:1px solid #b08d4f77!important;cursor:pointer;pointer-events:auto}
  .mfl{display:none}
  .mfil.open{z-index:8;width:210px;top:10px;padding:0 0 6px;background:#0f0b07f7;box-shadow:0 0 0 1px #a98549,0 14px 34px #000b}
@@ -121,7 +120,8 @@ body.school.playing .oldmap .mapbox .loot .minus b{color:#f0a493!important}
  body.school.playing .oldmap .mfil .mfr{min-height:44px}
  .mcomp{right:88px;top:8px;width:64px;height:64px}
  .oldmap .mini{right:12px;top:12px;width:72px;height:90px}
- .oldmap .mapbox:has(.far) .mcomp{right:10px}.oldmap .mapbox:has(.far) .mfil:not(.open){top:82px}
+ .oldmap .zkeys{right:10px;top:110px}
+ .oldmap .mapbox:has(.far) .mcomp{display:none}.oldmap .mapbox:has(.far) .mfil:not(.open){top:auto;bottom:8px;right:8px}
  .oldmap .vnhud{left:0;padding:10px;flex-direction:column;align-items:flex-start}
  .oldmap .vnlay{padding:10px}
  .pcard{left:10px;right:10px;bottom:10px;width:auto;max-height:62%;padding:16px 16px 14px;overflow:auto}
@@ -130,8 +130,7 @@ body.school.playing .oldmap .mapbox .loot .minus b{color:#f0a493!important}
  .pbtn{grid-auto-flow:column;grid-auto-columns:1fr;margin-top:12px}
  .oldmap .mapbox:has(.pcard) .vnlay{visibility:hidden}
  .oldmap .mapbox:has(.pcard) .dpad button{pointer-events:none}
- .mkeys{display:none}
  .oldmap .mview.far{height:auto;aspect-ratio:1260/1540}
  .oldmap .mf{font-size:46px}.oldmap .far .mp{scale:1.3}
 }
-@media(prefers-reduced-motion:reduce){.oldmap .mp.go i{animation:none;box-shadow:0 0 0 1.5px #0d0a06,0 0 0 4px #ffdf8c99,0 0 14px 4px #ffcf6a77}}
+@media(prefers-reduced-motion:reduce){.oldmap .mp.go i{animation:none;filter:drop-shadow(0 0 3px #ffe7a8) drop-shadow(0 0 8px #ffcf6a)}}
