@@ -68,7 +68,7 @@ body.school header .wrap{padding-top:18px;align-items:center}
 body.school:not(.viewing) header #where .t-logo{width:clamp(266px,24vw,350px);padding:0;margin:0}
 body.school:not(.viewing) header .wrap{margin-bottom:-8px}
 body.school header .t-utility,body.school .ah-quick button,body.school .t-english{
-  font:italic 500 17px/1.5 var(--engraved)!important;
+  font:italic 500 18px/1.5 var(--engraved)!important;
 }
 body.school .t-label{font:italic 500 20px/1.5 var(--engraved)!important}
 body.school .t-section{font:400 clamp(36px,3.5vw,50px)/1.35 var(--font-script)!important;color:var(--c-title);letter-spacing:0}
@@ -184,5 +184,5 @@ body.school :is(.ah-sec>.t-section,.ah-qt)::after{transform:scaleX(-1)}
 }
 @media(max-width:767px){
   body.school:not(.viewing) header #where .t-logo{margin-bottom:-10px}
-  body.school .t-section{font-size:34px!important}
+  body.school .t-section{font-size:36px!important}
 }

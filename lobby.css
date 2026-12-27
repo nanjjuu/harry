@@ -173,7 +173,7 @@ body.school .register,body.school .ah-sheet.torn,body.school .schoolwindow.paper
 .student-leaf{border-right:1px solid #ad896b88;padding-right:24px}
 body.school .register :is(.t-section,h2),body.school .ahome .t-section{font:400 40px/1.2 Ephesis,cursive!important;color:#412619;margin:0 0 10px;text-align:left;letter-spacing:0}
 body.school .register .t-section:before,body.school .register .t-section:after{display:none}
-body.school .register button:not(.btn){background:none;border:0;border-radius:0;color:#43281c;font:15px/1.6 var(--font-kr);padding:0;box-shadow:none}
+body.school .register button:not(.btn){background:none;border:0;border-radius:0;color:#43281c;font:16px/1.6 var(--font-kr);padding:0;box-shadow:none}
 body.school .register button:not(.btn):hover{background:#e7c79645;color:#772323}
 body.school .register .pupil{display:flex;width:100%;align-items:center;text-align:left;gap:12px;overflow-wrap:anywhere}
 .pupil svg.avf{width:40%;height:auto;flex:none}
@@ -209,13 +209,13 @@ body.school .register button:focus-visible,body.school #nav button:focus-visible
  body.school header .wrap{padding-block:3px}
  body.school header #where .t-logo,body.school:not(.viewing) header #where .t-logo{font-size:47px!important}
  body.school #nav button.t-nav{min-height:48px}
- body.school #nav button.t-nav span{font-size:22px!important;line-height:1}
+ body.school #nav button.t-nav span{font-size:24px!important;line-height:1}
  body.school .ahome{width:94%}
  .atlas-view{margin:0 auto -3px}
  .register{display:flex;flex-direction:column-reverse;padding:18px;gap:12px}
  .student-leaf{border:0;border-top:1px solid #ad896b88;padding:12px 0 0}
  .pupil svg.avf{max-width:96px}
- body.school .register .t-section,body.school .ahome .t-section{font-size:34px!important}
+ body.school .register .t-section,body.school .ahome .t-section{font-size:36px!important}
  .day-heading{display:block;margin-bottom:10px}
  .next-action .btn{width:100%}
  body.school.viewing .schoolwindow.paper{width:96%;padding:15px 14px;margin-top:12px}
@@ -229,10 +229,10 @@ body.school .register .daily-leaf .inline-link:hover{background:none}
 body.school .register .daily-leaf .ah-list i{color:#7a2b26}
 body.school .ahome .ah-qt{margin-top:32px}
 body.school .ahome .ah-foot .t-logo{font-family:Ephesis,cursive!important}
-body.school .ahome .ah-quick button{font-size:26px!important}
+body.school .ahome .ah-quick button{font-size:28px!important}
 @media(max-width:760px){
  body.school .register .daily-leaf .ah-list p{font-size:14px!important}
- body.school .ahome .ah-quick button{font-size:22px!important}
+ body.school .ahome .ah-quick button{font-size:24px!important}
 }
 body.school .schoolwindow.paper .roomcard{background:transparent;border:none;box-shadow:none;outline:0;padding:8px 2px}
 @media(max-width:600px){

@@ -23,7 +23,7 @@ body.school .t-section,body.school .t-logo,body.school .post-desk h2,body.school
 }
 body.school .schoolwindow.paper h3.owl-name{font-size:36px!important;line-height:1.5;text-align:center}
 body.school #nav .t-nav span,body.school header .t-utility,body.school .ah-quick button,body.school .t-label,body.school .t-english{
- font:400 26px/1.22 var(--pen)!important;
+ font:400 28px/1.22 var(--pen)!important;
  letter-spacing:.01em;-webkit-text-stroke:.24px currentColor;
 }
 body.school #nav .t-nav span{font-size:clamp(26px,2.35vw,31px)!important}
@@ -44,10 +44,10 @@ body.school .mdetail .letter.big{
 }
 body.school .letter.big::before{content:none}
 body.school .mdetail .post-greeting{
- margin:20px 0 4px;font:400 31px/1.4 var(--pen)!important;color:#532719;overflow-wrap:anywhere
+ margin:20px 0 4px;font:400 28px/1.4 var(--pen)!important;color:#532719;overflow-wrap:anywhere
 }
 body.school .mdetail .letter.big .ltxt{
- font:400 17px/2 var(--font-letter)!important;
+ font:400 18px/2 var(--font-letter)!important;
  background:repeating-linear-gradient(transparent 0 calc(2em - 1px),#87573138 calc(2em - 1px) 2em);
  overflow-wrap:anywhere;
 }
@@ -59,12 +59,12 @@ body.school .mdetail .letter.big .ltxt{
 }
 .post-desk::backdrop{background:#241509b8;backdrop-filter:blur(4px)}
 .post-desk .post-tools{display:flex;justify-content:flex-end}
-.post-desk button{cursor:pointer;background:none;border:none;color:var(--ink-brown);min-height:44px;font-size:15px;padding:0 10px}
+.post-desk button{cursor:pointer;background:none;border:none;color:var(--ink-brown);min-height:44px;font-size:16px;padding:0 10px}
 .post-desk .post-skip{text-decoration:underline;text-underline-offset:4px}
 .post-desk #post-heading{font-size:clamp(40px,8vw,58px);line-height:1.35;margin:-12px auto 0;pointer-events:none}
-.post-desk .post-origin{margin:24px 0 0;font-size:17px}
+.post-desk .post-origin{margin:24px 0 0;font-size:18px}
 body.school .post-origin em{font:400 28px/1 var(--pen)!important;margin-right:5px}
-.post-desk .post-instruction{margin:8px auto;color:#613f27;font-size:15px}
+.post-desk .post-instruction{margin:8px auto;color:#613f27;font-size:16px}
 .post-stage{
  position:relative;width:min(95%,460px);aspect-ratio:1.64;margin:clamp(46px,10vw,88px) auto 0;
  perspective:1200px;isolation:isolate;
@@ -105,9 +105,9 @@ body.school .post-insert strong{font:400 clamp(20px,4.5vw,34px)/1.35 var(--pen)!
 @keyframes paper-lift{to{transform:translateY(-53%) rotate(-2deg)}}
 @keyframes unfold{from{transform:translateY(12px);opacity:.35}}
 @media(max-width:767px){
- body.school header .t-utility{font-size:22px!important}
+ body.school header .t-utility{font-size:24px!important}
  body.school #nav .t-nav span{font-size:24px!important}
- body.school .t-section{font-size:31px!important}
+ body.school .t-section{font-size:28px!important}
  body.school .mdetail .letter.big{padding:18px 14px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -116,5 +116,5 @@ body.school .post-insert strong{font:400 clamp(20px,4.5vw,34px)/1.35 var(--pen)!
 .post-desk.breaking #post-heading{opacity:0;transition:opacity .23s}
 .post-desk .post-tools{position:relative;z-index:2}
 .post-desk .post-sample{margin:12px 0;padding:24px;text-align:left;background:var(--fold);border:1px solid #99643c;box-shadow:0 3px 8px #5a351321}
-body.school .post-desk .post-greeting{font:400 30px/1.4 var(--pen)!important}
-body.school .post-sample p{font:400 17px/1.9 var(--font-letter)!important;white-space:pre-wrap;overflow-wrap:anywhere}
+body.school .post-desk .post-greeting{font:400 28px/1.4 var(--pen)!important}
+body.school .post-sample p{font:400 18px/1.9 var(--font-letter)!important;white-space:pre-wrap;overflow-wrap:anywhere}
