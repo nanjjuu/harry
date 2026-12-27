@@ -104,7 +104,7 @@ ctx.test(`
  const rr=rerolls();eat('H001');assert.equal(rerolls(),rr+1);S.d.die=S.d.thr=3;ui.rolling=false;A.reroll();assert.equal(rerolls(),rr);S.d.die=0;const left=rollsLeft();eat('H010');assert.equal(rollsLeft(),left+1);
  eat('P03');eat('H007');assert.equal(retryUp(),.1);Math.random=()=>0;S.clue=4;assert(!searchSpot('green').includes('뒤졌지만'));eat('H009');const h=has('S011');searchSpot('green');assert.equal(has('S011'),h+2);Math.random=rnd0;
  eat('P02');assert(S.focus);const p2=has('P02');eat('P02');assert.equal(has('P02'),p2);S.buf=[];for(let i=0;i<40;i++){S.buf=[];eat('H002');S.inv.H002=5;assert(S.buf.every(k=>IT[k].c==='snack'&&k!=='H002'))}
- S.buf=['P03','H007','H008'];newDay(S.day,S.day+1);assert.equal(S.buf.join(),'H008');assert.equal(S.d.pot,0);ui.pop=null;A.go({id:'craft'});render();assert($('#m').innerHTML.includes('지금 효과'));for(const id of ['class','duel','inq'])A.go({id}),render(),assert($('#m').innerHTML.includes('지금 효과'),id);
+ S.buf=['P03','H007','H008'];newDay(S.day,S.day+1);assert.equal(S.buf.join(),'H008');assert.equal(S.d.pot,0);ui.pop=null;A.go({id:'bag'});render();assert($('#m').innerHTML.includes('지금 효과'));for(const id of ['class','duel','inq'])A.go({id}),render(),assert($('#m').innerHTML.includes('지금 효과'),id);
  S=keep;ui.msg='';ui.pop=null;ui.cls=ui.duel=null;console.log('buffs passed')}
 // 리얼타임제: 며칠을 비워도 하루치만 채우고, 학년은 관리자가 정할 때만 올라가요
 const rr=recordsReady,off=clockOff;recordsReady=true;ui.cls=ui.duel=ui.brew=ui.rd=null;ui.pop=null;S.year=1;S.exp=250;S.pts=0;S.d.cls=3;const c=S.coin,d=S.day,pp=S.pp;
@@ -166,7 +166,7 @@ ctx.test(`gradeTest()`).then(()=>{
 ctx.test(`
 isAdmin=false;A.go({id:'home'});A.popOk();render();
 const markup=()=>$('#m').innerHTML;
-assert.equal(new Set(Object.values(AREAS).flat().filter(k=>k!=='home'&&k!=='admin')).size,13);assert.equal((markup().match(/class="ticket"/g)||[]).length,4);assert(markup().includes('Potion Workshop'));assert.equal(($('#tabs').innerHTML.match(/class="t-nav"/g)||[]).length,7);for(const m of ['Classes','Map','Duel','Dormitory','Shop','Journal','Friends'])assert($('#tabs').innerHTML.includes('>'+m+'<'),m);
+assert.equal(new Set(Object.values(AREAS).flat().filter(k=>k!=='home'&&k!=='admin')).size,10);assert.equal(Object.keys(DRAWERS).join(),'mail,bag,craft,shop');for(const k in DRAWERS)assert(markup().includes('data-a="dw" data-id="'+k+'"'),k);assert(markup().includes('Potion Workshop'));assert.equal(($('#tabs').innerHTML.match(/class="t-nav"/g)||[]).length,6);for(const m of ['Classes','Map','Duel','Dormitory','Journal','House Cup'])assert($('#tabs').innerHTML.includes('>'+m+'<'),m);
 assert(!markup().includes('data-id="admin"'));assert.equal(A.go({id:'admin'}),false);
 A.journal();render();assert(markup().includes('DAILY QUEST'));A.expand();render();assert(markup().includes('schoolwindow full'));
 A.go({id:'room'});A.roomEdit();A.mirror();A.take({id:BED});const current=JSON.stringify(ui.rd.furn);
@@ -189,14 +189,21 @@ A.go({id:'class'});render();assert(markup().includes('오늘 1회 수강 · 2회
 // 편지: 열어 봐도 선물은 남고, 받은 뒤에는 다시 켜지지 않아요
 S.inbox=[{id:'n1',day:3,from:'아린',fid:'x',text:'선물이야. 잘 써!',gift:'H002',read:false,seen:0},{id:'o1',day:1,from:'테오',text:'옛 편지',gift:'H002',read:true}];
 assert.equal(newMail(),1);assert(hasMail());A.go({id:'mail'});render();assert(markup().includes('이전 편지'));assert(markup().includes('선물 있음'));
+// 봉투를 뜯는 장면은 브라우저에서만 돌아가요. 여기서는 뜯고 난 뒤의 상태로 바로 넘어가요
+presentPost=l=>{ui.lsel=l;l.seen=Date.now()};
 A.letter({id:0});render();assert.equal(newMail(),0);assert(S.inbox[0].seen>0);assert.equal(S.inbox[0].read,false);assert(hasMail());assert(markup().includes('× 1 받기'));
 A.letterBack();render();assert(markup().includes('선물 받기'));const jelly=has('H002');A.letter({id:0});A.claim({id:0});assert.equal(has('H002'),jelly+1);A.claim({id:0});assert.equal(has('H002'),jelly+1);render();assert(markup().includes('수령 완료'));
 A.claim({id:1});assert.equal(has('H002'),jelly+1);A.letter({id:1});assert.equal(S.inbox[1].seen,undefined);
 ui.to='';ui.draft='안녕';A.sendAsk();assert(!ui.pop);assert(ui.msg.includes('받는 사람'));ui.to='me';A.sendAsk();assert(ui.pop.b.includes('받는 사람 나'));A.popOk();ui.draft='';
 // 제작 노트에서 상점에 다녀오기
 A.go({id:'craft'});const ri=REC.findIndex(r=>S.sk.potion>=r.sk&&r.need.some(([k,n])=>has(k)<n&&SHOPS.s.some(([,ids])=>ids.includes(k))));
-if(ri>=0){render();assert(markup().includes('개 부족'));A.shopFor({id:ri});assert.equal(S.tab,'shop');render();assert(markup().includes('제작 노트로 돌아가기'));A.backTo();assert.equal(S.tab,'craft');assert.equal(ui.recSel,ri);assert(!ui.back);render();assert(markup().includes('재료를 다시 확인했어요'))}
-A.go({id:'room'});A.roomCraft();assert.equal(S.tab,'craft');render();assert(markup().includes('내 방으로 돌아가기'));A.backTo();assert.equal(S.tab,'room');
+if(ri>=0){render();assert(markup().includes('개 부족'));A.shopFor({id:ri});assert.equal(ui.dw,'shop');render();assert(markup().includes('제작 노트로 돌아가기'));A.backTo();assert.equal(ui.dw,'craft');assert.equal(ui.recSel,ri);assert(!ui.back);render();assert(markup().includes('재료를 다시 확인했어요'))}
+// 방을 꾸미다가 서랍을 열고 닫아도 배치와 화면이 그대로예요
+A.go({id:'room'});A.roomEdit();A.mirror();{const sig=roomSig(ui.rd);A.roomCraft();render();assert.equal(S.tab,'room');assert.equal(ui.dw,'craft');assert(markup().includes('제작 노트'));A.dw({id:'craft'});assert.equal(ui.dw,'');assert.equal(roomSig(ui.rd),sig);A.roomCancel()}
+assert.equal(fix({...S,tab:'shop'}).tab,'home');for(const k in DRAWERS){A.go({id:k});render();assert(markup().includes('data-book="'+k+'"'),k);assert(!markup().includes('undefined'),k)}A.go({id:'class'});assert.equal(ui.dw,'');
+// 소식은 한 바퀴를 도는 동안, 운세와 사건은 최근 것과 겹치지 않아요
+{const d=S.day,n=Math.floor(NEWS.length/3),seen=new Set();for(let i=0;i<n;i++){S.day=1+i;for(const x of newsToday())seen.add(x)}assert.equal(seen.size,n*3);S.day=d;const log=[];for(let i=0;i<200;i++){const before=log.slice(),x=freshIndex(FORT.length,log,20);assert(!before.includes(x)&&x>=0&&x<FORT.length)}assert.equal(log.length,20)}
+for(const l of [...Object.values(HALLEV),...Object.values(TEV)])assert(l.length>=4);for(const e of EV)for(const c of e.c){assert(!c.need||SPELLS.some(s=>s.id===c.need));for(const k in c.fx.items||{})assert(IT[k],k)}
 A.go({id:'town'});render();assert(markup().includes('checks'));A.go({id:'home'});
 for(const [id] of sections()){A.go({id});render();assert(markup().includes('class="caption"'),id);assert(!markup().includes('undefined'),id);A.minimize();render();A.resume();render();assert.equal(S.tab,id)}
 console.log('desktop checks passed')
@@ -210,7 +217,7 @@ ctx.test(`
  let body='',calls=0;
  sb={from:()=>({insert:v=>{calls++;body=v.body;return {select:()=>({single:async()=>({data:{id:'test'}})})}},select:()=>({like:()=>({order:()=>({limit:async()=>({data:[{id:'test',body}]})})})})})};
  uid='test';loaded=true;edit=defaults();await A.sceneSave();assert.equal(calls,0);
- isAdmin=true;A.go({id:'admin'});render();assert($('#m').innerHTML.includes('학교 배경과 음악'));
+ isAdmin=true;A.go({id:'admin'});A.adminPage({id:0});render();assert($('#m').innerHTML.includes('학교 배경과 음악'));
  for(const [i,t] of ['학교 배경과 음악','교장실 공지','보상과 벌점 보내기','학생 명부'].entries()){A.adminPage({id:i});render();assert($('#m').innerHTML.includes('<h3>'+t))}A.adminPage({id:0});
  const change=(scene,value)=>events.change({target:{dataset:{scene},value}});
  change('e',2);change('n',2);assert.equal(edit.e,1);change('mode',3);change('b2',4);change('m2',1);
@@ -244,7 +251,7 @@ console.log('scene permissions, playback, sync and phase tests passed')
  editField(id,1,'22');await A.saveRecord({id});assert.equal(db.length,1);assert.equal(IT[id].p,17);
  isAdmin=true;A.baseRecord({id});await A.saveRecord({id});assert.equal(IT[id].p,orig);
  A.office({id:2});editField('year0',0,'5');editField('year0',1,'1000');await A.saveRecord({id:'year0'});
- S.year=1;S.d=freshD();A.cls({id:'spell'});assert.equal(ui.cls.seq.length,5);assert.equal(ui.cls.level.ms,1000);
+ S.year=1;S.d=freshD();A.cls({id:'spell'});assert.equal(ui.cls.seq.length,5);assert.equal(rules[0].ms,1000);assert.equal(ui.cls.level.ms,clsMs());
  editField('year0',0,'-2');await A.saveRecord({id:'year0'});assert.equal(rules[0].count,5);
  editField('S001',0,'<script>');await A.saveRecord({id:'S001'});assert.equal(IT.S001.n,'양피지 한 장');
  console.log('office sync, default restore, validation and grade rules passed',registry.size,'records')
@@ -294,6 +301,6 @@ console.log('scene permissions, playback, sync and phase tests passed')
  for(const k of Object.keys(PETS))assert(petDot(k).includes('<rect'));
  console.log('mail receipt grammar, legacy price, rooms, students and pets passed');
 })()
-`).catch(e=>{console.error(e);process.exitCode=1})
+`).catch(e=>{console.error(e);process.exitCode=1}).then(()=>process.exit())
 
 }).catch(e=>{console.error(e);process.exitCode=1});
