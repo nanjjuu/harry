@@ -575,6 +575,8 @@ const M1=mkMap(BOARD,WAYS,ROADS),MT=mkMap(TBOARD,TWAYS,TROADS),PN=M1.P,routes=M1
 const cm=()=>S.tab==='town'?MT:M1,posOf=()=>S.tab==='town'?S.tpos:S.bpos,at2=i=>cm().at(i);
 // n칸 안에 갈 수 있는 장소와 길
 const reach=(from,n)=>new Map([...routes(from)].filter(([,x])=>x.c<=n).map(([i,x])=>[i,x.path]));
+// 학교 지도에서 고를 수 있는 곳. 잠긴 곳은 헛걸음이 되니 빼요
+const goable=(from,n)=>new Map([...reach(from,n)].filter(([i])=>!BOARD[i]||!cellLock(BOARD[i])));
 const stepsTo=(from,to)=>routes(from).get(to)?.c||0;
 const nearby=i=>[...routes(i)].sort((a,b)=>a[1].l-b[1].l).map(([j])=>j),nextTo=i=>nearby(i).slice(0,6);
 const LOOT=['exp','coin','pts','clue','S001','S011','S012','S013','S015','S019','S020','S021','S022','S041'];
@@ -2306,7 +2308,7 @@ const mapBox=m=>`<div class="mapcol"><div class="mapbox"><div id="mview" class="
  <div class="mtools"><button class="b" data-a="zoomMap">${ui.far?'크게 보기':'전체 보기'}</button>${ui.far?'':'<button class="b" data-a="findMe">내 위치</button>'}${m.list}</div></div>`;
 // 선택지 한 줄
 const pickBtn=(t,a,id='',x='')=>`<button type="button" class="vnb" data-a="${a}"${id===''?'':` data-id="${id}"`} ${x}>${t}</button>`,evSay=ev=>(ev.res?`<p class="vnr ${ev.res.ok?'ok':'no'}">${STAT[ev.res.i][0]} 판정 ${ev.res.ok?'성공':'실패'}</p>`:'')+ev.b.map(x=>`<p>${esc(x)}</p>`).join('')+(ev.loot.length?`<ul class="loot">${ev.loot.map(lootDot).join('')}</ul>`:'');
-function vInq(){const c=CASES[S.solved%CASES.length],left=rollsLeft(),pf=isProf(),go=!ui.rolling&&(pf||S.d.die)?reach(S.bpos,pf?999:S.d.die):null,ev=ui.rolling||(S.d.die&&!pf)?null:ui.bev,seenAt=i=>S.d.seen.includes(String(i)),kind=x=>cellLock(x)?'잠김':BKIND[x[0]][0];
+function vInq(){const c=CASES[S.solved%CASES.length],left=rollsLeft(),pf=isProf(),go=!ui.rolling&&(pf||S.d.die)?goable(S.bpos,pf?999:S.d.die):null,ev=ui.rolling||(S.d.die&&!pf)?null:ui.bev,seenAt=i=>S.d.seen.includes(String(i)),kind=x=>cellLock(x)?'잠김':BKIND[x[0]][0];
  const cells=BOARD.map((x,i)=>{const lock=cellLock(x),nm=esc(cellName(x)),side=!x[5];
   return `<button class="mp k-${x[0]}${side?' side':''}${lock?' locked':''}${seenAt(i)?' seen':''}${go?.has(i)&&!pf?' go':go&&!pf&&i!==S.bpos?' dim':''}${ui.peek===i?' sel':''}" style="left:${x[2]}px;top:${x[3]}px" data-a="peek" data-id="${i}" tabindex="-1"><i aria-hidden="true"></i><b>${nm}</b><span class="vh">${kind(x)}${seenAt(i)?', 오늘 다녀옴':''}</span></button>`}).join('');
  const pi=ui.peek,px=BOARD[pi],can=px&&go?.has(pi),n=px?stepsTo(S.bpos,pi):0;
@@ -2317,7 +2319,7 @@ function vInq(){const c=CASES[S.solved%CASES.length],left=rollsLeft(),pf=isProf(
  else if(px){name=cellLabel(px);say=`<p>${cellLock(px)?keyPix('lock')+(px[6]&&px[6]!==S.house?'다른 기숙사라 암호를 몰라요':px[4]==='restricted'?'마법의 역사 수업을 들은 날 허가를 받으면 열려요':'천문학 수업을 들은 날 열려요'):BKIND[px[0]][1]}.</p><p class="vns">${kind(px)} · ${pi===S.bpos?'지금 있는 곳':`여기서 ${n}칸`}${seenAt(pi)?' · 오늘 다녀왔어요':''}${!can&&pi!==S.bpos&&!pf&&!cellLock(px)?S.d.die?` · ${n-S.d.die}칸 모자라요`:left?' · 주사위를 굴리면 갈 수 있어요':'':''}</p>`;
   picks=(can?pickBtn('여기로 걸어가기','step',pi):rollB)+pickBtn('다른 곳 보기','peek',pi)}
  else{if(ev){name=ev.t;say=evSay(ev)}else say=`<p>${go?'방향 단추나 키보드 화살표로 직접 걸어도 되고, 지도에서 반짝이는 곳을 눌러도 돼요.':left?'지금 서 있는 곳이에요. 주사위를 굴려 출발하세요.':'오늘 조사는 여기까지예요.'}</p>`;
-  picks=ev?.ask?darePicks(ev.ask):(go&&!(S.bpos<PN&&seenAt(S.bpos))?pickBtn((S.bpos<PN?'여기서 멈추고':'가장 가까운 곳')+' 조사하기','look'):'')+rollB+(!ui.rolling&&canReroll()?pickBtn(`다시 굴리기 (${rerolls()}번)`,'reroll'):'')}
+  picks=ev?.ask?darePicks(ev.ask):(go&&!(S.bpos<PN&&seenAt(S.bpos))?pickBtn((S.bpos<PN&&!cellLock(BOARD[S.bpos])?'여기서 멈추고':'가장 가까운 곳')+' 조사하기','look'):'')+rollB+(!ui.rolling&&canReroll()?pickBtn(`다시 굴리기 (${rerolls()}번)`,'reroll'):'')}
  const lockNote=[spotLock('restricted')&&!S.d.histComplete&&'제한 구역은 마법의 역사 수업을 들은 날 허가를 받으면 열려요.',spotLock('tower')&&'천문탑 망원경은 천문학 수업을 들은 날에만 볼 수 있어요.'].filter(Boolean).join(' ');
  return `<div class="wrap">${note()}<div class="grid">
  <div class="card wide"><h3>비밀 학교 지도</h3>${buffBar()}
@@ -3372,13 +3374,13 @@ const A={
  zoomMap(){ui.far=ui.far?0:1;ui.cam=null},
  findMe(){ui.far=0;ui.cam=null},
  // 고른 장소까지 걸어가서 그곳을 조사해요
- step(d){const pf=isProf();if(ui.rolling||walkOn||(!pf&&!S.d.die))return;const from=S.bpos,to=+d.id,path=reach(from,pf?999:S.d.die).get(to);if(!path)return;
+ step(d){const pf=isProf();if(ui.rolling||walkOn||(!pf&&!S.d.die))return;const from=S.bpos,to=+d.id,path=goable(from,pf?999:S.d.die).get(to);if(!path)return;
   return arrive(from,to,path)},
  // 판정 사건: 나서면 능력치에 따라 이익과 손해가 갈리고, 지나가면 아무 일도 없어요
  dare(d){const k=S.tab==='town'?'tev':'bev',ev=ui[k],j=ev?.ask;if(!j||ui.rolling)return;if(!+d.id){ui[k]={...ev,ask:null,b:['괜히 나서지 않고 조용히 지나갔어요.'],loot:[]};return}
   const was=lootWas(),ok=chance(dareP(j[1]));ui[k]={t:ev.t,res:{i:j[1],ok},b:[ok?j[3]+' '+gain(j[4]):j[5]+' '+lose(j[6])],loot:lootDiff(was)}},
  // 지금 서 있는 곳을 조사해요. 남은 칸은 사라져요
- look(d){if(ui.rolling||walkOn||(!isProf()&&!S.d.die&&!d.end))return;const at=S.bpos;if(at<PN)return arrive(at,at,[]);
+ look(d){if(ui.rolling||walkOn||(!isProf()&&!S.d.die&&!d.end))return;const at=S.bpos;if(at<PN&&!cellLock(BOARD[at]))return arrive(at,at,[]);
   const l=nearby(at).filter(i=>!cellLock(BOARD[i])),to=l.slice(0,6).find(i=>!S.d.seen.includes(String(i)))??l[0];return arrive(at,to,routes(at).get(to).path)},
  solve(){if(S.clue<4)return;const c=CASES[S.solved%CASES.length];S.clue=0;S.solved++;const g=gain({coin:60,pts:15,exp:40});
   ui.pop={t:`사건 해결: ${c.t}`,b:`${c.end} (${g})`}},
