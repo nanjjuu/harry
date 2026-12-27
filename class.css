@@ -1,0 +1,23 @@
+/* 수업: 강의 예약 목록과 두 가지 수업 방식 */
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.way{display:flex;flex-direction:column;gap:10px;padding:18px;color:#3a2618;background:#fff8e4;box-shadow:inset 0 0 0 1px #b79a6c}
+.way h4{margin:0;font-size:20px;font-weight:600}
+.way>p{margin:0;font-size:15px;line-height:1.6}
+.way dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0;font-size:15px}
+.way dt{color:#765a34}.way dd{margin:0}
+.way .b{margin-top:auto;align-self:flex-start}
+.lecs{display:grid;gap:10px;margin-top:14px}
+.lec{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;padding:14px 16px;color:#3a2618;background:#fff8e4;box-shadow:inset 0 0 0 1px #b79a6c}
+.lec b{font-size:17px}.lec .bar{grid-column:1/-1;height:10px;margin:0}
+.lec small{grid-column:1/-1;font-size:14px;color:#675744}
+.lbtn{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.leclog{margin-top:14px;padding:14px 16px;color:#3a2618;background:#e3ecd6;box-shadow:inset 4px 0 0 #4f7a3f}
+.leclog p{margin:0 0 8px;font-size:15px;line-height:1.6}
+body.school #nav .ndot{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#a5262b}
+@media (max-width:640px){
+ .ways,.lec{grid-template-columns:1fr}
+ .lbtn{justify-content:flex-start}
+}
+@media (max-width:767px){body .officeBody>aside:has([data-id=grade]){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}body .officeBody>aside [data-a=chooseRow]{padding-inline:8px;font-size:14px;flex-wrap:wrap}}
+.buffs{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:10px 0;font-size:14px;color:#3a2618}
+.buffs span{padding:5px 10px;background:#e3ecd6;box-shadow:inset 0 0 0 1px #8aa978}

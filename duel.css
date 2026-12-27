@@ -1,0 +1,70 @@
+/* 결투 화면: art/duel.png(288×144 도트) 위에 캐릭터를 세우고 턴마다 다이스를 보여줘요 */
+body.school .duel,body.school .duel *{font-family:Galmuri11,var(--font-kr)!important}
+.st small{grid-column:1/-1;margin-top:-4px;font-size:13px;line-height:1.5;opacity:.8}
+.duel{display:grid;gap:14px;max-width:864px;margin:14px auto 0}
+.dstage{position:relative;aspect-ratio:2;overflow:hidden;background:url("art/duel.png") 50% 100%/cover;image-rendering:pixelated;box-shadow:0 0 0 3px #4a3426,0 6px 14px #3c2a1444}
+.dfig{position:absolute;bottom:9%;width:13%;aspect-ratio:49/76}
+.dfig svg{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 0 #0004)}
+.dfig.me{left:19%}.dfig.foe{right:19%}
+.dfig.foe svg{transform:scaleX(-1)}
+.dfig.down{transform:translateY(12%) rotate(-80deg);filter:grayscale(.6)}.dfig.foe.down{transform:translateY(12%) rotate(80deg)}
+.dhp{position:absolute;top:4%;width:38%;display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:8px 10px;font-size:15px;line-height:1.3;color:#3a2618;background:#f8ecca;box-shadow:0 0 0 3px #4a3426}
+.dhp.me{left:2.5%}.dhp.foe{right:2.5%}
+.dhp b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dhp i{grid-column:1/-1;height:10px;background:#4a3426;box-shadow:inset 0 0 0 2px #4a3426}
+.dhp u{display:block;height:100%;border:2px solid #4a3426;box-sizing:border-box;background:#4f9a4a}
+.dhp u.mid{background:#d99a24}.dhp u.low{background:#c23b2e}
+.dhp small{grid-column:1/-1;font-size:12px;color:#7c2620}
+.bolt{position:absolute;z-index:2;left:31%;bottom:32%;width:14px;height:14px;background:var(--b);box-shadow:-14px 4px 0 -3px var(--b),-26px -2px 0 -5px var(--b);opacity:0}
+.bolt.back{left:auto;right:31%;transform:scaleX(-1)}
+.dpop{position:absolute;z-index:3;bottom:56%;font-size:28px;font-weight:400;color:#fff2cf;text-shadow:2px 0 #7c2620,-2px 0 #7c2620,0 2px #7c2620,0 -2px #7c2620;opacity:0}
+.dpop.me{left:23%}.dpop.foe{right:23%}
+.dsay{min-height:150px;padding:14px 16px;color:#3a2618;background:#fff8e4;box-shadow:0 0 0 3px #4a3426,inset 0 0 0 3px #e4cf9c}
+.dsay p{margin:0 0 8px;font-size:16px;line-height:1.6}
+.dsay .dask{margin:0;color:#7c2620}
+.dcalc{display:grid;gap:6px;margin:0 0 10px}
+.dcalc>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;background:#e3ecd6}
+.dcalc>div.foe{background:#f3dccb}
+.dcalc b{font-weight:400}.dcalc em{padding:1px 6px;font-size:13px;font-style:normal;background:#fff8e4}
+.dcalc .bad{color:#7c2620}.dcalc .hot{color:#fff2cf;background:#7c2620}
+.dcalc strong{margin-left:auto;font-size:20px;font-weight:400}
+.dd{display:grid;grid-template-columns:repeat(3,1fr);width:26px;height:26px;padding:4px;gap:1px;box-sizing:border-box;background:#fff8e4;box-shadow:0 0 0 2px #3a2618}
+.dd i.on{background:#3a2618}
+.duel h4{margin:4px 0 0;font-size:16px;font-weight:400}.duel h4 small{font-size:13px;opacity:.75}
+.dmenu{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.dm{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-content:start;min-height:60px;padding:10px 12px;text-align:left;color:#3a2618;background:#fff8e4;border:0;box-shadow:0 0 0 2px #4a3426,inset 5px 0 0 var(--t);padding-left:16px;cursor:pointer}
+.dm.t-a{--t:#c23b2e}.dm.t-d{--t:#4f7f9c}.dm.t-t{--t:#8b63a3}
+.dm b{font-size:16px;font-weight:400}.dm span{grid-column:1/-1;font-size:13px;line-height:1.5}.dm em{font-size:12px;font-style:normal;color:#675744}
+.dm:is(:hover,:focus-visible):not(:disabled){background:#ffe9b0;box-shadow:0 0 0 2px #7c2620,inset 5px 0 0 var(--t)}
+.dm:disabled{opacity:.5;cursor:not-allowed}
+@media (prefers-reduced-motion:no-preference){
+ .dfig.hit{animation:dhit .45s steps(6) .3s}.dfig.me.cast{animation:dstep .35s steps(4)}.dfig.foe.cast{animation:dstepb .35s steps(4)}
+ .bolt{animation:dbolt .35s steps(9)}.bolt.back{animation:dboltb .35s steps(9)}
+ .dpop{animation:dpop .75s steps(10) .25s}
+ .dhp u{animation:dhp .5s steps(10) .3s backwards}
+}
+@keyframes dhp{from{width:var(--was)}}
+@keyframes dhit{20%,60%{translate:-6px 0;filter:brightness(2)}40%,80%{translate:6px 0}}
+@keyframes dstep{50%{translate:12px 0}}
+@keyframes dstepb{50%{translate:-12px 0}}
+@keyframes dbolt{from{opacity:1;left:31%}to{opacity:1;left:66%}}
+@keyframes dboltb{from{opacity:1;right:31%}to{opacity:1;right:66%}}
+@keyframes dpop{from{opacity:1;translate:0 10px}80%{opacity:1}to{opacity:0;translate:0 -18px}}
+@media (max-width:640px){
+ .dstage{aspect-ratio:1.25}
+ .dfig{width:20%}.dfig.me{left:12%}.dfig.foe{right:12%}
+ .dhp{width:42%;padding:6px 8px;font-size:13px}
+ .dmenu{grid-template-columns:1fr 1fr;gap:8px}.dm{padding:8px 8px 8px 13px}.dm b{font-size:14px;grid-column:1/-1}.dm em{grid-column:1/-1}
+}
+/* 메뉴에 결투클럽이 더해져 일곱 칸이에요 */
+.vignette.art-9{background:url("art/duel-icon.webp") 50%/100% no-repeat}
+body.school #nav #tabs{grid-template-columns:repeat(7,minmax(0,1fr))}
+body.school #nav button.t-nav small{white-space:nowrap}
+.dstage.idle{aspect-ratio:3}.dstage.idle .dfig{width:9%}
+@media (min-width:768px) and (max-width:940px){body.school #nav button.t-nav{gap:4px}body.school #nav button.t-nav .vignette{width:30px}body.school #nav button.t-nav small{font-size:14px!important}}
+@media (max-width:640px){.dstage.idle{aspect-ratio:2}.dstage.idle .dfig{width:15%}}
+.duel:has(.idle){margin-bottom:18px}
+[data-book=duel] .facts b{word-break:keep-all}
+@media (min-width:641px){body.school [data-book=duel] .facts li{grid-template-columns:150px 1fr}}
+.dtip{margin:14px 0;padding:12px 14px;background:#fff8e4;box-shadow:inset 4px 0 0 #c23b2e,0 0 0 1px #b79a6c}
+.dtip p{margin:4px 0 10px;font-size:15px}
