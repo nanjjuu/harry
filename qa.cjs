@@ -201,6 +201,8 @@ A.claim({id:1});assert.equal(has('H002'),jelly+1);A.letter({id:1});assert.equal(
 ui.to='';ui.draft='안녕';A.sendAsk();assert(!ui.pop);assert(ui.msg.includes('받는 사람'));ui.to='me';A.sendAsk();assert(ui.pop.b.includes('받는 사람 나'));A.popOk();ui.draft='';
 // 제작 노트에서 상점에 다녀오기
 A.go({id:'craft'});const ri=REC.findIndex(r=>S.sk.potion>=r.sk&&r.need.some(([k,n])=>has(k)<n&&SHOPS.s.some(([,ids])=>ids.includes(k))));
+// 모자란 재료만 매점 값으로 사요. 돈이 모자라면 아무것도 안 사요
+{const inv={...S.inv},co=S.coin,sk=S.sk.potion;S.sk.potion=9;REC.forEach((r,i)=>{for(const [k] of r.need)delete S.inv[k];S.inv[r.need[0][0]]=1;const c=lackCost(r);assert(c>0);S.coin=c-1;A.buyNeed({id:i});assert.equal(S.coin,c-1);S.coin=c+500;A.buyNeed({id:i});assert.equal(S.coin,500);assert(r.need.every(([k,n])=>has(k)===n));A.buyNeed({id:i});assert.equal(S.coin,500)});S.inv=inv;S.coin=co;S.sk.potion=sk}
 if(ri>=0){render();assert(markup().includes('개 부족'));A.shopFor({id:ri});assert.equal(ui.dw,'shop');render();assert(markup().includes('제작 노트로 돌아가기'));A.backTo();assert.equal(ui.dw,'craft');assert.equal(ui.recSel,ri);assert(!ui.back);render();assert(markup().includes('재료를 다시 확인했어요'))}
 // 방을 꾸미다가 서랍을 열고 닫아도 배치와 화면이 그대로예요
 A.go({id:'room'});A.roomEdit();A.mirror();{const sig=roomSig(ui.rd);A.roomCraft();render();assert.equal(S.tab,'room');assert.equal(ui.dw,'craft');assert(markup().includes('제작 노트'));A.dw({id:'craft'});assert.equal(ui.dw,'');assert.equal(roomSig(ui.rd),sig);A.roomCancel()}
