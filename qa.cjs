@@ -24,8 +24,21 @@ for(const id in IT)if(IT[id].slot)add(id,1);add('S046',1);
 A.roomEdit();A.mirror();A.mood({id:1});A.wallp({id:3});A.furnish();render();A.take({id:'S046'});A.take({id:'S046'});assert.equal(ui.rd.furn.filter(f=>f.id==='S046').length,2);A.take({id:'S046'});assert.equal(ui.rd.furn.filter(f=>f.id==='S046').length,2);RM.sel=ui.rd.furn.findIndex(f=>f.id==='S046');assert(moveSel(0,1)||moveSel(1,0)||moveSel(-1,0));A.fflip();const lp={...ui.rd.furn[RM.sel]};assert.equal(lp.f,1);A.roomSave();save();S=loadLocal();
 assert(S.mood===1&&S.wallp===3);assert(S.furn.some(f=>f.id===lp.id&&f.x===lp.x&&f.y===lp.y&&f.f===1));assert.equal(placed('S046'),2);assert.equal(free('S046'),0);for(const [k] of SLOTS)assert(S.room[k],k);
 A.roomEdit();A.roomClear();A.roomSave();assert(!S.room.bed);assert.equal(S.furn.length,0);{const old=fix({...S,furn:undefined,bedding:undefined,room:{bed:'S043',desk:'S044',deco:'S045',light:'S046',wall:'S047',floor:'S049',pet:'S050'},rpos:{desk:[3,6]}});assert.equal(old.furn.length,7);assert(old.furn.some(f=>f.id==='S044'&&f.x===3&&f.y===6));assert.deepEqual(old.bedding,['S043']);assert.equal(old.room.bed,'S043');assert.equal(old.room.desk,'S044')}
-A.go({id:'class'});for(const id of ['spell','hist','potion','herb']){A.cls({id});if(ui.cls){ui.cls.phase='in';for(const id of ui.cls.seq)A.rune({id});A.clsEnd()}}
-assert.equal(S.d.cls,3);A.go({id:'spell'});assert(known().length);A.prac({id:known()[0].id});A.duel();for(let i=0;i<3;i++)A.cast({id:known()[0].id});assert(ui.duel.res);render();
+A.go({id:'class'});for(const id of ['spell','hist','potion','herb']){A.cls({id});if(ui.cls){ui.cls.phase='in';for(const id of [...ui.cls.seq])A.rune({id});A.clsEnd()}}
+assert.equal(S.d.cls,3);A.go({id:'spell'});assert(known().length);A.prac({id:known()[0].id});A.duel();render();{const w=S.duelWin;let n=0;while(!ui.duel.res&&n++<300){const u=ui.duel;A.duelEnd();assert(ui.duel);if(u.turn==='me')A.cast({id:'a0'});else A.guard({id:'d0'});render()}assert(ui.duel.res);assert(S.duelWin-w===(ui.duel.op.hp?0:1));A.duelEnd();assert(!ui.duel)}
+// 모든 주문과 학년으로 끝까지 겨뤄 보고, 규칙(최소 1, 실패 절반, 횟수 제한)을 확인해요
+{const keep=JSON.stringify(S);for(let y=1;y<=7;y++)for(const f of ['dawn','dusk'])for(let t=0;t<25;t++){S.year=y;S.fac=f;for(const k in S.sk)S.sk[k]=y*8;S.d.duel=0;A.duel();const u=ui.duel;assert(u.me.st.every(v=>v>=5&&v<=100));let n=0;
+ while(!u.res&&n++<400){const c=u.me.bag.filter(s=>(s.ty==='d')===(u.turn==='op')&&u.me.left[s.id]>0),s=c.length&&rnd(5)?pick(c):BASIC[u.turn==='me'?'a':'d'];A[u.turn==='me'?'cast':'guard']({id:s.id});const h=$('#m');render();assert(!/undefined|NaN/.test(h.innerHTML));const l=u.last;if(l.c)assert(l.c.miss?!l.dmg:l.dmg===Math.max(1,l.c.A-l.c.D));assert(Object.values(u.me.left).concat(Object.values(u.op.left)).every(v=>v>=0))}
+ assert(u.res);A.duelEnd()}S=fix(JSON.parse(keep));}
+{const o=fix({v:2,name:'옛',house:'sol',sk:{guard:3},prac:{pien:5},lowEver:['5']});assert.equal(o.mast.pien,20);assert.equal(o.lowEver.length,0);const k=S;S=o;assert.equal(stat(NERVE),13);assert.equal(stat(WIT),5);S.sk.guard=60;assert.equal(stat(NERVE),60);S.d.die=3;assert.equal(rerolls(),1);{ui.rolling=false;A.reroll();assert(S.d.rr===1&&S.d.die!==3);const die=S.d.die;A.reroll();assert.equal(S.d.die,die)}S=k}
+// 결투 밖 효과: 확률을 끝까지 올리거나 내려서 확인해요
+{const keep=JSON.stringify(S),R=Math.random;S.house='';for(const k in S.sk)S.sk[k]=200;S.d=freshD();S.year=3;
+ Math.random=()=>0;A.cls({id:'fly'});ui.cls.phase='in';A.rune({id:5});assert(ui.cls.retry&&ui.cls.phase==='in');A.rune({id:5});assert.equal(ui.cls.phase,'done');assert(!ui.cls.great);A.clsEnd();
+ A.cls({id:'beast'});ui.cls.phase='in';const it=has('S015');for(const id of [...ui.cls.seq])A.rune({id});assert(ui.cls.great);assert.equal(has('S015'),it+3);assert(ui.cls.level.ms>rules[2].ms);render();A.clsEnd();
+ for(const [k,n] of REC[0].need)add(k,n);const p=has('P01');A.make({id:0});for(const [id] of REC[0].need)A.brewIn({id});assert.equal(has('P01'),p+2);
+ S.coin=50;const b=[];S.bpos=BOARD.findIndex(x=>x[0]==='clock');landOn(b);assert.equal(S.coin,50);
+ Math.random=()=>.999;S.d.seen=[];landOn(b);assert(S.coin<50);
+ Math.random=R;S.wand??={w:WK[0],c:CK[0],l:'28cm',f:FLEX[0]};S.d.duel=0;A.duel();A.duelQuit();render();ui.pop.opts[1][1]();ui.pop=null;assert(!ui.duel);S=fix(JSON.parse(keep))}
 A.go({id:'craft'});A.demo();for(const [id] of REC[ui.brew.i].need)A.brewIn({id});assert(S.d.demo);
 A.permit();A.go({id:'town'});A.forest();A.job({id:JOBS[0][0]});assert(S.jobs);render();
 A.go({id:'inq'});const move=()=>{A.roll();if(S.d.die){render();const o=[...reach(S.bpos,S.d.die).keys()];assert(o.length);A.step({id:o[rnd(o.length)]})}render()};
