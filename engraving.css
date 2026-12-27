@@ -2,8 +2,8 @@
 @font-face{font-family:"Great Vibes";src:url("fonts/great-vibes.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Bodoni Moda";src:url("fonts/bodoni-moda.woff2") format("woff2");font-weight:500;font-style:italic;font-display:swap}
 :root {
-  --font-script:"Great Vibes",Allura,cursive;
-  --engraved:"Bodoni Moda",Georgia,var(--font-kr);
+  --font-script:var(--en);
+  --engraved:var(--sans);
   --c-ink:#37241e;--c-title:#241410;--c-paper:#f6eddd;--c-sheet:#fff9ef;
   --c-muted:#654c40;--c-ticket:#ebd9bf;--c-rule:#c9ad88;--c-edge:#937353;
   --c-action:#742e2c;--c-active:#702b26;--c-hover:#56201f;--c-pressed:#401916;
@@ -68,7 +68,7 @@ body.school header .wrap{padding-top:18px;align-items:center}
 body.school:not(.viewing) header #where .t-logo{width:clamp(266px,24vw,350px);padding:0;margin:0}
 body.school:not(.viewing) header .wrap{margin-bottom:-8px}
 body.school header .t-utility,body.school .ah-quick button,body.school .t-english{
-  font:italic 500 17px/1.5 var(--engraved)!important;
+  font:italic 500 18px/1.5 var(--engraved)!important;
 }
 body.school .t-label{font:italic 500 20px/1.5 var(--engraved)!important}
 body.school .t-section{font:400 clamp(36px,3.5vw,50px)/1.35 var(--font-script)!important;color:var(--c-title);letter-spacing:0}
@@ -184,5 +184,5 @@ body.school :is(.ah-sec>.t-section,.ah-qt)::after{transform:scaleX(-1)}
 }
 @media(max-width:767px){
   body.school:not(.viewing) header #where .t-logo{margin-bottom:-10px}
-  body.school .t-section{font-size:34px!important}
+  body.school .t-section{font-size:36px!important}
 }

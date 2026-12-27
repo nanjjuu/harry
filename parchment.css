@@ -22,13 +22,13 @@ body .card:not(.roomcard){position:relative}
 /* 제목: 포스터처럼 가운데 정렬, 양옆에 두 줄 괘선 */
 body .card:not(.roomcard) h3{
  display:flex;align-items:center;gap:12px;text-align:center;justify-content:center;
- font:700 19px/1.25 'Gowun Batang',serif;letter-spacing:.14em;color:var(--wax-d);
+ font:700 19px/1.25 var(--myungjo);letter-spacing:.14em;color:var(--wax-d);
  border:0;padding:0;margin:0 0 14px;
 }
 body .card:not(.roomcard) h3::before,body .card:not(.roomcard) h3::after{content:'';flex:1;height:4px;border-block:1px solid var(--prule);min-width:12px}
 body .card:not(.roomcard) h2{color:var(--pink)}
 body .card:not(.roomcard) .h4{
- font:700 12.5px Cinzel,'Gowun Batang',serif;letter-spacing:.24em;color:var(--sepia);
+ font:700 12.5px var(--sans);letter-spacing:.24em;color:var(--sepia);
  border-bottom:3px double var(--prule);padding-bottom:8px;
 }
 body .card:not(.roomcard) .rhead h3{display:block}
