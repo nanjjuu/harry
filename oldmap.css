@@ -1,0 +1,190 @@
+/* 학교 조사 지도: 어두운 고지도 화면. 그림은 art/castle.svg의 방과 길을 잉크 선으로 다시 칠하고 바깥에 산, 숲, 강을 그린 art/castle-old.webp(3000×1760)예요. 호그스미드(.town)는 board.css 그대로 써요 */
+.oldmap .k-start{--k0:#e9dcc0;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 21V4M6 5h12l-3 4 3 4H6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .k-spot{--k0:#b9c08a;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='10.5' cy='10.5' r='6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M15 15l6 6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .k-clue{--k0:#8fc3c0;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 8.5a4 4 0 1 1 6 3.4c-1.500 1-2 1.700-2 3.200M12 20v.1' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .k-event{--k0:#f0c04e;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4v10M12 20v.1' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .k-coin{--k0:#e8b860;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12 8v8' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .k-food{--k0:#dba074;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 8h11v7a5 5 0 0 1-11 0zM16 10h3a2 2 0 0 1 0 5h-3M8 4v1M12 4v1' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .k-again{--k0:#f0dca0;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 12a7 7 0 1 1-2.500-5.400M17 3v4h-4' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .k-stairs{--k0:#c3a4d2;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20h4v-5h4v-5h4V5h4' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .k-passage{--k0:#c3a4d2;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 21V11a6 6 0 0 1 12 0v10zM12 21v-8' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .k-clock{--k0:#d08a7a;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 3h10M7 21h10M8 3c0 6 8 12 8 18M16 3c0 6-8 12-8 18' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap :is(.mp.locked,.mk.lock){--k0:#9c9080;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .eye{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='12' r='2.500'/%3E%3C/svg%3E")}.oldmap [aria-pressed=false] .eye{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 10c2 3 5 5 9 5s7-2 9-5M12 15v4M5.500 14L3.500 17M18.500 14l2 3' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .g-move{--kg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5v14M5 12h14M9.500 7.500L12 5l2.500 2.500M9.500 16.500L12 19l2.500-2.500M7.500 9.500L5 12l2.500 2.500M16.500 9.500L19 12l-2.500 2.500' fill='none' stroke='%23e8dcbb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .g-full{--kg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 10V6h4M14 6h4v4M18 14v4h-4M10 18H6v-4' fill='none' stroke='%23e8dcbb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .g-pin{--kg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20s6-6 6-10a6 6 0 0 0-12 0c0 4 6 10 6 10zM12 10v.1' fill='none' stroke='%23e8dcbb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .zk-in{--kg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 6v12M6 12h12' fill='none' stroke='%23e8dcbb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .zk-out{--kg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12h12' fill='none' stroke='%23e8dcbb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .vnb[data-a=step]{--kg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12h12M13 7l5 5-5 5' fill='none' stroke='%23e8dcbb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .vnb[data-a=peek]{--kg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7l10 10M17 7L7 17' fill='none' stroke='%23e8dcbb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .vnb[data-a=roll]{--kg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6h12v12H6zM9.500 9.500v.1M14.500 14.500v.1' fill='none' stroke='%23e8dcbb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .vnb[data-a=reroll]{--kg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M18 12a6 6 0 1 1-2-4.500M16.500 4v3.500H13' fill='none' stroke='%23e8dcbb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap .vnb[data-a=look]{--kg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.500 5a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11zM15 15l4 4' fill='none' stroke='%23e8dcbb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.oldmap{--ink:#120d08;--line:#a88f62;--pale:#e6dcc3;--dimtx:#b3a68b;margin:0}
+body.school .board.oldmap,body.school .board.oldmap *{font-family:var(--sans)!important}
+body.school .board.oldmap :is(h4,h5,.mfh,.mfr b,.mf,.ml,.vname,.mbar *,.mcomp text,.vnb){font-family:var(--myungjo)!important}
+body.school.playing .mapbox:has(.mfil){background:#0d0a07;box-shadow:none;overflow:hidden}
+.oldmap .mview,.oldmap .mview.far{height:clamp(560px,calc(100vh - 226px),880px);max-height:none;aspect-ratio:auto;background:#0d0a07}
+.oldmap .mworld>.oldart{position:absolute;left:-900px;top:-130px;width:3000px;height:1760px}
+.oldmap .mworld::before{content:"";position:absolute;z-index:0;left:-902px;top:-132px;width:3004px;height:1764px;box-shadow:inset 0 0 120px 60px #0d0a07;pointer-events:none}
+/* 가장자리와 위아래를 눌러서 글자가 놓일 자리를 만들어요 */
+.oldmap .mapbox::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#0d0a07f0,#0d0a07bf 56px,#0d0a0700 130px),linear-gradient(0deg,#0d0a07eb,#0d0a07a6 60px,#0d0a0700 150px),linear-gradient(270deg,#0d0a0799,#0d0a0700 120px);box-shadow:inset 0 0 60px #0d0a07}
+/* 지도 글자는 양피지에 잉크로 쓴 것처럼 */
+.oldmap .ml{color:var(--ink);font-weight:400;letter-spacing:.06em;opacity:.86;text-shadow:0 0 4px #a89b80,0 0 2px #a89b80}
+.oldmap .ml.c1{color:#4a130d}.oldmap .ml.c2{color:#d3dfda;text-shadow:0 1px 3px #0b1413}.oldmap .ml.c3{color:#241a10}
+.oldmap .mf{z-index:5;display:grid;justify-items:center;gap:4px;padding:0;font-size:32px;font-weight:400;line-height:1.2;color:#f1e6cb;background:none;border:0;text-shadow:0 1px 3px #000,0 0 8px #000,0 0 14px #000}
+.oldmap .mf::before{content:"";width:38px;height:38px;background:url("data:image/svg+xml,%3Csvg fill='%23f3e3c4' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h3.500v2.500h1.800V3h3.400v2.500h1.800V3H19v6l-2.500 2 1.500 10H6l1.500-10L5 9z'/%3E%3C/svg%3E") center/26px no-repeat,#9c5a30;border:1px solid #d99a62;box-shadow:0 2px 8px #000a}
+.oldmap .low .mf{font-size:26px}.oldmap .low .mf::before{width:30px;height:30px;background-size:20px}
+/* 칸 표시: 바탕 없이 선으로만. 사건만 금색 마름모 */
+.oldmap .mp i,.oldmap .mk{box-sizing:border-box;position:relative;display:block;width:22px;height:22px;border:0;border-radius:0;background:none!important;box-shadow:none!important;opacity:1;filter:drop-shadow(0 1px 1px #000c)}
+.oldmap .mp i{position:absolute;left:11px;top:11px;transition:scale .15s}
+.oldmap :is(.mp i,.mk)::after{content:"";position:absolute;inset:0;background:var(--k0);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.oldmap .k-event:not(.seen,.locked) i::before,.oldmap .mk.k-event::before{content:"";position:absolute;inset:3px;rotate:45deg;background:#2a1c08b0;border:1.7px solid var(--k0);box-shadow:0 0 0 1px #0d0a0799}
+.oldmap .k-event:not(.seen,.locked) i::after,.oldmap .mk.k-event::after{inset:5px}
+.oldmap .mp.seen{--k0:#8f8571}.oldmap .mp.seen i{opacity:.6}
+.oldmap .mp.off{display:none}
+.oldmap .mp.dim{opacity:.42}
+body.school.playing .oldmap .mapbox .mp b{display:none;top:38px;padding:3px 10px;font-size:13px;font-weight:400;color:#f1e6cb!important;background:#14100bdb;border:1px solid #a88f6277;border-radius:0}
+.oldmap .mp.go i{animation:none;filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 5px #ffd98a)}
+.oldmap .mp:is(:hover,.sel){z-index:3;opacity:1}
+.oldmap .mview:not(.far) .mp:is(:hover,.sel) b{display:block!important}
+.oldmap .mp:hover i{scale:1.25}
+.oldmap .mp.sel i{filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 6px #ffe2a0)}
+.oldmap .mp.sel::before{content:"";position:absolute;inset:-1px;border:1.5px solid #f0e4c4;border-radius:50%;background:#17110a8c;box-shadow:0 0 0 3px #17110a88,0 0 0 4px #e6d5a888,0 0 18px 3px #ffdf9a66}
+.oldmap .mp.sel b{margin-top:8px}
+.oldmap :is(.far,.low) .mp{scale:1.2}.oldmap :is(.far,.low) .mp:not(.go,.sel){opacity:.55}
+.oldmap .mw{width:4px;height:4px;margin:-2px 0 0 -2px;background:#120d08;box-shadow:none;opacity:.6}
+.oldmap .foot{background:#120d08}
+.oldmap .mwalk::before{left:-20px;top:-9px;width:40px;height:18px;border:1.5px solid #f0e4c4;background:#ffdf9a22;box-shadow:0 0 12px #ffdf9a66}
+/* 왼쪽 표시 목록: 상자 없이 어둠 위에 바로 */
+.mfil{position:absolute;z-index:6;left:0;top:0;bottom:0;width:300px;padding:74px 78px 70px 34px;overflow:auto;scrollbar-width:none;pointer-events:none;background:linear-gradient(90deg,#0d0a07e8,#0d0a07d6 58%,#0d0a0700)}
+.mfil button,.mfil select{pointer-events:auto}
+body.school.playing .oldmap .mfil button{display:flex;align-items:center;width:100%;margin:0;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;color:var(--pale)!important;text-align:left;cursor:pointer}
+body.school.playing .oldmap .mfil .mfh{min-height:0;padding:0 0 8px;font-size:19px;color:#f3ead3!important;cursor:default;pointer-events:none}
+body.school.playing .oldmap .mfil .mfr{min-height:36px;gap:16px;padding:0;font-size:15px}
+.mfr b{flex:1;font-weight:400}
+.oldmap .mfil .mk{width:20px;height:20px}
+.oldmap .eye{width:17px;height:17px;background:#cfc3a6;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+.mfr[aria-pressed=false]>*{opacity:.45}
+body.school.playing .oldmap .mfil :is(.mfr,.mfa):is(:hover,:focus-visible){color:#fff!important;text-shadow:0 0 10px #ffd98a}
+body.school.playing .oldmap .mfil .mfa{min-height:40px;padding:0;font-size:13px;color:var(--dimtx)!important}
+body.school.playing .oldmap .mfil select{width:100%;min-height:40px;margin-top:6px;padding:0 8px;font-size:13px;color:var(--pale);background:#14100bcc;border:1px solid #a88f6255;border-radius:0}
+.mcomp{position:absolute;z-index:4;right:34px;top:26px;width:128px;height:128px;pointer-events:none;filter:drop-shadow(0 2px 4px #000c)}
+/* 아래 안내 줄 */
+.oldmap .mbar{position:absolute;z-index:6;right:28px;bottom:12px;display:flex;align-items:center;gap:22px;font-size:15px;color:var(--pale)}
+.mbw{display:flex;align-items:center;gap:8px}
+body.school.playing .oldmap .mbar button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0;font-size:15px;color:var(--pale)!important;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer}
+body.school.playing .oldmap .mbar button:is(:hover,:focus-visible){color:#fff!important;text-shadow:0 0 10px #ffd98a}
+.oldmap :is(.kg,.zkeys button,.vnb::after){box-sizing:border-box}
+.oldmap .kg,.oldmap .zkeys button::after,body.school .board.oldmap .vnb::after{content:"";flex:none;width:22px;height:22px;border:1px solid #d9cba8;border-radius:50%;background:#14100b88 var(--kg) center/14px no-repeat}
+.oldmap .zkeys{right:calc(28px + 312px);bottom:12px;top:auto;gap:2px}
+.oldmap .zkeys button{display:grid;place-items:center;width:36px;height:44px;background:none!important}
+.oldmap .zkeys::before{content:"확대";align-self:center;margin-right:4px;font-size:15px;color:var(--pale);font-family:var(--myungjo)}
+/* 주사위는 왼쪽 아래 */
+.oldmap .vnhud{z-index:7;inset:auto auto 12px 34px;padding:0;flex-direction:row;align-items:center;gap:12px;min-height:44px}
+.oldmap .vnhud:has(.big){inset:0;padding:0}
+.oldmap .vnhud>:is(b,span){padding:0;font-size:15px;color:var(--pale);background:none;border:0}
+.oldmap .vnhud>b{color:#f3cf7c}
+.oldmap .bdice:not(.big){gap:6px;margin:0}
+.oldmap .bdice:not(.big) .bdie{width:28px;height:28px;padding:4px;gap:1px;border-radius:3px}
+.oldmap .bdie{background:#1c150e;box-shadow:0 0 0 1px #d9cba8}.oldmap .bdie i{border-radius:50%}.oldmap .bdie i.on{background:#f0dfb4}
+/* 고른 장소의 정보 창 */
+.pcard{position:absolute;z-index:8;width:330px;color:var(--pale);background:#241c15e8;border:1px solid var(--line);box-shadow:0 18px 40px #000a}
+.pcard::before,.pcard::after{content:"";position:absolute;top:-1px;width:52px;height:52px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52' fill='none' stroke='%23a88f62'%3E%3Cpath d='M1 52V1h51'/%3E%3Cpath d='M1 34C16 32 32 16 34 1M1 24C10 22 22 10 24 1M1 1l22 22' stroke-width='.9'/%3E%3Ccircle cx='23' cy='23' r='2' fill='%23c9ad76' stroke='none'/%3E%3C/svg%3E");pointer-events:none}
+.pcard::before{left:-1px}.pcard::after{right:-1px;transform:scaleX(-1)}
+body.school.playing .oldmap .pcard h4{margin:0;padding:30px 24px 4px;font-size:20px;font-weight:400;line-height:1.35;color:#f6edd6}
+.oldmap .pcard h4 .mk{display:none}
+.pcard h4::after{content:"";position:absolute;right:20px;top:14px;width:92px;height:108px;background:url("art/lobby/crest.webp") center/contain no-repeat;filter:invert(1) grayscale(1);mix-blend-mode:screen;opacity:.13;pointer-events:none}
+.pcard .bsay{display:flex;flex-direction:column;padding:0 24px 18px;max-height:none}
+.pcard .bsay .vns{order:-1}
+body.school .board.oldmap .bsay p{margin:0 0 6px;font-size:14px;line-height:1.65;color:var(--dimtx)!important}
+body.school .board.oldmap .pcard .bsay .vns{margin-bottom:8px;font-size:14px;color:var(--pale)!important}
+body.school .board.oldmap .bsay .vnr{color:#fff6dc!important}
+.pcard h5,.pgoal{background:#3b3127b3}
+body.school.playing .oldmap .pcard h5{position:relative;margin:0;padding:14px 24px 6px;font-size:14px;font-weight:400;color:#d9cdb2;border-top:1px solid #a88f6266}
+.pcard h5::before{content:"";position:absolute;left:50%;top:-4px;width:7px;height:7px;margin-left:-4px;rotate:45deg;border:solid #a88f62;border-width:0 1px 1px 0;background:#2f261d}
+body.school.playing .oldmap .pgoal{display:flex;align-items:center;gap:10px;margin:0;padding:2px 24px 18px;font-size:15px}
+body.school.playing .oldmap .mapbox .pgoal span{flex:1;color:#f1e6cb!important}
+.pgoal b{font-weight:400;color:#f3cf7c;white-space:nowrap}
+body.school.playing .oldmap .pcard h5:has(+.pgift){background:none}
+.pgift{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:2px 24px 0;list-style:none}
+body.school.playing .oldmap .mapbox .pgift li{color:var(--dimtx)!important}
+.pgift li{width:60px;font-size:12px;line-height:1.35;text-align:center;word-break:keep-all}
+.pgift li>span{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 4px;background:radial-gradient(#5a3a26,#2b1c12);border:1px solid #a88f62aa;outline:1px solid #a88f6244;outline-offset:-4px}
+.pgift .bdie{width:32px;height:32px}.pgift em{font:400 26px var(--myungjo);color:#f3cf7c}
+.pbtn{display:flex;flex-direction:row-reverse;justify-content:flex-start;gap:20px;padding:8px 20px 8px 24px}
+body.school .board.oldmap .vnb{display:inline-flex;align-items:center;justify-content:center;gap:9px;width:auto;min-height:44px;padding:0;font-size:15px;color:var(--pale)!important;background:none!important;border:0!important;border-radius:0;box-shadow:none!important}
+body.school .board.oldmap .vnb:is([data-a=step],[data-a=roll],[data-a=look]){color:#f6d78c!important}
+body.school .board.oldmap .vnpick .vnb:is([data-a=roll],[data-a=look]){padding:0 16px 0 20px;background:#17110ae6!important;border:1px solid #c9a961!important}
+body.school .board.oldmap .vnb:is(:hover,:focus-visible):not(:disabled){color:#fff!important;background:none!important;box-shadow:none!important;text-shadow:0 0 12px #ffd98a}
+body.school .board.oldmap .vnb[data-a=dare]::after{display:none}
+.oldmap .vnb small{display:inline;color:#f3cf7c!important}
+/* 이야기 창: 가운데 아래에 자막처럼 */
+.oldmap .mapbox:has(.pcard) :is(.vnbox,.vnpick){visibility:hidden;pointer-events:none}
+.oldmap .vnlay{left:230px;padding:0 24px 62px;align-items:center}
+.oldmap .vnrow{order:2;display:block;width:auto;padding:0}
+.oldmap .vnpick{display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;width:auto;padding:0}
+body.school .board.oldmap .vnbox{width:min(100%,640px);min-height:0;padding:26px 40px 20px;margin-bottom:-14px;text-align:center;background:radial-gradient(closest-side,#0d0a07e6,#0d0a07b8 50%,#0d0a0700);border:0;box-shadow:none}
+body.school .board.oldmap .vname{position:static;display:inline-block;max-width:none;margin:0 0 4px;padding:0;font-size:19px;color:#f6edd6;background:none;box-shadow:none;clip-path:none}
+body.school .board.oldmap .vnbox .bsay p{color:#d9cdb2!important}
+.oldmap .bsay{max-height:190px}
+.oldmap .vnbox .loot{justify-content:center;padding:1px}
+body.school.playing .oldmap .mapbox .loot li,body.school.playing .oldmap .mapbox .loot li b{color:var(--pale)!important}
+body.school.playing .oldmap .mapbox .loot .minus b{color:#f0a493!important}
+.oldmap .vnbox .loot li{background:#241c15e6;box-shadow:0 0 0 1px #a88f6277;border-radius:0}
+.oldmap .vnbox .loot .minus{background:#3a1912;box-shadow:0 0 0 1px #b3564a}
+.oldmap .dpad button{display:grid;place-items:center;background:#14100bb3!important;border-radius:50%!important;box-shadow:inset 0 0 0 1px #d9cba8aa!important}
+.oldmap .dpad button::after{content:"";width:9px;height:9px;margin-top:4px;border:solid #e6dcc3;border-width:1.5px 0 0 1.5px;rotate:45deg}
+.oldmap .dpad .d-right{rotate:90deg}.oldmap .dpad .d-down{rotate:180deg}.oldmap .dpad .d-left{rotate:270deg}
+.oldmap .dpad button:is(:active,.on){background:#5a4522!important}
+.card:has(>.oldmap)>h3{position:absolute!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;overflow:hidden;clip-path:inset(50%)}
+#m .card:has(>.oldmap)>.sub{max-width:none}
+/* 화면 전체를 지도로 써요 */
+
+body.school.playing #m .schoolwindow.paper:has(.oldmap){position:relative;width:calc(100% - 132px)!important;max-width:1680px;margin:4px auto 0;padding:0;background:none;border:0;box-shadow:none}
+#m .schoolwindow:has(.oldmap)::before,#m .schoolwindow:has(.oldmap)::after,.schoolwindow:has(.oldmap)>.crumb{display:none}
+.schoolwindow:has(.oldmap)>.caption{position:absolute!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;overflow:hidden;clip-path:inset(50%)}
+.schoolwindow:has(.oldmap)>.fgtabs{position:absolute;z-index:9;left:50%;top:16px;display:flex!important;flex-wrap:nowrap!important;width:max-content!important;max-width:none!important;white-space:nowrap;margin:0!important;transform:translateX(-50%);text-shadow:0 1px 4px #000}
+.schoolwindow:has(.oldmap)>.wrap{width:100%;max-width:none;margin:0;padding:72px 0 0}
+.schoolwindow:has(.oldmap)>.wrap:has(>.grid:first-child .card>h3+.oldmap){padding-top:0}
+#m .card:has(>.oldmap){padding:0;margin:0;background:none;border:0;box-shadow:none}
+.card:has(>.oldmap)>:not(.oldmap,h3),.schoolwindow:has(.oldmap) .card:has(>.oldmap)~.card{width:min(100%,1012px);margin-inline:auto}
+@media(min-width:1000px) and (hover:hover) and (pointer:fine){.oldmap .dpad{display:none}}
+@media(max-width:999px){
+ /* 폰도 옆 여백 없이. 위 메뉴와 아래 단추 사이를 지도가 채워요 */
+ body.school.playing #m:has(.oldmap){padding-inline:0;margin-top:0}
+ body.school.playing #m .schoolwindow.paper:has(.oldmap){width:100%!important;margin:0}
+ .schoolwindow:has(.oldmap)>.fgtabs{top:6px}
+ .oldmap .mview,.oldmap .mview.far{height:clamp(430px,calc(100vh - 200px),900px);height:clamp(430px,calc(100svh - 200px),900px)}
+ .oldmap .mapbox::before{background:linear-gradient(#0d0a07f2,#0d0a07c7 84px,#0d0a0700 150px),linear-gradient(0deg,#0d0a07f2,#0d0a07d9 60px,#0d0a0700 210px);box-shadow:none}
+ .card:has(>.oldmap)>:not(.oldmap,h3),.schoolwindow:has(.oldmap) .card:has(>.oldmap)~.card{width:calc(100% - 40px)}
+ .card:has(>.oldmap)>.oldmap+*{margin-top:18px}
+ .mfil{left:auto;right:14px;top:54px;bottom:auto;width:auto;padding:0;overflow:visible;background:none}
+ body.school.playing .oldmap .mfil .mfh{width:auto;min-height:44px;margin-left:auto;padding:0 2px;font-size:15px;text-shadow:0 1px 3px #000;cursor:pointer;pointer-events:auto}
+ .mfh::after{content:"";width:7px;height:7px;margin:-4px 0 0 8px;border:solid #d9cba8;border-width:0 1.5px 1.5px 0;rotate:45deg}
+ .mfl{display:none}
+ .mfil.open{z-index:9;width:216px;top:54px;right:8px;padding:0 16px 10px;background:#14100bf5;box-shadow:0 0 0 1px #a88f62,0 14px 34px #000b}
+ .mfil.open .mfl{display:block;max-height:calc(100svh - 370px);min-height:260px;overflow:auto}
+ body.school.playing .oldmap .mfil .mfr{min-height:44px}
+ body.school.playing .oldmap .mfil select{font-size:16px;min-height:44px}
+ .mcomp{right:12px;top:100px;width:76px;height:76px}
+ .oldmap .mapbox:has(.far) .mcomp{display:none}
+ .oldmap .vnhud{inset:54px auto auto 14px;gap:8px 12px;text-shadow:0 1px 3px #000}
+ .oldmap .mbar{right:14px;bottom:4px;gap:18px}.mbw{display:none}
+ .oldmap .zkeys{right:auto;left:14px;bottom:4px}
+ .oldmap .vnlay{left:0;bottom:52px;padding:8px 14px}
+ .oldmap .vnrow{order:0;display:grid;grid-template-columns:144px minmax(0,1fr);width:100%;padding:0}
+ .oldmap .vnpick{justify-content:flex-end}
+ body.school .board.oldmap .vnpick .vnb{padding:0 12px;background:#14100bcc!important}
+ body.school .board.oldmap .vnbox{width:100%;padding:12px 10px 8px;background:none}
+ .pcard{left:8px;right:8px;bottom:58px;width:auto;max-height:calc(100% - 160px);overflow:auto}
+ body.school.playing .oldmap .pcard h4{padding:30px 20px 2px;font-size:18px}
+ .pcard .bsay{padding:0 20px 10px}
+ .pbtn{position:sticky;bottom:0;padding:4px 20px 6px;background:#241c15}
+ body.school.playing .oldmap .pcard h5{padding:10px 20px 4px}body.school.playing .oldmap .pgoal{padding:0 20px 12px}.pgift{padding:0 20px}
+ .oldmap .mapbox:has(.pcard) .vnlay{visibility:hidden}.oldmap .mapbox:has(.pcard) .dpad button{pointer-events:none}
+ .oldmap .mf{font-size:42px}.oldmap .far .mp{scale:1.3}
+}
+@media(max-width:999px) and (max-height:720px){.pcard .bsay+h5,.pcard .pgoal{display:none!important}.pcard h4::after{height:84px}}
+@media(prefers-reduced-motion:reduce){.oldmap .mp i{transition:none}}

@@ -226,6 +226,7 @@ main{padding-bottom:150px}
 <link rel="stylesheet" href="type.css?v=1">
 <link rel="stylesheet" href="hat.css?v=1">
 <link rel="stylesheet" href="wings.css?v=1">
+<link rel="stylesheet" href="oldmap.css?v=3">
 </head>
 <body>
 <div class="folio-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -2304,32 +2305,40 @@ const lootPic=(k,n)=>PIX[k]?ic(k,POT.includes(k)?32:40):k==='clue'?keyPix('clue'
 const lootDot=([k,n])=>`<li${n<0?' class="minus"':''}><span class="ldot${lootPic(k,n)?' px':''}" ${lootPic(k,n)?'':`style="--i:${LOOT.indexOf(k)}"`} aria-hidden="true">${lootPic(k,n)}</span>${{exp:'성적',coin:'동전',pts:'기숙사 점수',clue:'단서'}[k]||esc(IT[k].n)} <b>${n>0?'+':'−'}${k==='coin'?money(Math.abs(n)):Math.abs(n)}</b></li>`;
 const AREAS_FAR=[['금지된 숲',190,190],['퀴디치 경기장',1010,172],['교실동',350,660],['안뜰',600,660],['도서관',940,640],['대연회장',494,936],['호수',1122,860],['온실',104,770],['지하층',600,1330],['그리핀도르',205,384],['래번클로',995,384],['천문탑',600,238]];
 // 두 지도가 함께 쓰는 틀: 큰 지도, 작은 지도, 방향 단추
-const mapBox=m=>`<div class="mapcol"><div class="mapbox"><div id="mview" class="mview${ui.far?' far':''}"><div id="msize"><div id="mworld" class="mworld"><img src="art/${m.img}.svg" width="1200" height="1500" alt="" draggable="false">
+const mapBox=m=>`<div class="mapcol"><div class="mapbox"><div id="mview" class="mview${ui.far?' far':''}"><div id="msize"><div id="mworld" class="mworld">${m.old?'<img class="oldart" src="art/castle-old.webp" width="3000" height="1760" alt="" draggable="false">':`<img src="art/${m.img}.svg" width="1200" height="1500" alt="" draggable="false">`}
  ${m.lab.map(([t,x,y,z,k,a])=>`<span class="ml c${k}${a?' s':''}" style="left:${x}px;top:${y}px;font-size:${z}px">${t}</span>`).join('')}<div role="group" aria-label="조사할 수 있는 곳 ${m.n}곳">${m.cells}</div>${m.areas.map(([t,x,y])=>`<span class="mf" style="left:${x}px;top:${y}px">${t}</span>`).join('')}
- ${m.ways.map(([x,y])=>`<i class="mw" style="left:${x}px;top:${y}px"></i>`).join('')}<span id="btoken" class="mwalk" role="img" aria-label="내 위치"><span>${avFull(meP(),54)}</span></span></div></div></div>
- ${ui.far?'':`<div class="mini" aria-hidden="true"><img src="art/${m.img}.svg" alt=""><i id="mframe"></i><u id="mdot"></u></div><div class="zkeys"><button type="button" class="zk-in" data-a="zoomKey" data-id="1" aria-label="지도 크게"></button><button type="button" class="zk-out" data-a="zoomKey" data-id="-1" aria-label="지도 작게"></button></div><div class="vnhud">${m.hud}</div>
+ ${m.ways.map(([x,y])=>`<i class="mw" style="left:${x}px;top:${y}px"></i>`).join('')}<span id="btoken" class="mwalk" role="img" aria-label="내 위치"><span>${avFull(meP(),54)}</span></span></div></div></div>${m.old||''}
+ ${ui.far?'':`${m.old?'':`<div class="mini" aria-hidden="true"><img src="art/${m.img}.svg" alt=""><i id="mframe"></i><u id="mdot"></u></div>`}<div class="zkeys"><button type="button" class="zk-in" data-a="zoomKey" data-id="1" aria-label="지도 크게"></button><button type="button" class="zk-out" data-a="zoomKey" data-id="-1" aria-label="지도 작게"></button></div><div class="vnhud">${m.hud}</div>
  <div class="vnlay"><div class="vnrow">${m.pad?`<div class="dpad" role="group" aria-label="직접 움직이기">${[['up','위로'],['left','왼쪽으로'],['right','오른쪽으로'],['down','아래로']].map(([d,t])=>`<button type="button" class="d-${d}" data-dir="${d}" aria-label="${t}"></button>`).join('')}</div>`:'<span></span>'}<div class="vnpick">${m.picks}</div></div>
- <div class="vnbox" role="status">${m.who?`<div class="vnwho" aria-hidden="true">${avFull(meP(),210)}</div>`:''}<h4 class="vname" id="bhere">${esc(m.name)}</h4><div class="bsay">${m.say}</div></div></div>`}</div>
- <div class="mtools"><button class="b" data-a="zoomMap">${ui.far?'크게 보기':'전체 보기'}</button>${ui.far?'':'<button class="b" data-a="findMe">내 위치</button>'}${m.list}</div>
- <p class="mhint mouse"><span><i class="kc k0"></i><i class="kc k1"></i><i class="kc k2"></i><i class="kc k3"></i>걷기</span><span><i class="kw"></i>확대·축소</span><span><img src="art/ui-hand.png" width="28" height="36" alt="">끌어서 둘러보기</span></p><p class="mhint touch">두 손가락으로 벌리면 커지고 오므리면 작아져요.</p></div>`;
+ <div class="vnbox" role="status">${m.who?`<div class="vnwho" aria-hidden="true">${avFull(meP(),210)}</div>`:''}<h4 class="vname" id="bhere">${esc(m.name)}</h4><div class="bsay">${m.say}</div></div></div>`}${m.old?`<div class="mbar"><span class="mbw">걷기<i class="kg g-move" aria-hidden="true"></i></span><button type="button" data-a="zoomMap">${ui.far?'크게 보기':'전체 보기'}<i class="kg g-full" aria-hidden="true"></i></button>${ui.far?'':'<button type="button" data-a="findMe">내 위치<i class="kg g-pin" aria-hidden="true"></i></button>'}</div>`:''}</div>
+ ${m.old?'':`<div class="mtools"><button class="b" data-a="zoomMap">${ui.far?'크게 보기':'전체 보기'}</button>${ui.far?'':'<button class="b" data-a="findMe">내 위치</button>'}${m.list}</div>
+ <p class="mhint mouse"><span><i class="kc k0"></i><i class="kc k1"></i><i class="kc k2"></i><i class="kc k3"></i>걷기</span><span><i class="kw"></i>확대·축소</span><span><img src="art/ui-hand.png" width="28" height="36" alt="">끌어서 둘러보기</span></p><p class="mhint touch">두 손가락으로 벌리면 커지고 오므리면 작아져요.</p>`}</div>`;
+// 학교 조사 지도에만 얹는 것: 표시할 칸 고르기, 나침반, 고른 장소의 정보 창
+const COMPASS='<svg class="mcomp" viewBox="-64 -64 128 128" aria-hidden="true"><g fill="none" stroke="#d9cba8"><circle r="41" stroke-width="1.4"/><circle r="37.500" stroke-width=".6"/><circle r="15" stroke-width=".8"/><circle r="31" stroke-width=".5" stroke-dasharray="1 3"/></g><g stroke="#d9cba8" stroke-width=".9" stroke-linejoin="round"><path d="M0 0L23-23 5-11ZM0 0L23 23 11 5ZM0 0L-23 23-5 11ZM0 0L-23-23-11-5Z" fill="#d9cba8"/><path d="M0 0L23-23 11-5ZM0 0L23 23 5 11ZM0 0L-23 23-11 5ZM0 0L-23-23-5-11Z" fill="#2a231a"/><path d="M0-44L7-7 0 0ZM44 0L7 7 0 0ZM0 44L-7 7 0 0ZM-44 0L-7-7 0 0Z" fill="#e8dcbb"/><path d="M0-44L-7-7 0 0ZM44 0L7-7 0 0ZM0 44L7 7 0 0ZM-44 0L-7 7 0 0Z" fill="#2a231a"/></g><g fill="#e8dcbb" font-size="12" text-anchor="middle"><text y="-49">N</text><text y="59">S</text><text x="54" y="4">E</text><text x="-55" y="4">W</text></g></svg>';
+const mapFilter=list=>{const off=ui.mf||{},all=!Object.values(off).some(Boolean);return `<div class="mfil${ui.mfo?' open':''}"><button type="button" class="mfh" data-a="mapFold" aria-expanded="${!!ui.mfo}">표시할 곳</button><div class="mfl" role="group" aria-label="지도에 표시할 칸">${Object.entries(BKIND).map(([k,[n]])=>`<button type="button" class="mfr" data-a="mapShow" data-id="${k}" aria-pressed="${!off[k]}"><span class="mk k-${k}" aria-hidden="true"></span><b>${n}</b><i class="eye" aria-hidden="true"></i></button>`).join('')}<button type="button" class="mfa" data-a="mapShow" data-id="all">${all?'모두 숨기기':'모두 보기'}</button>${list}</div></div>`};
+// 그 칸에서 받을 수 있는 것
+const cellGifts=([k,,,,id,,,loot])=>{const it=l=>l.map(x=>[ic(x,40),IT[x].n]),coin=['<i class="cn mid k"></i>','동전'];
+ if(k==='spot'){const l=(SPOTS.find(x=>x[0]===id)?.[3]||(loot||'').split(' ')).filter(x=>IT[x]);return l.length?it(l):[[ic('S001',40),'옛 기록과 성적']]}
+ return k==='start'||k==='coin'?[coin]:k==='food'?it(['H001','H002','S035']):k==='clue'?[[keyPix('clue',40),'수수께끼 단서']]:k==='again'?[[`<span class="bdie">${dieFace(5)}</span>`,'주사위 한 번']]:k==='event'?[['<em>?</em>','겪어 봐야 알아요']]:[]};
+const placeInfo=(x,name,say,btns)=>{const g=cellGifts(x),n=Math.min(4,S.clue);return `<div class="pcard" id="pcard" role="status"><h4><span class="mk k-${x[0]}${cellLock(x)?' lock':''}" aria-hidden="true"></span>${esc(name)}</h4><div class="bsay">${say}</div><h5>지금 목표</h5><p class="pgoal"><i class="mk k-event" aria-hidden="true"></i><span>${n<4?`${CASES[S.solved%CASES.length].t} 단서 모으기`:'지도 아래에서 추리 발표하기'}</span><b>${n} / 4</b></p>${g.length&&!cellLock(x)?`<h5>받을 수 있는 것</h5><ul class="pgift">${g.map(([p,t])=>`<li title="${esc(t)}"><span aria-hidden="true">${p}</span>${esc(t)}</li>`).join('')}</ul>`:''}<div class="pbtn">${btns}</div></div>`};
 // 선택지 한 줄
 const pickBtn=(t,a,id='',x='')=>`<button type="button" class="vnb" data-a="${a}"${id===''?'':` data-id="${id}"`} ${x}>${t}</button>`,evSay=ev=>(ev.res?`<p class="vnr ${ev.res.ok?'ok':'no'}">${uiPix(ev.res.ok?'yes':'no')}${STAT[ev.res.i][0]} 판정 ${ev.res.ok?'성공':'실패'}</p>`:'')+ev.b.map(x=>`<p>${esc(x)}</p>`).join('')+(ev.loot.length?`<ul class="loot">${ev.loot.map(lootDot).join('')}</ul>`:'');
 function vInq(){const c=CASES[S.solved%CASES.length],left=rollsLeft(),pf=isProf(),go=!ui.rolling&&(pf||S.d.die)?goable(S.bpos,pf?999:S.d.die):null,ev=ui.rolling||(S.d.die&&!pf)?null:ui.bev,seenAt=i=>S.d.seen.includes(String(i)),kind=x=>cellLock(x)?'잠김':BKIND[x[0]][0];
- const cells=BOARD.map((x,i)=>{const lock=cellLock(x),nm=esc(cellName(x)),side=!x[5];
-  return `<button class="mp k-${x[0]}${side?' side':''}${lock?' locked':''}${seenAt(i)?' seen':''}${go?.has(i)&&!pf?' go':go&&!pf&&i!==S.bpos?' dim':''}${ui.peek===i?' sel':''}" style="left:${x[2]}px;top:${x[3]}px" data-a="peek" data-id="${i}" tabindex="-1"><i aria-hidden="true"></i><b>${nm}</b><span class="vh">${kind(x)}${seenAt(i)?', 오늘 다녀옴':''}</span></button>`}).join('');
+ const cells=BOARD.map((x,i)=>{const lock=cellLock(x),nm=esc(cellName(x)),side=!x[5],hid=ui.mf?.[x[0]]&&ui.peek!==i;
+  return `<button class="mp k-${x[0]}${side?' side':''}${lock?' locked':''}${seenAt(i)?' seen':''}${go?.has(i)&&!pf?' go':go&&!pf&&i!==S.bpos?' dim':''}${ui.peek===i?' sel':''}${hid?' off':''}" style="left:${x[2]}px;top:${x[3]}px" data-a="peek" data-id="${i}" tabindex="-1"><i aria-hidden="true"></i><b>${nm}</b><span class="vh">${kind(x)}${seenAt(i)?', 오늘 다녀옴':''}</span></button>`}).join('');
  const pi=ui.peek,px=BOARD[pi],can=px&&go?.has(pi),n=px?stepsTo(S.bpos,pi):0;
  const rooms={};if(go)for(const i of go.keys())(rooms[BOARD[i][5]||'복도와 길']??=[]).push(i);
  const list=go?`<label for="bsel" class="vh">목록에서 갈 곳 고르기</label><select id="bsel"><option value="">목록에서 고르기 · 갈 곳 ${go.size}곳</option>${Object.entries(rooms).map(([k,l])=>`<optgroup label="${esc(k)}">${l.map(i=>`<option value="${i}" ${pi===i?'selected':''}>${esc(cellName(BOARD[i]))} (${kind(BOARD[i])}${seenAt(i)?', 다녀옴':''})</option>`).join('')}</optgroup>`).join('')}</select>`:'';
- const rollB=!pf&&left&&!go&&!ui.rolling?pickBtn('주사위 굴리기','roll','','id="broll"'):'';let name=cellLabel(BOARD[S.bpos]),say='',picks='';
+ const rollB=!pf&&left&&!go&&!ui.rolling?pickBtn('주사위 굴리기','roll','','id="broll"'):'';let name=cellLabel(BOARD[S.bpos]),say='',picks='',card='';
  if(ui.rolling){name=S.name;say=`<p>${S.d.die?'주사위가 굴러가요…':'지도를 따라 걸어가요…'}</p>`}
  else if(px){name=cellLabel(px);say=`<p>${cellLock(px)?keyPix('lock')+(px[6]&&px[6]!==S.house?'다른 기숙사라 암호를 몰라요':px[4]==='restricted'?'마법의 역사 수업을 들은 날 허가를 받으면 열려요':'천문학 수업을 들은 날 열려요'):BKIND[px[0]][1]}.</p><p class="vns">${kind(px)} · ${pi===S.bpos?'지금 있는 곳':`여기서 ${n}칸`}${seenAt(pi)?' · 오늘 다녀왔어요':''}${!can&&pi!==S.bpos&&!pf&&!cellLock(px)?S.d.die?` · ${n-S.d.die}칸 모자라요`:left?' · 주사위를 굴리면 갈 수 있어요':'':''}</p>`;
-  picks=(can?pickBtn('여기로 걸어가기','step',pi):rollB)+pickBtn('다른 곳 보기','peek',pi)}
+  picks=(can?pickBtn('여기로 걸어가기','step',pi):rollB)+pickBtn('닫기','peek',pi);card=placeInfo(px,name,say,picks);picks=''}
  else{if(ev){name=ev.t;say=evSay(ev)}else say=`<p>${go?'방향 단추나 키보드 화살표로 직접 걸어도 되고, 지도에서 반짝이는 곳을 눌러도 돼요.':left?'지금 서 있는 곳이에요. 주사위를 굴려 출발하세요.':'오늘 조사는 여기까지예요.'}</p>`;
   picks=ev?.ask?darePicks(ev.ask):(go&&!(S.bpos<PN&&seenAt(S.bpos))?pickBtn((S.bpos<PN&&!cellLock(BOARD[S.bpos])?'여기서 멈추고':'가장 가까운 곳')+' 조사하기','look'):'')+rollB+(!ui.rolling&&canReroll()?pickBtn(`다시 굴리기 (${rerolls()}번)`,'reroll'):'')}
  const lockNote=[spotLock('restricted')&&!S.d.histComplete&&'제한 구역은 마법의 역사 수업을 들은 날 허가를 받으면 열려요.',spotLock('tower')&&'천문탑 망원경은 천문학 수업을 들은 날에만 볼 수 있어요.'].filter(Boolean).join(' ');
  return `<div class="wrap">${note()}<div class="grid">
  <div class="card wide"><h3>비밀 학교 지도</h3>${buffBar()}
- <div class="board">${mapBox({img:'castle',lab:MAPLAB,areas:AREAS_FAR,ways:WAYS,cells,n:BOARD.length,pad:!!go,name,say,picks,who:!!ev&&!px,list,hud:pf?'<span>교수 권한으로 어디든 갈 수 있어요</span>':`<div class="bdice${ui.rolling&&S.d.die?' big':''}" role="img" aria-label="${ui.rolling||!S.d.thr?'주사위 두 개':`주사위 눈 ${S.d.d1}, ${S.d.thr-S.d.d1}`}"><div id="bdie" class="bdie">${dieFace(ui.rolling&&S.d.die?1:S.d.d1||1)}</div><div id="bdie2" class="bdie">${dieFace(ui.rolling&&S.d.die?1:S.d.thr-S.d.d1||1)}</div></div>${go?`<b id="bleft">${S.d.die}칸 남음</b>`:''}<span>주사위 ${left}번 남음</span>`})}</div>
+ <div class="board oldmap">${mapBox({old:mapFilter(list)+COMPASS+(ui.far?'':card),lab:MAPLAB,areas:AREAS_FAR,ways:WAYS,cells,n:BOARD.length,pad:!!go,name,say,picks,who:false,list,hud:pf?'<span>교수 권한으로 어디든 갈 수 있어요</span>':`<div class="bdice${ui.rolling&&S.d.die?' big':''}" role="img" aria-label="${ui.rolling||!S.d.thr?'주사위 두 개':`주사위 눈 ${S.d.d1}, ${S.d.thr-S.d.d1}`}"><div id="bdie" class="bdie">${dieFace(ui.rolling&&S.d.die?1:S.d.d1||1)}</div><div id="bdie2" class="bdie">${dieFace(ui.rolling&&S.d.die?1:S.d.thr-S.d.d1||1)}</div></div>${go?`<b id="bleft">${S.d.die}칸 남음</b>`:''}<span>주사위 ${left}번 남음</span>`})}</div>
  ${S.d.histComplete&&!S.d.libPass?'<div class="btns"><button class="b a" data-a="libraryPass">제한 구역 열람 허가 받기</button></div>':''}
  ${lockNote?`<p class="sub">${lockNote}</p>`:''}
  <details class="bhelp"><summary>노는 방법과 칸 종류</summary><p>주사위 두 개를 굴려 나온 수만큼 걸을 수 있어요. 장소와 갈림길(흰 점)이 모두 한 칸이에요. 멈춘 곳을 조사하고, 길에서 칸이 다 떨어지면 가장 가까운 곳으로 가요. 하루 ${DICE}번 굴릴 수 있고, 같은 장소의 일은 하루 한 번만 벌어져요.</p><dl>${Object.entries(BKIND).map(([k,[n,d]])=>`<div><dt><span class="mk k-${k}" aria-hidden="true"></span></dt><dd><b>${n} <small>${BOARD.filter(x=>x[0]===k).length}곳</small></b>${d}</dd></div>`).join('')}</dl></details>${PIXC}</div>
@@ -3075,26 +3084,37 @@ async function tumble(a,b){const ds=()=>[$('#bdie'),$('#bdie2')];
 const showOnPhone=(q,block)=>{if(window.innerWidth<768)$(q)?.scrollIntoView?.({block,behavior:'smooth'})};
 // ── 지도 위의 캐릭터. WALK는 뛰는 동안의 좌표와 바라보는 쪽이에요
 let WALK=null,HOLD=[],walkOn=0,footN=0;
-const VNH=()=>isFar()?0:150; // 대화창 높이
+const oldMap=()=>S.tab!=='town',wideMap=()=>window.innerWidth>=1000;
+// 학교 조사 그림은 성 바깥 산까지 그려져 있어서 칸 좌표보다 왼쪽으로 900, 위로 130 넓어요: [왼쪽, 위, 너비, 높이]
+const mapArt=()=>oldMap()?[900,130,3000,1760]:[0,0,1200,1500],mapLeft=()=>oldMap()&&wideMap()?230:0; // 왼쪽 표시 목록 너비
+const VNH=()=>isFar()?0:oldMap()&&ui.peek>=0?(wideMap()?0:($('#pcard')?.offsetHeight||250)-42):oldMap()&&wideMap()?120:150; // 대화창 높이
 const VP=()=>$('#mview'),isFar=()=>!!ui.far;
 // 휠, 두 손가락, +와 − 단추로 배율 ui.z를 바꿔요. 많이 줄이면 장소 이름 대신 구역 이름이 보여요
-const mapZoom=v=>isFar()?Math.min(v.clientWidth/1200,v.clientHeight/1500):(v.clientWidth<520?.92:1)*(ui.z||1);
-const ZMAX=2.2,zMin=v=>Math.min(.5,Math.max(.3,v.clientWidth/1200)),mapPad=(v,z)=>Math.max(0,(v.clientWidth-1200*z)/2);
-function sizeMap(v){const z=mapZoom(v),w=$('#mworld'),s=$('#msize');w.style.transform=`scale(${z})`;s.style.width=1200*z+'px';s.style.height=1500*z+VNH()+'px';v.classList.toggle('low',!isFar()&&z<.66);
+// 넓은 화면의 학교 조사는 성 둘레 풍경까지 보이게 조금 멀리서 시작해요
+const mapBase=v=>v.clientWidth<520?.92:oldMap()&&wideMap()?.84:1;
+const mapZoom=v=>isFar()&&oldMap()?Math.min((v.clientWidth-mapLeft())/1260,v.clientHeight/1540):isFar()?Math.min(v.clientWidth/1200,v.clientHeight/1500):mapBase(v)*(ui.z||1);
+const ZMAX=2.2,zMin=v=>oldMap()?Math.max(.3,v.clientWidth/3000):Math.min(.5,Math.max(.3,v.clientWidth/1200)),mapPad=(v,z)=>Math.max(0,(v.clientWidth-mapArt()[2]*z)/2);
+// 화면의 (px, py) 자리가 지도에서 어디인지
+const mapAt=(v,px,py)=>{const z=mapZoom(v),[ox,oy]=mapArt();return [(px+v.scrollLeft-mapPad(v,z))/z-ox,(py+v.scrollTop)/z-oy]};
+function sizeMap(v){const z=mapZoom(v),w=$('#mworld'),s=$('#msize'),[ox,oy,W,H]=mapArt();w.style.transform=`translate(${ox*z}px,${oy*z}px) scale(${z})`;s.style.width=W*z+'px';s.style.height=H*z+VNH()+'px';v.classList.toggle('low',!isFar()&&z<.66);
  for(const [k,on] of [['in',z<ZMAX-.01],['out',z>zMin(v)+.01]]){const b=$('.zk-'+k);if(b)b.disabled=!on}}
 // 화면의 (px, py) 자리를 그대로 두고 배율만 바꿔요. 더 바뀌지 않으면 false
 function zoomAt(k,px,py){const v=VP();if(!v||isFar())return false;const z=mapZoom(v),n=Math.min(ZMAX,Math.max(zMin(v),z*k));if(Math.abs(n-z)<.001)return false;
- px??=v.clientWidth/2;py??=(v.clientHeight-VNH())/2;const x=(px+v.scrollLeft-mapPad(v,z))/z,y=(py+v.scrollTop)/z;
- ui.z=(ui.z||1)*n/z;sizeMap(v);v.scrollLeft=x*n+mapPad(v,n)-px;v.scrollTop=y*n-py;seeCam(v);frameMini();return true}
-const seeCam=v=>{const q=mapZoom(v);ui.cam=[(v.scrollLeft+v.clientWidth/2-mapPad(v,q))/q,(v.scrollTop+(v.clientHeight-VNH())/2)/q]};
+ px??=(v.clientWidth+mapLeft())/2;py??=(v.clientHeight-VNH())/2;const [x,y]=mapAt(v,px,py),[ox,oy]=mapArt();
+ ui.z=(ui.z||1)*n/z;sizeMap(v);v.scrollLeft=(x+ox)*n+mapPad(v,n)-px;v.scrollTop=(y+oy)*n-py;seeCam(v);frameMini();return true}
+const seeCam=v=>{ui.cam=mapAt(v,(v.clientWidth+mapLeft())/2,(v.clientHeight-VNH())/2)};
 const herePt=()=>{const [x,y]=WALK?[WALK.x,WALK.y]:at2(posOf());return [x,y]};
-function setCam(x,y){const v=VP();if(!v)return;const z=mapZoom(v);ui.cam=[x,y];v.scrollLeft=x*z+mapPad(v,z)-v.clientWidth/2;v.scrollTop=y*z-(v.clientHeight-VNH())/2;frameMini()}
-function frameMini(){const v=VP(),f=$('#mframe');if(!v||!f)return;const z=mapZoom(v),p=n=>n.toFixed(2)+'%';f.style.left=p(v.scrollLeft/z/12);f.style.top=p(v.scrollTop/z/15);f.style.width=p(Math.min(100,v.clientWidth/z/12));f.style.height=p(Math.min(100,(v.clientHeight-VNH())/z/15));
+function setCam(x,y){const v=VP();if(!v)return;const z=mapZoom(v),[ox,oy]=mapArt();ui.cam=[x,y];v.scrollLeft=(x+ox)*z+mapPad(v,z)-(v.clientWidth+mapLeft())/2;v.scrollTop=(y+oy)*z-(v.clientHeight-VNH())/2;frameMini()}
+function frameMini(){const v=VP();if(!v)return;placeCard(v);const f=$('#mframe');if(!f)return;const z=mapZoom(v),[ox,oy]=mapArt(),l=mapLeft(),p=n=>n.toFixed(2)+'%';f.style.left=p(((v.scrollLeft+l)/z-ox)/12);f.style.top=p((v.scrollTop/z-oy)/15);f.style.width=p(Math.min(100,(v.clientWidth-l)/z/12));f.style.height=p(Math.min(100,(v.clientHeight-VNH())/z/15));
  const d=$('#mdot'),[x,y]=herePt();if(d){d.style.left=p(x/12);d.style.top=p(y/15)}}
+// 고른 장소 바로 옆에 정보 창을 붙여요. 폰에서는 CSS가 아래쪽에 붙여요
+function placeCard(v){const c=$('#pcard'),b=BOARD[ui.peek];if(!c?.style||!b)return;if(!wideMap()){c.style.left=c.style.top='';return}
+ const z=mapZoom(v),[ox,oy]=mapArt(),x=(b[2]+ox)*z+mapPad(v,z)-v.scrollLeft,y=(b[3]+oy)*z-v.scrollTop,w=c.offsetWidth,h=c.offsetHeight,gap=18+22*Math.max(1,z),right=x+gap+w<v.clientWidth-10;
+ c.style.left=Math.max(mapLeft()+10,Math.min(v.clientWidth-w-10,right?x+gap:x-gap-w))+'px';c.style.top=Math.max(10,Math.min(v.clientHeight-h-10,y-h*.4))+'px'}
 // 화면을 새로 그린 뒤에 지도 크기와 보던 위치를 되돌려요
 function placeMap(){const v=VP();if(!v?.style)return;sizeMap(v);
- drawWalker();setCam(...(ui.cam||herePt()));
- v.onscroll=()=>{seeCam(v);frameMini()}}
+ drawWalker();if(isFar()&&oldMap()){setCam(600,750);ui.cam=null}else setCam(...(ui.cam||herePt()));
+ v.onscroll=()=>{if(isFar())return;seeCam(v);frameMini()}}
 function drawWalker(lift=0,squash=0){const t=$('#btoken');if(!t?.style)return;const [x,y]=herePt();t.style.left=x+'px';t.style.top=y+'px';t.style.setProperty('--up',lift.toFixed(1)+'px');t.style.setProperty('--sq',squash.toFixed(3));if(WALK)t.classList.toggle('flip',WALK.face<0)}
 const footprint=(x,y,dx,dy)=>{const w=$('#mworld');if(!w||!animated())return;const f=document.createElement('i'),k=footN++%2?4:-4,l=Math.hypot(dx,dy)||1;f.className='foot';f.style.left=x-dy/l*k+'px';f.style.top=y+dx/l*k+'px';f.style.rotate=Math.atan2(dy,dx)*180/Math.PI+90+'deg';w.appendChild(f);setTimeout(()=>f.remove(),2600)};
 const follow=()=>{if(isFar())return frameMini();const [x,y]=herePt(),c=ui.cam||[x,y];setCam(c[0]+(x-c[0])*.16,c[1]+(y-c[1])*.16)};
@@ -3130,7 +3150,7 @@ let TAP='';
 async function walkFree(){if(walkOn)return;walkOn=1;const tab=S.tab,tn=tab==='town';let last='',back=-1,end=false,moved=false;
  while(S.tab===tab&&canWalk()){const d=TAP||HOLD[HOLD.length-1];if(!d)break;const tap=!!TAP;TAP='';
   const k=pickLink(posOf(),d,!tap&&d===last?back:-1);if(!k){last=d;break}
-  const first=!moved;if(first){moved=true;ui.peek=-1;for(const q of ['.vnpick','.vnwho'])$(q)?.replaceChildren?.();const w=$('.bsay');if(w)w.innerHTML='<p>한 칸씩 걸어가요. 누르고 있으면 계속 걸어요.</p>'}
+  const first=!moved;if(first){moved=true;ui.peek=-1;$('#pcard')?.remove?.();for(const q of ['.vnpick','.vnwho'])$(q)?.replaceChildren?.();const w=$('.bsay');if(w)w.innerHTML='<p>한 칸씩 걸어가요. 누르고 있으면 계속 걸어요.</p>'}
   back=posOf();last=d;if(tn){S.tpos=k.to;ui.tev=null}else{S.bpos=k.to;ui.bev=null;if(!isProf())S.d.die--}save();
   await hopTo(k);if(first)await wait(90);if(S.tab!==tab)break;
   const e=$('#bleft');if(e&&!isProf())e.textContent=S.d.die+'칸 남음';const h=$('#bhere');if(h)h.textContent=tn?townLabel(S.tpos):cellLabel(BOARD[S.bpos]);
@@ -3150,7 +3170,7 @@ for(const k of ['pointerup','pointercancel'])document.addEventListener(k,()=>{HO
 let zoomT=0;
 document.addEventListener('wheel',e=>{const v=e.target.closest?.('.mapbox')&&VP();if(!v||e.target.closest('.bsay')&&e.target.closest('.bsay').scrollHeight>e.target.closest('.bsay').clientHeight+1||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
  const now=performance.now(),b=v.getBoundingClientRect();
- if(isFar()){if(e.deltaY<0){e.preventDefault();zoomT=now;const z=mapZoom(v);ui.far=0;ui.z=zMin(v)*1.25/(v.clientWidth<520?.92:1);ui.cam=[(e.clientX-b.left+v.scrollLeft-mapPad(v,z))/z,(e.clientY-b.top+v.scrollTop)/z];render()}else if(now-zoomT<400)e.preventDefault();return}
+ if(isFar()){if(e.deltaY<0){e.preventDefault();zoomT=now;const at=mapAt(v,e.clientX-b.left,e.clientY-b.top);ui.far=0;ui.z=zMin(v)*1.25/mapBase(v);ui.cam=at;render()}else if(now-zoomT<400)e.preventDefault();return}
  const d=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?300:1);
  if(zoomAt(Math.exp(-Math.max(-150,Math.min(150,d))*(e.ctrlKey?.01:.0016)),e.clientX-b.left,e.clientY-b.top)){zoomT=now;e.preventDefault()}
  else if(now-zoomT<400||e.ctrlKey){zoomT=now;e.preventDefault()}
@@ -3162,7 +3182,7 @@ document.addEventListener('touchmove',e=>{if(!PIN||e.touches.length!==2)return;c
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('[data-dir]'))e.preventDefault()});
 document.addEventListener('keyup',e=>{if(DIRK[e.code])holdDir(DIRK[e.code],false)});
 if(window.addEventListener)window.addEventListener('blur',()=>{HOLD=[]});
-document.addEventListener('click',e=>{const v=e.target.closest?.('#mview');if(!v||!isFar()||ui.rolling)return;const b=v.getBoundingClientRect(),z=mapZoom(v);ui.far=0;ui.cam=[(e.clientX-b.left+v.scrollLeft)/z,(e.clientY-b.top+v.scrollTop)/z];render()});
+document.addEventListener('click',e=>{const v=e.target.closest?.('#mview');if(!v||!isFar()||ui.rolling)return;const b=v.getBoundingClientRect(),at=mapAt(v,e.clientX-b.left,e.clientY-b.top);ui.far=0;ui.cam=at;render()});
 const sortDone=k=>{const st=ui.sort;st.res=k;st.tie=null;st.at=Date.now();scrollTo(0,0)};
 const A={
  navStep(d){const i=S.tab==='home'&&!ui.journal?(d.id>0?-1:0):MENU.findIndex(m=>m[0]===areaOf(ui.journal?'home':S.tab)),m=MENU[(i+ +d.id+MENU.length)%MENU.length];return A[m[3]]({id:m[4]})},
@@ -3403,8 +3423,11 @@ const A={
   if(!animated())return;
   ui.rolling=true;save();render();
   return tumble(a,b).finally(()=>{ui.rolling=false;setTimeout(()=>showOnPhone('.mapbox','center'))})},
- peek(d){if(cm().B[+d.id])ui.peek=ui.peek===+d.id?-1:+d.id},
- zoomMap(){ui.far=ui.far?0:1;ui.z=1;ui.cam=null},
+ peek(d){const b=cm().B[+d.id];if(!b)return;ui.peek=ui.peek===+d.id?-1:+d.id;if(oldMap()&&ui.peek>=0){ui.mfo=0;ui.cam=[b[2],b[3]]}},
+ // 지도에 표시할 칸을 켜고 꺼요
+ mapShow(d){const m={...ui.mf};if(d.id==='all'){const off=!Object.values(m).some(Boolean);for(const k in BKIND)m[k]=off}else if(BKIND[d.id])m[d.id]=!m[d.id];ui.mf=m},
+ mapFold(){ui.mfo=ui.mfo?0:1},
+ zoomMap(){ui.far=ui.far?0:1;ui.z=1;ui.cam=null;setTimeout(()=>showOnPhone('.mapbox','center'))},
  zoomKey(d){zoomAt(+d.id>0?1.3:1/1.3);return false},
  findMe(){ui.far=0;ui.cam=null},
  // 고른 장소까지 걸어가서 그곳을 조사해요
