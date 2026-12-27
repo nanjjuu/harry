@@ -81,7 +81,12 @@ globalThis.gradeTest=async()=>{const u=uid,ad=isAdmin,osb=sb,rr0=recordsReady;le
   isAdmin=false;S.year=1;S.exp=40;applyRecords([]);assert(!syncYear());await readRecords(uid);A.go({id:'class'});ui.cls={phase:'show'};assert(!syncYear());ui.cls=null;assert(syncYear());assert.equal(S.year,2);assert.equal(S.pts,29);assert(!syncYear());
   isAdmin=true;A.grade({id:1});await A.ask({id:1});assert.equal(S.year,1);assert.equal(S.pts,29);assert.equal(db.length,1);
   drafts.set('cap',{before:CAPS.slice(),values:[50,40,70,80,90,95,100]});await A.saveRecord({id:'cap'});assert.equal(CAPS[0],40);drafts.clear();
-  applyRecords([]);S=JSON.parse(S0);ui.pop=null;uid=u;isAdmin=ad;sb=osb;recordsReady=rr0;console.log('admin-only grade promotion passed')};
+  // 교수: 관리자만 켤 수 있고, 조사와 외출이 모두 열려요
+  S=JSON.parse(S0);S.year=1;S.d=freshD();S.fl.consent=0;S.bpos=0;ui.pop=null;isAdmin=false;A.prof();assert(!S.prof);S.prof=1;assert(!isProf()&&!canVisit()&&spotLock('restricted'));S.prof=0;isAdmin=true;A.prof();assert(isProf()&&canVisit()&&!spotLock('restricted')&&!spotLock('tower'));
+  const pt=S.pts,seenN=BOARD.length;for(let i=1;i<seenN;i++){A.step({id:i});S.coin=500}assert(S.d.seen.includes('13')&&S.d.seen.includes('17'));assert.equal(S.pts,pt);assert.equal(S.d.rolls,0);const ex=S.exp;S.bpos=0;A.step({id:13});assert.equal(S.exp,ex);assert.equal(S.year,1);
+  A.go({id:'inq'});A.peek({id:1});render();assert($('#m').innerHTML.includes('여기로 이동')&&!$('#m').innerHTML.includes('id="broll"'));A.go({id:'town'});render();assert($('#m').innerHTML.includes('속삭임 숲 산책'));assert.equal(cleanP(card(),'x').year,8);assert.equal(fix(JSON.parse(JSON.stringify(S))).prof,1);
+  A.go({id:'admin'});A.office({id:2});render();assert($('#m').innerHTML.includes('학생으로 돌아가기'));A.prof();assert(!isProf()&&!canVisit());assert(takeClass('runes')===false);A.go({id:'inq'});render();assert($('#m').innerHTML.includes('id="broll"'));
+  applyRecords([]);S=JSON.parse(S0);ui.pop=null;uid=u;isAdmin=ad;sb=osb;recordsReady=rr0;console.log('admin-only grade promotion and professor passed')};
 clockOff-=DAYMS*2;assert(syncDay());assert.equal(S.day,d+43);assert.equal(S.d.cls,0);
 // 예전 방식 캐릭터는 학년과 가방을 그대로 두고 날짜만 맞춰요
 const keep=S;S=fix({...JSON.parse(JSON.stringify(keep)),rt:0,day:300,year:5});assert(!S.rt);assert(syncDay());assert.equal(S.day,today());assert.equal(S.year,5);assert(S.rt);assert(!syncDay());S=keep;
