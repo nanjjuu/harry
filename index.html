@@ -255,7 +255,7 @@ const HOUSES={
  ver:{n:'후플푸프',c:'#bd870b',d:'누구에게나 공정하며, 한 번 맺은 인연을 끝까지 소중히 여기는 이들이 모이는 곳입니다. 아무도 알아주지 않는 순간에도 묵묵히 최선을 다하고 친구의 곁을 지키는 당신이라면, 후플푸프가 어울릴 것입니다.'},
  tem:{n:'래번클로',c:'#2257a1',d:'세상의 모든 것에 의문을 품고, 정답 너머의 새로운 가능성을 탐구하는 이들이 모이는 곳입니다. 남들과 조금 다르더라도 자신만의 시선으로 세상을 바라보는 당신이라면, 래번클로가 어울릴 것입니다.'}};
 const HAIR=['#2a1c12','#8a4b2a','#d9a441','#c94f4f','#e9e4f0','#574271','#29495e','#cc8a79'],SKIN=['#f6d7b8','#e0ac84','#a8734f','#744930','#502e21'];
-const TABS=[['home','학교'],['me','캐릭터'],['class','수업'],['spell','주문'],['craft','제작'],['shop','상점'],['room','내 방'],['inq','조사'],['town','외출'],['race','퀴디치'],['mail','친구·편지'],['rank','랭킹'],['handbook','안내서'],['admin','관리']];
+const TABS=[['home','학교'],['me','캐릭터'],['class','수업'],['spell','주문'],['duel','결투'],['craft','제작'],['shop','상점'],['room','내 방'],['inq','조사'],['town','외출'],['race','퀴디치'],['mail','친구·편지'],['rank','랭킹'],['handbook','안내서'],['admin','관리']];
 
 const SP={
 sun:c=>`<circle cx="12" cy="12" r="5" fill="${c}"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M20 4l-3 3M7 17l-3 3" stroke="${c}" stroke-width="2"/>`,
@@ -729,7 +729,7 @@ const fighter=o=>({hp:0,max:0,nb:0,ev:0,cut:0,dc:0,left:Object.fromEntries((o.ba
 function rivalPick(op,ty){const can=op.bag.filter(s=>s.ty===ty&&op.left[s.id]>0).sort((a,b)=>b.pw-a.pw);if(!can.length||chance(.15))return BASIC[ty];return chance(.65)?can[0]:pick(can)}
 const HE={sol:'GRYFFINDOR',noc:'SLYTHERIN',ver:'HUFFLEPUFF',tem:'RAVENCLAW'};
 const NPCSVG='<svg class="npc" viewBox="0 0 300 520" aria-hidden="true"><path d="M30 520c0-150 40-230 120-230s120 80 120 230z" fill="#120c0a"/><path d="M120 300h60l-30 200z" fill="#3a2a1e"/><ellipse cx="150" cy="210" rx="62" ry="72" fill="#d9b594"/><path d="M84 200c-10-70 30-100 66-100s76 30 66 100c-16-40-36-52-66-52s-50 12-66 52z" fill="#e9e4f0"/><path d="M96 250q54 90 108 0q-10 60-54 70q-44-10-54-70z" fill="#e9e4f0"/><circle cx="124" cy="212" r="20" fill="none" stroke="#e9b949" stroke-width="4"/><circle cx="176" cy="212" r="20" fill="none" stroke="#e9b949" stroke-width="4"/><path d="M144 212h12" stroke="#e9b949" stroke-width="4"/><circle cx="124" cy="213" r="4" fill="#2a1c12"/><circle cx="176" cy="213" r="4" fill="#2a1c12"/><circle cx="150" cy="210" r="150" fill="#ffb347" opacity=".06"/></svg>';
-const WHERE={handbook:['STUDENT HANDBOOK','학교생활 안내서'],home:['THE GREAT HALL','대연회장'],me:['CHARACTER','학생증'],class:['CLASSROOMS','수업'],spell:['SPELLBOOK','주문과 진영'],craft:['THE CAULDRON','제작'],shop:['SCHOOL STORE','상점'],room:['DORMITORY','내 방'],inq:['INVESTIGATION','학교 조사'],town:['HOGSMEADE','마을 외출과 아르바이트'],race:['QUIDDITCH','기숙사 퀴디치'],mail:['OWL POST','부엉이 편지'],rank:['HOUSE CUP','랭킹'],admin:['HEADMASTER','관리']};
+const WHERE={handbook:['STUDENT HANDBOOK','학교생활 안내서'],home:['THE GREAT HALL','대연회장'],me:['CHARACTER','학생증'],class:['CLASSROOMS','수업'],spell:['SPELLBOOK','주문과 진영'],duel:['DUELLING CLUB','결투 클럽'],craft:['THE CAULDRON','제작'],shop:['SCHOOL STORE','상점'],room:['DORMITORY','내 방'],inq:['INVESTIGATION','학교 조사'],town:['HOGSMEADE','마을 외출과 아르바이트'],race:['QUIDDITCH','기숙사 퀴디치'],mail:['OWL POST','부엉이 편지'],rank:['HOUSE CUP','랭킹'],admin:['HEADMASTER','관리']};
 const DQ=[['c','수업 2번 듣기',2,30],['l','친구에게 편지 1통 보내기',1,20],['m','물건 1개 만들기',1,25],['q','학교 조사 1번 하기',1,20]];
 const FORT=['빗자루에서 떨어져도 푹신한 덤불 위.','잃어버린 양말 한 짝이 엉뚱한 데서 나와요.','교수님이 질문할 때 눈을 마주치면 지는 날.','가마솥이 넘치기 직전에 누가 불을 줄여줘요.','계단이 오늘은 당신 편이에요. 지각은 면해요.','모르는 부엉이가 아는 척을 해요. 받아주세요.','푸딩은 마지막 한 개가 제일 맛있는 법.','오늘 주운 깃털이 내일 숙제를 도와요.','분홍색을 조심하세요. 아니, 즐기세요.','도서관에서 재채기하면 책이 대답해요.','세 번째로 마주친 사람이 간식을 나눠줘요.','오늘은 지팡이보다 말 한마디가 잘 통해요.'];
 const SORTQ=[
@@ -1543,13 +1543,20 @@ function turnTxt(t){const w=t.mine?'나':t.who;
  if(t.aid)return `${w==='나'?'나는':esc(w)+particle(w,'은','는')} ${objectName(t.aid.n)} 썼어요. ${t.ok?'':'주문이 흔들려서 효과가 절반이에요. '}${t.say}`;
  const c=t.c,foe=t.mine?'상대':'나';
  return [`${t.mine?'내':esc(w)+'의'} ${c.a.n}!`,c.okA?'':'주문이 흔들려 공격값이 절반이 됐어요.',c.miss?`${foe==='나'?'내가':'상대가'} 그림자에 숨어 피했어요.`:'',!c.miss&&c.crit?'치명타! 방어를 뚫었어요.':'',!c.miss&&!c.crit?`${foe==='나'?'나는':'상대는'} ${c.d.n}${particle(c.d.n,'으로','로')} 막았어요.${c.okD?'':' 하지만 주문이 흔들려 방어값이 절반이 됐어요.'}`:'',c.miss?'':`대미지 ${c.dmg}!`].filter(Boolean).join(' ')}
-function vDuel(){const d=ui.duel,{me,op}=d,t=d.last,live=Date.now()-d.at<900,mineHit=live&&t&&!t.mine&&t.dmg,foeHit=live&&t&&t.mine&&t.dmg;
+function vDuelClub(){const k=known();return `<div class="wrap">${note()}<div class="grid">
+ <div class="card wide"><h3>오늘의 결투</h3><div class="duel"><div class="dstage idle"><div class="dfig me">${avFull(meP(),152)}</div></div></div>
+ <p>턴을 번갈아 가며 공격과 방어를 주고받아요. 공격은 자질 다이스, 방어는 인내 다이스를 굴리고 고른 마법을 더해요. 그 차이만큼 체력이 줄고, 먼저 0이 되면 져요.</p>
+ <ul class="facts">${STAT.map((x,i)=>`<li><b>${x[0]} ${stat(i)}</b>${[`공격 다이스 ${diceN(stat(i))}개`,`공격값 +${valor(stat(i))}`,`치명타 ${pct(critP(stat(i)))}`,`마법 성공률 ${pct(castP(stat(i)))}`,`방어 다이스 ${diceN(stat(i))}개`][i]}</li>`).join('')}</ul>
+ <p class="sub">하루 세 번 · 이기면 기숙사 점수 10점과 15크넛 · 오늘 ${Math.max(0,3-S.d.duel)}번 남음 · 지금까지 ${S.duelWin}번 승리</p><div class="btns"><button class="b a" data-a="duel" ${S.d.duel>=3||!k.length||!S.wand?'disabled':''}>결투 신청하기</button></div>${!S.wand?'<p class="sub">지팡이가 있어야 설 수 있어요. 학생증 화면에서 지팡이부터 골라요.</p>':k.length?'':'<p class="sub">주문을 하나라도 배워야 설 수 있어요. 마법 주문 수업부터 들어봐요.</p>'}</div>
+ <div class="card wide"><h3>가져갈 마법</h3>${['a','d','t'].map(t=>{const l=k.filter(s=>s.ty===t&&(t!=='t'||AID[s.id]));return `<h4>${TY[t]}</h4>${l.length?`<ul class="facts">${l.map(s=>`<li><b>${s.n}</b>${t==='t'?AID[s.id][0]:`${TY[t]}값 +${spellPw({me:1},s)}`} · ${uses(s)}번</li>`).join('')}</ul>`:`<p class="sub">아직 배운 ${TY[t]} 마법이 없어요.${t==='a'?' 기본 공격은 쓸 수 있어요.':t==='d'?' 막기는 쓸 수 있어요.':''}</p>`}`}).join('')}<div class="btns"><button class="b g" data-a="go" data-id="spell">주문 연습하러 가기</button></div></div>
+ </div></div>`}
+function vDuel(){const d=ui.duel;if(!d)return vDuelClub();const {me,op}=d,t=d.last,live=Date.now()-d.at<900,mineHit=live&&t&&!t.mine&&t.dmg,foeHit=live&&t&&t.mine&&t.dmg;
  const bar=(f,cls,n)=>{const q=f.hp/f.max;return `<div class="dhp ${cls}"><b>${esc(n)}</b><span>${f.hp} / ${f.max}</span><i role="img" aria-label="체력 ${f.hp} / ${f.max}"><u class="${q>.5?'':q>.2?'mid':'low'}" style="width:${q*100}%;--was:${(live?f.was:f.hp)/f.max*100}%"></u></i>${[f.nb&&`다음 공격 +${f.nb}`,f.ev&&`회피 ${pct(f.ev)}`,f.cut&&'공격 약해짐',f.dc&&'방어 약해짐'].filter(Boolean).map(x=>`<small>${x}</small>`).join('')}</div>`};
  const btn=s=>{const left=s.pw?me.left[s.id]:-1;return `<button class="dm t-${s.ty}" data-a="${s.ty==='d'?'guard':'cast'}" data-id="${s.id}" ${left?'':'disabled'}><b>${s.n}</b><span>${s.ty==='t'?AID[s.id][0]:s.pw?`${TY[s.ty]} +${spellPw(me,s)}`:'항상 성공해요'}</span><em>${left<0?'제한 없음':`${left}번 남음`}</em></button>`};
  const atk=d.turn==='me',list=ty=>me.bag.filter(s=>s.ty===ty).map(btn).join('');
  const c=t?.c,calc=c?`<div class="dcalc"><div class="${t.mine?'':'foe'}"><b>공격</b>${diceRow(c.da)}${c.pa?`<em>마법 +${c.pa}</em>`:''}${c.v?`<em>용기 +${c.v}</em>`:''}<em>기본 +3</em>${c.nb?`<em>보조 +${c.nb}</em>`:''}${c.okA?'':'<em class="bad">실패 ½</em>'}${c.cut?`<em class="bad">약해짐 −${pct(c.cut)}</em>`:''}${c.plus?`<em class="hot">치명타 +${c.plus}</em>`:''}<strong>${c.A}</strong></div>
   <div class="${t.mine?'foe':''}"><b>방어</b>${diceRow(c.dd)}${c.pd?`<em>마법 +${c.pd}</em>`:''}${c.okD?'':'<em class="bad">실패 ½</em>'}${c.crit?'<em class="hot">치명타로 무시</em>':c.dc?`<em class="bad">약해짐 −${pct(c.dc)}</em>`:''}<strong>${c.D}</strong></div></div>`:'';
- return `<div class="wrap"><div class="grid"><div class="card wide"><h3>결투 클럽</h3><div class="duel">
+ return `<div class="wrap"><div class="grid"><div class="card wide"><div class="duel">
  <div class="dstage"><div class="dfig me${mineHit?' hit':live&&t?.mine?' cast':''}${d.res&&!me.hp?' down':''}">${avFull(meP(),152)}</div><div class="dfig foe${foeHit?' hit':live&&t&&!t.mine?' cast':''}${d.res&&!op.hp?' down':''}">${avFull(op.p,152)}</div>
  ${live&&t&&BOLT[(t.aid||c.a).id]?`<i class="bolt ${t.mine?'':'back'}" style="--b:${BOLT[(t.aid||c.a).id]}"></i>`:''}${live&&t?.dmg?`<strong class="dpop ${t.mine?'foe':'me'}">-${t.dmg}</strong>`:''}
  ${bar(me,'me',S.name)}${bar(op,'foe',op.name)}</div>
@@ -1558,18 +1565,15 @@ function vDuel(){const d=ui.duel,{me,op}=d,t=d.last,live=Date.now()-d.at<900,min
  :`<div class="dmenu">${atk?btn(BASIC.a)+list('a'):btn(BASIC.d)+list('d')}</div>${atk&&list('t')?`<h4>보조 마법 <small>공격 대신 써요</small></h4><div class="dmenu">${list('t')}</div>`:''}
  <p class="sub">마법 성공률 ${pct(castP(me.st[WIT]))}. 실패하면 값이 절반이 돼요. 기본 공격과 막기는 실패하지 않아요.</p><div class="btns"><button class="b g" data-a="duelQuit">기권하기</button></div>`}
  </div></div></div></div>`}
-function vSpell(){if(ui.duel)return vDuel();const k=known();
+function vSpell(){const k=known();
  return `<div class="wrap">${note()}<div class="grid">
- <div class="card wide"><h3>결투 클럽</h3>
- <p>턴을 번갈아 가며 공격과 방어를 주고받아요. 공격은 자질 다이스, 방어는 인내 다이스를 굴리고 고른 마법을 더해요. 그 차이만큼 체력이 줄고, 먼저 0이 되면 져요.</p>
- <ul class="facts">${STAT.map((x,i)=>`<li><b>${x[0]} ${stat(i)}</b>${[`공격 다이스 ${diceN(stat(i))}개`,`공격값 +${valor(stat(i))}`,`치명타 ${pct(critP(stat(i)))}`,`마법 성공률 ${pct(castP(stat(i)))}`,`방어 다이스 ${diceN(stat(i))}개`][i]}</li>`).join('')}</ul>
- <p class="sub">하루 세 번 · 이기면 기숙사 점수 10점과 15크넛 · 오늘 ${Math.max(0,3-S.d.duel)}번 남음</p><div class="btns"><button class="b a" data-a="duel" ${S.d.duel>=3||!k.length||!S.wand?'disabled':''}>결투 신청하기</button></div>${!S.wand?'<p class="sub">지팡이가 있어야 설 수 있어요. 학생증 화면에서 지팡이부터 골라요.</p>':k.length?'':'<p class="sub">주문을 하나라도 배워야 설 수 있어요. 마법 주문 수업부터 들어봐요.</p>'}</div>
  <div class="path">${['dawn','dusk'].map(f=>{const F=FAC[f],c=f==='dawn'?'#f2c65a':'#9d7bff';return `<div class="half ${f}"><div class="e" style="color:${c}">THE PATH OF ${f.toUpperCase()}</div><h2>${F.n}</h2><p>${F.d}</p>
  ${SPELLS.filter(s=>s.fac===f).map(s=>`<div class="spl" style="box-shadow:0 0 0 1px ${c}66 inset">${gi(f==='dawn'?'sun':'moon',c,56)}<div><b>${s.n}</b><span>${s.d} · ${TY[s.ty]} ${s.pw}</span></div><em style="color:${c}">${k.includes(s)?'배움':`${SUB[s.sk].n} ${s.lv}`}</em></div>`).join('')}
  <div class="btns"><button class="b a" data-a="fac" data-id="${f}" ${S.year<2||S.fac===f||(S.fac&&S.coin<100)?'disabled':''}>${S.fac===f?'지금 걷는 길':S.fac?'3시클 13크넛 내고 옮기기':`${F.n}을 걷는다`}</button></div></div>`}).join('')}
  <div class="midb"><div class="e">CHOOSE YOUR PATH</div><div class="k">${S.year<2?'2학년부터 고를 수 있어요':'진영에 따라 배우는 주문이 달라져요'}</div></div></div>
  <div class="card"><h3>주문 연습</h3><p class="sub">배운 주문은 연습실에서 하루 세 번까지 연습할 수 있어요. 숙련이 33, 66, 99가 되면 결투에서 1씩 더 세져요. 진영을 고르기 전에도 공통 주문은 연습할 수 있어요. 오늘 ${3-S.d.prac}번 남았어요.</p>
- ${SPELLS.map(s=>{const ok=k.includes(s),no=s.fac&&s.fac!==S.fac,n=S.prac[s.id]|0;return `<div class="row"><div class="g"><b>${s.n} <span class="tag" style="background:${ok?'#8c1c1c':'#3a2c24'}">${TY[s.ty]} ${s.pw}</span>${s.fac?` <span class="tag" style="background:${FAC[s.fac].c}">${FAC[s.fac].n}</span>`:''}</b><span class="sub">${ok?`${s.d}${AID[s.id]?` · 결투: ${AID[s.id][0]}`:''}<br>숙련 ${mast(s.id)}/100${Math.floor(mast(s.id)/33)?` (결투 보정 +${Math.floor(mast(s.id)/33)})`:''} · 연습 ${n}번 · ${STAGE(n)}`:no?`${FAC[s.fac].n}에 들어가야 배울 수 있어요`:`${SUB[s.sk].n} 수업 ${s.lv}번째에 배워요 (지금 ${S.sk[s.sk]}번)`}</span></div>${ok?`<button class="b" data-a="prac" data-id="${s.id}" ${S.d.prac>=3?'disabled':''}>연습</button>`:''}</div>`}).join('')}</div>
+ ${SPELLS.map(s=>{const ok=k.includes(s),no=s.fac&&s.fac!==S.fac,n=S.prac[s.id]|0;return `<div class="row"><div class="g"><b>${s.n} <span class="tag" style="background:${ok?'#8c1c1c':'#3a2c24'}">${TY[s.ty]} ${s.pw}</span>${s.fac?` <span class="tag" style="background:${FAC[s.fac].c}">${FAC[s.fac].n}</span>`:''}</b><span class="sub">${ok?`${s.d}${AID[s.id]?` · 결투: ${AID[s.id][0]}`:''}<br>숙련 ${mast(s.id)}/100${Math.floor(mast(s.id)/33)?` (결투 보정 +${Math.floor(mast(s.id)/33)})`:''} · 연습 ${n}번 · ${STAGE(n)}`:no?`${FAC[s.fac].n}에 들어가야 배울 수 있어요`:`${SUB[s.sk].n} 수업 ${s.lv}번째에 배워요 (지금 ${S.sk[s.sk]}번)`}</span></div>${ok?`<button class="b" data-a="prac" data-id="${s.id}" ${S.d.prac>=3?'disabled':''}>연습</button>`:''}</div>`}).join('')}
+ <div class="btns"><button class="b" data-a="go" data-id="duel">결투 클럽 가기</button></div></div>
  </div></div>`}
 
 const needTxt=n=>n.map(([k,c])=>`<span style="white-space:nowrap">${IT[k].n} ${has(k)}/${c}</span>`).join(' · ');
@@ -2311,15 +2315,15 @@ function vHandbook(){
  ${handbook[current].map(([title,...lines])=>`<div class="card"><h3>${esc(title)}</h3>${lines.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`).join('')}
  </div></div>`
 }
-const VIEWS={handbook:vHandbook,home:vHome,me:vMe,class:vClass,spell:vSpell,craft:vCraft,shop:vShop,room:vRoom,town:vTown,mail:vMail,rank:vRank,inq:vInq,race:vRace,admin:vAdmin};
+const VIEWS={handbook:vHandbook,home:vHome,me:vMe,class:vClass,spell:vSpell,duel:vDuel,craft:vCraft,shop:vShop,room:vRoom,town:vTown,mail:vMail,rank:vRank,inq:vInq,race:vRace,admin:vAdmin};
 // School desktop. Only game progress and the active section belong in the save.
 const sections=()=>TABS.filter(([k])=>k!=='home'&&(k!=='admin'||isAdmin));
-const names={home:'대연회장',me:'학생증',class:'교실',spell:'주문서',craft:'제작 노트',shop:'상점',room:'내 방',inq:'학교 조사',town:'호그스미드',race:'퀴디치',mail:'부엉이 편지',rank:'기숙사컵',handbook:'안내서',admin:'관리자'};
+const names={home:'대연회장',me:'학생증',class:'교실',spell:'주문서',duel:'결투 클럽',craft:'제작 노트',shop:'상점',room:'내 방',inq:'학교 조사',town:'호그스미드',race:'퀴디치',mail:'부엉이 편지',rank:'기숙사컵',handbook:'안내서',admin:'관리자'};
 // 공통 메뉴 네 개(학교·내 방·학생 수첩·편지)와 그 안에 묶인 화면. 관리는 권한 있는 계정의 위쪽 버튼으로만 열어요
 // 기획서 v2.0의 여섯 메뉴. 기존 탭 키는 그대로 두고 메뉴에 묶기만 해요
-const AREAS={classes:['class'],map:['inq','town','race'],dorm:['room'],shop:['shop'],journal:['home','spell','craft','handbook'],friends:['mail','rank'],profile:['me'],admin:['admin']};
-const MENU=[['classes','Classes','수업','go','class'],['map','Map','지도','go','inq'],['dorm','Dormitory','기숙사','go','room'],['shop','Shop','상점','go','shop'],['journal','Journal','수첩','journal',''],['friends','Friends','친구','go','mail']];
-const AREAKO={classes:'수업',map:'지도',dorm:'기숙사',shop:'상점',journal:'수첩',friends:'친구',profile:'프로필',admin:'운영 관리'};
+const AREAS={classes:['class'],map:['inq','town','race'],duel:['duel'],dorm:['room'],shop:['shop'],journal:['home','spell','craft','handbook'],friends:['mail','rank'],profile:['me'],admin:['admin']};
+const MENU=[['classes','Classes','수업','go','class'],['map','Map','지도','go','inq'],['duel','Duel','결투클럽','go','duel'],['dorm','Dormitory','기숙사','go','room'],['shop','Shop','상점','go','shop'],['journal','Journal','수첩','journal',''],['friends','Friends','친구','go','mail']];
+const AREAKO={classes:'수업',map:'지도',duel:'결투 클럽',dorm:'기숙사',shop:'상점',journal:'수첩',friends:'친구',profile:'프로필',admin:'운영 관리'};
 const areaOf=t=>Object.keys(AREAS).find(a=>AREAS[a].includes(t))||'journal';
 const PHASE_EN=['Morning','Evening','Night'];
 // 갈 곳 찾기: 묶음마다 [화면, 장소, 할 일]
@@ -2354,7 +2358,7 @@ const LI={
  next:'<path d="M9 6l6 6-6 6"/>'
 };
 const li=(n,sz=20)=>`<svg class="li" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LI[n]||''}</svg>`;
-const LIOF={home:'castle',class:'cap',inq:'search',shop:'shop',town:'pin',race:'flag',rank:'trophy',room:'bed',me:'user',spell:'wand',craft:'flask',handbook:'book',mail:'mail',admin:'sliders'};
+const LIOF={home:'castle',class:'cap',inq:'search',shop:'shop',town:'pin',race:'flag',rank:'trophy',room:'bed',me:'user',spell:'wand',duel:'wand',craft:'flask',handbook:'book',mail:'mail',admin:'sliders'};
 // 칸 제목 앞에 붙는 선 아이콘. 제목 글자를 보고 골라요
 const HEADI=[[/시간표|수업|교수님|과목/,'cap'],[/주문|결투|지팡이/,'wand'],[/제작|만드는|가마솥/,'flask'],[/가방|보관|물건/,'gift'],[/매점|상점|구매|목표/,'shop'],[/호그스미드|외출|산책/,'pin'],[/아르바이트|판돈|크넛/,'coin'],[/반려|이름/,'star'],[/방/,'bed'],[/조사|수수께끼|단서/,'search'],[/퀴디치|경기/,'flag'],[/대항전|순위|기숙사/,'trophy'],[/편지|부엉이/,'mail'],[/친구|명부|학생 명/,'users'],[/수첩|안내|원서|학생증/,'book'],[/배경|음악/,'note'],[/이벤트|일정|하루/,'clock'],[/공지|보상|벌점|관리/,'sliders']];
 const hasMail=()=>S.inbox.some(l=>!l.read&&giftKind(l.gift));
@@ -2402,11 +2406,11 @@ function desktop(){
   <section aria-labelledby="ah-ra"><h2 id="ah-ra" class="t-section" lang="en">Recent Activity</h2><div class="ah-list">${act.length?act.map(([k,x])=>`<p class="t-compact"><i>${k}</i>${x}</p>`).join(''):'<p class="t-compact">아직 오늘 기록이 없어요. 수업이나 조사를 하면 여기에 남아요.</p>'}</div></section>
  </div>
 
- <div role="navigation" class="guide-links" aria-label="바로가기">${[['me','학생증'],['craft','제작 노트'],['spell','주문서'],['mail','부엉이 편지'],['rank','기숙사컵'],['handbook','안내서']].map(([k,n])=>`<button data-a="go" data-id="${k}">${n}</button>`).join('')}</div>
+ <div role="navigation" class="guide-links" aria-label="바로가기">${[['me','학생증'],['craft','제작 노트'],['spell','주문서'],['duel','결투 클럽'],['mail','부엉이 편지'],['rank','기숙사컵'],['handbook','안내서']].map(([k,n])=>`<button data-a="go" data-id="${k}">${n}</button>`).join('')}</div>
  <footer class="imprint"><button class="t-logo" data-a="go" data-id="home" lang="en">Hogwarts</button><span>등교 ${S.day}일째</span><button data-a="journal">학교 일지</button><button data-a="about">게임 소개</button><span>팬메이드 웹게임</span></footer>
  </section>`;
 }
-const plateIndex={class:0,inq:1,town:1,room:2,shop:3,home:4,handbook:4,mail:5,me:6,craft:7,spell:0,rank:8,race:8};
+const plateIndex={class:0,inq:1,town:1,room:2,shop:3,home:4,handbook:4,mail:5,me:6,craft:7,spell:0,duel:9,rank:8,race:8};
 const vignette=k=>`<b class="vignette art-${plateIndex[k]??4}" aria-hidden="true"></b>`;
 function schoolShell(W){
  const active=S.tab!=='home'||ui.journal, opened=active&&!ui.minimized;
@@ -2845,7 +2849,7 @@ function endClass(ok){const c=ui.cls,s=SUB[c.sub],x=S.focus?2:1,si=statOf(c.sub)
  const now=STAT.map((_,i)=>stat(i)),mn=Math.min(...before);if(before.filter(v=>v===mn).length===1)addU('lowEver',String(before.indexOf(mn)));
  const mx=Math.max(...now);if(now.filter(v=>v===mx).length===1&&S.lowEver.includes(String(now.indexOf(mx))))flag('T020');
  const nw=SPELLS.filter(q=>q.sk===c.sub&&S.sk[c.sub]===q.lv&&(!q.fac||q.fac===S.fac));
- if(nw.length&&!ui.pop)ui.pop={t:`새 주문 ${nw.map(q=>q.n).join(', ')}`,b:`${nw[0].d}. 주문 노트에 적어뒀어요. 연습실에서 익히고 결투나 사건에서 써먹을 수 있어요.`}}
+ if(nw.length&&!ui.pop)ui.pop={t:`새 주문 ${nw.map(q=>q.n).join(', ')}`,b:`${nw[0].d}. 주문 노트에 적어뒀어요. 주문서에서 익히고 결투 클럽이나 사건에서 써먹을 수 있어요.`}}
 
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset?.recordChoice!=null&&isAdmin){A.chooseRow({id:t.value});render();return}

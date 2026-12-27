@@ -56,3 +56,13 @@ body.school .duel,body.school .duel *{font-family:Galmuri11,var(--font-kr)!impor
  .dhp{width:42%;padding:6px 8px;font-size:13px}
  .dmenu{grid-template-columns:1fr 1fr;gap:8px}.dm{padding:8px 8px 8px 13px}.dm b{font-size:14px;grid-column:1/-1}.dm em{grid-column:1/-1}
 }
+/* 메뉴에 결투클럽이 더해져 일곱 칸이에요 */
+.vignette.art-9{background:url("art/duel-icon.webp") 50%/100% no-repeat}
+body.school #nav #tabs{grid-template-columns:repeat(7,minmax(0,1fr))}
+body.school #nav button.t-nav small{white-space:nowrap}
+.dstage.idle{aspect-ratio:3}.dstage.idle .dfig{width:9%}
+@media (min-width:768px) and (max-width:940px){body.school #nav button.t-nav{gap:4px}body.school #nav button.t-nav .vignette{width:30px}body.school #nav button.t-nav small{font-size:14px!important}}
+@media (max-width:640px){.dstage.idle{aspect-ratio:2}.dstage.idle .dfig{width:15%}}
+.duel:has(.idle){margin-bottom:18px}
+[data-book=duel] .facts b{word-break:keep-all}
+@media (min-width:641px){body.school [data-book=duel] .facts li{grid-template-columns:150px 1fr}}
