@@ -474,4 +474,4 @@ body.school .schoolwindow.paper .schol li.got{color:#f0e2c0;background:#2c3a22;b
 /* 반려동물 */
 .c2>.sp.pix{box-sizing:border-box;padding:4px}
 [data-a=ep] .pix{display:block;margin:0 auto 4px}
-.catalogue .row>.b{word-break:keep-all}
+body.school .schoolwindow .catalogue .row>.b{word-break:keep-all;overflow-wrap:normal;min-width:min-content;max-width:none;padding-inline:12px}
