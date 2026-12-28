@@ -227,7 +227,7 @@ main{padding-bottom:150px}
 <link rel="stylesheet" href="hat.css?v=1">
 <link rel="stylesheet" href="wings.css?v=1">
 <link rel="stylesheet" href="oldmap.css?v=3">
-<link rel="stylesheet" href="pixels.css?v=4">
+<link rel="stylesheet" href="pixels.css?v=5">
 </head>
 <body>
 <div class="folio-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -426,9 +426,10 @@ const IT={
  D007:{n:'유령과 사이좋게 지내는 법',p:82,c:'book',v:1},
  D008:{n:'손가락을 지키는 마법생물 도감',p:96,c:'book',v:1},
  D009:{n:'밤하늘 여행 망토',p:520,c:'wear',v:1},
- D010:{n:'붉은 벽돌 망토',p:480,c:'wear',v:1}};
+ D010:{n:'붉은 벽돌 망토',p:480,c:'wear',v:1},
+ D011:{n:'모래빛 방학 망토',p:0,c:'wear',v:1}};
 // 망토는 교복 위에 입은 색으로 보여요
-const CLOAK={H018:'#6f4343',D009:'#3a4c86',D010:'#9a3a34'};
+const CLOAK={H018:'#6f4343',D009:'#3a4c86',D010:'#9a3a34',D011:'#c99a55'};
 // 물건: c 분류, slot 방 칸, k 반려동물 종류, x 비행 보너스, q 한 번에 받는 수량, give 대신 받는 물건
 const CATN={mat:'재료',misc:'도구·문구',post:'편지지',seal:'인장',snack:'간식',food:'반려동물 먹이',fur:'가구',wear:'의류',acc:'반려동물 장식',pet:'반려동물',broom:'빗자루',kit:'관리 용품',potion:'완성품',book:'책'};
 const SLOTS=[['bed','침구'],['desk','책상'],['deco','책상 장식'],['light','조명'],['wall','벽'],['floor','바닥'],['pet','반려동물 자리']];
@@ -464,8 +465,8 @@ PIX.exp='item_exp';POT.push('exp'); // 조사 결과의 성적 메달
 const ETRA='M006 S001 S006 S011 S017 S019 S030 S031 S037 H006 H025'.split(' ');for(const k of ETRA)PIX[k]='etra_'+k;
 // 쟝아 잡다도트 2 (원본 파일 그대로, 비상업 게임에 사용 가능, 출처 표기). 응원 리본은 우리 기숙사 색으로 보여요
 const JYA='S002 S004 S010 S029 H008 H016'.split(' ');for(const k of JYA)PIX[k]='jy_'+k;
-// 반려동물 도트는 직접 그렸어요. 입학 때 데려온 아이는 종류마다 첫 번째 모습이에요
-const PETPIX=['H036','H037','H038','H039','H040','H041','H042','M001','M002','M003','M004','M005'];for(const k of PETPIX)PIX[k]='pet_'+k;
+// 반려동물과 방학 망토 도트는 직접 그렸어요. 입학 때 데려온 아이는 종류마다 첫 번째 모습이에요
+const PETPIX=['H036','H037','H038','H039','H040','H041','H042','M001','M002','M003','M004','M005','D011'];for(const k of PETPIX)PIX[k]='pet_'+k;
 const petId=p=>PIX[p.item]?p.item:{owl:'H036',cat:'H039',toad:'H041',puff:'M001',niffler:'M002',bow:'M003',hippo:'M004',phoenix:'M005'}[p.k];
 const PIXC='<p class="sub rcredit">개구리 초콜릿, 젤리, 버터맥주, 호박 주스, 깃펜 도트: 먹티(SSEMIM)</p>';
 const POTC='<p class="sub rcredit">마법약과 물건 도트: Glionox · <a href="https://glionox.itch.io/potions16" target="_blank" rel="noopener noreferrer">Potions pack</a> · <a href="https://glionox.itch.io/items16" target="_blank" rel="noopener noreferrer">Items pack</a></p>';
@@ -732,6 +733,10 @@ const TITLES=[
  {id:'duel',n:'결투대의 샛별',d:'결투 5번 이기기',f:()=>S.duelWin>=5},
  {id:'sleuth',n:'복도의 탐정',d:'학교 수수께끼 하나 풀기',f:()=>S.solved>=1},
  {id:'sleuth3',n:'비밀 통로 지도 제작자',d:'학교 수수께끼 셋 풀기',f:()=>S.solved>=3},
+ {id:'vplan',n:'알찬 방학',d:'방학 계획표 7칸 채우기',f:F('vplan')},
+ {id:'vcard',n:'엽서 수집가',d:'다이애건 앨리 엽서 14장 모으기',f:()=>S.cards.length>=14},
+ {id:'vpen',n:'믿음직한 펜팔',d:'펜팔과 편지 10번 주고받기',f:N('pen',10)},
+ {id:'valley',n:'다이애건 앨리 단골',d:'다이애건 앨리 50번 조사하기',f:N('alley',50)},
  {id:'honor',n:'우등생',d:'한 학년에 성적 1,000점 채우기',f:F('honor')},
  {id:'pen',n:'부엉이 단골',d:'편지 10통 보내기',f:()=>S.sent>=10},
  {id:'pay',n:'첫 월급의 기쁨',d:'마을에서 첫 급여 받기',f:()=>S.jobs>=1},
@@ -946,6 +951,21 @@ const WHERE={handbook:['STUDENT HANDBOOK','학교생활 안내서'],home:['THE G
 const DQ=[['c','수업 2번 듣기',2,30],['l','친구에게 편지 1통 보내기',1,20],['m','물건 1개 만들기',1,25],['q','학교 조사 1번 하기',1,20]];
 // 방학에는 학교에 가지 않아도 할 수 있는 일로 바뀌어요
 const VDQ=[['l','친구에게 편지 1통 보내기',1,20],['w','서로 다른 친구 2명에게 편지 보내기',2,30],['m','물건 1개 만들기',1,25],['f','오늘의 운세 카드 뽑기',1,20],['a','다이애건 앨리에서 3곳 조사하기',3,25]];
+// 방학 계획표: 방학 내내 채우는 목록 [기록 이름, 할 일, 목표, 보상, 아이콘]. 방학이 끝나면 못 받은 보상을 챙겨 주고, 다음 방학에 새로 시작해요
+const VPLAN=[['m','서로 다른 친구에게 편지 보내기',5,40,'mail'],['c','엽서를 넣은 편지 보내기',3,40,'news'],['t','뽑은 주제로 편지 쓰기',2,40,'note'],['g','펜팔과 편지 주고받기',2,40,'users'],['p','다이애건 앨리에서 서로 다른 장소 들르기',8,40,'shop'],['a','다이애건 앨리 조사하기',12,40,'search'],['k','물건 만들기',3,40,'flask'],['f','운세 카드 뽑기',3,40,'star']];
+const VPHALF=4,VPFULL=7,freshVP=s=>({s,m:[],c:0,t:0,g:0,p:[],a:0,k:0,f:0,got:[]});
+const vpOn=()=>onVac()&&S.vp.s===VAC.s,vpN=k=>Array.isArray(S.vp[k])?S.vp[k].length:S.vp[k],vpDone=()=>VPLAN.filter(q=>vpN(q[0])>=q[2]&&!S.vp.got.includes(q[0]));
+function vpAdd(k,v=1){if(!vpOn())return;if(!Array.isArray(S.vp[k]))S.vp[k]+=v;else if(!S.vp[k].includes(v))S.vp[k].push(v)}
+// 한 칸의 보상을 주고, 칸 수에 따라 덤을 더 줘요. 망토는 한 벌이면 충분해서 두 번째부터는 편지지로 줘요
+function vpPay(q){S.vp.got.push(q[0]);let t=gain({coin:q[3]});const n=S.vp.got.length;
+ if(n===VPHALF)t+=`. ${VPHALF}칸을 채운 선물 `+gain({items:{D004:5}});
+ if(n===VPFULL){flag('vplan');t+=`. ${VPFULL}칸을 채운 기념 선물 `+gain({items:has('D011')?{D004:5}:{D011:1}})}
+ return t}
+const vpEnd=()=>{const l=vpDone().map(vpPay);S.vp=freshVP(0);return l.length?` 방학 계획표에서 못 받은 보상도 챙겨 뒀어요. ${l.join(', ')}.`:''};
+const vpCard=()=>{if(!vpOn())return '';const g=S.vp.got.length;return `<div class="card dq vplan"><div class="h4">${px('journal',16)}HOLIDAY PLAN · 방학 계획표</div><p class="sub">개학까지 ${vacLeft()}일 동안 천천히 채워요. ${g}칸 완료</p>
+ <div class="vsteps"><span class="${g>=VPHALF?'on':''}">${ic('D004',32)}<b>${VPHALF}칸</b>별밤 편지지 5장</span><span class="${g>=VPFULL?'on':''}">${ic('D011',32)}<b>${VPFULL}칸</b>${g<VPFULL&&has('D011')?'별밤 편지지 5장':'모래빛 방학 망토'}와 칭호 '알찬 방학'</span></div>
+ <div class="vgrid">${VPLAN.map(([k,n,nd,rw,i])=>{const v=Math.min(nd,vpN(k)),dn=S.vp.got.includes(k);return `<div class="it ${dn?'dn':''}"><i>${dn?'✓':''}</i><span>${px(i,16)}${n}<small>${dn?'완료':`${v} / ${nd}`}</small></span>${v>=nd&&!dn?`<button class="b a" data-a="vp" data-id="${k}">받기</button>`:`<em>+${money(rw)}</em>`}</div>`}).join('')}</div>
+ <p class="sub">한 칸은 못 채워도 모든 선물을 받을 수 있어요. 받지 않은 보상은 개학할 때 자동으로 들어와요.</p></div>`};
 const quests=()=>onVac()?VDQ:DQ,questN=k=>k==='w'?S.d.to.length:k==='f'?+(S.fort.d===S.day):k==='a'?S.d.an:S.dq[k];
 const FORT=['빗자루에서 떨어져도 푹신한 덤불 위.','잃어버린 양말 한 짝이 엉뚱한 데서 나와요.','교수님이 질문할 때 눈을 마주치면 지는 날.','가마솥이 넘치기 직전에 누가 불을 줄여줘요.','계단이 오늘은 당신 편이에요. 지각은 면해요.','모르는 부엉이가 아는 척을 해요. 받아주세요.','푸딩은 마지막 한 개가 제일 맛있는 법.','오늘 주운 깃털이 내일 숙제를 도와요.','분홍색을 조심하세요. 아니, 즐기세요.','도서관에서 재채기하면 책이 대답해요.','세 번째로 마주친 사람이 간식을 나눠줘요.','오늘은 지팡이보다 말 한마디가 잘 통해요.','오늘은 왼발부터 내디디면 계단이 말을 잘 들어요.','누가 몰래 맡아 둔 자리에 당신이 앉게 돼요. 그 자리가 명당이에요.','초상화 앞을 지날 땐 머리를 한번 만져 보세요. 다 보고 있어요.','잉크가 번진 자리에 정답이 숨어 있어요.','오늘 들은 비밀은 저녁 먹기 전에 잊는 게 좋겠어요.','평소에 말이 없던 친구가 오늘은 먼저 말을 걸어요.','양말을 뒤집어 신었다면 그대로 두세요. 운이 거기 붙어 있어요.','지팡이가 먼저 움직이면 한번 따라가 보세요.','갑옷이 인사하면 꼭 받아 주세요. 뒤끝이 길거든요.','두 번째 떠오른 답이 맞아요. 첫 번째는 배고파서 나온 답이에요.','점심에 나온 완두콩을 세어 보세요. 홀수면 오후가 즐거워요.','오늘 빌려준 깃펜은 돌아오지 않아요. 대신 간식이 와요.','창문을 두드리는 게 부엉이가 아닐 수도 있어요. 그래도 열어 보세요.','하품을 참으면 교수님이 하품을 해요.','길을 잃어야 도착하는 교실이 하나 있어요.','고양이가 당신의 책 위에 앉으면 오늘 공부는 거기까지예요.','칭찬 한마디가 두 배로 돌아와요. 이자가 꽤 세요.','모자를 고쳐 쓰는 순간 좋은 생각이 떠올라요.','오늘만큼은 "괜찮아"보다 "도와줘"가 빨라요.','낡은 물건이 새 물건보다 말을 잘 들어요.','누군가 당신 이야기를 하고 있어요. 다행히 좋은 이야기예요.','급할수록 태피스트리 뒤를 보세요.','초콜릿을 반으로 나누면 이상하게 더 많아져요.','잠깐 창밖을 보세요. 구름 하나가 당신을 닮았어요.','실수로 연 문이 오늘의 제일 재미있는 문이에요.','저녁 촛불이 두 번 깜빡이면 소원을 빌어도 돼요.','오늘의 숙제는 내일의 당신이 몹시 고마워할 거예요.','별이 말하길, 일단 뭐라도 먹고 생각하래요.'];
 const SORTQ=[
@@ -1147,7 +1167,7 @@ const fresh=()=>({v:2,pid:Math.random().toString(36).slice(2,10),name:'',house:'
  wand:null,fac:'',titles:[],title:'',clue:0,solved:0,jobs:0,wage:0,betWin:0,broke:0,duelWin:0,made:0,sent:0,pink:0,raceRes:'',clsN:0,aff:Object.fromEntries(Object.keys(SUB).map(k=>[k,0])),pp:100,
  broom:'',brooms:[],pets:[],comp:0,owl:-1,wear:'',dq:{c:0,l:0,m:0,q:0,got:[]},fort:{d:0,i:0,sub:'spell'},
  d:freshD(),n:{},fl:{},clsBy:{},found:{},prac:{},mast:{},buf:[],prof:0,xp:[0,0,0,0,0],lec:[],lecAt:0,lecN:0,lecLog:[],yrSubs:[],papers:[],recs:[],places:[],helpProfs:[],helpYears:[],bought:[],lights:[],catPlaces:[],snacks:[],sentBox:[],drafts:[],lowEver:[],
- sch:0,fortLog:[],evLog:[],goal:'',goalWage:0,goalDay:0,lastSend:0,lastCm:0,lastCheer:'',lastLost:'',cards:[],pen:[],bpos:0,tpos:0,apos:0,mv:2,pf:0,rt:0,vs:0,tk:''});
+ sch:0,fortLog:[],evLog:[],goal:'',goalWage:0,goalDay:0,lastSend:0,lastCm:0,lastCheer:'',lastLost:'',cards:[],pen:[],vp:{s:0,m:[],c:0,t:0,g:0,p:[],a:0,k:0,f:0,got:[]},bpos:0,tpos:0,apos:0,mv:2,pf:0,rt:0,vs:0,tk:''});
 const numMap=(o,max=1e6)=>{const r={};if(o&&typeof o==='object')for(const k in o){const v=+o[k];if(isFinite(v))r[k]=Math.max(0,Math.min(max,Math.floor(v)))}return r};
 const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o};
  if(o.v<2){// 설정집 v1.3 이전 저장 데이터 옮기기
@@ -1185,6 +1205,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  s.n=numMap(o.n);s.fl=numMap(o.fl,1e9);s.clsBy=numMap(o.clsBy);s.found=numMap(o.found);s.prac=numMap(o.prac);
  // 숙련도가 생기기 전 저장은 연습 횟수로 옮기고, 능력치 순서가 바뀐 옛 기록은 비워요
  if(o.mast)s.mast=numMap(o.mast,100);else{for(const k in s.prac)s.mast[k]=Math.min(100,s.prac[k]*4);s.lowEver=[]}
+ {const v=o.vp&&typeof o.vp==='object'?o.vp:{},f=freshVP(Math.max(0,v.s|0)),ls=k=>[...new Set(Array.isArray(v[k])?v[k]:[])].filter(x=>typeof x==='string'&&x.length<=64).slice(0,60);for(const k in f)if(k!=='s')f[k]=Array.isArray(f[k])?ls(k):Math.max(0,v[k]|0);f.got=f.got.filter(x=>VPLAN.some(q=>q[0]===x));s.vp=f}
  s.cards=[...new Set(s.cards)].filter(k=>CARDS.some(c=>c[0]===k));s.pen=s.pen.filter(e=>e&&typeof e==='object').slice(-PENMAX).map(e=>({d:e.d|0,id:str(e.id,64),name:str(e.name,12),out:e.out?1:0,in:e.in?1:0,got:e.got?1:0}));
  s.inbox=s.inbox.filter(l=>l&&typeof l==='object').slice(0,150);s.sentBox=s.sentBox.filter(l=>l&&typeof l==='object').slice(0,40);s.drafts=s.drafts.filter(l=>l&&typeof l==='object').slice(0,5);
  s.aff={};for(const k in SUB)s.aff[k]=Math.max(0,(o.aff&&o.aff[k])|0);
@@ -1757,14 +1778,15 @@ function vHome(){const t=houseTotals(),top=Object.keys(t).sort((a,b)=>t[b]-t[a])
  return `<div class="lobby">
  <div class="card dq"><div class="h4">${px('journal',16)}DAILY QUEST · 일일 퀘스트</div><div style="height:10px"></div>
  ${Q.map(([k,n,nd,rw])=>{const v=Math.min(nd,questN(k)),dn=q.got.includes(k);return `<div class="it ${dn?'dn':''}"><i>${dn?'✓':''}</i><span>${px({c:'sold',l:'mail',m:'flask',q:'search',w:'users',f:'star'}[k],16)}${n}<small>${dn?'완료':`${v} / ${nd}`}</small></span>${v>=nd&&!dn?`<button class="b a" data-a="dq" data-id="${k}">받기</button>`:`<em>+${money(rw)}</em>`}</div>`}).join('')}
- <p class="sub" style="margin-top:12px">${all?'오늘 퀘스트를 다 끝냈어요. 보너스 상자까지 챙겼어요.':'네 개를 다 끝내면 보너스 재료 상자가 열려요.'}</p></div>
+ <p class="sub" style="margin-top:12px">${all?'오늘 퀘스트를 다 끝냈어요. 보너스 상자까지 챙겼어요.':`${['','한','두','세','네','다섯','여섯'][Q.length]} 개를 다 끝내면 보너스 재료 상자가 열려요.`}</p></div>
  <div>${activeEvents().map(e=>eventCard(e)).join('')}<div class="cta">${note()}${vac?vacCta():termCta()}</div>
  <div class="card" style="margin-top:16px"><div class="h4">${px('news')}SCHOOL NEWS · 학교 소식</div><div style="height:10px"></div>${notices.map(x=>`<p><b style="color:#e9b949">교장실 공지</b> ${esc(x.body)}</p>`).join('')}
  <p>${termNews()}</p>
  <div class="btns"><button class="b g" data-a="go" data-id="handbook">학교생활 안내서</button></div>
  <p>기숙사 대항전은 지금 ${tag(top)} 선두예요. <button class="b g" data-a="go" data-id="rank">기숙사 순위 보기</button></p>${fr.map(x=>`<p>${x}</p>`).join('')}${news.map(x=>`<p>${x}</p>`).join('')}${JYAC}</div></div>
  <div class="card fort"><div class="h4">TODAY'S FORTUNE</div><div class="tarot">${(f?`<img class="px" src="art/px/star.png" width="80" height="80" alt="">`:gi('moon','#e9b949',84))}</div>
- ${f?`<p>"${FORT[f.i]}"</p><p style="font-size:13px;color:#e9b949;margin-top:8px">행운의 과목 · ${SUB[f.sub].n}<br>오늘 이 수업 성적 +10</p>`:`<p class="sub">오늘의 운세는 하루에 한 번 뽑을 수 있어요.</p><div class="btns" style="justify-content:center"><button class="b a" data-a="fort">카드 뽑기</button></div>`}</div>
+ ${f?`<p>"${FORT[f.i]}"</p>${vac?'':`<p style="font-size:13px;color:#e9b949;margin-top:8px">행운의 과목 · ${SUB[f.sub].n}<br>오늘 이 수업 성적 +10</p>`}`:`<p class="sub">오늘의 운세는 하루에 한 번 뽑을 수 있어요.</p><div class="btns" style="justify-content:center"><button class="b a" data-a="fort">카드 뽑기</button></div>`}</div>
+ ${vpCard()}
  <div class="card dayend"><div><h3>오늘 남은 시간</h3><p class="sub">${vac?`개학까지 ${vacLeft()}일`:`오늘 수업 ${S.d.cls} / 3`} · 받지 않은 보상 ${Q.filter(([k,,n])=>questN(k)>=n&&!q.got.includes(k)).length}개 · ${untilRoll()} 뒤, 새벽 4시에 날이 바뀌어요. 남은 횟수와 받지 않은 보상은 다음 날로 넘어가지 않아요.</p></div></div>
  </div>`}
 
@@ -2396,7 +2418,7 @@ const AREAS_ALLEY=[['녹턴 앨리',222,215],['그린고츠',600,300],['올리�
 // 녹턴 앨리는 5학년부터 들어갈 수 있어요. 안쪽은 막다른 길이라 다른 길을 막지 않아요
 const alleyShut=i=>S.tab==='alley'&&ABOARD[i]?.[5]===NOC&&yr()<ANEED;
 const aLeft=()=>isProf()?99:Math.max(0,TDICE+(buffOn('D001')?1:0)-S.d.an);
-function lookAlley(i){let ask;const [k,n,,,,room,loot]=ABOARD[i],b=[],was=lootWas(),noc=room===NOC;S.d.aseen.push(String(i));if(!isProf())S.d.an++;inc('alley');
+function lookAlley(i){let ask;const [k,n,,,,room,loot]=ABOARD[i],b=[],was=lootWas(),noc=room===NOC;S.d.aseen.push(String(i));if(!isProf())S.d.an++;inc('alley');vpAdd('a');
  if(k==='event')ask=happen(AEV[n],noc?3:2,b);
  else if(k==='spot'){const none=!buffOn('P03')&&Math.random()<.25,again=none&&chance(nerveP(stat(NERVE))+retryUp());
   b.push(none&&!again?'구석구석 뒤졌지만 오늘은 아무것도 없었어요.':(again?'처음엔 빈손이었지만 용기를 내서 한 번 더 뒤졌어요. ':'')+'쓸 만한 것을 찾았어요. '+gain({items:{[pick(loot.split(' '))]:1+rnd(2)+(noc?1:0)+(useBuff('H009')?1:0)}}))}
@@ -3058,7 +3080,7 @@ function desktop(){
    <button class="record-line" data-a="go" data-id="rank"><span>기숙사 ${myRank}위</span><b>${tot[S.house].toLocaleString()}점</b></button>
    <div class="shortcuts">${[['spell','주문서'],['room','내 방'],['rank','기숙사컵'],['handbook','학교 안내서']].map(([k,v])=>`<button data-a="go" data-id="${k}">${v}</button>`).join('')}</div>
   </section>
-  <div class="daily-leaf">${onVac()?`<button class="record-line lesson-line" data-a="go" data-id="mail">${vignette('mail')}<span>오늘 보낸 편지 <b>${S.dq.l}통</b></span><b>편지함 열기 ›</b></button>`:`<button class="record-line lesson-line" data-a="go" data-id="class">${vignette('class')}<span>오늘 수업 <b>${S.d.cls} / 3</b></span><span class="class-ticks" aria-hidden="true">${[1,2,3].map(n=>`<i class="${n<=S.d.cls?'filled':''}"></i>`).join('')}</span><b>${left>0?'시간표 보기':'수업 완료'} ›</b></button>`}
+  <div class="daily-leaf">${onVac()?`<button class="record-line lesson-line" data-a="go" data-id="mail">${vignette('mail')}<span>오늘 보낸 편지 <b>${S.dq.l}통</b></span><b>편지함 열기 ›</b></button>${vpOn()?`<button class="record-line lesson-line" data-a="journal">${vignette('handbook')}<span>방학 계획표 <b>${S.vp.got.length} / ${VPLAN.length}칸</b></span><b>${vpDone().length?`보상 ${vpDone().length}개 받기`:'계획표 보기'} ›</b></button>`:''}`:`<button class="record-line lesson-line" data-a="go" data-id="class">${vignette('class')}<span>오늘 수업 <b>${S.d.cls} / 3</b></span><span class="class-ticks" aria-hidden="true">${[1,2,3].map(n=>`<i class="${n<=S.d.cls?'filled':''}"></i>`).join('')}</span><b>${left>0?'시간표 보기':'수업 완료'} ›</b></button>`}
   <section aria-labelledby="ah-no"><h2 id="ah-no" class="t-section" lang="en">Notices</h2><div class="ah-list">${news.map(([k,x])=>`<p class="t-compact"><i>${k}</i>${x}</p>`).join('')}</div><button class="inline-link" data-a="journal">학교 일지 전체 보기</button></section></div>
  </div>
  <section class="ah-sec ah-potion" aria-labelledby="ah-po"><h2 id="ah-po" class="t-section" lang="en">Potion Workshop</h2>
@@ -3186,7 +3208,7 @@ const MAILMAX=60,KEEPMAX=60;
 // 엽서 [이름표, 지도의 장소 이름, 가운데 x, y, 너비]. 다이애건 앨리 지도 그림을 그 자리만큼 잘라 보여 줘요
 const CARDS=[['wall','벽돌 담장',452,1236,214],['inn','리키 콜드런',221,1208,258],['bank','그린고츠 은행',600,262,362],['wand','올리밴더 지팡이 가게',969,242,258],['owl','아이롭스 부엉이 상점',217,562,258],['pen','스크리뷸러스 필기구점',451,574,258],['book','플러리시 앤 블러츠',749,574,258],['robe','말킨 부인의 옷가게',983,562,258],['ice','플로린 아이스크림 가게',215,886,258],['stall','노점 거리',457,916,226],['quid','퀴디치 용품점',747,900,258],['apo','멀페퍼 약재상',985,882,258],['clock','골동품 가게',749,1222,258],['floo','굴뚝 여행 정류장',983,1202,258],['noc','녹턴 앨리',222,214,388]];
 const cardName=k=>CARDS.find(c=>c[0]===k)?.[1]||'',cardPic=k=>{const c=CARDS.find(x=>x[0]===k);if(!c)return '';const [,n,x,y,w]=c,h=w*.8,pc=v=>(v*100).toFixed(2)+'%';return `<span class="pcard-pic" role="img" aria-label="${n} 엽서" style="background-size:${pc(1200/w)} auto;background-position:${pc((x-w/2)/(1200-w))} ${pc((y-h/2)/(1500-h))}"></span>`};
-const getCard=n=>{const c=CARDS.find(x=>x[1]===n);if(!c||S.cards.includes(c[0]))return '';S.cards.push(c[0]);return `${c[1]} 엽서를 한 장 챙겼어요. 편지에 넣어 보낼 수 있어요.`};
+const getCard=n=>{const c=CARDS.find(x=>x[1]===n);if(c)vpAdd('p',c[0]);if(!c||S.cards.includes(c[0]))return '';S.cards.push(c[0]);return `${c[1]} 엽서를 한 장 챙겼어요. 편지에 넣어 보낼 수 있어요.`};
 // 편지 주제. 번호로 주고받으니 순서를 바꾸지 말고 뒤에만 더해요. 앞의 14개는 언제나, 뒤는 방학에만 나와요
 const TOPIC1=14,TOPICS=['요즘 제일 자주 듣는 말','내가 투명 망토를 하루 빌린다면','어릴 때 진짜라고 믿었던 이야기','너랑 처음 만났을 때 든 생각','최근에 가장 크게 웃은 일','유령과 하루 바꿔 살기','내 반려동물이 말을 한다면 첫마디는?','세상에 하나뿐인 주문을 만든다면','요즘 푹 빠져 있는 것','아무도 모르는 나의 특기','다시 먹고 싶은 음식','십 년 뒤의 나에게 한마디','오늘 하루를 날씨로 말하면','너에게 추천하고 싶은 노래나 책',
  '방학에 꼭 해 보고 싶은 일','집에 오자마자 한 일','다이애건 앨리에서 딱 하나만 산다면','방학 숙제를 미루는 가장 그럴듯한 핑계','같이 여행을 간다면 어디로?','요즘 몇 시에 일어나는지 솔직하게','개학하면 제일 먼저 보고 싶은 사람','녹턴 앨리에서 길을 잃는다면','우리 동네를 한 문장으로 소개하기','방학 동안 새로 알게 된 것','아이스크림 새 맛을 만든다면','부엉이가 편지를 잘못 배달한다면'];
@@ -3208,7 +3230,7 @@ function penPal(){if(!onVac())return null;const day=absNow();
 const penRow=(d,id)=>S.pen.find(e=>e.d===d&&e.id===id);
 function penMark(d,id,name,k){let e=penRow(d,id);if(!e){e={d,id,name,out:0,in:0,got:0};S.pen.push(e);S.pen=S.pen.slice(-PENMAX)}e[k]=1;
  // 보상은 하루 짝마다 한 번. 우체국 편지로 와서 천천히 받아도 돼요
- if(e.out&&e.in&&!S.pen.some(x=>x.d===d&&x.got)){e.got=1;addMail({id:'pen'+d,from:'부엉이 우체국',fid:null,text:`${name}${particle(name,'과','와')} 펜팔 편지를 주고받았어요. 부지런한 펜팔에게 드리는 작은 선물이에요.`,gift:'coin:'+PENPAY,day:S.day,read:false,seen:0})}}
+ if(e.out&&e.in&&!S.pen.some(x=>x.d===d&&x.got)){e.got=1;inc('pen');vpAdd('g');addMail({id:'pen'+d,from:'부엉이 우체국',fid:null,text:`${name}${particle(name,'과','와')} 펜팔 편지를 주고받았어요. 부지런한 펜팔에게 드리는 작은 선물이에요.`,gift:'coin:'+PENPAY,day:S.day,read:false,seen:0})}}
 // 짝에게서 온 편지인지 확인해요. 사흘이 지난 짝은 끝난 걸로 봐요
 const penOpen=n=>n>0&&n<=absNow()+1&&n>=absNow()-PENDAYS;
 const penFor=(id,re)=>{if(re&&re.fid===id&&penOpen(cleanM(re.m).n)&&!penRow(re.m.n,id)?.out)return re.m.n;const p=penPal();return p&&p.id===id&&!penRow(p.day,id)?.out?p.day:0};
@@ -3218,9 +3240,9 @@ function trimInbox(){const re=S.inbox[ui.re];let n=0;S.inbox=S.inbox.filter(l=>l
 // 학기가 바뀔 때 한 번만 용돈을 줘요
 function payTerm(old){const k=termKey(),was=S.tk||termKey(absDay(old));S.tk=k;if(k===was)return '';S.coin+=ALLOW;if(S.coin===493)flag('T053');return ` 새 학기 용돈 ${money(ALLOW)}이 들어왔어요.`}
 // 방학이 시작되거나 끝난 것을 한 번씩 알려 줘요
-function syncVac(){if(!S.name||!S.rt||!calReady()||midTask()||ui.pop)return false;const on=onVac()?VAC.s:0,was=S.vs;if(on===was&&S.tk)return false;const pay=payTerm(S.day);S.vs=on;if(on===was)return !!pay;
+function syncVac(){if(!S.name||!S.rt||!calReady()||midTask()||ui.pop)return false;const on=onVac()?VAC.s:0,was=S.vs,vend=S.vp.s&&S.vp.s!==on?vpEnd():'';if(on&&S.vp.s!==on)S.vp=freshVP(on);if(on===was&&S.tk)return !!vend;const pay=payTerm(S.day)+vend;S.vs=on;if(on===was)return !!pay;
  S.d.die=0;ui.peek=-1;WALK=null;ui.evOpen=false;
- ui.pop=on?{t:'방학이 시작됐어요',b:`개학까지 ${vacLeft()}일이에요. 학교 활동은 잠시 쉬고, 다이애건 앨리 나들이와 편지, 제작, 방 꾸미기를 할 수 있어요.`+(was?'':' 방학에는 성적과 능력치가 오르지 않으니 편하게 쉬세요.')}:absDay()>VAC.e&&VAC.e>=was&&VAC.s===was?{t:'개학했어요',b:'새 학기 1일째예요. 수업과 학교 조사, 결투 클럽이 다시 열렸어요.'+(pay||'')}:{t:'방학이 끝났어요',b:'교장실에서 방학을 마쳤어요. 학교 활동이 다시 열렸어요.'+pay};return true}
+ ui.pop=on?{t:'방학이 시작됐어요',b:`개학까지 ${vacLeft()}일이에요. 학교 활동은 잠시 쉬고, 다이애건 앨리 나들이와 편지, 제작, 방 꾸미기를 할 수 있어요. 학교 일지에 있는 방학 계획표를 채우면 기념 망토도 받아요.`+(was?'':' 방학에는 성적과 능력치가 오르지 않으니 편하게 쉬세요.')}:absDay()>VAC.e&&VAC.e>=was&&VAC.s===was?{t:'개학했어요',b:'새 학기 1일째예요. 수업과 학교 조사, 결투 클럽이 다시 열렸어요.'+(pay||'')}:{t:'방학이 끝났어요',b:'교장실에서 방학을 마쳤어요. 학교 활동이 다시 열렸어요.'+pay};return true}
 function newDay(old,g){const unrep=S.inbox.filter(l=>l.fid&&!l.replied).length,gap=g-old;S.day=g;S.buf=S.buf.filter(k=>!BUFF[k].day);ui.amt=0;ui.bev=null;WALK=null;S.tpos=S.apos=0;ui.tin='';ui.tev=null;S.d=freshD();S.d.unrep=unrep;S.raceRes='';S.pp=Math.min(999,S.pp+20);S.dq={c:0,l:0,m:0,q:0,got:[]};let pm='';
  S.pets.forEach(p=>{if(p.fed<S.day-1)p.fs=0});
  if(cp()&&cp().love>=5&&Math.random()<.5){const gf=pick(PETS[cp().k].gift);add(gf,1);pm=` ${cp().n} 녀석이 머리맡에 ${objectName(IT[gf].n)} 물어다 놨어요.`}
@@ -3498,7 +3520,8 @@ const A={
  wqIntro(){ui.wq={mode:'intro'};scrollTo(0,0)},
  dq(d){const q=quests().find(x=>x[0]===d.id);if(!q||S.dq.got.includes(q[0])||questN(q[0])<q[2])return;S.dq.got.push(q[0]);ui.msg=`퀘스트 완료! `+gain({coin:q[3]});
   if(quests().every(x=>S.dq.got.includes(x[0])))ui.msg+=' 오늘 할 일을 다 끝내서 보너스 상자가 열렸어요. '+gain({items:{S021:1,S022:1}})},
- fort(){if(S.fort.d===S.day)return;S.fort={d:S.day,i:freshIndex(FORT.length,S.fortLog,20),sub:pick(Object.keys(SUB).filter(k=>!SUB[k].yr||S.year>=SUB[k].yr))}},
+ vp(d){const q=VPLAN.find(x=>x[0]===d.id);if(!q||!vpOn()||!vpDone().includes(q))return;ui.msg='방학 계획표 한 칸을 채웠어요! '+vpPay(q)},
+ fort(){if(S.fort.d===S.day)return;vpAdd('f');S.fort={d:S.day,i:freshIndex(FORT.length,S.fortLog,20),sub:pick(Object.keys(SUB).filter(k=>!SUB[k].yr||S.year>=SUB[k].yr))}},
  popOk(){ui.pop=null},
  ask(d){const o=ui.pop?.opts?.[+d.id];ui.pop=null;if(o?.[1])return o[1]()},
  syncNow(){saveDirty=true;clearTimeout(saveT);return pushSave()},
@@ -3586,7 +3609,7 @@ const A={
   if(r.id==='R01'&&S.sk.potion>=10)flag('T028');
   for(const [k,n] of r.need){add(k,-n);if(S.found[k])S.found[k]=Math.max(0,S.found[k]-n)}
   if(r.need.some(([k])=>k==='S012')&&!has('S012'))flag('T030');
-  const more=chance(extraP(stat(DRIVE)));add(r.out,more?2:1);S.made++;S.dq.m++;inc('brewStreak');if(S.n.brewStreak>(S.n.brewMax|0))S.n.brewMax=S.n.brewStreak;addU('recs',r.id);ui.brew=null;ui.msg=`${IT[r.out].n} 완성! ${more?'야망을 담아 끝까지 짜냈더니 한 병 더 나왔어요. 두 병 모두 ':''}가방에 넣어뒀어요.${S.year<3&&!onVac()?statUp(DRIVE):''}`},
+  const more=chance(extraP(stat(DRIVE)));add(r.out,more?2:1);S.made++;S.dq.m++;vpAdd('k');inc('brewStreak');if(S.n.brewStreak>(S.n.brewMax|0))S.n.brewMax=S.n.brewStreak;addU('recs',r.id);ui.brew=null;ui.msg=`${IT[r.out].n} 완성! ${more?'야망을 담아 끝까지 짜냈더니 한 병 더 나왔어요. 두 병 모두 ':''}가방에 넣어뒀어요.${S.year<3&&!onVac()?statUp(DRIVE):''}`},
  use(d){const it=IT[d.id];if(it?.c!=='potion'||!BUFF[d.id]||!has(d.id))return;const t=takeBuff(d.id);if(t)ui.msg=`${objectName(it.n)} 마셨어요. ${t}`},
  eat(d){const it=IT[d.id];if(!it||it.c!=='snack'||!has(d.id))return;const nw=!S.snacks.includes(d.id),t=takeBuff(d.id);if(!t)return;addU('snacks',d.id);
   ui.msg=`${objectName(it.n)} 먹었어요. ${t}${nw?' · 간식 도감에 새로 적었어요!':''}`},
@@ -3745,8 +3768,8 @@ const A={
   if(re&&!re.replied){re.replied=1;if(re.day===S.day)inc('sameDayRe');if(S.d.unrep>=3&&!S.inbox.some(l=>l.fid&&!l.replied&&l.day<S.day))flag('T008')}ui.re=-1;
   S.sentBox.unshift({to:toName,text:body,day:S.day,paper:paper?IT[paper].n.replace(/ \d매$/,''):'기본 편지지',seal:seal?IT[seal].n:'',m});S.sentBox=S.sentBox.slice(0,40);
   if(self){flag('T002');S.inbox.unshift({id:'s'+Date.now(),from:S.name,text:body,m,gift,day:S.day,read:false,seen:0});ui.msg='부엉이가 방 안을 한 바퀴 돌더니 편지를 도로 내 책상에 놓고 갔어요.'}
-  else{const was=Math.min(LETCAP,S.d.to.length);
-   for(const p of to){const n=pens.get(p.id);if(n)penMark(n,p.id,p.name,'out');if(p.npc&&!S.reply.includes(p.id))S.reply.push(p.id);if(!S.d.to.includes(String(p.id)))S.d.to.push(String(p.id))}
+  else{const was=Math.min(LETCAP,S.d.to.length);if(m.c)vpAdd('c');if(m.t>=0)vpAdd('t');
+   for(const p of to){vpAdd('m',String(p.id));const n=pens.get(p.id);if(n)penMark(n,p.id,p.name,'out');if(p.npc&&!S.reply.includes(p.id))S.reply.push(p.id);if(!S.d.to.includes(String(p.id)))S.d.to.push(String(p.id))}
    const pay=onVac()?LETPAY*(Math.min(LETCAP,S.d.to.length)-was):0;
    ui.msg=`부엉이가 ${toName}에게 날아갔어요.${to.every(p=>p.npc)?' 내일쯤 답장이 올 거예요.':''}${pay?' 우체국 방학 선물 '+gain({coin:pay}):''}`}
   ui.draft=ui.gift=ui.card='';ui.topic=-1;ui.many=null;S.sent+=N;S.dq.l+=N},
