@@ -20,3 +20,10 @@ body.school header .t-utility[data-id=me]{--pi:url("art/px/user.png")}body.schoo
 .oldmap .g-move{--pi:url("art/px/boots.png")}.oldmap .g-full{--pi:url("art/px/atlas.png")}.oldmap .g-pin{--pi:url("art/px/pin.png")}.oldmap .zk-in{--pi:url("art/px/plus.png")}.oldmap .zk-out{--pi:url("art/px/minus.png")}
 .oldmap .vnb[data-a=step]{--pi:url("art/px/boots.png")}.oldmap .vnb[data-a=peek]{--pi:url("art/ui-no.png")}.oldmap .vnb:is([data-a=roll],[data-a=reroll]){--pi:url("art/px/dice.png")}.oldmap .vnb[data-a=look]{--pi:url("art/px/search.png")}
 .oldmap .kg,.oldmap .zkeys button::after,body.school .board.oldmap .vnb:is([data-a=step],[data-a=peek],[data-a=roll],[data-a=reroll],[data-a=look])::after{width:24px;height:24px;border:0;border-radius:0;background:var(--pi) center/contain no-repeat;image-rendering:pixelated}
+/* 방학: 쉬는 메뉴와 안내, 편지 보관함 */
+body.school #nav .t-nav.rest:not([aria-current=page]){opacity:.5}
+.vacout{max-width:640px;margin-inline:auto}
+.mrow b small.kept{color:#d9a94a}
+body.school.playing #m .schoolwindow.paper .mbox .tabs3{display:grid;grid-template-columns:1fr 1fr}
+body.school.playing #m .schoolwindow.paper .letter>b{color:#f3e6c4!important}
+body.school.playing #m .schoolwindow.paper .letter .post-greeting{color:#e0b25a!important}
