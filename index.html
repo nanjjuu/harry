@@ -227,7 +227,7 @@ main{padding-bottom:150px}
 <link rel="stylesheet" href="hat.css?v=1">
 <link rel="stylesheet" href="wings.css?v=1">
 <link rel="stylesheet" href="oldmap.css?v=3">
-<link rel="stylesheet" href="pixels.css?v=3">
+<link rel="stylesheet" href="pixels.css?v=4">
 </head>
 <body>
 <div class="folio-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -1138,8 +1138,8 @@ const NPC=[
 const RUNES=['○','△','□','◇','☆','♡'];
 
 /* ───────── 상태 ───────── */
-const LISTS=['inbox','got','friends','reply','titles','yrSubs','papers','recs','places','helpProfs','helpYears','bought','lights','catPlaces','snacks','sentBox','drafts','lowEver','brooms','pets'];
-const freshD=()=>({tn:0,tseen:[],an:0,aseen:[],demo:0,clues:0,thr:0,d1:0,pot:0,snk:0,rr:0,up:[],libPass:0,histComplete:0,starComplete:0,rolls:0,more:0,die:0,seen:[],cls:0,subs:[],help:[],jobs:[],duel:0,forest:0,spots:[],race:0,kit:0,owls:[],prac:0,unrep:0,greenLeaf:0,to:[]});
+const LISTS=['inbox','got','friends','reply','titles','yrSubs','papers','recs','places','helpProfs','helpYears','bought','lights','catPlaces','snacks','sentBox','drafts','lowEver','brooms','pets','cards','pen'];
+const freshD=()=>({tn:0,tseen:[],an:0,aseen:[],demo:0,clues:0,thr:0,d1:0,pot:0,snk:0,rr:0,up:[],libPass:0,histComplete:0,starComplete:0,rolls:0,more:0,die:0,seen:[],cls:0,subs:[],help:[],jobs:[],duel:0,forest:0,spots:[],pal:[],race:0,kit:0,owls:[],prac:0,unrep:0,greenLeaf:0,to:[]});
 const fresh=()=>({v:2,pid:Math.random().toString(36).slice(2,10),name:'',house:'',hair:0,skin:0,year:1,exp:0,coin:ALLOW,day:1,pts:0,
  sk:Object.fromEntries(Object.keys(SUB).map(k=>[k,0])),inv:{S001:2,S002:3,S011:2,S012:1,S013:1},
  room:{bed:'',desk:'',deco:'',light:'',wall:'',floor:'',pet:''},furn:[{id:'BED',x:17,y:5,f:0}],bedding:[],
@@ -1147,7 +1147,7 @@ const fresh=()=>({v:2,pid:Math.random().toString(36).slice(2,10),name:'',house:'
  wand:null,fac:'',titles:[],title:'',clue:0,solved:0,jobs:0,wage:0,betWin:0,broke:0,duelWin:0,made:0,sent:0,pink:0,raceRes:'',clsN:0,aff:Object.fromEntries(Object.keys(SUB).map(k=>[k,0])),pp:100,
  broom:'',brooms:[],pets:[],comp:0,owl:-1,wear:'',dq:{c:0,l:0,m:0,q:0,got:[]},fort:{d:0,i:0,sub:'spell'},
  d:freshD(),n:{},fl:{},clsBy:{},found:{},prac:{},mast:{},buf:[],prof:0,xp:[0,0,0,0,0],lec:[],lecAt:0,lecN:0,lecLog:[],yrSubs:[],papers:[],recs:[],places:[],helpProfs:[],helpYears:[],bought:[],lights:[],catPlaces:[],snacks:[],sentBox:[],drafts:[],lowEver:[],
- sch:0,fortLog:[],evLog:[],goal:'',goalWage:0,goalDay:0,lastSend:0,lastCm:0,lastCheer:'',lastLost:'',bpos:0,tpos:0,apos:0,mv:2,pf:0,rt:0,vs:0,tk:''});
+ sch:0,fortLog:[],evLog:[],goal:'',goalWage:0,goalDay:0,lastSend:0,lastCm:0,lastCheer:'',lastLost:'',cards:[],pen:[],bpos:0,tpos:0,apos:0,mv:2,pf:0,rt:0,vs:0,tk:''});
 const numMap=(o,max=1e6)=>{const r={};if(o&&typeof o==='object')for(const k in o){const v=+o[k];if(isFinite(v))r[k]=Math.max(0,Math.min(max,Math.floor(v)))}return r};
 const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o};
  if(o.v<2){// 설정집 v1.3 이전 저장 데이터 옮기기
@@ -1185,6 +1185,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  s.n=numMap(o.n);s.fl=numMap(o.fl,1e9);s.clsBy=numMap(o.clsBy);s.found=numMap(o.found);s.prac=numMap(o.prac);
  // 숙련도가 생기기 전 저장은 연습 횟수로 옮기고, 능력치 순서가 바뀐 옛 기록은 비워요
  if(o.mast)s.mast=numMap(o.mast,100);else{for(const k in s.prac)s.mast[k]=Math.min(100,s.prac[k]*4);s.lowEver=[]}
+ s.cards=[...new Set(s.cards)].filter(k=>CARDS.some(c=>c[0]===k));s.pen=s.pen.filter(e=>e&&typeof e==='object').slice(-PENMAX).map(e=>({d:e.d|0,id:str(e.id,64),name:str(e.name,12),out:e.out?1:0,in:e.in?1:0,got:e.got?1:0}));
  s.inbox=s.inbox.filter(l=>l&&typeof l==='object').slice(0,150);s.sentBox=s.sentBox.filter(l=>l&&typeof l==='object').slice(0,40);s.drafts=s.drafts.filter(l=>l&&typeof l==='object').slice(0,5);
  s.aff={};for(const k in SUB)s.aff[k]=Math.max(0,(o.aff&&o.aff[k])|0);
  const dd=o.d&&typeof o.d==='object'?o.d:{},fd=freshD();s.d={...fd};for(const k in fd)s.d[k]=Array.isArray(fd[k])?(Array.isArray(dd[k])?dd[k].slice(0,200):[]):Math.max(0,dd[k]|0);
@@ -1194,7 +1195,7 @@ const fix=o=>{const f=fresh();if(!o||typeof o!=='object'||!o.v)return f;o={...o}
  const ft=o.fort&&typeof o.fort==='object'?o.fort:{};s.fort={d:ft.d|0,i:Math.abs(ft.i|0)%FORT.length,sub:SUB[ft.sub]?ft.sub:'spell'};
  for(const k of['energy','jobN','bets','tea','focus2'])delete s[k];return s};
 let S=fresh();
-const initialUI={tin:'',tev:null,asg:{},rolling:false,far:0,cam:null,bev:null,peek:-1,places:false,lsel:null,pick:'',back:null,recSel:-1,localFail:false,officeTab:1,category:'배경과 음악',fold:5,rowKey:'',adminPage:0,journal:false,minimized:false,dw:'',dwIn:false,dwTop:false,expanded:false,gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',vd:'',gy:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
+const initialUI={tin:'',tev:null,asg:{},rolling:false,far:0,cam:null,bev:null,peek:-1,places:false,lsel:null,pick:'',back:null,recSel:-1,localFail:false,officeTab:1,category:'배경과 음악',fold:5,rowKey:'',adminPage:0,journal:false,minimized:false,dw:'',dwIn:false,dwTop:false,expanded:false,gate:true,email:'',pw:'',err:'',busy:false,setup:false,net:'',who:'',msg:'',pop:null,cls:null,duel:null,draft:'',to:'',gift:'',code:'',out:'',nm:'',hs:'',hair:0,skin:0,wq:null,pn:'',amt:0,evOpen:false,sort:null,prof:'spell',nt:'',vd:'',gy:'',ato:'',akind:'coin',aval:'',aitem:'H002',amemo:'',ep:'',rd:null,brew:null,paper:'basic',seal:'',card:'',topic:-1,many:null,re:-1,dday:0,goalPick:'',cheer:'',mtab:'in'};
 const ui={...initialUI};
 const KEY='asterin-save-v1';
 const loadLocal=()=>{try{return fix(JSON.parse(localStorage.getItem(lkey())))}catch(e){return fresh()}};
@@ -1383,13 +1384,13 @@ function scenePanel(){
 
 async function poll(){if(!sb||!uid)return;const me=uid;
  const p=await sb.from('players').select('*');
- if(!p.error&&me===uid){others={};p.data.forEach(x=>{if(x.user_id!==me)others[x.user_id]=cleanP(x,x.user_id)})}
+ if(!p.error&&me===uid){others={};p.data.forEach(x=>{if(x.user_id!==me){others[x.user_id]=cleanP(x,x.user_id);others[x.user_id].at=Date.parse(x.updated_at)||0}});polled=me}
  const l=await sb.from('letters').select('*').eq('to_id',me);
  if(!l.error&&me===uid&&l.data.length){
   l.data.forEach(x=>{if(S.got.includes(x.id))return;S.got.push(x.id);const k=giftKind(x.gift),ok=k&&(k[0]==='item'||x.admin===true);
-   const L={id:x.id,from:str(x.from_name,12)||'누군가',fid:x.admin===true?null:str(x.from_id,64)||null,text:str(x.body,300),gift:ok?x.gift:null,day:S.day,read:false,seen:0};
+   const {text,m}=x.admin===true?{text:str(x.body,300),m:{}}:unpackM(str(x.body,300)),L={id:x.id,from:str(x.from_name,12)||'누군가',fid:x.admin===true?null:str(x.from_id,64)||null,text,m,gift:ok?x.gift:null,day:S.day,read:false,seen:0};
    if(ok&&(k[0]==='coin'||k[0]==='pts')&&k[1]<0){gain({[k[0]]:k[1]});L.read=true}
-   addMail(L)});
+   addMail(L);if(L.fid&&penOpen(m.n))penMark(m.n,L.fid,L.from,'in')});
   S.got=S.got.slice(-200);trimInbox();save();
   sb.from('letters').delete().in('id',l.data.map(x=>x.id)).then(()=>{},()=>{})}
 
@@ -2853,7 +2854,7 @@ function presentPost(l,preview=false){
   if(preview){
    clearTimeout(timer);
    dialog.classList.remove('breaking');
-   dialog.querySelector('.post-stage').outerHTML=`<article class="post-sample unfolded"><div class="post-greeting" lang="en">Dear ${esc(recipient)},</div><p>${esc(l.text)}</p></article>`;
+   dialog.querySelector('.post-stage').outerHTML=`<article class="post-sample unfolded"><div class="post-greeting" lang="en">Dear ${esc(recipient)},</div>${letterTop(cleanM(l.m))}<p>${esc(l.text)}</p>${letterEnd(cleanM(l.m))}</article>`;
    dialog.querySelector('.post-instruction').textContent='미리보기입니다. 편지는 발송되지 않았습니다.';
    dialog.querySelector('.post-skip').remove();
    dialog.querySelector('.post-dismiss').focus();
@@ -2912,22 +2913,27 @@ function vMail(){const ps=people().filter(p=>!p.me);
  const li=(l,i)=>{const k=giftKind(l.gift),fresh=l.seen===0;
   return `${mt==='in'&&i===old&&old>0?'<div class="h4 mold">이전 편지</div>':''}<button class="mrow${fresh?' new':''}" data-a="letter" data-id="${i}" aria-current="${l===sel}"><span class="menv${fresh?'':' open'}" aria-hidden="true"></span><span class="g"><b>${esc(l.from)}${fresh?'<small> 새 편지</small>':l.keep&&mt==='in'?'<small class="kept"> 보관</small>':''}</b><span class="sub">${fresh?'봉인된 편지 · '+l.day+'일째':esc(first(l.text))}</span></span>${k?(l.read?`<span class="mst done" title="${esc(giftReceipt(l.gift))}">수령 완료</span>`:`<span class="mst gift">${fresh?'선물 있음':'선물 받기'}</span>`):`<span class="mst">${l.day}일째</span>`}</button>`};
  const kept=S.inbox.filter(l=>l.keep).length;
- const box=mt==='sent'?(S.sentBox.length?S.sentBox.map(l=>`<div class="letter" data-s="${esc([...l.to][0]||'?')}"><b>${esc(l.to)}에게</b> <span class="sub">${l.day}일째 · ${esc(l.paper)}${l.seal?` · ${esc(l.seal)}`:''}</span><p>${esc(l.text)}</p></div>`).join(''):'<p class="sub">아직 보낸 편지가 없어요.</p>')
+ const box=mt==='sent'?(S.sentBox.length?S.sentBox.map(l=>`<div class="letter" data-s="${esc([...l.to][0]||'?')}"><b>${esc(l.to)}에게</b> <span class="sub">${l.day}일째 · ${esc(l.paper)}${l.seal?` · ${esc(l.seal)}`:''}</span>${letterTop(cleanM(l.m))}<p>${esc(l.text)}</p></div>`).join(''):'<p class="sub">아직 보낸 편지가 없어요.</p>')
   :mt==='draft'?(S.drafts.length?S.drafts.map((l,i)=>`<div class="letter" data-s="✎"><b>임시 저장 · ${l.day}일째</b><p>${esc(l.text)}</p><div class="btns"><button class="b" data-a="draftLoad" data-id="${i}">이어 쓰기</button></div></div>`).join(''):'<p class="sub">임시 저장한 편지가 없어요.</p>')
   :mt==='keep'?(kept?`<div class="mlist">${S.inbox.map((l,i)=>l.keep?li(l,i):'').join('')}</div>`:'<p class="sub">아직 보관한 편지가 없어요. 받은 편지를 열어 보관하기를 누르면 여기에 남아요.</p>')
   :(S.inbox.length?`<div class="mlist">${S.inbox.map(li).join('')}</div><p class="sub">받은 편지는 최근 ${MAILMAX}통까지 남아요. 오래 간직하고 싶은 편지는 보관해 주세요.</p>`:'<p class="sub">아직 편지가 없어요. 먼저 한 통 보내보면 답장이 올지도 몰라요.</p>');
- const detail=l=>{const k=giftKind(l.gift),i=S.inbox.indexOf(l),wait=k&&!l.read;
+ const detail=l=>{const m=cleanM(l.m),k=giftKind(l.gift),i=S.inbox.indexOf(l),wait=k&&!l.read;
   return `<div class="card mdetail"><div class="btns mback"><button class="b g" data-a="letterBack">‹ ${mt==='keep'?'편지 보관함':'받은 편지함'}</button></div>
-  <div class="letter big" tabindex="-1" data-s="${esc([...l.from][0]||'?')}"><b>${esc(l.from)}</b> <span class="sub">${l.day}일째${l.replied?' · 답장함':''}</span><div class="post-greeting" lang="en">Dear ${esc(S.name)},</div><p class="ltxt">${esc(l.text)}</p></div>
+  <div class="letter big"${m.p?` data-paper="${m.p}"`:''} tabindex="-1" data-s="${esc([...l.from][0]||'?')}"><b>${esc(l.from)}</b> <span class="sub">${l.day}일째${l.replied?' · 답장함':''}${m.n?' · 펜팔 편지':''}</span>${letterTop(m)}<div class="post-greeting" lang="en">Dear ${esc(S.name)},</div><p class="ltxt">${esc(l.text)}</p>${letterEnd(m)}</div>
   ${k?`<div class="mgift"><span>${l.read?'수령 완료 · '+esc(giftReceipt(l.gift)):'함께 온 선물 · '+esc(giftName(l.gift))}</span>${l.read?(k[0]==='item'?'<button class="b g" data-a="go" data-id="bag">가방에서 보기</button>':''):`<button class="b a" data-a="claim" data-id="${i}">${esc(giftName(l.gift))}${k[0]==='item'?' × 1':''} 받기</button>`}</div>`:''}
   <div class="btns"><button class="b g" data-a="reopen" data-id="${i}">봉투 다시 보기</button><button class="b g" data-a="keepMail" data-id="${i}" aria-pressed="${!!l.keep}">${l.keep?'보관 풀기':'보관하기'}</button>${l.fid&&!l.replied?`<button class="b${wait?'':' a'}" data-a="reply" data-id="${i}">답장 쓰기</button>`:''}<button class="b g" data-a="compose">새 편지 쓰기</button></div></div>`};
- const compose=`<div class="card mwrite"><h3>편지 쓰기</h3>${re?`<p class="note">${esc(re.from)}에게 답장을 쓰는 중이에요. <button class="b g" data-a="replyOff">답장 취소</button></p>`:''}
- <label for="to">받는 사람</label><select id="to" data-k="to" ${re?'disabled':''}><option value="" ${ui.to?'':'selected'}>받는 사람 고르기</option><option value="me" ${ui.to==='me'?'selected':''}>나에게 보내기</option>${ps.map(p=>`<option value="${esc(p.id)}" ${ui.to===p.id?'selected':''}>${esc(p.name)} · ${HOUSES[p.house].n} (${p.src})</option>`).join('')}</select>
+ const pal=penPal(),pe=pal&&penRow(pal.day,pal.id),wait=S.pen.filter(e=>e.d!==pal?.day&&penOpen(e.d)&&!e.got&&e.out!==e.in&&!S.pen.some(x=>x.d===e.d&&x.got));
+ const pals=pal?`<div class="penpal"><div><b>오늘의 펜팔 · ${esc(pal.name)}</b><span>${pe?.got||S.pen.some(x=>x.d===pal.day&&x.got)?'편지를 주고받았어요. 보상은 받은 편지함에 있어요.':pe?.out?'편지를 보냈어요. 답장이 오면 둘 다 보상을 받아요.':pe?.in?`먼저 편지가 왔어요! 답장하면 둘 다 ${money(PENPAY)}을 받아요.`:`서로 편지를 주고받으면 둘 다 ${money(PENPAY)}을 받아요.`}</span>${wait.map(e=>`<span>${esc(e.name)} · ${e.out?'답장을 기다리는 중':'아직 답장하지 않았어요'}</span>`).join('')}</div>${pe?.out||ui.to===pal.id&&!ui.many||re?'':'<button type="button" class="b" data-a="palTo">펜팔에게 쓰기</button>'}</div>`:'';
+ const many=!re&&ui.many?ui.many.filter(id=>ps.some(p=>p.id===id)):null,pub=ui.card&&S.cards.includes(ui.card)?ui.card:'';
+ const compose=`<div class="card mwrite"><h3>편지 쓰기</h3>${pals}${re?`<p class="note">${esc(re.from)}에게 답장을 쓰는 중이에요. <button class="b g" data-a="replyOff">답장 취소</button></p>`:''}
+ ${many?`<div class="mhead"><b>받는 사람 ${many.length}/${MANY}명</b><button type="button" class="b g" data-a="manyOff">한 명에게 보내기</button></div><div class="tg mchips" role="group" aria-label="받는 사람 고르기">${ps.map(p=>`<button type="button" data-a="manyPick" data-id="${esc(p.id)}" aria-pressed="${many.includes(p.id)}" ${!many.includes(p.id)&&many.length>=MANY?'disabled':''}>${esc(p.name)}</button>`).join('')}</div>`:`<label for="to">받는 사람</label><select id="to" data-k="to" ${re?'disabled':''}><option value="" ${ui.to?'':'selected'}>받는 사람 고르기</option><option value="me" ${ui.to==='me'?'selected':''}>나에게 보내기</option>${ps.map(p=>`<option value="${esc(p.id)}" ${ui.to===p.id?'selected':''}>${esc(p.name)} · ${HOUSES[p.house].n} (${p.src})</option>`).join('')}</select>${re?'':'<button type="button" class="b g mmany" data-a="manyOn">여러 명에게 보내기</button>'}`}
+ <div class="mhead"><b>${TOPICS[ui.topic]?`주제 · ${TOPICS[ui.topic]}`:'무슨 말을 쓸지 고민된다면'}</b><span>${TOPICS[ui.topic]?'<button type="button" class="b g" data-a="topicOff">빼기</button>':''}<button type="button" class="b g" data-a="topic">${TOPICS[ui.topic]?'다시 뽑기':'주제 뽑기'}</button></span></div>
  <label for="draft">내용 (200자까지)</label><textarea id="draft" data-k="draft" maxlength="200" placeholder="${onVac()?'방학은 어떻게 보내고 있어?':'오늘 수업 어땠어?'}">${esc(ui.draft)}</textarea>
+ <div class="mhead"><b>엽서 넣기</b><span class="sub">모은 엽서 ${S.cards.length}/${CARDS.length}장</span></div>${S.cards.length?`<div class="mcards" role="group" aria-label="엽서 고르기">${CARDS.filter(c=>S.cards.includes(c[0])).map(c=>`<button type="button" data-a="card" data-id="${c[0]}" aria-pressed="${pub===c[0]}">${cardPic(c[0])}<small>${c[1]}</small></button>`).join('')}</div>`:'<p class="sub">방학에 다이애건 앨리의 가게에 들르면 엽서가 생겨요. 한번 모은 엽서는 몇 번이든 보낼 수 있어요.</p>'}
  <label for="paper">편지지</label><select id="paper" data-k="paper"><option value="basic">기본 편지지 (무료)</option>${papers.map(id=>`<option value="${id}" ${ui.paper===id?'selected':''}>${IT[id].n.replace(/ \d매$/,'')} (${has(id)}장)</option>`).join('')}</select>
  <label for="seal">봉인</label><select id="seal" data-k="seal"><option value="">봉인 없이</option>${seals.map(id=>`<option value="${id}" ${ui.seal===id?'selected':''}>${IT[id].n}</option>`).join('')}</select>
  <label for="gift">같이 보낼 선물</label><select id="gift" data-k="gift"><option value="">선물 없이 보내기</option>${gifts.map(id=>`<option value="${id}" ${ui.gift===id?'selected':''}>${IT[id].n} (${free(id)}개)</option>`).join('')}</select>
- <div class="btns"><button class="b g" type="button" data-post-preview>봉투 미리보기</button><button class="b a" data-a="sendAsk">부엉이 편에 보내기</button><button class="b g" data-a="draftSave">임시 저장</button><button class="b g" data-a="owl">우편 담당: ${S.pets[S.owl]?esc(S.pets[S.owl].n):'학교 부엉이'}${owls().length?' (바꾸기)':''}</button></div><p class="sub" style="margin-top:8px">지금까지 보낸 편지 ${S.sent}통. 기본 편지지는 무료예요. 내 부엉이가 없으면 학교 부엉이가 배달해요.</p>
+ <div class="btns"><button class="b g" type="button" data-post-preview>봉투 미리보기</button><button class="b a" data-a="sendAsk">부엉이 편에 보내기</button><button class="b g" data-a="draftSave">임시 저장</button><button class="b g" data-a="owl">우편 담당: ${S.pets[S.owl]?esc(S.pets[S.owl].n):'학교 부엉이'}${owls().length?' (바꾸기)':''}</button></div><p class="sub" style="margin-top:8px">지금까지 보낸 편지 ${S.sent}통. 기본 편지지는 무료예요. ${many?'편지지와 선물은 받는 사람 수만큼 필요해요. ':''}${onVac()?`방학에는 하루 ${LETCAP}명까지, 친구 한 명에게 처음 보낼 때마다 ${money(LETPAY)}을 받아요. `:''}내 부엉이가 없으면 학교 부엉이가 배달해요.</p>
 </div>`;
  return `<div class="wrap">${note()}<div class="grid mailgrid${sel?' reading':''}">
  <div class="card mbox"><h3 class="owl-name" lang="en">Owl Post</h3><div class="tabs3">${[['in',`받은 편지 ${S.inbox.length}${nw?` · 새 편지 ${nw}`:''}`],['keep',`보관함 ${kept}`],['sent',`보낸 편지 ${S.sentBox.length}`],['draft',`임시 저장 ${S.drafts.length}`]].map(([k,n])=>`<button data-a="mtab" data-id="${k}" aria-pressed="${mt===k}">${n}</button>`).join('')}</div>${box}</div>
@@ -3023,7 +3029,7 @@ const hasMail=()=>S.inbox.some(l=>!l.read&&giftKind(l.gift));
 const newMail=()=>S.inbox.filter(l=>l.seen===0).length;
 // 홈 추천 행동: 위에서부터 처음 맞는 것 하나만 보여줘요
 function nextStep(){const left=3-S.d.cls;
- if(onVac())return newMail()?['go','mail','새 편지가 왔어요','부엉이가 창가에서 기다리고 있어요.','편지 읽기']:!S.dq.l?['go','mail',`방학이에요, 개학까지 ${vacLeft()}일`,'친구들은 어떻게 지내는지 편지를 써 보세요.','편지 쓰기']:aLeft()?['go','alley','다이애건 앨리가 열려 있어요','방학에만 갈 수 있는 거리예요. 가게를 구경하고 골목을 조사해 보세요.','다이애건 앨리로']:['go','room','오늘은 푹 쉬어도 좋아요','방을 꾸미거나 반려동물과 놀아 보세요.','내 방으로'];
+ if(onVac())return newMail()?['go','mail','새 편지가 왔어요','부엉이가 창가에서 기다리고 있어요.','편지 읽기']:!S.dq.l?['go','mail',`방학이에요, 개학까지 ${vacLeft()}일`,penPal()?`오늘의 펜팔은 ${esc(penPal().name)}${particle(penPal().name,'이에요','예요')}. 편지를 주고받으면 둘 다 선물을 받아요.`:'친구들은 어떻게 지내는지 편지를 써 보세요.','편지 쓰기']:aLeft()?['go','alley','다이애건 앨리가 열려 있어요','방학에만 갈 수 있는 거리예요. 가게를 구경하고 골목을 조사해 보세요.','다이애건 앨리로']:['go','room','오늘은 푹 쉬어도 좋아요','방을 꾸미거나 반려동물과 놀아 보세요.','내 방으로'];
  if(!S.evDone)return ['evOpen','',esc(EV[S.ev].t),'대연회장이 웅성거려요. 무슨 일인지 들어 봐요.','오늘의 사건 보기'];
  if(!S.wand)return ['go','me','아직 지팡이가 없어요','학생 수첩에서 손에 맞는 첫 지팡이를 골라 보세요.','첫 지팡이 고르기'];
  if(left>0)return ['go','class',`오늘 수업이 ${left===1?'한':left===2?'두':'세'} 번 남았어요`,'시간표에서 듣고 싶은 과목을 골라 보세요.','시간표 열기'];
@@ -3176,6 +3182,37 @@ function leaveGuard(next){
 const VMAIL=['집에 오니까 조용해서 좀 이상해. 너는 방학 잘 보내고 있어?','오늘은 늦잠을 실컷 잤어. 일어나니까 점심이더라. 너는 몇 시에 일어났어?','방학 숙제는 시작했어? 나는 깃펜만 깎아 놨어.','창밖에 부엉이가 앉아 있길래 네 편지인 줄 알고 뛰어나갔어. 답장 기다릴게!','어제는 하루 종일 비가 왔어. 거기 날씨는 어때?','개학하면 제일 먼저 뭐 하고 싶어? 나는 대연회장 푸딩부터 먹을래.','서랍을 정리하다가 우리 첫 수업 필기를 찾았어. 글씨가 엉망이라 한참 웃었어.'];
 // 받은 편지는 60통까지 남기고, 안 읽은 편지와 선물이 남은 편지, 보관한 편지(60통까지)는 지우지 않아요. 답장 쓰던 편지의 자리도 함께 맞춰요
 const MAILMAX=60,KEEPMAX=60;
+// ── 방학 편지: 엽서, 편지 주제, 여러 명에게 보내기, 펜팔
+// 엽서 [이름표, 지도의 장소 이름, 가운데 x, y, 너비]. 다이애건 앨리 지도 그림을 그 자리만큼 잘라 보여 줘요
+const CARDS=[['wall','벽돌 담장',452,1236,214],['inn','리키 콜드런',221,1208,258],['bank','그린고츠 은행',600,262,362],['wand','올리밴더 지팡이 가게',969,242,258],['owl','아이롭스 부엉이 상점',217,562,258],['pen','스크리뷸러스 필기구점',451,574,258],['book','플러리시 앤 블러츠',749,574,258],['robe','말킨 부인의 옷가게',983,562,258],['ice','플로린 아이스크림 가게',215,886,258],['stall','노점 거리',457,916,226],['quid','퀴디치 용품점',747,900,258],['apo','멀페퍼 약재상',985,882,258],['clock','골동품 가게',749,1222,258],['floo','굴뚝 여행 정류장',983,1202,258],['noc','녹턴 앨리',222,214,388]];
+const cardName=k=>CARDS.find(c=>c[0]===k)?.[1]||'',cardPic=k=>{const c=CARDS.find(x=>x[0]===k);if(!c)return '';const [,n,x,y,w]=c,h=w*.8,pc=v=>(v*100).toFixed(2)+'%';return `<span class="pcard-pic" role="img" aria-label="${n} 엽서" style="background-size:${pc(1200/w)} auto;background-position:${pc((x-w/2)/(1200-w))} ${pc((y-h/2)/(1500-h))}"></span>`};
+const getCard=n=>{const c=CARDS.find(x=>x[1]===n);if(!c||S.cards.includes(c[0]))return '';S.cards.push(c[0]);return `${c[1]} 엽서를 한 장 챙겼어요. 편지에 넣어 보낼 수 있어요.`};
+// 편지 주제. 번호로 주고받으니 순서를 바꾸지 말고 뒤에만 더해요. 앞의 14개는 언제나, 뒤는 방학에만 나와요
+const TOPIC1=14,TOPICS=['요즘 제일 자주 듣는 말','내가 투명 망토를 하루 빌린다면','어릴 때 진짜라고 믿었던 이야기','너랑 처음 만났을 때 든 생각','최근에 가장 크게 웃은 일','유령과 하루 바꿔 살기','내 반려동물이 말을 한다면 첫마디는?','세상에 하나뿐인 주문을 만든다면','요즘 푹 빠져 있는 것','아무도 모르는 나의 특기','다시 먹고 싶은 음식','십 년 뒤의 나에게 한마디','오늘 하루를 날씨로 말하면','너에게 추천하고 싶은 노래나 책',
+ '방학에 꼭 해 보고 싶은 일','집에 오자마자 한 일','다이애건 앨리에서 딱 하나만 산다면','방학 숙제를 미루는 가장 그럴듯한 핑계','같이 여행을 간다면 어디로?','요즘 몇 시에 일어나는지 솔직하게','개학하면 제일 먼저 보고 싶은 사람','녹턴 앨리에서 길을 잃는다면','우리 동네를 한 문장으로 소개하기','방학 동안 새로 알게 된 것','아이스크림 새 맛을 만든다면','부엉이가 편지를 잘못 배달한다면'];
+const drawTopic=not=>{const n=onVac()?TOPICS.length:TOPIC1;let i;do i=rnd(n);while(i===not);return i};
+// 엽서, 주제, 편지지, 봉인, 펜팔 날짜는 본문 뒤에 짧은 꼬리표로 붙여요. 정해진 값만 받아서 다른 글자는 버려요
+const MTAG='\u2063',cleanM=m=>{const o={};if(!m||typeof m!=='object')return o;if(CARDS.some(c=>c[0]===m.c))o.c=m.c;if(TOPICS[m.t]!==undefined&&Number.isInteger(+m.t))o.t=+m.t;if(Object.hasOwn(IT,m.p)&&IT[m.p].c==='post')o.p=m.p;if(Object.hasOwn(IT,m.s)&&IT[m.s].c==='seal')o.s=m.s;if(+m.n>0&&Number.isInteger(+m.n))o.n=+m.n;return o};
+const packM=(text,m)=>{const e=Object.entries(cleanM(m));return e.length?text+MTAG+e.map(x=>x.join(':')).join(','):text};
+const unpackM=body=>{const i=body.lastIndexOf(MTAG);return i<0?{text:body,m:{}}:{text:body.slice(0,i),m:cleanM(Object.fromEntries(body.slice(i+1).split(',').map(x=>x.split(':'))))}};
+const letterTop=m=>`${m.c?`<div class="lcard">${cardPic(m.c)}<small>${cardName(m.c)}</small></div>`:''}${m.t>=0?`<p class="ltopic">주제 · ${TOPICS[m.t]}</p>`:''}`,letterEnd=m=>m.s?`<div class="lseal">${ic(m.s,32)}<small>${IT[m.s].n}</small></div>`:'';
+// 펜팔: 방학에 매일 한 명과 짝이 돼요. 모두의 화면에서 같은 짝이 나오도록 날짜와 두 사람의 번호로만 정해요
+const PENMAX=8,PENPAY=35,LETPAY=10,LETCAP=3,PENDAYS=3,MANY=5;
+const hashS=t=>{let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);h^=h>>>13;h=Math.imul(h,1540483477);return (h^h>>>15)>>>0};
+function pairUp(ids,day){const l=[...new Set(ids)].sort(),all=[],out=new Map();for(let i=0;i<l.length;i++)for(let j=i+1;j<l.length;j++)all.push([hashS(day+l[i]+l[j]),l[i],l[j]]);all.sort((a,b)=>a[0]-b[0]||(a[1]+a[2]<b[1]+b[2]?-1:1));for(const [,a,b] of all)if(!out.has(a)&&!out.has(b)){out.set(a,b);out.set(b,a)}return out}
+// 나흘 안에 들어온 친구끼리 짝을 지어요. 혼자 남으면 학교 친구가 짝이 돼요. 한 번 정해지면 그날은 바뀌지 않아요
+function penPal(){if(!onVac())return null;const day=absNow();
+ if(!S.d.pal.length){if(uid&&polled!==uid)return null;const now=Date.now()+clockOff,act=Object.keys(others).filter(id=>now-(others[id].at||0)<4*DAYMS),id=uid&&pairUp([uid,...act],day).get(uid);
+  const p=id?others[id]:NPC[hashS(day+(uid||S.name))%NPC.length];S.d.pal=[String(id||p.id),p.name]}
+ return {id:S.d.pal[0],name:S.d.pal[1],day}}
+const penRow=(d,id)=>S.pen.find(e=>e.d===d&&e.id===id);
+function penMark(d,id,name,k){let e=penRow(d,id);if(!e){e={d,id,name,out:0,in:0,got:0};S.pen.push(e);S.pen=S.pen.slice(-PENMAX)}e[k]=1;
+ // 보상은 하루 짝마다 한 번. 우체국 편지로 와서 천천히 받아도 돼요
+ if(e.out&&e.in&&!S.pen.some(x=>x.d===d&&x.got)){e.got=1;addMail({id:'pen'+d,from:'부엉이 우체국',fid:null,text:`${name}${particle(name,'과','와')} 펜팔 편지를 주고받았어요. 부지런한 펜팔에게 드리는 작은 선물이에요.`,gift:'coin:'+PENPAY,day:S.day,read:false,seen:0})}}
+// 짝에게서 온 편지인지 확인해요. 사흘이 지난 짝은 끝난 걸로 봐요
+const penOpen=n=>n>0&&n<=absNow()+1&&n>=absNow()-PENDAYS;
+const penFor=(id,re)=>{if(re&&re.fid===id&&penOpen(cleanM(re.m).n)&&!penRow(re.m.n,id)?.out)return re.m.n;const p=penPal();return p&&p.id===id&&!penRow(p.day,id)?.out?p.day:0};
+let polled=null;
 function addMail(l){S.inbox.unshift(l);if(ui.re>=0)ui.re++}
 function trimInbox(){const re=S.inbox[ui.re];let n=0;S.inbox=S.inbox.filter(l=>l.keep||l.seen===0||giftKind(l.gift)&&!l.read||l===re||++n<=MAILMAX).slice(0,150);if(ui.re>=0)ui.re=S.inbox.indexOf(re)}
 // 학기가 바뀔 때 한 번만 용돈을 줘요
@@ -3189,7 +3226,7 @@ function newDay(old,g){const unrep=S.inbox.filter(l=>l.fid&&!l.replied).length,g
  if(cp()&&cp().love>=5&&Math.random()<.5){const gf=pick(PETS[cp().k].gift);add(gf,1);pm=` ${cp().n} 녀석이 머리맡에 ${objectName(IT[gf].n)} 물어다 놨어요.`}
  pm+=payTerm(old);
  S.evDone=false;S.evRes='';S.ev=freshIndex(EV.length,S.evLog,12);
- const rep=S.reply;S.reply=[];rep.forEach(id=>{const p=NPC.find(x=>x.id===id);if(p)addMail({id:'r'+S.day+id,from:p.name,fid:p.id,text:p.say,gift:Math.random()<.5?pick(['H002','S011','S020','S001']):null,day:S.day,read:false,seen:0})});
+ const rep=S.reply;S.reply=[];rep.forEach(id=>{const p=NPC.find(x=>x.id===id);if(!p)return;const e=S.pen.find(x=>x.id===id&&x.out&&!x.in);addMail({id:'r'+S.day+id,from:p.name,fid:p.id,text:p.say,m:e?{n:e.d}:{},gift:Math.random()<.5?pick(['H002','S011','S020','S001']):null,day:S.day,read:false,seen:0});if(e)penMark(e.d,id,p.name,'in')});
  if(onVac()){const p=NPC[S.day%NPC.length];addMail({id:'d'+S.day,from:p.name,fid:p.id,text:VMAIL[S.day%VMAIL.length],gift:S.day%3===2?pick(['H002','S013','S014']):null,day:S.day,read:false,seen:0})}
  else if(S.day%3===2){const p=NPC[(S.day/3|0)%NPC.length];addMail({id:'d'+S.day,from:p.name,fid:p.id,text:pick(['오늘 대연회장에 나온 스튜 봤어? 노래하더라. 진짜로.','복도에서 주웠어. 네가 좋아할 것 같아서 보내!','시험 범위 들었어? 온실 화분이 다 떠벌리고 다닌대.']),gift:pick(['H002','S013','S014']),day:S.day,read:false,seen:0})}
  trimInbox();ui.msg=`${S.day}일째 아침이에요.`+(gap>1?` ${gap-1}일 동안 자리를 비웠어요. 지난 날의 수업 횟수와 보상은 넘어오지 않아요.`:'')+(S.inbox.some(l=>l.day===S.day)?' 밤사이 편지가 왔어요.':'')+pm}
@@ -3447,6 +3484,7 @@ const A={
  go(d){
   if(Object.hasOwn(DRAWERS,d.id))return A.dwOpen(d);
   if(!Object.hasOwn(VIEWS,d.id)||(d.id==='admin'&&!isAdmin))return false;
+  if(d.id==='alley'&&canAlley())getCard('벽돌 담장');
   if(d.id===S.tab&&S.tab!=='home'){if(ui.dw)A.dwClose();else A.resume();ui.minimized=false;return}
   if(leaveGuard(()=>A.go(d)))return false;
   if(ui.cls?.phase==='done')ui.cls=null;
@@ -3592,8 +3630,8 @@ const A={
   if(canHop()){ui.rolling=true;if(!WALK){const [x,y]=at2(from);WALK={x,y,face:1}}ui.cam=ui.cam&&Math.hypot(ui.cam[0]-WALK.x,ui.cam[1]-WALK.y)<260?ui.cam:[WALK.x,WALK.y];save();render();try{await walkMap(from,path,[])}finally{ui.rolling=false;WALK=null;ui.cam=null}}
   if(S.tab===tab){A.tact();if(!ui.tin)setTimeout(()=>showOnPhone('.mapbox','center'))}},
  tact(){const {B,pos,left,look}=pl(),at=S[pos],c=B[at];if(!inTown()||ui.tin||ui.rolling||!c)return;ui.peek=-1;
-  if(c[0]==='shop'){ui.tin=c[4];ui.tev=null;ui.msg='';scrollTo(0,0)}else if(canSearch(at)&&left())look(at)},
- wandLook(){if(S.tab!=='alley'||!canAlley()||!S.wand||ABOARD[S.apos]?.[0]!=='wand')return;const w=S.wand;ui.tev={t:'올리밴더 지팡이 가게',b:[pick(WLOOK),`${WOOD[w.w].n}에 ${CORE[w.c].n}, ${w.l}, ${w.f}.`],loot:[]}},
+  if(c[0]==='shop'){ui.tin=c[4];ui.tev=null;ui.msg=S.tab==='alley'?getCard(c[5]):'';scrollTo(0,0)}else if(canSearch(at)&&left()){look(at);const t=S.tab==='alley'&&getCard(c[5]);if(t)ui.tev.b.push(t)}},
+ wandLook(){if(S.tab!=='alley'||!canAlley()||!S.wand||ABOARD[S.apos]?.[0]!=='wand')return;const w=S.wand;ui.tev={t:'올리밴더 지팡이 가게',b:[pick(WLOOK),`${WOOD[w.w].n}에 ${CORE[w.c].n}, ${w.l}, ${w.f}.`],loot:[]};const t=getCard(ABOARD[S.apos][5]);if(t)ui.tev.b.push(t)},
  // 길이와 탄성은 겉모습일 뿐이라 능력에는 영향이 없어요
  wandTune(){if(S.tab!=='alley'||!canAlley()||!S.wand||ABOARD[S.apos]?.[0]!=='wand'||S.coin<WTUNE)return;const w=S.wand,was=lootWas(),o=WLEN.flatMap(l=>FLEX.map(f=>[l,f])).filter(([l,f])=>l!==w.l||f!==w.f),[l,f]=pick(o);S.coin-=WTUNE;S.wand={...w,l,f};
   ui.tev={t:'올리밴더 지팡이 가게',b:[`주인이 지팡이를 살살 다듬었어요. 이제 ${l}, ${f}이에요. 손에 쥔 느낌만 달라지고 마법의 힘은 그대로예요.`],loot:lootDiff(was)}},
@@ -3657,7 +3695,7 @@ const A={
   S.raceRes=summary+HOUSES[pair[winner]].n+' 승리! '+(won?'예측 적중':'예측 실패')+(a?' · '+(won?'+':'')+(reward-a)+'포인트':'');
  },
  mtab(d){if(['in','keep','sent','draft'].includes(d.id)){ui.mtab=d.id;ui.lsel=null}},
- reply(d){const l=S.inbox[+d.id];if(!l||!l.fid)return;ui.re=+d.id;ui.to=l.fid;ui.lsel=null;ui.dwTop=true},
+ reply(d){const l=S.inbox[+d.id];if(!l||!l.fid)return;ui.re=+d.id;ui.to=l.fid;ui.many=null;ui.lsel=null;ui.dwTop=true},
  letter(d){const l=S.inbox[+d.id];if(!l)return;
   if(l.seen===0)return presentPost(l);
   ui.lsel=l;if(ui.mtab!=='keep')ui.mtab='in'},
@@ -3665,31 +3703,39 @@ const A={
  reopen(d){const l=S.inbox[+d.id];if(l)presentPost(l)},
  letterBack(){ui.lsel=null},
  compose(){ui.lsel=null;ui.dwTop=true},
- sendAsk(){const ps=people().filter(p=>!p.me),re=S.inbox[ui.re],self=ui.to==='me',p=self?null:ps.find(x=>x.id===(re?re.fid:ui.to));
-  if(!re&&!ui.to){ui.msg='받는 사람을 먼저 골라주세요.';return}
-  if((!self&&!p)||!ui.draft.trim())return A.send();
-  const paper=ui.paper!=='basic'&&IT[ui.paper]&&has(ui.paper)?IT[ui.paper].n.replace(/ \d매$/,''):'기본 편지지',seal=IT[ui.seal]&&IT[ui.seal].c==='seal'&&has(ui.seal)?IT[ui.seal].n:'봉인 없이',gift=ui.gift&&free(ui.gift)>0&&IT[ui.gift].c!=='post'?'선물 '+IT[ui.gift].n:'선물 없이';
-  ui.pop={t:'이대로 보낼까요?',b:`받는 사람 ${self?'나':p.name} · ${paper} · ${seal} · ${gift}`,opts:[['보내기',()=>A.send(),'a'],['고치기',null,'g']]}},
+ palTo(){const p=penPal();if(!p)return;ui.many=null;ui.re=-1;ui.to=p.id;ui.msg=''},
+ manyOn(){ui.many=ui.to&&ui.to!=='me'?[ui.to]:[];ui.re=-1},
+ manyOff(){ui.to=ui.many?.[0]||'';ui.many=null},
+ manyPick(d){const m=ui.many;if(!m||!people().some(p=>!p.me&&p.id===d.id))return;ui.many=m.includes(d.id)?m.filter(x=>x!==d.id):m.length<MANY?[...m,d.id]:m},
+ topic(){ui.topic=drawTopic(ui.topic)},topicOff(){ui.topic=-1},
+ card(d){if(S.cards.includes(d.id))ui.card=ui.card===d.id?'':d.id},
+ sendAsk(){const ps=people().filter(p=>!p.me),re=S.inbox[ui.re],many=!re&&ui.many,self=!re&&!many&&ui.to==='me',to=many?ps.filter(x=>many.includes(x.id)):self?[]:ps.filter(x=>x.id===(re?re.fid:ui.to));
+  if(!re&&(many?!to.length:!ui.to)){ui.msg='받는 사람을 먼저 골라주세요.';return}
+  if((!self&&!to.length)||!ui.draft.trim())return A.send();
+  const paper=ui.paper!=='basic'&&IT[ui.paper]&&has(ui.paper)?IT[ui.paper].n.replace(/ \d매$/,''):'기본 편지지',seal=IT[ui.seal]&&IT[ui.seal].c==='seal'&&has(ui.seal)?IT[ui.seal].n:'봉인 없이',gift=ui.gift&&free(ui.gift)>0&&IT[ui.gift].c!=='post'?'선물 '+IT[ui.gift].n:'선물 없이',x=to.length>1?` ${to.length}개`:'';
+  ui.pop={t:'이대로 보낼까요?',b:`받는 사람 ${self?'나':to.map(p=>p.name).join(', ')} · ${S.cards.includes(ui.card)?cardName(ui.card)+' 엽서 · ':''}${paper} · ${seal} · ${gift}${gift==='선물 없이'?'':x}`,opts:[['보내기',()=>A.send(),'a'],['고치기',null,'g']]}},
  replyOff(){ui.re=-1},
- draftSave(){const t=ui.draft.trim();if(!t)return;S.drafts.unshift({text:str(t,200),to:ui.to,day:ui.dday||S.day});S.drafts=S.drafts.slice(0,5);ui.draft='';ui.dday=0;ui.msg='편지를 임시 저장했어요.'},
- draftLoad(d){const l=S.drafts[+d.id];if(!l)return;S.drafts.splice(+d.id,1);ui.draft=l.text;ui.to=l.to||'';ui.dday=l.day;ui.msg='임시 저장한 편지를 불러왔어요.'},
- async send(){const ps=people().filter(p=>!p.me),self=(ui.to||'')==='me',re=S.inbox[ui.re];const p=self?null:ps.find(x=>x.id===(re?re.fid:(ui.to||ps[0]?.id))),text=ui.draft.trim();
-  if((!self&&!p)||!text){ui.msg=re&&!p?'답장을 받을 친구를 찾지 못했어요. 잠시 뒤에 다시 시도해 주세요.':'받는 사람과 내용을 채워주세요.';return}
+ draftSave(){const t=ui.draft.trim();if(!t)return;S.drafts.unshift({text:str(t,200),to:ui.many?.[0]||ui.to,m:cleanM({c:ui.card,t:ui.topic}),day:ui.dday||S.day});S.drafts=S.drafts.slice(0,5);ui.draft=ui.card='';ui.topic=-1;ui.dday=0;ui.msg='편지를 임시 저장했어요.'},
+ draftLoad(d){const l=S.drafts[+d.id];if(!l)return;S.drafts.splice(+d.id,1);ui.draft=l.text;ui.to=l.to||'';ui.many=null;const m=cleanM(l.m);ui.card=m.c||'';ui.topic=m.t??-1;ui.dday=l.day;ui.msg='임시 저장한 편지를 불러왔어요.'},
+ async send(){const ps=people().filter(p=>!p.me),re=S.inbox[ui.re],many=!re&&ui.many,self=!re&&!many&&ui.to==='me',to=self?[]:ps.filter(x=>many?many.includes(x.id):x.id===(re?re.fid:(ui.to||ps[0]?.id))).slice(0,MANY),text=ui.draft.trim();
+  if((!self&&!to.length)||!text){ui.msg=re&&!to.length?'답장을 받을 친구를 찾지 못했어요. 잠시 뒤에 다시 시도해 주세요.':'받는 사람과 내용을 채워주세요.';return}
   const paper=ui.paper!=='basic'&&IT[ui.paper]&&has(ui.paper)?ui.paper:'',seal=IT[ui.seal]&&IT[ui.seal].c==='seal'&&has(ui.seal)?ui.seal:'';
   const gift=ui.gift&&free(ui.gift)>0&&IT[ui.gift].c!=='post'?ui.gift:null;
-  const body=str(text,200),toName=self?'나':p.name;
-  if(!self&&!p.npc){
+  const N=self?1:to.length;if(paper&&has(paper)<N||gift&&free(gift)<N){ui.msg=`${paper&&has(paper)<N?'편지지':'선물'}가 모자라요. ${N}명에게 보내려면 ${N}개가 필요해요.`.replace('선물가','선물이');return}
+  const body=str(text,200).split(MTAG).join(''),toName=self?'나':to.map(p=>p.name).join(', '),m=cleanM({c:S.cards.includes(ui.card)?ui.card:'',t:ui.topic,p:paper,s:seal});
+  const pens=new Map(to.map(p=>[p.id,penFor(p.id,re)])),real=to.filter(p=>!p.npc);
+  if(real.length){
    if(!sb||!uid||ui.sending)return;
    const owner=uid,session=S;
    ui.sending=true;ui.msg='부엉이가 편지를 전하고 있어요.';render();
    try{
-    const res=await sb.from('letters').insert({to_id:p.id,from_id:owner,from_name:S.name,body,gift});
+    const rows=real.map(p=>({to_id:p.id,from_id:owner,from_name:S.name,body:packM(body,{...m,n:pens.get(p.id)}),gift})),res=await sb.from('letters').insert(rows.length>1?rows:rows[0]);
     if(res.error)throw res.error;
    }catch(e){ui.msg='편지를 보내지 못했어요. 내용과 물건은 그대로예요.';return}
    finally{ui.sending=false}
    if(owner!==uid||S!==session)return;
   }
-  if(gift)add(gift,-1);if(paper){add(paper,-1);addU('papers',paper)}
+  if(gift)add(gift,-N);if(paper){add(paper,-N);addU('papers',paper)}
   if(seal)inc('seal'+seal);
   // 편지 칭호용 기록
   if(season()==='겨울'&&S.pets[S.owl]?.item==='H038')flag('T079');if(owls().length&&S.owl<0)inc('schoolOwl');if(S.owl>=0&&!S.d.owls.includes(S.owl)){S.d.owls.push(S.owl);if(S.d.owls.length>=2)flag('T007')}
@@ -3697,15 +3743,17 @@ const A={
   S.n.sendStreak=S.lastSend===S.day?(S.n.sendStreak|0):S.lastSend===S.day-1?(S.n.sendStreak|0)+1:1;S.lastSend=S.day;S.n.sendStreakMax=Math.max(S.n.sendStreakMax|0,S.n.sendStreak);
   if(ui.dday&&ui.dday<=S.day-7)flag('T010');ui.dday=0;
   if(re&&!re.replied){re.replied=1;if(re.day===S.day)inc('sameDayRe');if(S.d.unrep>=3&&!S.inbox.some(l=>l.fid&&!l.replied&&l.day<S.day))flag('T008')}ui.re=-1;
-  S.sentBox.unshift({to:toName,text:body,day:S.day,paper:paper?IT[paper].n.replace(/ \d매$/,''):'기본 편지지',seal:seal?IT[seal].n:''});S.sentBox=S.sentBox.slice(0,40);
-  if(self){flag('T002');S.inbox.unshift({id:'s'+Date.now(),from:S.name,text:body,gift,day:S.day,read:false,seen:0});ui.msg='부엉이가 방 안을 한 바퀴 돌더니 편지를 도로 내 책상에 놓고 갔어요.'}
-  else if(p.npc){S.reply.push(p.id);ui.msg=`부엉이가 ${p.name}에게 날아갔어요. 내일쯤 답장이 올 거예요.`}
-  else ui.msg=`부엉이가 ${p.name}에게 날아갔어요.`;
-  ui.draft='';ui.gift='';S.sent++;S.dq.l++;if(!self&&!S.d.to.includes(String(p.id)))S.d.to.push(String(p.id))},
+  S.sentBox.unshift({to:toName,text:body,day:S.day,paper:paper?IT[paper].n.replace(/ \d매$/,''):'기본 편지지',seal:seal?IT[seal].n:'',m});S.sentBox=S.sentBox.slice(0,40);
+  if(self){flag('T002');S.inbox.unshift({id:'s'+Date.now(),from:S.name,text:body,m,gift,day:S.day,read:false,seen:0});ui.msg='부엉이가 방 안을 한 바퀴 돌더니 편지를 도로 내 책상에 놓고 갔어요.'}
+  else{const was=Math.min(LETCAP,S.d.to.length);
+   for(const p of to){const n=pens.get(p.id);if(n)penMark(n,p.id,p.name,'out');if(p.npc&&!S.reply.includes(p.id))S.reply.push(p.id);if(!S.d.to.includes(String(p.id)))S.d.to.push(String(p.id))}
+   const pay=onVac()?LETPAY*(Math.min(LETCAP,S.d.to.length)-was):0;
+   ui.msg=`부엉이가 ${toName}에게 날아갔어요.${to.every(p=>p.npc)?' 내일쯤 답장이 올 거예요.':''}${pay?' 우체국 방학 선물 '+gain({coin:pay}):''}`}
+  ui.draft=ui.gift=ui.card='';ui.topic=-1;ui.many=null;S.sent+=N;S.dq.l+=N},
  claim(d){const l=S.inbox[+d.id],k=l&&giftKind(l.gift);if(!l||l.read||!k)return;l.read=true;
   if(k[0]==='item'){add(k[1],1);ui.msg=`${objectName(IT[k[1]].n)} 가방에 넣었어요.`}
   else if(k[0]==='title'){const id='c:'+k[1];if(!S.titles.includes(id))S.titles.push(id);ui.msg=`칭호 「${k[1]}」${particle(k[1])} 받았어요. 학생증 화면에서 달 수 있어요.`}
-  else ui.msg='교장실에서 보낸 선물을 받았어요. '+gain({[k[0]]:k[1]})},
+  else ui.msg=`${l.from}에서 보낸 선물을 받았어요. `+gain({[k[0]]:k[1]})},
  ttl(d){const t=S.titles[+d.id];if(t)S.title=S.title===t?'':t},
  wqTalk(){ui.wq={mode:'talk',a:[],cmp:[]}},
  wqPick(){ui.wq={mode:'pick',w:WK[0],c:'',l:'28cm',f:FLEX[1],cmp:[],from:'pick'}},
@@ -3776,8 +3824,8 @@ document.addEventListener('change',e=>{const t=e.target;
 document.addEventListener('click',e=>{
  if(ui.sending||!e.target.closest('[data-post-preview]'))return;
  const friend=people().find(p=>p.id===ui.to);
- const recipient=friend?.name||S.name;
- presentPost({recipient,from:S.name,day:S.day,text:ui.draft.trim()||'오늘 저녁, 천문탑에서 별을 함께 볼까요?'},true);
+ const recipient=ui.re<0&&ui.many?.length?`친구 ${ui.many.length}명`:friend?.name||S.name;
+ presentPost({recipient,from:S.name,day:S.day,text:ui.draft.trim()||'오늘 저녁, 천문탑에서 별을 함께 볼까요?',m:{c:S.cards.includes(ui.card)?ui.card:'',t:ui.topic,s:has(ui.seal)?ui.seal:''}},true);
 });
 document.addEventListener('click',async e=>{if(ui.sending||ui.rolling)return;const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(!f)return;if(!ui.gate){syncDay();syncVac();syncYear();syncLec();const w=b.closest('.schoolwindow');if(w&&!w.classList.contains('drawer')&&!ui.journal&&!ui.dw&&schoolOut(S.tab)&&![A.go,A.journal].includes(f)){render();return}}const task=f(b.dataset);if(task?.then)await task;if(made()&&!ui.gate){checkTitles();save()}render()});
 document.addEventListener('submit',e=>{e.preventDefault();if(!uid&&sb)doAuth(joinMode?'up':'in')});
