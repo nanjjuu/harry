@@ -122,6 +122,39 @@ ctx.test(`{const keepS=JSON.stringify(S),R=Math.random,set=v=>registry.get('vac'
  // 방학이 끝나면 닫히고, 교수는 학기 중에도 미리 볼 수 있어요
  S.tab='alley';set([0,0,0]);ui.tin='a_ice';render();assert($('#m').innerHTML.includes('방학에만 갈 수 있는'));isAdmin=true;S.prof=1;ui.tin='';render();assert(canAlley()&&canWalk()&&$('#m').innerHTML.includes('조사 제한 없음'));
  isAdmin=false;S=fix(JSON.parse(keepS));Math.random=R;ui.tev=null;ui.peek=-1;ui.pop=null;ui.tin='';ui.msg='';render();console.log('alley passed')}`);
+// 편지: 엽서, 주제, 여러 명에게 보내기, 펜팔. 서버는 흉내 내고 두 사람이 서로 주고받아요
+ctx.test(`globalThis.mailTest=async()=>{const keepS=JSON.stringify(S),sb0=sb,uid0=uid,oth0=others,ext0=ext,ready0=polled,set=v=>registry.get('vac').set(v),off0=clockOff;let sent=[],fail=false,shape=null;
+ ui.cls=ui.duel=ui.brew=ui.rd=ui.pop=null;ui.dw='';ui.gate=false;ui.re=-1;ui.many=null;ui.tin='';isAdmin=false;S.prof=0;S.rt=1;S.day=today();S.d=freshD();S.dq={c:0,l:0,m:0,q:0,got:[]};S.pen=[];S.cards=[];S.reply=[];S.inbox=[];S.sentBox=[];set([0,0,0]);
+ // 꼬리표: 정해진 값만 통과하고 300자를 넘지 않아요
+ const M={c:'bank',t:3,p:'D004',s:'D005',n:20450};assert.equal(JSON.stringify(unpackM(packM('안녕',M))),JSON.stringify({text:'안녕',m:{c:'bank',t:3,p:'D004',s:'D005',n:20450}}));assert.equal(packM('가'.repeat(200),M).length<=300,true);assert.equal(packM('안녕',{}),'안녕');
+ assert.equal(JSON.stringify(unpackM('a'+MTAG+'c:<img>,t:999,p:H001,s:__proto__,n:-3,x:1')),'{"text":"a","m":{}}');
+ // 엽서: 장소 이름이 지도와 맞고, 들르면 한 장씩 한 번만
+ for(const c of CARDS)assert(ABOARD.some(x=>x[5]===c[1]||x[1]===c[1]),c[1]);assert.equal(new Set(CARDS.map(c=>c[0])).size,CARDS.length);for(const x of ABOARD)if(x[5])assert(CARDS.some(c=>c[1]===x[5]),x[5]);
+ A.go({id:'alley'});assert(!S.cards.length);set(vacPlan('now',5));S.vs=0;syncVac();ui.pop=null;A.go({id:'alley'});assert.equal(S.cards.join(),'wall');S.apos=ABOARD.findIndex(x=>x[4]==='a_ice');A.tact();assert(S.cards.includes('ice')&&ui.msg.includes('엽서'));A.tout();A.tact();assert(!ui.msg);A.tout();S.apos=ABOARD.findIndex(x=>x[1]==='은행 창구');A.tact();assert(S.cards.includes('bank')&&S.cards.length===3);S.wand??={w:WK[0],c:CK[0],l:'28cm',f:FLEX[0]};S.apos=ABOARD.findIndex(x=>x[0]==='wand');A.wandLook();assert(S.cards.includes('wand'));
+ S=fix(JSON.parse(JSON.stringify({...S,cards:[...S.cards,'zzz','ice'],pen:[{d:3,id:'x',name:'<b>',out:5},null]})));assert.equal(S.cards.length,4);assert(S.pen.length===1&&S.pen[0].out===1);S.pen=[];
+ // 짝짓기: 누가 계산해도 같고, 서로가 서로의 짝이에요
+ for(let n=2;n<14;n++){const ids=Array.from({length:n},(_,i)=>'u'+i*7),a=pairUp(ids,n),b=pairUp(ids.slice().reverse(),n);assert.equal(a.size,n-n%2);for(const [x,y] of a){assert(b.get(x)===y&&a.get(y)===x&&x!==y)}}{const ids=['a','b','c','d','e','f'],w=new Set();for(let d=0;d<30;d++)w.add(pairUp(ids,d).get('a'));assert.equal(w.size,5)}
+ // 학교 친구 펜팔(서버 없이): 편지를 쓰면 다음 날 답장과 보상 한 번
+ sb=null;uid=null;others={};S.d.pal=[];const np=penPal();assert(NPC.some(p=>p.id===np.id));render();assert(vMail().includes('오늘의 펜팔 · '+np.name));A.palTo();assert.equal(ui.to,np.id);let c=S.coin;ui.draft='첫 편지';ui.card='ice';A.topic();assert(ui.topic>=0&&ui.topic<TOPICS.length);const tp=ui.topic;A.topic();assert(ui.topic!==tp);await A.send();assert.equal(S.coin,c+LETPAY);assert(!ui.draft&&!ui.card&&ui.topic===-1);assert.equal(S.sentBox[0].m.c,'ice');assert(vMail().includes('편지를 보냈어요. 답장이 오면'));ui.mtab='sent';assert(vMail().includes('pcard-pic'));ui.mtab='in';
+ ui.to=np.id;ui.draft='또';await A.send();assert.equal(S.coin,c+LETPAY);assert.equal(S.reply.length,1);
+ clockOff+=DAYMS;c=S.coin;syncDay();ui.pop=null;assert(S.pen[0].got&&S.inbox.some(l=>l.from==='부엉이 우체국'));{const i=S.inbox.findIndex(l=>l.from==='부엉이 우체국');A.claim({id:i});assert.equal(S.coin,c+PENPAY);A.claim({id:i});assert.equal(S.coin,c+PENPAY);assert(ui.msg.includes('부엉이 우체국'))}assert.equal(S.inbox.filter(l=>l.fid===np.id&&l.m?.n).length,1);
+ // 여러 명에게: 다섯 명까지, 편지지와 선물은 사람 수만큼, 동전은 하루 세 명까지
+ ui.to='n1';A.manyOn();for(const p of NPC)A.manyPick({id:p.id});assert.equal(ui.many.length,MANY);A.manyPick({id:'me'});A.manyPick({id:'n1'});assert.equal(ui.many.length,MANY);A.manyPick({id:'n2'});assert.equal(ui.many.length,4);assert(vMail().includes('받는 사람 4/5명'));ui.draft='다 같이';S.inv={...S.inv,D004:3,H002:4};ui.paper='D004';ui.gift='H002';await A.send();assert(ui.msg.includes('4명에게 보내려면')&&has('D004')===3&&ui.draft);add('D004',2);A.sendAsk();assert(ui.pop.b.includes('4개'));ui.pop=null;c=S.coin;const s0=S.sent;await A.send();assert(has('D004')===1&&!has('H002')&&S.coin===c+LETPAY*LETCAP&&S.sent===s0+4&&S.d.to.length===4&&!ui.many);ui.paper='basic';
+ A.manyOn();ui.many=[];ui.draft='x';A.sendAsk();assert(!ui.pop&&ui.msg.includes('받는 사람'));await A.send();assert(ui.draft);ui.many=null;ui.draft='';
+ // 진짜 친구 둘: 갑과 을이 서로 보내면 둘 다 한 번씩 받아요. 실패하면 아무것도 줄지 않아요
+ const now=()=>new Date(Date.now()+clockOff).toISOString(),row=(id,name)=>({user_id:id,name,house:'sol',year:1,pts:0,updated_at:now()}),box=[];
+ const quiet2=(...a)=>{const p=Promise.resolve({data:[],error:null});return new Proxy(p,{get:(t,k)=>k==='then'||k==='catch'||k==='finally'?p[k].bind(p):()=>quiet2()})};
+ const mk=()=>({from:t=>({select:()=>t==='players'?Promise.resolve({data:[row('gap','갑돌'),row('eul','을순')]}):t==='letters'?{eq:async(k,v)=>({data:box.filter(x=>x.to_id===v)})}:quiet2(),insert:async v=>{shape=v;if(fail)return {error:1};for(const x of [].concat(v))box.push({id:'L'+box.length,...x});return {error:null}},delete:()=>({in:async()=>({})}),upsert:async()=>({})})});
+ const base=JSON.stringify({...S,pen:[],inbox:[],got:[],reply:[],d:freshD()}),vv={...VAC},get=async()=>{await poll();Object.assign(VAC,vv)},as=async(id,st)=>{uid=id;S=st;await get()};sb=mk();const a0=fix(JSON.parse(base)),b0=fix(JSON.parse(base));a0.name='갑돌';b0.name='을순';polled=null;uid='gap';S=a0;others={};assert(!penPal());
+ await as('gap',a0);assert.equal(penPal().id,'eul');ui.to='eul';ui.draft='을순아 안녕';ui.card='bank';ui.paper='basic';fail=true;c=S.coin;await A.send();assert(ui.draft&&S.coin===c&&!S.pen.length&&!S.sentBox.some(l=>l.text==='을순아 안녕'));fail=false;await A.send();assert(!Array.isArray(shape)&&shape.body.includes('n:'+absNow()));assert(!S.pen[0].got);
+ await as('eul',b0);assert.equal(penPal().id,'gap');assert.equal(S.inbox[0].text,'을순아 안녕');assert.equal(S.inbox[0].m.c,'bank');assert(S.pen[0].in&&!S.pen[0].got);assert(vMail().includes('먼저 편지가 왔어요'));S.inbox[0].seen=1;A.letter({id:0});assert(vMail().includes('그린고츠 은행 엽서')&&vMail().includes('펜팔 편지'));A.reply({id:0});ui.draft='갑돌아 답장';await A.send();assert(S.pen[0].got&&S.inbox[0].from==='부엉이 우체국');ui.to='gap';ui.draft='하나 더';await A.send();assert(!shape.body.includes('n:'));
+ await as('gap',a0);assert(S.pen[0].got);assert.equal(S.inbox.filter(l=>l.from==='부엉이 우체국').length,1);assert.equal(S.inbox.filter(l=>l.fid==='eul').length,2);await get();assert.equal(S.inbox.filter(l=>l.fid==='eul').length,2);
+ A.manyOn();ui.many=['eul','n1','n2'];ui.draft='모두에게';await A.send();assert(!Array.isArray(shape));assert.equal(S.d.to.length,3);
+ // 짝이 아닌 사람은 꼬리표를 붙여도 하루 한 번만, 오래된 날짜는 무시
+ box.push({id:'f1',to_id:'gap',from_id:'zz',from_name:'누구',body:packM('?',{n:absNow()-9})},{id:'f2',to_id:'gap',from_id:'yy',from_name:'누구',body:packM('?',{n:absNow()})});const k=S.inbox.filter(l=>l.from==='부엉이 우체국').length;await get();assert(!S.pen.some(e=>e.id==='zz'));const i=S.inbox.findIndex(l=>l.fid==='yy');penMark(absNow(),'yy','누구','out');assert.equal(S.inbox.filter(l=>l.from==='부엉이 우체국').length,k);
+ // 학기 중에는 펜팔과 동전이 없고, 방학 주제도 안 나와요
+ set([0,0,0]);S.tk='';S.d=freshD();assert(!penPal()&&!vMail().includes('오늘의 펜팔'));for(let n=0;n<60;n++)assert(drawTopic(-1)<TOPIC1);c=S.coin;ui.to='n1';ui.draft='학기 편지';await A.send();assert.equal(S.coin,c);
+ sb=sb0;uid=uid0;others=oth0;ext=ext0;polled=ready0;clockOff=off0;S=fix(JSON.parse(keepS));ui.pop=null;ui.to='';ui.re=-1;ui.many=null;ui.msg='';ui.lsel=null;ui.tev=null;ui.paper='basic';ui.gift='';render();console.log('mail passed')}`);
 ctx.test(`{const keepS=JSON.stringify(S),off0=clockOff,cal=CAL.start,day=n=>{clockOff+=n*DAYMS;ui.pop=null;syncDay();syncVac()},reload=()=>{S=fix(JSON.parse(JSON.stringify(S)))};
  ui.cls=ui.duel=ui.brew=ui.rd=ui.pop=null;ui.rolling=false;ui.dw='';S.rt=1;S.day=today();S.tk='';S.vs=0;for(let i=1;i<=25;i++)assert.equal(termDay(absDay(i)),1+(i-1)%10);
  while(termDay(absNow())!==4)day(1);S.d=freshD();S.dq={c:0,l:0,m:0,q:0,got:[]};syncVac();assert.equal(S.tk,termKey());assert(!onVac());
@@ -217,7 +250,7 @@ assert(registry.has('calendar'));CAL.start=20990101;assert.equal(today(),1);CAL.
 console.log('real-time calendar, no carry-over and migration passed')
 `)
 // 진급 테스트가 끝난 뒤에 홈 화면과 관리자실을 확인해요
-ctx.test(`gradeTest()`).then(()=>{
+ctx.test(`mailTest()`).then(()=>ctx.test(`gradeTest()`)).then(()=>{
 ctx.test(`
 isAdmin=false;A.go({id:'home'});A.popOk();render();
 const markup=()=>$('#m').innerHTML;
