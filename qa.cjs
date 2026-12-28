@@ -91,6 +91,29 @@ ui.draft='테스트 편지';A.draftSave();assert(S.drafts.length);A.fort();clock
 assert.equal(fix({...S,tab:'admin'}).tab,'home');assert(fix({...S,house:'missing'}).name);
 console.log('gameplay passed');
 `)
+// 방학: 학기 날짜가 멈추고 학교 활동이 쉬고, 끝나면 새 학기 1일째와 용돈 한 번
+ctx.test(`{const keepS=JSON.stringify(S),off0=clockOff,cal=CAL.start,day=n=>{clockOff+=n*DAYMS;ui.pop=null;syncDay();syncVac()},reload=()=>{S=fix(JSON.parse(JSON.stringify(S)))};
+ ui.cls=ui.duel=ui.brew=ui.rd=ui.pop=null;ui.rolling=false;ui.dw='';S.rt=1;S.day=today();S.tk='';S.vs=0;for(let i=1;i<=25;i++)assert.equal(termDay(absDay(i)),1+(i-1)%10);
+ while(termDay(absNow())!==4)day(1);S.d=freshD();S.dq={c:0,l:0,m:0,q:0,got:[]};syncVac();assert.equal(S.tk,termKey());assert(!onVac());
+ const set=v=>registry.get('vac').set(v),plan=vacPlan('next',7);assert(validValues(registry.get('vac'),plan));set(plan);assert.equal(vacSoon(),1);assert(!onVac());assert.equal(termDay(),4);assert(termNews().includes('방학까지 1일'));
+ let coin=S.coin;day(1);assert(onVac());assert.equal(vacLeft(),7);assert(ui.pop.t.includes('방학이 시작'));assert.equal(S.coin,coin);assert.equal(termDay(),4);reload();assert.equal(S.vs,VAC.s);ui.pop=null;assert(!syncVac());
+ for(const t of RESTS){S.tab=t;ui.journal=false;ui.minimized=false;render();assert($('#m').innerHTML.includes('개학까지 7일'),t);assert(!canWalk())}
+ const cls=S.d.cls;S.wand=S.wand||{w:WK[0],c:CK[0],l:'28cm',f:FLEX[0]};A.cls({id:'spell'});A.lec({id:'spell'});A.duel();A.roll();A.bet({id:0});A.evOpen();A.ev({id:0});assert.equal(S.d.cls,cls);assert(!ui.cls&&!ui.duel&&!S.d.die&&!ui.evOpen&&!S.evDone);isAdmin=true;S.prof=1;assert(!canVisit());S.prof=0;
+ S.tab='home';render();assert(!/undefined|NaN/.test($('#m').innerHTML));A.journal();render();assert($('#m').innerHTML.includes('서로 다른 친구 2명'));assert(!$('#m').innerHTML.includes('수업 2번 듣기'));
+ const e0=S.exp,x0=S.xp.join();if(known()[0])for(let i=0;i<3;i++)A.prac({id:known()[0].id});assert.equal(S.exp,e0);assert.equal(S.xp.join(),x0);
+ A.fort();S.dq.l=1;S.dq.m=1;S.d.to=['a','b'];reload();assert.equal(S.d.to.length,2);for(const q of VDQ)A.dq({id:q[0]});assert.equal(S.dq.got.length,4);assert(ui.msg.includes('보너스'));reload();assert.equal(S.dq.got.length,4);A.dq({id:'l'});assert.equal(S.dq.got.length,4);
+ coin=S.coin;S.inbox=[];for(let i=0;i<6;i++)day(1);assert(onVac());assert.equal(vacLeft(),1);assert(S.inbox.length>=6);assert.equal(S.coin,coin);
+ day(1);assert(!onVac());assert.equal(termDay(),1);assert(ui.pop.t.includes('개학했어요'));assert.equal(S.coin,coin+ALLOW);ui.pop=null;assert(!syncVac());S.tab='class';render();assert(!$('#m').innerHTML.includes('방학에는 쉬는'));
+ for(let i=0;i<10;i++)day(1);assert.equal(termDay(),1);assert.equal(S.coin,coin+2*ALLOW);CAL.start=cal-1;S.day=today();assert.equal(termDay(),1);CAL.start=cal;S.day=today();
+ // 지금 바로 시작했다가 같은 날 취소하면 없던 일, 다음 날부터 끝내면 그날이 1일째
+ day(2);coin=S.coin;const td=termDay(),o=termFrom(absNow());set(vacPlan('now',3));assert.equal(VAC.o,o);ui.duel={res:''};assert(!syncVac());assert(!schoolOut('duel')&&schoolOut('class'));ui.duel=null;assert(syncVac());assert(onVac());set([VAC.o,0,0]);ui.pop=null;assert(syncVac());assert(!onVac());assert.equal(termDay(),td);assert.equal(S.coin,coin);
+ set(vacPlan('now',5));ui.pop=null;syncVac();day(2);set([VAC.o,VAC.s,absNow()-1]);ui.pop=null;assert(syncVac());assert.equal(termDay(),1);assert.equal(S.coin,coin+ALLOW);day(1);assert.equal(S.coin,coin+ALLOW);
+ // 방학을 통째로 건너뛰고 들어와도 용돈은 한 번
+ set(vacPlan('now',4));for(const f of [vacPanel]){assert(f().includes('지금 개학하기'))}clockOff+=6*DAYMS;ui.pop=null;coin=S.coin;syncDay();syncVac();assert.equal(S.coin,coin+ALLOW);assert.equal(termDay(),3);assert(vacPanel().includes('내일부터 방학'));
+ // 편지: 안 읽은 편지와 보관한 편지는 남고, 답장 쓰던 편지도 그대로
+ S.inbox=Array.from({length:70},(_,i)=>({id:'k'+i,from:'가'+i,fid:'f'+i,text:'안녕',gift:null,day:1,read:false,seen:1}));S.inbox[69].keep=1;S.inbox[68].seen=0;S.inbox[67].gift='H002';ui.re=66;addMail({id:'new',from:'나',text:'새',day:1,seen:0});assert.equal(S.inbox[ui.re].id,'k66');trimInbox();assert.equal(S.inbox[ui.re].id,'k66');for(const id of ['new','k66','k67','k68','k69'])assert(S.inbox.some(l=>l.id===id),id);assert.equal(S.inbox.length,65);ui.re=-1;
+ ui.mtab='keep';ui.lsel=null;assert(vMail().includes('가69')&&!vMail().includes('가0<'));A.letter({id:S.inbox.findIndex(l=>l.id==='k69')});assert(vMail().includes('보관 풀기'));A.keepMail({id:S.inbox.indexOf(ui.lsel)});assert(vMail().includes('보관하기'));ui.lsel=null;ui.mtab='in';
+ set([0,0,0]);clockOff=off0;CAL.start=cal;S=fix(JSON.parse(keepS));ui.pop=null;isAdmin=false;ui.journal=false;render();console.log('vacation passed')}`);
 ctx.test(`
 // 버프: 하루 개수, 겹치기 제한, 효과가 쓰이고 사라지는 때
 {const keep=S,rnd0=Math.random,rdy=recordsReady,off0=clockOff;S=fix(JSON.parse(JSON.stringify(S)));S.d=freshD();S.buf=[];S.focus=0;S.lec=[];S.year=1;S.xp=[0,0,0,0,0];S.house='';ui.cls=ui.duel=ui.brew=null;ui.pop=null;S.wand=S.wand||{w:'acacia',c:Object.keys(CORE)[0]};S.sk.spell=5;
@@ -260,6 +283,10 @@ console.log('scene permissions, playback, sync and phase tests passed')
  S.year=1;S.d=freshD();A.cls({id:'spell'});assert.equal(ui.cls.seq.length,5);assert.equal(rules[0].ms,1000);assert.equal(ui.cls.level.ms,clsMs());
  editField('year0',0,'-2');await A.saveRecord({id:'year0'});assert.equal(rules[0].count,5);
  editField('S001',0,'<script>');await A.saveRecord({id:'S001'});assert.equal(IT.S001.n,'양피지 한 장');
+ {const n0=db.length,vn=()=>db.filter(x=>x.body.includes('["vac"')).length;ui.cls=null;ui.pop=null;ui.vd='5';isAdmin=false;A.vacSet({id:'now'});assert(!ui.pop);isAdmin=true;S.rt=1;S.day=today();S.vs=0;syncVac();ui.pop=null;
+  A.vacSet({id:'now'});assert(ui.pop.b.includes('5일 동안'));await A.ask({id:1});assert(onVac());assert.equal(vacLeft(),5);assert.equal(vn(),1);assert(ui.pop.t.includes('방학이 시작'));ui.pop=null;A.vacSet({id:'now'});assert(!ui.pop);
+  VAC.s=VAC.e=0;await readRecords(uid);assert(onVac());A.vacEnd();assert(ui.pop.t.includes('지금 개학'));await A.ask({id:1});assert(!onVac());assert.equal(vn(),1);assert.equal(vacSoon(),0);ui.pop=null;
+  A.vacSet({id:'next'});await A.ask({id:1});assert.equal(vacSoon(),1);assert(!onVac());ui.pop=null;A.vacEnd();assert(ui.pop.t.includes('취소'));await A.ask({id:1});assert.equal(vacSoon(),0);ui.pop=null;ui.vd='';db=db.filter(x=>!x.body.includes('["vac"'));await readRecords(uid);assert.equal(db.length,n0);console.log('admin vacation passed')}
  console.log('office sync, default restore, validation and grade rules passed',registry.size,'records')
  document.scripts=[{textContent:'test'}];window.confirm=()=>true;
  sb={from:()=>({
