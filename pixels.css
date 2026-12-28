@@ -27,3 +27,9 @@ body.school #nav .t-nav.rest:not([aria-current=page]){opacity:.5}
 body.school.playing #m .schoolwindow.paper .mbox .tabs3{display:grid;grid-template-columns:1fr 1fr}
 body.school.playing #m .schoolwindow.paper .letter>b{color:#f3e6c4!important}
 body.school.playing #m .schoolwindow.paper .letter .post-greeting{color:#e0b25a!important}
+
+/* 다이애건 앨리 */
+.k-wand{--k0:#8b63a3;--b:4}.mp.k-wand b{font-weight:700}
+.alley .ml.c3{color:#e9dff0;text-shadow:none}
+.alley .mp.noc:not(.sel) b{color:#efe6f5!important;background:#2f2737!important;text-shadow:none!important}
+@media(max-width:560px){body.school.playing #m .schoolwindow .fgtabs:has(>:nth-child(4):last-child){display:flex;flex-wrap:nowrap;justify-content:space-between;gap:0}body.school.playing #m .schoolwindow .fgtabs:has(>:nth-child(4):last-child)>button{padding-inline:6px;margin-inline:0;white-space:nowrap}}
