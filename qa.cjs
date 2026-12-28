@@ -283,10 +283,10 @@ console.log('scene permissions, playback, sync and phase tests passed')
  S.year=1;S.d=freshD();A.cls({id:'spell'});assert.equal(ui.cls.seq.length,5);assert.equal(rules[0].ms,1000);assert.equal(ui.cls.level.ms,clsMs());
  editField('year0',0,'-2');await A.saveRecord({id:'year0'});assert.equal(rules[0].count,5);
  editField('S001',0,'<script>');await A.saveRecord({id:'S001'});assert.equal(IT.S001.n,'양피지 한 장');
- {const n0=db.length,vn=()=>db.filter(x=>x.body.includes('["vac"')).length;ui.cls=null;ui.pop=null;ui.vd='5';isAdmin=false;A.vacSet({id:'now'});assert(!ui.pop);isAdmin=true;S.rt=1;S.day=today();S.vs=0;syncVac();ui.pop=null;
+ {const n0=db.length,cls0=ui.cls,vn=()=>db.filter(x=>x.body.includes('["vac"')).length;ui.cls=null;ui.pop=null;ui.vd='5';isAdmin=false;A.vacSet({id:'now'});assert(!ui.pop);isAdmin=true;S.rt=1;S.day=today();S.vs=0;syncVac();ui.pop=null;
   A.vacSet({id:'now'});assert(ui.pop.b.includes('5일 동안'));await A.ask({id:1});assert(onVac());assert.equal(vacLeft(),5);assert.equal(vn(),1);assert(ui.pop.t.includes('방학이 시작'));ui.pop=null;A.vacSet({id:'now'});assert(!ui.pop);
   VAC.s=VAC.e=0;await readRecords(uid);assert(onVac());A.vacEnd();assert(ui.pop.t.includes('지금 개학'));await A.ask({id:1});assert(!onVac());assert.equal(vn(),1);assert.equal(vacSoon(),0);ui.pop=null;
-  A.vacSet({id:'next'});await A.ask({id:1});assert.equal(vacSoon(),1);assert(!onVac());ui.pop=null;A.vacEnd();assert(ui.pop.t.includes('취소'));await A.ask({id:1});assert.equal(vacSoon(),0);ui.pop=null;ui.vd='';db=db.filter(x=>!x.body.includes('["vac"'));await readRecords(uid);assert.equal(db.length,n0);console.log('admin vacation passed')}
+  A.vacSet({id:'next'});await A.ask({id:1});assert.equal(vacSoon(),1);assert(!onVac());ui.pop=null;A.vacEnd();assert(ui.pop.t.includes('취소'));await A.ask({id:1});assert.equal(vacSoon(),0);ui.pop=null;ui.vd='';db=db.filter(x=>!x.body.includes('["vac"'));await readRecords(uid);assert.equal(db.length,n0);ui.cls=cls0;console.log('admin vacation passed')}
  console.log('office sync, default restore, validation and grade rules passed',registry.size,'records')
  document.scripts=[{textContent:'test'}];window.confirm=()=>true;
  sb={from:()=>({
