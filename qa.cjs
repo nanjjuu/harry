@@ -105,7 +105,7 @@ ctx.test(`{const keepS=JSON.stringify(S),R=Math.random,set=v=>registry.get('vac'
  for(const x of ABOARD){assert(AKIND[x[0]]);if(x[0]==='spot')for(const k of x[6].split(' '))assert(IT[k])}
  for(const [t,fx] of [...Object.values(AEV).flat(),...MISHAP[2],...MISHAP[3]]){assert(t&&!fx.exp&&!fx.pts&&(fx.coin||fx.items),t);for(const k in fx.items||{})assert(IT[k])}
  for(const j of [...DARE[2],...DARE[3]])assert(!j[4].exp&&!j[4].pts&&!j[6].pts,j[0]);
- for(const s of Object.values(ASHOP))for(const id of s.ids)assert(IT[id]?.p>0&&IT[id].c!=='broom',id);for(const id in IT)if(IT[id].v)assert(Object.values(ASHOP).some(s=>s.ids.includes(id))&&PIX[id]&&!BUFF[id]?.d,id);
+ for(const s of Object.values(ASHOP))for(const id of s.ids)assert(IT[id]?.p>0&&IT[id].c!=='broom',id);for(const id in IT)if(IT[id].v)assert((id==='D011'?!IT[id].p:Object.values(ASHOP).some(s=>s.ids.includes(id)))&&PIX[id]&&!BUFF[id]?.d,id);
  // 녹턴 앨리: 4학년까지는 걸어서도 눌러서도 못 들어가고, 막다른 길이라 다른 곳은 다 갈 수 있어요
  const noc=ABOARD.map((x,i)=>i).filter(i=>ABOARD[i][5]===NOC);assert.equal(noc.length,4);S.year=4;for(let a=0;a<MA.L.length;a++)if(!noc.includes(a))for(const d in DIRV)assert(!noc.includes(pickLink(a,d)?.to));
  {const seen=new Set([0]),q=[0];while(q.length)for(const k of MA.L[q.pop()])if(!alleyShut(k.to)&&!seen.has(k.to)){seen.add(k.to);q.push(k.to)}assert.equal(seen.size,MA.L.length-4)}
@@ -152,6 +152,13 @@ ctx.test(`globalThis.mailTest=async()=>{const keepS=JSON.stringify(S),sb0=sb,uid
  A.manyOn();ui.many=['eul','n1','n2'];ui.draft='모두에게';await A.send();assert(!Array.isArray(shape));assert.equal(S.d.to.length,3);
  // 짝이 아닌 사람은 꼬리표를 붙여도 하루 한 번만, 오래된 날짜는 무시
  box.push({id:'f1',to_id:'gap',from_id:'zz',from_name:'누구',body:packM('?',{n:absNow()-9})},{id:'f2',to_id:'gap',from_id:'yy',from_name:'누구',body:packM('?',{n:absNow()})});const k=S.inbox.filter(l=>l.from==='부엉이 우체국').length;await get();assert(!S.pen.some(e=>e.id==='zz'));const i=S.inbox.findIndex(l=>l.fid==='yy');penMark(absNow(),'yy','누구','out');assert.equal(S.inbox.filter(l=>l.from==='부엉이 우체국').length,k);
+ // 방학 계획표: 한 일만 세고, 칸마다 한 번, 네 칸과 일곱 칸에 덤, 개학하면 남은 보상 정산
+ {S.vp=freshVP(VAC.s);S.d=freshD();S.fort={d:0};S.fl.vplan=0;S.titles=S.titles.filter(x=>x!=='vplan');delete S.inv.D011;delete S.inv.D004;ui.pop=null;assert(vHome().includes('HOLIDAY PLAN')&&vHome().includes('다섯 개를'));
+  A.vp({id:'m'});assert(!S.vp.got.length);ui.to='n1';ui.card='ice';ui.topic=2;ui.draft='a';await A.send();ui.draft='b';ui.to='n1';await A.send();assert(vpN('m')===1&&S.vp.c===1&&S.vp.t===1);ui.to='me';ui.draft='나';await A.send();assert.equal(vpN('m'),1);
+  A.fort();A.fort();assert.equal(S.vp.f,1);ui.dw='';S.tab='home';A.go({id:'alley'});getCard('은행');getCard('그린고츠 은행');getCard('그린고츠 은행');assert.equal(vpN('p'),2);lookAlley(ABOARD.findIndex(x=>x[0]==='coin'));assert.equal(S.vp.a,1);
+  c=S.coin;for(const [k,,nd] of VPLAN.slice(0,7))S.vp[k]=Array.isArray(S.vp[k])?Array.from({length:nd},(_,i)=>'x'+i):nd;for(const q of VPLAN.slice(0,3)){A.vp({id:q[0]});A.vp({id:q[0]})}assert.equal(S.coin,c+120);assert(!has('D004'));A.vp({id:VPLAN[3][0]});assert.equal(has('D004'),5);S=fix(JSON.parse(JSON.stringify(S)));assert.equal(S.vp.got.length,4);assert.equal(vpDone().length,3);
+  c=S.coin;S.tk=termKey();S.vs=VAC.s;ui.pop=null;const v0=[VAC.o,VAC.s,VAC.e];set([0,0,0]);S.tk='';syncVac();assert(ui.pop.b.includes('모래빛 방학 망토'));assert(has('D011')===1&&S.fl.vplan===1&&S.vp.s===0&&!S.vp.got.length&&!vHome().includes('HOLIDAY PLAN'));assert(S.coin>=c+120);checkTitles();assert(S.titles.includes('vplan'));c=S.coin;ui.pop=null;syncVac();assert.equal(S.coin,c);
+  vpAdd('a');assert.equal(S.vp.a,0);set(v0);ui.pop=null;S.vs=0;syncVac();ui.pop=null;assert(S.vp.s===VAC.s);for(const [k,,nd] of VPLAN)S.vp[k]=Array.isArray(S.vp[k])?Array.from({length:nd},(_,i)=>'x'+i):nd;const w=has('D004');for(const q of VPLAN)A.vp({id:q[0]});assert(has('D011')===1&&has('D004')===w+10&&S.vp.got.length===8);S=fix({...JSON.parse(JSON.stringify(S)),vp:{s:'x',m:'no',got:['zz',3]}});assert(S.vp.s===0&&!S.vp.got.length)}
  // 학기 중에는 펜팔과 동전이 없고, 방학 주제도 안 나와요
  set([0,0,0]);S.tk='';S.d=freshD();assert(!penPal()&&!vMail().includes('오늘의 펜팔'));for(let n=0;n<60;n++)assert(drawTopic(-1)<TOPIC1);c=S.coin;ui.to='n1';ui.draft='학기 편지';await A.send();assert.equal(S.coin,c);
  sb=sb0;uid=uid0;others=oth0;ext=ext0;polled=ready0;clockOff=off0;S=fix(JSON.parse(keepS));ui.pop=null;ui.to='';ui.re=-1;ui.many=null;ui.msg='';ui.lsel=null;ui.tev=null;ui.paper='basic';ui.gift='';render();console.log('mail passed')}`);

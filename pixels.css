@@ -48,3 +48,7 @@ body.school.playing #m .schoolwindow.paper .letter.big[data-paper]{background-im
 .letter[data-paper=S009]{--lp:linear-gradient(120deg,#33412a,#2a2a1c)}.letter[data-paper=H011]{--lp:linear-gradient(120deg,#4e2738,#33202c)}.letter[data-paper=H014]{--lp:linear-gradient(120deg,#5a3f16,#3a2512)}.letter[data-paper=S006]{--lp:linear-gradient(120deg,#4a2a20,#2e1c18)}
 body.school.playing #m .schoolwindow.paper .letter :is(.lcard,.lseal) small{color:#e9dcc0!important}
 body.school .post-desk .post-instruction{color:#d8c6a2!important}
+
+/* 방학 계획표 */
+.vplan{grid-column:1/-1}.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:28px;margin-bottom:12px}
+.vsteps{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.vsteps span{flex:1 1 220px;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #b98d4a66;font-size:14px;opacity:.75}.vsteps b{white-space:nowrap}.vsteps .on{opacity:1;border-color:#e9b949;background:#e9b9491f}
