@@ -227,7 +227,7 @@ main{padding-bottom:150px}
 <link rel="stylesheet" href="hat.css?v=1">
 <link rel="stylesheet" href="wings.css?v=1">
 <link rel="stylesheet" href="oldmap.css?v=3">
-<link rel="stylesheet" href="pixels.css?v=7">
+<link rel="stylesheet" href="pixels.css?v=8">
 </head>
 <body>
 <div class="folio-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -2484,7 +2484,9 @@ const mapBox=m=>`<div class="mapcol"><div class="mapbox"><div id="mview" class="
  <p class="mhint mouse"><span><i class="kc k0"></i><i class="kc k1"></i><i class="kc k2"></i><i class="kc k3"></i>걷기</span><span><i class="kw"></i>확대·축소</span><span><img src="art/ui-hand.png" width="28" height="36" alt="">끌어서 둘러보기</span></p><p class="mhint touch">두 손가락으로 벌리면 커지고 오므리면 작아져요.</p>`}</div>`;
 // 학교 조사 지도에만 얹는 것: 표시할 칸 고르기, 나침반, 고른 장소의 정보 창
 const COMPASS='<svg class="mcomp" viewBox="-64 -64 128 128" aria-hidden="true"><g fill="none" stroke="#d9cba8"><circle r="41" stroke-width="1.4"/><circle r="37.500" stroke-width=".6"/><circle r="15" stroke-width=".8"/><circle r="31" stroke-width=".5" stroke-dasharray="1 3"/></g><g stroke="#d9cba8" stroke-width=".9" stroke-linejoin="round"><path d="M0 0L23-23 5-11ZM0 0L23 23 11 5ZM0 0L-23 23-5 11ZM0 0L-23-23-11-5Z" fill="#d9cba8"/><path d="M0 0L23-23 11-5ZM0 0L23 23 5 11ZM0 0L-23 23-11 5ZM0 0L-23-23-5-11Z" fill="#2a231a"/><path d="M0-44L7-7 0 0ZM44 0L7 7 0 0ZM0 44L-7 7 0 0ZM-44 0L-7-7 0 0Z" fill="#e8dcbb"/><path d="M0-44L-7-7 0 0ZM44 0L7-7 0 0ZM0 44L7 7 0 0ZM-44 0L-7 7 0 0Z" fill="#2a231a"/></g><g fill="#e8dcbb" font-size="12" text-anchor="middle"><text y="-49">N</text><text y="59">S</text><text x="54" y="4">E</text><text x="-55" y="4">W</text></g></svg>';
-const mapFilter=list=>{const off=ui.mf||{},all=!Object.values(off).some(Boolean);return `<div class="mfil${ui.mfo?' open':''}"><button type="button" class="mfh" data-a="mapFold" aria-expanded="${!!ui.mfo}">표시할 곳</button><div class="mfl" role="group" aria-label="지도에 표시할 칸">${Object.entries(BKIND).map(([k,[n]])=>`<button type="button" class="mfr" data-a="mapShow" data-id="${k}" aria-pressed="${!off[k]}"><span class="mk k-${k}" aria-hidden="true"></span><b>${n}</b><i class="eye" aria-hidden="true"></i></button>`).join('')}<button type="button" class="mfa" data-a="mapShow" data-id="all">${all?'모두 숨기기':'모두 보기'}</button>${list}</div></div>`};
+// 같은 점으로 보이는 칸은 한 줄로 묶어서 켜고 꺼요
+const DOTK=['spot','clue','event','coin','food','again','passage','clock'],MFROW=[['start','출발'],['dot','조사할 곳'],['stairs','계단']];
+const mapFilter=list=>{const off=ui.mf||{},all=!Object.values(off).some(Boolean);return `<div class="mfil${ui.mfo?' open':''}"><button type="button" class="mfh" data-a="mapFold" aria-expanded="${!!ui.mfo}">표시할 곳</button><div class="mfl" role="group" aria-label="지도에 표시할 칸">${MFROW.map(([k,n])=>`<button type="button" class="mfr" data-a="mapShow" data-id="${k}" aria-pressed="${!off[k==='dot'?'spot':k]}"><span class="mk k-${k}" aria-hidden="true"></span><b>${n}</b><i class="eye" aria-hidden="true"></i></button>`).join('')}<button type="button" class="mfa" data-a="mapShow" data-id="all">${all?'모두 숨기기':'모두 보기'}</button>${list}</div></div>`};
 // 그 칸에서 받을 수 있는 것
 const cellGifts=([k,,,,id,,,loot])=>{const it=l=>l.map(x=>[ic(x,40),IT[x].n]),coin=['<i class="cn mid k"></i>','동전'];
  if(k==='spot'){const l=(SPOTS.find(x=>x[0]===id)?.[3]||(loot||'').split(' ')).filter(x=>IT[x]);return l.length?it(l):[[ic('S001',40),'옛 기록과 성적']]}
@@ -2510,7 +2512,7 @@ function vInq(){const c=CASES[S.solved%CASES.length],left=rollsLeft(),pf=isProf(
  <div class="board oldmap">${mapBox({old:mapFilter(list)+COMPASS+(ui.far?'':card),lab:MAPLAB,areas:AREAS_FAR,ways:WAYS,cells,n:BOARD.length,pad:!!go,name,say,picks,who:false,list,hud:pf?'<span>교수 권한으로 어디든 갈 수 있어요</span>':`<div class="bdice${ui.rolling&&S.d.die?' big':''}" role="img" aria-label="${ui.rolling||!S.d.thr?'주사위 두 개':`주사위 눈 ${S.d.d1}, ${S.d.thr-S.d.d1}`}"><div id="bdie" class="bdie">${dieFace(ui.rolling&&S.d.die?1:S.d.d1||1)}</div><div id="bdie2" class="bdie">${dieFace(ui.rolling&&S.d.die?1:S.d.thr-S.d.d1||1)}</div></div>${go?`<b id="bleft">${S.d.die}칸 남음</b>`:''}<span>주사위 ${left}번 남음</span>`})}</div>
  ${S.d.histComplete&&!S.d.libPass?'<div class="btns"><button class="b a" data-a="libraryPass">제한 구역 열람 허가 받기</button></div>':''}
  ${lockNote?`<p class="sub">${lockNote}</p>`:''}
- <details class="bhelp"><summary>노는 방법과 칸 종류</summary><p>주사위 두 개를 굴려 나온 수만큼 걸을 수 있어요. 장소와 갈림길(흰 점)이 모두 한 칸이에요. 멈춘 곳을 조사하고, 길에서 칸이 다 떨어지면 가장 가까운 곳으로 가요. 하루 ${DICE}번 굴릴 수 있고, 같은 장소의 일은 하루 한 번만 벌어져요.</p><dl>${Object.entries(BKIND).map(([k,[n,d]])=>`<div><dt><span class="mk k-${k}" aria-hidden="true"></span></dt><dd><b>${n} <small>${BOARD.filter(x=>x[0]===k).length}곳</small></b>${d}</dd></div>`).join('')}</dl></details>${PIXC}</div>
+ <details class="bhelp plain"><summary>노는 방법과 칸 종류</summary><p>주사위 두 개를 굴려 나온 수만큼 걸을 수 있어요. 장소와 갈림길(흰 점)이 모두 한 칸이에요. 멈춘 곳을 조사하고, 길에서 칸이 다 떨어지면 가장 가까운 곳으로 가요. 하루 ${DICE}번 굴릴 수 있고, 같은 장소의 일은 하루 한 번만 벌어져요. 조사할 곳은 지도에서 모두 같은 점으로 보이고, 눌러 보면 무슨 칸인지 나와요. 회색 점은 오늘 다녀온 곳이에요.</p><dl>${Object.entries(BKIND).map(([k,[n,d]])=>`<div><dd><b>${n} <small>${BOARD.filter(x=>x[0]===k).length}곳</small></b>${d}</dd></div>`).join('')}</dl></details>${PIXC}</div>
  <div class="card wide"><h3>학교 수수께끼: ${c.t}</h3><p>${c.b}</p><p class="sub" style="margin-top:8px">단서 ${Math.min(4,S.clue)} / 4 · 지금까지 푼 수수께끼 ${S.solved}개</p><div class="clues" aria-hidden="true">${[0,1,2,3].map(i=>keyPix('clue',48,i<S.clue?'':'no')).join('')}${keyPix('key',48,S.clue>=4?'':'no')}</div>
  ${S.clue>=4?'<div class="btns"><button class="b a" data-a="solve">단서를 모아 추리 발표하기</button></div>':''}${KEYC}</div>
  </div></div>`}
@@ -3679,7 +3681,7 @@ const A={
   return tumble(a,b).finally(()=>{ui.rolling=false;setTimeout(()=>showOnPhone('.mapbox','center'))})},
  peek(d){const b=cm().B[+d.id];if(!b)return;ui.peek=ui.peek===+d.id?-1:+d.id;if(oldMap()&&ui.peek>=0){ui.mfo=0;ui.cam=[b[2],b[3]]}},
  // 지도에 표시할 칸을 켜고 꺼요
- mapShow(d){const m={...ui.mf};if(d.id==='all'){const off=!Object.values(m).some(Boolean);for(const k in BKIND)m[k]=off}else if(BKIND[d.id])m[d.id]=!m[d.id];ui.mf=m},
+ mapShow(d){const m={...ui.mf};if(d.id==='all'){const off=!Object.values(m).some(Boolean);for(const k in BKIND)m[k]=off}else if(d.id==='dot'){const off=!m.spot;for(const k of DOTK)m[k]=off}else if(BKIND[d.id])m[d.id]=!m[d.id];ui.mf=m},
  mapFold(){ui.mfo=ui.mfo?0:1},
  zoomMap(){ui.far=ui.far?0:1;ui.z=1;ui.cam=null;setTimeout(()=>showOnPhone('.mapbox','center'))},
  zoomKey(d){zoomAt(+d.id>0?1.3:1/1.3);return false},

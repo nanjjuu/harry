@@ -12,12 +12,13 @@ body.school.playing .schoolwindow.paper .card h3 .hi{width:32px;height:32px;bord
 body.school header .t-utility:is([data-id=me],[data-id=craft],[data-id=mail])::before,body.school header summary.t-utility::before{width:32px;height:32px;-webkit-mask:none;mask:none;background:var(--pi) center/32px no-repeat;image-rendering:pixelated}
 body.school header .t-utility[data-id=me]{--pi:url("art/px/user.png")}body.school header .t-utility[data-id=craft]{--pi:url("art/px/flask.png")}body.school header .t-utility[data-id=mail]{--pi:url("art/px/mail.png")}body.school header summary.t-utility{--pi:url("art/px/gear.png")}
 /* 학교 조사 지도의 칸 표시 */
-.oldmap .k-start{--pi:url("art/px/flag.png")}.oldmap .k-spot{--pi:url("art/px/search.png")}.oldmap .k-clue{--pi:url("items/key_clue.png")}.oldmap .k-coin{--pi:url("art/px/coin.png")}.oldmap .k-food{--pi:url("art/px/food.png")}.oldmap .k-again{--pi:url("art/px/dice.png")}.oldmap .k-stairs{--pi:url("art/px/door.png")}.oldmap .k-passage{--pi:url("items/key_key.png")}.oldmap .k-clock{--pi:url("art/px/clock.png")}.oldmap :is(.mp.locked,.mk.lock){--pi:url("items/key_lock.png")}
+.oldmap .k-start{--pi:url("art/px/flag.png")}.oldmap .k-stairs{--pi:url("art/px/door.png")}.oldmap :is(.mp.locked,.mk.lock){--pi:url("items/key_lock.png")}
 .oldmap .mp i,.oldmap .mk,.oldmap .mfil .mk{width:24px;height:24px}.oldmap .mp i{left:10px;top:10px}
 .oldmap :is(.mp i,.mk)::after,.oldmap .k-event:not(.seen,.locked) i::after,.oldmap .mk.k-event::after{inset:0;-webkit-mask:none;mask:none;background:var(--pi) center/contain no-repeat;image-rendering:pixelated}
 .oldmap .k-event:not(.seen,.locked) i::before,.oldmap .mk.k-event::before{content:none}
-/* 사건 자리는 단순한 동그라미 */
-.oldmap .k-event i::after,.oldmap .k-event:not(.seen,.locked) i::after,.oldmap .mk.k-event::after{background:radial-gradient(circle,#f0cf86 0 5px,#2a1c08 5.6px 7px,transparent 7.6px)}
+/* 출발과 계단만 그림으로 두고 나머지는 모두 같은 점으로 보여 줘요. 무엇이 있는지는 눌러 보면 나와요 */
+.oldmap :is(.k-spot,.k-clue,.k-event,.k-coin,.k-food,.k-again,.k-passage,.k-clock,.k-dot){--pi:url("art/px/dot.png")}
+.oldmap .mp:is(.k-spot,.k-clue,.k-event,.k-coin,.k-food,.k-again,.k-passage,.k-clock):not(.locked) i::after,.oldmap .mk:is(.k-spot,.k-clue,.k-event,.k-coin,.k-food,.k-again,.k-passage,.k-clock,.k-dot):not(.lock)::after{background-size:16px}
 .oldmap .mp.seen i{filter:grayscale(1) drop-shadow(0 1px 1px #000c)}
 .oldmap .g-move{--pi:url("art/px/boots.png")}.oldmap .g-full{--pi:url("art/px/atlas.png")}.oldmap .g-pin{--pi:url("art/px/pin.png")}.oldmap .zk-in{--pi:url("art/px/plus.png")}.oldmap .zk-out{--pi:url("art/px/minus.png")}
 .oldmap .vnb[data-a=step]{--pi:url("art/px/boots.png")}.oldmap .vnb[data-a=peek]{--pi:url("art/ui-no.png")}.oldmap .vnb:is([data-a=roll],[data-a=reroll]){--pi:url("art/px/dice.png")}.oldmap .vnb[data-a=look]{--pi:url("art/px/search.png")}
@@ -54,3 +55,4 @@ body.school .post-desk .post-instruction{color:#d8c6a2!important}
 /* 방학 계획표 */
 .vplan{grid-column:1/-1}.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:28px;margin-bottom:12px}
 .vsteps{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.vsteps span{flex:1 1 220px;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #b98d4a66;font-size:14px;opacity:.75}.vsteps b{white-space:nowrap}.vsteps .on{opacity:1;border-color:#e9b949;background:#e9b9491f}
+body.school .bhelp.plain dl>div{display:block}.bhelp.plain dd{margin:0}
