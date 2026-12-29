@@ -257,6 +257,9 @@ assert(registry.has('calendar'));CAL.start=20990101;assert.equal(today(),1);CAL.
 console.log('real-time calendar, no carry-over and migration passed')
 `)
 // 진급 테스트가 끝난 뒤에 홈 화면과 관리자실을 확인해요
+// 학교 지도: 점으로 묶인 칸은 한 줄로 켜고 꺼요
+ctx.test(`{ui.mf={};const on=k=>!ui.mf[k];assert.equal([...DOTK,'start','stairs'].sort().join(),Object.keys(BKIND).sort().join());assert.equal((mapFilter('').match(/data-a="mapShow"/g)||[]).length,4);
+ A.mapShow({id:'dot'});assert(DOTK.every(k=>!on(k))&&on('start')&&on('stairs'));A.mapShow({id:'stairs'});A.mapShow({id:'dot'});assert(DOTK.every(on)&&!on('stairs'));A.mapShow({id:'all'});assert(Object.keys(BKIND).every(on));A.mapShow({id:'all'});assert(Object.keys(BKIND).every(k=>!on(k)));ui.mf={}}`);
 ctx.test(`mailTest()`).then(()=>ctx.test(`gradeTest()`)).then(()=>{
 ctx.test(`
 isAdmin=false;A.go({id:'home'});A.popOk();render();
