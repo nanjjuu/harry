@@ -227,7 +227,7 @@ main{padding-bottom:150px}
 <link rel="stylesheet" href="hat.css?v=1">
 <link rel="stylesheet" href="wings.css?v=1">
 <link rel="stylesheet" href="oldmap.css?v=3">
-<link rel="stylesheet" href="pixels.css?v=5">
+<link rel="stylesheet" href="pixels.css?v=7">
 </head>
 <body>
 <div class="folio-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -952,7 +952,7 @@ const DQ=[['c','수업 2번 듣기',2,30],['l','친구에게 편지 1통 보내�
 // 방학에는 학교에 가지 않아도 할 수 있는 일로 바뀌어요
 const VDQ=[['l','친구에게 편지 1통 보내기',1,20],['w','서로 다른 친구 2명에게 편지 보내기',2,30],['m','물건 1개 만들기',1,25],['f','오늘의 운세 카드 뽑기',1,20],['a','다이애건 앨리에서 3곳 조사하기',3,25]];
 // 방학 계획표: 방학 내내 채우는 목록 [기록 이름, 할 일, 목표, 보상, 아이콘]. 방학이 끝나면 못 받은 보상을 챙겨 주고, 다음 방학에 새로 시작해요
-const VPLAN=[['m','서로 다른 친구에게 편지 보내기',5,40,'mail'],['c','엽서를 넣은 편지 보내기',3,40,'news'],['t','뽑은 주제로 편지 쓰기',2,40,'note'],['g','펜팔과 편지 주고받기',2,40,'users'],['p','다이애건 앨리에서 서로 다른 장소 들르기',8,40,'shop'],['a','다이애건 앨리 조사하기',12,40,'search'],['k','물건 만들기',3,40,'flask'],['f','운세 카드 뽑기',3,40,'star']];
+const VPLAN=[['m','서로 다른 친구에게 편지 보내기',5,40,'mail'],['c','엽서를 넣은 편지 보내기',3,40,'news'],['t','뽑은 주제로 편지 쓰기',2,40,'note'],['g','펜팔과 편지 주고받기',2,40,'users'],['p','다이애건 앨리에서 서로 다른 장소 들르기',8,40,'shop'],['a','다이애건 앨리 조사하기',12,40,'search'],['k','물건 만들기',3,40,'flask'],['f','운세 카드 뽑기',3,40,'s_divination']];
 const VPHALF=4,VPFULL=7,freshVP=s=>({s,m:[],c:0,t:0,g:0,p:[],a:0,k:0,f:0,got:[]});
 const vpOn=()=>onVac()&&S.vp.s===VAC.s,vpN=k=>Array.isArray(S.vp[k])?S.vp[k].length:S.vp[k],vpDone=()=>VPLAN.filter(q=>vpN(q[0])>=q[2]&&!S.vp.got.includes(q[0]));
 function vpAdd(k,v=1){if(!vpOn())return;if(!Array.isArray(S.vp[k]))S.vp[k]+=v;else if(!S.vp[k].includes(v))S.vp[k].push(v)}
@@ -1724,7 +1724,7 @@ function vTitle(){const on=!!S.name;let mid;
   <label for="pw">비밀번호</label><input id="pw" placeholder="비밀번호 (6자 이상)" type="password" autocomplete="${joinMode?'new-password':'current-password'}" data-k="pw"><button type="submit" hidden>${joinMode?'가입하기':'로그인'}</button></form>
   ${ui.err?`<p role="alert">${esc(ui.err)}</p>`:''}
   <button class="gate-submit" data-a="${joinMode?'signup':'login'}">${joinMode?'가입하기':'로그인'}</button><button data-a="authMode">${joinMode?'로그인으로 돌아가기':'회원가입'}</button>`;
- else mid=`${on?`${mapSignature(S.name)}<details><summary>${HOUSES[S.house].n} · ${myYear()}  ·  학생 정보</summary><div>${avFull(meP(),150)}<div><small>MY STUDENT</small><b>${esc(S.name)}</b><span>${li('shield',14)}${HOUSES[S.house].n} · ${myYear()}</span><span>${li('star',14)}${S.title?esc(titleName(S.title)):'칭호 없음'}</span><span>${li('clock',14)}${S.day}일째 · 수업 ${S.clsN|0}번 들음</span><span>${li('coin',14)}${money(S.coin)}</span></div></div></details>`:''}
+ else mid=`${on?`${mapSignature(S.name)}<details><summary>${HOUSES[S.house].n} · ${myYear()}  ·  학생 정보</summary><div>${avFull(meP(),150)}<div><small>MY STUDENT</small><b>${esc(S.name)}</b><span>${li('shield',14)}${HOUSES[S.house].n} · ${myYear()}</span><span>${li('trophy',14)}${S.title?esc(titleName(S.title)):'칭호 없음'}</span><span>${li('clock',14)}${S.day}일째 · 수업 ${S.clsN|0}번 들음</span><span>${li('coin',14)}${money(S.coin)}</span></div></div></details>`:''}
   <button data-a="enter">${on?'이어서 등교하기':'입학하기'}</button><p style="font-size:14px">${esc(ui.who)} 계정으로 들어왔어요.</p>`;
  return `
 <div class="map-field" aria-hidden="true"></div>
@@ -1777,14 +1777,14 @@ function vHome(){const t=houseTotals(),top=Object.keys(t).sort((a,b)=>t[b]-t[a])
  const q=S.dq,Q=quests(),vac=onVac(),all=Q.every(d=>q.got.includes(d[0])),f=S.fort.d===S.day?S.fort:null;
  return `<div class="lobby">
  <div class="card dq"><div class="h4">${px('journal',16)}DAILY QUEST · 일일 퀘스트</div><div style="height:10px"></div>
- ${Q.map(([k,n,nd,rw])=>{const v=Math.min(nd,questN(k)),dn=q.got.includes(k);return `<div class="it ${dn?'dn':''}"><i>${dn?'✓':''}</i><span>${px({c:'sold',l:'mail',m:'flask',q:'search',w:'users',f:'star'}[k],16)}${n}<small>${dn?'완료':`${v} / ${nd}`}</small></span>${v>=nd&&!dn?`<button class="b a" data-a="dq" data-id="${k}">받기</button>`:`<em>+${money(rw)}</em>`}</div>`}).join('')}
+ ${Q.map(([k,n,nd,rw])=>{const v=Math.min(nd,questN(k)),dn=q.got.includes(k);return `<div class="it ${dn?'dn':''}"><i>${dn?'✓':''}</i><span>${px({c:'sold',l:'mail',m:'flask',q:'search',w:'users',f:'s_divination',a:'pin'}[k],16)}${n}<small>${dn?'완료':`${v} / ${nd}`}</small></span>${v>=nd&&!dn?`<button class="b a" data-a="dq" data-id="${k}">받기</button>`:`<em>+${money(rw)}</em>`}</div>`}).join('')}
  <p class="sub" style="margin-top:12px">${all?'오늘 퀘스트를 다 끝냈어요. 보너스 상자까지 챙겼어요.':`${['','한','두','세','네','다섯','여섯'][Q.length]} 개를 다 끝내면 보너스 재료 상자가 열려요.`}</p></div>
  <div>${activeEvents().map(e=>eventCard(e)).join('')}<div class="cta">${note()}${vac?vacCta():termCta()}</div>
  <div class="card" style="margin-top:16px"><div class="h4">${px('news')}SCHOOL NEWS · 학교 소식</div><div style="height:10px"></div>${notices.map(x=>`<p><b style="color:#e9b949">교장실 공지</b> ${esc(x.body)}</p>`).join('')}
  <p>${termNews()}</p>
  <div class="btns"><button class="b g" data-a="go" data-id="handbook">학교생활 안내서</button></div>
  <p>기숙사 대항전은 지금 ${tag(top)} 선두예요. <button class="b g" data-a="go" data-id="rank">기숙사 순위 보기</button></p>${fr.map(x=>`<p>${x}</p>`).join('')}${news.map(x=>`<p>${x}</p>`).join('')}${JYAC}</div></div>
- <div class="card fort"><div class="h4">TODAY'S FORTUNE</div><div class="tarot">${(f?`<img class="px" src="art/px/star.png" width="80" height="80" alt="">`:gi('moon','#e9b949',84))}</div>
+ <div class="card fort"><div class="h4">TODAY'S FORTUNE</div><div class="tarot">${(f?`<img class="px" src="art/px/s_divination.png" width="80" height="80" alt="">`:gi('moon','#e9b949',84))}</div>
  ${f?`<p>"${FORT[f.i]}"</p>${vac?'':`<p style="font-size:13px;color:#e9b949;margin-top:8px">행운의 과목 · ${SUB[f.sub].n}<br>오늘 이 수업 성적 +10</p>`}`:`<p class="sub">오늘의 운세는 하루에 한 번 뽑을 수 있어요.</p><div class="btns" style="justify-content:center"><button class="b a" data-a="fort">카드 뽑기</button></div>`}</div>
  ${vpCard()}
  <div class="card dayend"><div><h3>오늘 남은 시간</h3><p class="sub">${vac?`개학까지 ${vacLeft()}일`:`오늘 수업 ${S.d.cls} / 3`} · 받지 않은 보상 ${Q.filter(([k,,n])=>questN(k)>=n&&!q.got.includes(k)).length}개 · ${untilRoll()} 뒤, 새벽 4시에 날이 바뀌어요. 남은 횟수와 받지 않은 보상은 다음 날로 넘어가지 않아요.</p></div></div>
@@ -1817,7 +1817,7 @@ function vMe(){if(ui.wq&&!S.wand)return vWand();const nu=S.inbox.filter(l=>giftK
  <div class="c2">${gi(S.fac==='dawn'?'sun':'moon',S.fac==='dawn'?'#f2c65a':'#9d7bff',56)}${S.fac?`<div><b>진영 · ${FAC[S.fac].n}</b><span>전용 주문 ${fs.filter(s=>known().includes(s)).length} / ${fs.length}개 배움</span></div>`:`<div><b>진영을 아직 안 골랐어요</b><span>${yr()<2?'2학년부터 고를 수 있어요':'주문 화면에서 길을 고를 수 있어요'}</span></div>`}</div>
  <div class="h4" style="margin-top:26px">${px('job',16)}PART-TIME · 마을 아르바이트</div>
  <div class="c2">${gp('job')}<div><b>마을 아르바이트</b><span>${yr()<4?'4학년부터 할 수 있어요':`지금까지 ${S.jobs}번, 받은 급여 ${money(S.wage)} · 오늘 ${S.d.jobs.length} / 2번`}</span></div></div></div>
- <div class="card"><div class="h4">${px('star',16)}TITLES · 칭호 ${S.titles.length}개</div><div class="tg">${S.titles.map((t,i)=>`<button data-a="ttl" data-id="${i}" aria-pressed="${S.title===t}">${esc(titleName(t))}</button>`).join('')}${open.map(t=>`<div class="lk">???<br>${t.d}</div>`).join('')}</div>
+ <div class="card"><div class="h4">${px('trophy',16)}TITLES · 칭호 ${S.titles.length}개</div><div class="tg">${S.titles.map((t,i)=>`<button data-a="ttl" data-id="${i}" aria-pressed="${S.title===t}">${esc(titleName(t))}</button>`).join('')}${open.map(t=>`<div class="lk">???<br>${t.d}</div>`).join('')}</div>
  <p class="sub" style="margin-top:10px">숨겨진 칭호가 ${hid}개 더 있어요. 조건은 얻기 전까지 비밀이에요.</p>
  <div class="h4" style="margin-top:26px">${px('mail',16)}OWL POST · 부엉이 편지</div>
  <div class="c2">${gp('mail')}<div><b>${S.inbox.length?`${esc(S.inbox[0].from)}의 편지`:'편지함이 비었어요'}</b><span>${nu?`아직 안 받은 선물 ${nu}개`:'새 선물은 없어요'}</span></div><div class="btns"><button class="b" data-a="go" data-id="mail">편지함 열기</button></div></div>
@@ -3040,13 +3040,13 @@ const LI={
  next:'<path d="M9 6l6 6-6 6"/>'
 };
 // 화면 곳곳의 작은 그림: art/px의 도트예요. 원본이 16픽셀이라 16이나 32픽셀로만 보여 줘요. 맞는 도트가 없는 이름은 선 그림 그대로
-const PXI=new Set('castle cap search shop pin flag trophy bed user wand flask book mail journal sliders users coin clock gift star shield note door news'.split(' '));
+const PXI=new Set('castle cap search shop pin flag trophy bed user wand flask book mail journal sliders users coin clock gift paw shield note door news'.split(' '));
 const px=(n,sz=32,c='')=>`<img class="li px ${c}" src="art/px/${n}.png" width="${sz}" height="${sz}" alt="">`;
 const gp=n=>`<img class="sp pix pot" src="art/px/${n}.png" width="48" height="48" alt="">`;
 const li=(n,sz=20)=>PXI.has(n)?px(n,sz<18?16:32):`<svg class="li" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LI[n]||''}</svg>`;
 const LIOF={home:'castle',class:'cap',inq:'search',shop:'shop',town:'pin',alley:'pin',race:'flag',rank:'trophy',room:'bed',me:'user',spell:'wand',duel:'wand',craft:'flask',handbook:'book',mail:'mail',admin:'sliders'};
 // 칸 제목 앞에 붙는 선 아이콘. 제목 글자를 보고 골라요
-const HEADI=[[/방학/,'clock'],[/소식/,'news'],[/시간표|수업|교수님|과목/,'cap'],[/주문|결투|지팡이/,'wand'],[/제작|만드는|가마솥/,'flask'],[/가방|보관|물건/,'gift'],[/매점|상점|구매|목표/,'shop'],[/호그스미드|앨리|외출|산책/,'pin'],[/아르바이트|판돈|크넛/,'coin'],[/반려|이름/,'star'],[/방/,'bed'],[/조사|수수께끼|단서/,'search'],[/퀴디치|경기/,'flag'],[/대항전|순위|기숙사/,'trophy'],[/편지|부엉이/,'mail'],[/친구|명부|학생 명/,'users'],[/수첩|안내|원서|학생증/,'book'],[/배경|음악/,'note'],[/이벤트|일정|하루/,'clock'],[/공지|보상|벌점|관리/,'sliders']];
+const HEADI=[[/방학/,'clock'],[/소식/,'news'],[/시간표|수업|교수님|과목/,'cap'],[/주문|결투|지팡이/,'wand'],[/제작|만드는|가마솥/,'flask'],[/가방|보관|물건/,'gift'],[/매점|상점|구매|목표/,'shop'],[/호그스미드|앨리|외출|산책/,'pin'],[/아르바이트|판돈|크넛/,'coin'],[/반려|이름/,'paw'],[/방/,'bed'],[/조사|수수께끼|단서/,'search'],[/퀴디치|경기/,'flag'],[/대항전|순위|기숙사/,'trophy'],[/편지|부엉이/,'mail'],[/친구|명부|학생 명/,'users'],[/수첩|안내|원서|학생증/,'book'],[/배경|음악/,'note'],[/이벤트|일정|하루/,'clock'],[/공지|보상|벌점|관리/,'sliders']];
 const hasMail=()=>S.inbox.some(l=>!l.read&&giftKind(l.gift));
 const newMail=()=>S.inbox.filter(l=>l.seen===0).length;
 // 홈 추천 행동: 위에서부터 처음 맞는 것 하나만 보여줘요
@@ -3143,7 +3143,7 @@ function render(){
  $('#m').innerHTML=g?vTitle():on?schoolShell(W):vCreate();
  {const now=$('.drawer');$('header').inert=$('#nav').inert=!!ui.dw;if(now?.dataset?.book){if(was===ui.dw)now.scrollTop=top;else now.querySelector('.drawerhead button').focus({preventScroll:true})}else if(was)$(`.docktabs [data-id="${was}"]`)?.focus?.({preventScroll:true});ui.dwIn=ui.dwTop=false}
  syncHistory();
- {const m=$('#m');if(m.querySelectorAll)m.querySelectorAll('.card>h3,.card>div>h3,.rhead>h3').forEach(h=>{if(h.closest('.hallcta,.dcard')||h.querySelector('svg,.hi'))return;const k=HEADI.find(([re])=>re.test(h.textContent));h.insertAdjacentHTML('afterbegin',`<i class="hi">${li(k?k[1]:h.closest('.drawer')?DRAWERS[ui.dw]?.[1]:LIOF[S.tab]||'star',32)}</i>`)})}
+ {const m=$('#m');if(m.querySelectorAll)m.querySelectorAll('.card>h3,.card>div>h3,.rhead>h3').forEach(h=>{if(h.closest('.hallcta,.dcard')||h.querySelector('svg,.hi'))return;const k=HEADI.find(([re])=>re.test(h.textContent));h.insertAdjacentHTML('afterbegin',`<i class="hi">${li(k?k[1]:h.closest('.drawer')?DRAWERS[ui.dw]?.[1]:LIOF[S.tab]||'book',32)}</i>`)})}
  {const ft=$('.fgtabs'),cur=ft&&ft.querySelector&&ft.querySelector('[aria-current=true]');if(cur&&ft.scrollWidth>ft.clientWidth)ft.scrollLeft=cur.offsetLeft-(ft.clientWidth-cur.offsetWidth)/2}
  if(on&&!g&&(S.tab==='inq'||PLACE[S.tab]))placeMap();
  $('#m').inert=!!ui.sending;const pe=$('#pw');if(pe&&'value' in pe)pe.value=ui.pw;
