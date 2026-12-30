@@ -197,7 +197,7 @@ main{padding-bottom:150px}
 .midb{position:absolute;left:0;right:0;top:18px;text-align:center;pointer-events:none}.midb .e{font:700 clamp(14px,2vw,22px) var(--sans);letter-spacing:.3em;color:#f3e6c4}.midb .k{font:400 13px var(--myungjo);color:#e9b949;margin-top:4px}
 @media(max-width:1080px){.cols{grid-template-columns:1fr}}
 @media(max-width:980px){.lobby{grid-template-columns:1fr}.cta{min-height:0;padding-top:10px}}
-@media(max-width:760px){.shop{grid-template-columns:1fr}.shop .npc{width:150px;margin:0 auto}.ch{padding-bottom:50px}.ch.two{grid-template-columns:1fr}.path{grid-template-columns:1fr}.half{padding:60px 20px 24px}.half.dusk{padding-top:30px}}
+@media(max-width:760px){.shop{grid-template-columns:1fr}.shop .npc{width:150px;margin:0 auto}.ch{padding-bottom:50px}.ch.two{grid-template-columns:1fr}.path{grid-template-columns:1fr}.half{padding:24px 20px}.midb{position:static;order:-1;padding:18px 12px;background:#1b1206}.midb .e,body.school.playing #m .midb .e{font-size:18px;letter-spacing:.2em}.spl{grid-template-columns:56px minmax(0,1fr)}.spl em{grid-column:2;justify-self:start}.spl>.sp{grid-row:1/3;align-self:start}}
 .room7{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
 .s7{background:#0006;box-shadow:0 0 0 1px #8a6d3b88 inset;padding:14px 10px;text-align:center;display:grid;gap:8px;justify-items:center}
 .s7 b{font:700 16px var(--myungjo)}
@@ -226,8 +226,8 @@ main{padding-bottom:150px}
 <link rel="stylesheet" href="type.css?v=1">
 <link rel="stylesheet" href="hat.css?v=1">
 <link rel="stylesheet" href="wings.css?v=1">
-<link rel="stylesheet" href="oldmap.css?v=3">
-<link rel="stylesheet" href="pixels.css?v=8">
+ <link rel="stylesheet" href="oldmap.css?v=7">
+ <link rel="stylesheet" href="pixels.css?v=8">
 </head>
 <body>
 <div class="folio-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -1612,8 +1612,8 @@ function blockArt(rows,palette){
  const w=Math.max(...rows.map(r=>r.length));
  return `<svg aria-hidden="true" viewBox="0 0 ${w} ${rows.length}" shape-rendering="crispEdges">${rows.map((row,y)=>Array.from(row,(v,x)=>palette[v]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${palette[v]}"/>`:'').join('')).join('')}</svg>`
 }
-function pupilArt(){
- const p=meP(),c={x:'#211728',h:p.pink?'#f896c2':HAIR[p.hair],f:SKIN[p.skin],a:HOUSES[p.house].c,g:'#ffcf72',r:CLOAK[p.wear]||'#373043',w:'#fff4db',e:IRIS[p.eye||0],b:'#c87868'};
+function pupilArt(p=meP()){
+ const c={x:'#211728',h:p.pink?'#f896c2':HAIR[p.hair],f:SKIN[p.skin],a:HOUSES[p.house].c,g:'#ffcf72',r:CLOAK[p.wear]||'#373043',w:'#fff4db',e:IRIS[p.eye||0],b:'#c87868'};
  const rows=['...............','...............','.....xxxxx.....','...xxhhhhhxx...','..xhhhhhhhhhx..','..xhhhhhhhhhx..','..xhhhfhhfhhx..','..xhhffffffhx..','..xhffeffeffx..','..xhffeffeffx..','..xhfbffffbfx..','...xxfffffxx...','....xaaaaax....','...xrrwawrrx...','..xrrrwarrrrx..','..xfrrawarfrx..','..xxrrrarrrxx..','...xrrrgrrrx...','..xrrrrarrrrx..','..xxxxxxxxxxx..','....xwx.xwx....','....xrx.xrx....','...xxxx.xxxx...'];
  const cut=[0,1,2,3,2,1,0,2][p.cut|0]||0;
  if(cut===3){rows[0]='.....xxxxx.....';rows[1]='....xhhhhhx....'}
@@ -1624,6 +1624,12 @@ function pupilArt(){
  if(p.wear==='H015')rows[13]='...xgaaaaagx...';
  return [rows,c]
 }
+// 걷는 모습. dir은 0 앞, 1 뒤, 2 왼쪽, 3 오른쪽이에요
+function pupilPose([rows,pal],dir,step,bob){const rw=rows.slice();
+ if(dir===1)for(let j=5;j<12;j++)rw[j]=rw[j].replace(/[febw]/g,'h');
+ else if(dir>1)for(let j=6;j<11;j++){const s=rw[j],m=s.slice(4,11);rw[j]=s.slice(0,4)+(dir===2?m.slice(1)+'h':'h'+m.slice(0,-1))+s.slice(11)}
+ if(bob){rw[20]=step%28<14?'....xwx........':'........xwx....';rw[22]=step%28<14?'...xxxx.xrx....':'....xrx.xxxx...'}
+ return [rw,pal]}
 const pupil=()=>blockArt(...pupilArt());
 // 방 안의 작은 모습도 데려온 아이의 털빛을 따라가요
 const PETHUE={H037:'#7d8796',H038:'#dfe7f0',H040:'#3a3a4e',H042:'#b07c3e',M001:'#f29cb8',M002:'#4c4862',M003:'#8cbc4e',M004:'#a86c44',M005:'#f06a34'};
@@ -2132,11 +2138,8 @@ function drawRoom(g0,r,ed){let g=g0;const t=RM.t,hc=(HOUSES[S.house]||{}).c||'#8
   else if(i===S.comp){x=pb?pb.x*TS+8:RM.x+14;y=pb?pb.y*TS+(pb.id==='H032'?4:10):RM.y}
   else{const j=i>S.comp?i-1:i;x=104+j*22;y=RLH-7;hop=Math.floor((t+j*37)/50)%6===0?1:0}
   const a=petArt(p.k,petId(p));ents.push([y+.5,()=>{oval(Math.round(x),Math.round(y),4,1,'rgba(0,0,0,.22)');rows(a,Math.round(x)-(a[0][0].length>>1),Math.round(y)-a[0].length-hop,fl)}])});
- if(!r.thumb)ents.push([RM.y,()=>{const x=Math.round(RM.x),y=Math.round(RM.y),a=pupilArt(),bob=RM.moving&&Math.floor(RM.step/7)%2?1:0;let rw=a[0].slice();
-  if(RM.dir===1)for(let j=5;j<12;j++)rw[j]=rw[j].replace(/[febw]/g,'h');
-  else if(RM.dir>1)for(let j=6;j<11;j++){const s=rw[j],m=s.slice(4,11);rw[j]=s.slice(0,4)+(RM.dir===2?m.slice(1)+'h':'h'+m.slice(0,-1))+s.slice(11)}
-  if(bob){rw[20]=RM.step%28<14?'....xwx........':'........xwx....';rw[22]=RM.step%28<14?'...xxxx.xrx....':'....xrx.xxxx...'}
-  oval(x,y,6,2,'rgba(0,0,0,.28)');rows([rw,a[1]],x-7,y-22-bob,false)}]);
+ if(!r.thumb)ents.push([RM.y,()=>{const x=Math.round(RM.x),y=Math.round(RM.y),bob=RM.moving&&Math.floor(RM.step/7)%2?1:0;
+  oval(x,y,6,2,'rgba(0,0,0,.28)');rows(pupilPose(pupilArt(),RM.dir,RM.step,bob),x-7,y-22-bob,false)}]);
  ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());if(r.thumb)return;
  // 분위기와 불빛
  g.fillStyle=['rgba(255,160,60,.06)','rgba(18,24,70,.36)','rgba(255,110,150,.13)','rgba(120,80,30,.28)'][r.mood|0];g.fillRect(0,0,W,H);
@@ -2474,9 +2477,11 @@ const lootPic=(k,n)=>PIX[k]?ic(k,POT.includes(k)?32:40):k==='clue'?keyPix('clue'
 const lootDot=([k,n])=>`<li${n<0?' class="minus"':''}><span class="ldot${lootPic(k,n)?' px':''}" ${lootPic(k,n)?'':`style="--i:${LOOT.indexOf(k)}"`} aria-hidden="true">${lootPic(k,n)}</span>${{exp:'성적',coin:'동전',pts:'기숙사 점수',clue:'단서'}[k]||esc(IT[k].n)} <b>${n>0?'+':'−'}${k==='coin'?money(Math.abs(n)):Math.abs(n)}</b></li>`;
 const AREAS_FAR=[['금지된 숲',190,190],['퀴디치 경기장',1010,172],['교실동',350,660],['안뜰',600,660],['도서관',940,640],['대연회장',494,936],['호수',1122,860],['온실',104,770],['지하층',600,1330],['그리핀도르',205,384],['래번클로',995,384],['천문탑',600,238]];
 // 두 지도가 함께 쓰는 틀: 큰 지도, 작은 지도, 방향 단추
-const mapBox=m=>`<div class="mapcol"><div class="mapbox"><div id="mview" class="mview${ui.far?' far':''}"><div id="msize"><div id="mworld" class="mworld">${m.old?'<img class="oldart" src="art/castle-old.webp" width="3000" height="1760" alt="" draggable="false">':`<img src="art/${m.img}.svg" width="1200" height="1500" alt="" draggable="false">`}
- ${m.lab.map(([t,x,y,z,k,a])=>`<span class="ml c${k}${a?' s':''}" style="left:${x}px;top:${y}px;font-size:${z}px">${t}</span>`).join('')}<div role="group" aria-label="조사할 수 있는 곳 ${m.n}곳">${m.cells}</div>${m.areas.map(([t,x,y])=>`<span class="mf" style="left:${x}px;top:${y}px">${t}</span>`).join('')}
- ${m.ways.map(([x,y])=>`<i class="mw" style="left:${x}px;top:${y}px"></i>`).join('')}<span id="btoken" class="mwalk" role="img" aria-label="내 위치"><span>${avFull(meP(),54)}</span></span></div></div></div>${m.old||''}
+// 방 모양. 캐릭터가 선 방을 이 모양대로 밝혀요. 좌표는 art/castle.svg 기준이에요
+const ROOMS={'중앙 현관':'M624 866h130v140h-130z','금지된 숲':'M36 60C120 30 300 34 350 90C380 150 330 220 300 262C230 330 130 330 70 322C30 260 24 130 36 60z','검은 호수':'M1060 610C1100 580 1180 590 1184 640V1120C1150 1150 1090 1130 1066 1090C1036 1040 1070 1000 1056 940C1040 880 1076 840 1062 780C1050 720 1030 650 1060 610z','퀴디치 경기장':'M1144 172L1136 199L1118 221L1094 236L1067 246L1039 252L1010 254L981 252L953 246L926 236L902 221L884 199L876 172L884 145L902 123L926 108L953 98L981 92L1010 90L1039 92L1067 98L1094 108L1118 123L1136 145Z','오두막':'M30 392L73 362L116 392V434H30z','호박밭':'M40 456h122v76h-122z','마법 생물 우리':'M40 546h122v76h-122z','제1온실':'M40 652h122v72h-122z','제2온실':'M40 734h122v72h-122z','제3온실':'M40 816h122v72h-122z','묘목장':'M40 906h122v76h-122z','부엉이장':'M1169 388L1168 399L1164 408L1157 417L1148 424L1139 428L1128 429L1117 428L1108 424L1099 417L1092 408L1088 399L1087 388L1088 377L1092 368L1099 359L1108 352L1117 348L1128 347L1139 348L1148 352L1157 359L1164 368L1168 377Z','안뜰':'M516 484h168v352h-168z','마법 주문 교실':'M215 488h120v78h-120z','어둠의 마법 방어술':'M365 488h122v78h-122z','변신술 교실':'M215 576h120v78h-120z','고대 룬 문자 교실':'M365 576h122v78h-122z','마법의 역사 교실':'M215 664h120v78h-120z','산술점 교실':'M365 664h122v78h-122z','점술 교실':'M215 752h120v78h-120z','머글 연구 교실':'M365 752h122v78h-122z','천문학 교실':'M713 488h122v78h-122z','열람실':'M713 576h122v78h-122z','교장실 입구':'M713 664h122v78h-122z','교수 연구실':'M713 752h122v78h-122z','도서관':'M865 488h150v342h-150z','제한 구역':'M865 488h150v342h-150z','병동':'M286 370h146v84h-146z','음악실':'M442 370h140v84h-140z','결투 연습장':'M618 370h150v84h-150z','트로피 진열실':'M778 370h136v84h-136z','그리핀도르 기숙사':'M266 384L264 400L258 414L248 427L235 437L221 443L205 445L189 443L175 437L162 427L152 414L146 400L144 384L146 368L152 354L162 341L175 331L189 325L205 323L221 325L235 331L248 341L258 354L264 368Z','래번클로 기숙사':'M1056 384L1054 400L1048 414L1038 427L1025 437L1011 443L995 445L979 443L965 437L952 427L942 414L936 400L934 384L936 368L942 354L952 341L965 331L979 325L995 323L1011 325L1025 331L1038 341L1048 354L1054 368Z','천문탑':'M659 238L657 253L651 267L642 280L629 289L615 295L600 297L585 295L571 289L558 280L549 267L543 253L541 238L543 223L549 209L558 196L571 187L585 181L600 179L615 181L629 187L642 196L651 209L657 223Z','움직이는 계단':'M252 866h112v140h-112z','대연회장':'M376 866h236v140h-236z','교직원실':'M766 866h108v64h-108z','분실물 보관소':'M766 942h108v64h-108z','빗자루 보관소':'M886 866h92v140h-92z','시계탑':'M244 912L243 921L239 929L234 937L226 942L218 946L209 947L200 946L192 942L184 937L179 929L175 921L174 912L175 903L179 895L184 887L192 882L200 878L209 877L218 878L226 882L234 887L239 895L243 903Z','후플푸프 기숙사':'M64 1212h166v102h-166z','주방':'M242 1212h166v102h-166z','식료품 창고':'M420 1212h138v102h-138z','세탁실':'M570 1212h128v102h-128z','지하 감옥':'M710 1212h150v102h-150z','슬리데린 기숙사':'M872 1212h264v102h-264z','마법약 교실':'M64 1346h190v102h-190z','약재 창고':'M266 1346h142v102h-142z','지하 저장고':'M420 1346h160v102h-160z','벌 받는 방':'M592 1346h142v102h-142z','비밀 수로':'M746 1346h170v102h-170z','보일러실':'M928 1346h208v102h-208z'};
+const mapBox=m=>`<div class="mapcol"><div class="mapbox"><div id="mview" class="mview${ui.far?' far':''}"><div id="msize"><div id="mworld" class="mworld">${m.old?'<img class="oldart" src="art/marauder.webp" width="3000" height="1760" alt="" draggable="false"><svg id="rglow" class="rglow" aria-hidden="true"><path/><path/></svg>':`<img src="art/${m.img}.svg" width="1200" height="1500" alt="" draggable="false">`}
+ ${m.lab.map(([t,x,y,z,k,a])=>`<span class="ml c${k}${a?' s':''}" style="left:${x}px;top:${y}px;font-size:${m.old?+(z*1.1).toFixed(1):z}px">${t}</span>`).join('')}<div role="group" aria-label="조사할 수 있는 곳 ${m.n}곳">${m.cells}</div>${m.areas.map(([t,x,y])=>`<span class="mf" style="left:${x}px;top:${y}px">${t}</span>`).join('')}
+ ${m.ways.map(([x,y])=>`<i class="mw" style="left:${x}px;top:${y}px"></i>`).join('')}<i id="tglow" class="tglow" aria-hidden="true"></i><span id="btoken" class="mwalk" role="img" aria-label="내 위치"><span>${avFull(meP(),54)}</span></span></div></div></div>${m.old||''}
  ${ui.far?'':`${m.old?'':`<div class="mini" aria-hidden="true"><img src="art/${m.img}.svg" alt=""><i id="mframe"></i><u id="mdot"></u></div>`}<div class="zkeys"><button type="button" class="zk-in" data-a="zoomKey" data-id="1" aria-label="지도 크게"></button><button type="button" class="zk-out" data-a="zoomKey" data-id="-1" aria-label="지도 작게"></button></div><div class="vnhud">${m.hud}</div>
  <div class="vnlay"><div class="vnrow">${m.pad?`<div class="dpad" role="group" aria-label="직접 움직이기">${[['up','위로'],['left','왼쪽으로'],['right','오른쪽으로'],['down','아래로']].map(([d,t])=>`<button type="button" class="d-${d}" data-dir="${d}" aria-label="${t}"></button>`).join('')}</div>`:'<span></span>'}<div class="vnpick">${m.picks}</div></div>
  <div class="vnbox" role="status">${m.who?`<div class="vnwho" aria-hidden="true">${avFull(meP(),210)}</div>`:''}<h4 class="vname" id="bhere">${esc(m.name)}</h4><div class="bsay">${m.say}</div></div></div>`}${m.old?`<div class="mbar"><span class="mbw">걷기<i class="kg g-move" aria-hidden="true"></i></span><button type="button" data-a="zoomMap">${ui.far?'크게 보기':'전체 보기'}<i class="kg g-full" aria-hidden="true"></i></button>${ui.far?'':'<button type="button" data-a="findMe">내 위치<i class="kg g-pin" aria-hidden="true"></i></button>'}</div>`:''}</div>
@@ -2508,8 +2513,8 @@ function vInq(){const c=CASES[S.solved%CASES.length],left=rollsLeft(),pf=isProf(
   picks=ev?.ask?darePicks(ev.ask):(go&&!(S.bpos<PN&&seenAt(S.bpos))?pickBtn((S.bpos<PN&&!cellLock(BOARD[S.bpos])?'여기서 멈추고':'가장 가까운 곳')+' 조사하기','look'):'')+rollB+(!ui.rolling&&canReroll()?pickBtn(`다시 굴리기 (${rerolls()}번)`,'reroll'):'')}
  const lockNote=[spotLock('restricted')&&!S.d.histComplete&&'제한 구역은 마법의 역사 수업을 들은 날 허가를 받으면 열려요.',spotLock('tower')&&'천문탑 망원경은 천문학 수업을 들은 날에만 볼 수 있어요.'].filter(Boolean).join(' ');
  return `<div class="wrap">${note()}<div class="grid">
- <div class="card wide"><h3>비밀 학교 지도</h3>${buffBar()}
- <div class="board oldmap">${mapBox({old:mapFilter(list)+COMPASS+(ui.far?'':card),lab:MAPLAB,areas:AREAS_FAR,ways:WAYS,cells,n:BOARD.length,pad:!!go,name,say,picks,who:false,list,hud:pf?'<span>교수 권한으로 어디든 갈 수 있어요</span>':`<div class="bdice${ui.rolling&&S.d.die?' big':''}" role="img" aria-label="${ui.rolling||!S.d.thr?'주사위 두 개':`주사위 눈 ${S.d.d1}, ${S.d.thr-S.d.d1}`}"><div id="bdie" class="bdie">${dieFace(ui.rolling&&S.d.die?1:S.d.d1||1)}</div><div id="bdie2" class="bdie">${dieFace(ui.rolling&&S.d.die?1:S.d.thr-S.d.d1||1)}</div></div>${go?`<b id="bleft">${S.d.die}칸 남음</b>`:''}<span>주사위 ${left}번 남음</span>`})}</div>
+ <div class="card wide"><h3>비밀 학교 지도</h3>
+ <div class="board oldmap">${mapBox({old:mapFilter(list)+COMPASS+(ui.far?'':card),lab:MAPLAB,areas:AREAS_FAR,ways:WAYS,cells,n:BOARD.length,pad:!!go,name,say,picks,who:false,list,hud:pf?'<span>교수 권한으로 어디든 갈 수 있어요</span>':`<div class="bdice${ui.rolling&&S.d.die?' big':''}" role="img" aria-label="${ui.rolling||!S.d.thr?'주사위 두 개':`주사위 눈 ${S.d.d1}, ${S.d.thr-S.d.d1}`}"><div id="bdie" class="bdie">${dieFace(ui.rolling&&S.d.die?1:S.d.d1||1)}</div><div id="bdie2" class="bdie">${dieFace(ui.rolling&&S.d.die?1:S.d.thr-S.d.d1||1)}</div></div>${go?`<b id="bleft">${S.d.die}칸 남음</b>`:''}<span>주사위 ${left}번 남음</span>`})}</div>${buffBar()}
  ${S.d.histComplete&&!S.d.libPass?'<div class="btns"><button class="b a" data-a="libraryPass">제한 구역 열람 허가 받기</button></div>':''}
  ${lockNote?`<p class="sub">${lockNote}</p>`:''}
  <details class="bhelp plain"><summary>노는 방법과 칸 종류</summary><p>주사위 두 개를 굴려 나온 수만큼 걸을 수 있어요. 장소와 갈림길(흰 점)이 모두 한 칸이에요. 멈춘 곳을 조사하고, 길에서 칸이 다 떨어지면 가장 가까운 곳으로 가요. 하루 ${DICE}번 굴릴 수 있고, 같은 장소의 일은 하루 한 번만 벌어져요. 조사할 곳은 지도에서 모두 같은 점으로 보이고, 눌러 보면 무슨 칸인지 나와요. 회색 점은 오늘 다녀온 곳이에요.</p><dl>${Object.entries(BKIND).map(([k,[n,d]])=>`<div><dd><b>${n} <small>${BOARD.filter(x=>x[0]===k).length}곳</small></b>${d}</dd></div>`).join('')}</dl></details>${PIXC}</div>
@@ -2843,6 +2848,7 @@ function vAdmin(){if(!isAdmin)return vHome();const ps=people().filter(p=>!p.npc)
  return `<div class="office"><div class="officeTitle">${gp('sliders')}<div><small>ADMIN</small><h2>관리자실</h2></div></div>
  <div class="checkline"><span role="status">${esc(probeStatus)}</span><button class="b g" data-a="probe" ${probing?"disabled":""}>저장 점검</button></div>
  <div class="trialcard"><img src="art/sorting-hat.webp" width="88" height="71" alt=""><div><b>맨 첫 화면 테스트해보기</b><small>가입하자마자 나오는 모자 배정식부터 모습 고르기까지 그대로 해 볼 수 있어요. 내 캐릭터는 바뀌지 않아요.</small></div><button class="b a" data-a="trial">배정식 해보기</button></div>
+ <div class="trialcard"><img class="px" src="art/px/book.png" width="64" height="64" alt=""><div><b>이야기 작업실</b><small>대본을 표에 쓰고, 네 명 각자의 화면으로 바로 재생해 볼 수 있어요. 친구들에게는 보이지 않아요.</small></div><button class="b a" data-a="storyDesk">작업실 열기</button></div>
  <div class="officeMenu">${top}</div><div class="officeBody"><aside>${list}</aside><div class="officeMain">${note()}${main}</div></div></div>`}
  
 // Owl Post: a temporary reading ritual. Only breaking the seal marks a new
@@ -3180,6 +3186,7 @@ function onBack(e){const at=e.state?.at;if(!Number.isInteger(at))return;const by
  if(HIST.wait){HIST.wait=false;HIST.at=at;syncHistory();return}
  // 떠 있는 창이 있으면 화면은 두고 그 창만 닫아요
  const letter=document.querySelector('dialog[open]'),k=e.state.k,stay=()=>{HIST.wait=true;history.go(-by)};
+ if(window.StoryKit?.close?.()){stay();return}
  if(letter){stay();letter.dispatchEvent(new Event('cancel',{cancelable:true}));return}
  if(ui.sending||ui.rolling)return stay();
  if(ui.pop||ui.evOpen||ui.places){stay();ui.pop=null;ui.evOpen=ui.places=false;render();return}
@@ -3358,27 +3365,30 @@ function placeCard(v){const c=$('#pcard'),b=BOARD[ui.peek];if(!c?.style||!b)retu
  c.style.left=Math.max(mapLeft()+10,Math.min(v.clientWidth-w-10,right?x+gap:x-gap-w))+'px';c.style.top=Math.max(10,Math.min(v.clientHeight-h-10,y-h*.4))+'px'}
 // 화면을 새로 그린 뒤에 지도 크기와 보던 위치를 되돌려요
 function placeMap(){const v=VP();if(!v?.style)return;sizeMap(v);
- drawWalker();if(isFar()&&oldMap()){setCam(600,750);ui.cam=null}else setCam(...(ui.cam||herePt()));
+ drawWalker();lightHere(!ui.rolling);if(isFar()&&oldMap()){setCam(600,750);ui.cam=null}else setCam(...(ui.cam||herePt()));
  v.onscroll=()=>{if(isFar())return;seeCam(v);frameMini()}}
+// 캐릭터가 선 칸과 그 방을 밝혀요. 뛰는 동안에는 꺼 둬요
+function lightHere(on=true){const t=$('#tglow'),g=$('#rglow');if(!t?.style)return;const [x,y]=herePt();t.style.left=x+'px';t.style.top=y+'px';t.classList.toggle('on',on);if(!g?.firstElementChild?.getBBox)return;
+ const d=S.tab==='inq'&&ROOMS[BOARD.find(b=>b[2]===x&&b[3]===y)?.[5]];if(on&&d){const p=g.firstElementChild;p.setAttribute('d',d);g.lastElementChild.setAttribute('d',d);const b=p.getBBox(),m=40;g.setAttribute('viewBox',[b.x-m,b.y-m,b.width+m*2,b.height+m*2].join(' '));Object.assign(g.style,{left:b.x-m+'px',top:b.y-m+'px',width:b.width+m*2+'px',height:b.height+m*2+'px'})}g.classList.toggle('on',!!(on&&d))}
 function drawWalker(lift=0,squash=0){const t=$('#btoken');if(!t?.style)return;const [x,y]=herePt();t.style.left=x+'px';t.style.top=y+'px';t.style.setProperty('--up',lift.toFixed(1)+'px');t.style.setProperty('--sq',squash.toFixed(3));if(WALK)t.classList.toggle('flip',WALK.face<0)}
 const footprint=(x,y,dx,dy)=>{const w=$('#mworld');if(!w||!animated())return;const f=document.createElement('i'),k=footN++%2?4:-4,l=Math.hypot(dx,dy)||1;f.className='foot';f.style.left=x-dy/l*k+'px';f.style.top=y+dx/l*k+'px';f.style.rotate=Math.atan2(dy,dx)*180/Math.PI+90+'deg';w.appendChild(f);setTimeout(()=>f.remove(),2600)};
 const follow=()=>{if(isFar())return frameMini();const [x,y]=herePt(),c=ui.cam||[x,y];setCam(c[0]+(x-c[0])*.16,c[1]+(y-c[1])*.16)};
 const frame=()=>new Promise(f=>requestAnimationFrame(f));
 // 옆 칸으로 톡 뛰어요. 뛰고, 살짝 눌렸다 펴지고, 잠깐 쉬어요. fast가 작을수록 빨라요
 async function hopTo(k,fast=1){const tab=S.tab,P=k.pts,[ax,ay]=P[0],[bx,by]=P[P.length-1],face=Math.abs(bx-ax)>2?Math.sign(bx-ax):WALK?.face||1;
- if(!canHop()){WALK={x:bx,y:by,face};drawWalker();setCam(bx,by);return}
- const calm=!animated();
+ if(!canHop()){WALK={x:bx,y:by,face};drawWalker();lightHere();setCam(bx,by);return}
+ const calm=!animated();lightHere(false);
  for(let i=0;i<2;i++)footprint(ax,ay,P[1][0]-ax,P[1][1]-ay);
  const T1=(190+Math.min(130,k.len*.7))*fast,T2=110*fast,high=(12+Math.min(12,k.len*.08))*(calm?.6:1),t0=performance.now();
  for(;;){await frame();if(S.tab!==tab){WALK=null;return}const t=performance.now()-t0,u=Math.min(1,t/T1);let d=(u<.5?2*u*u:1-2*(1-u)*(1-u))*k.len,x=bx,y=by;
   if(u<1)for(let i=1;i<P.length;i++){const [px,py]=P[i-1],[qx,qy]=P[i],l=Math.hypot(qx-px,qy-py);if(d<=l){x=px+(qx-px)*d/(l||1);y=py+(qy-py)*d/(l||1);break}d-=l}
   WALK={x,y,face};const w=Math.min(1,Math.max(0,(t-T1)/T2));drawWalker(4*high*u*(1-u),u<1||calm?0:Math.sin(w*Math.PI)*.14);follow();
   if(t>=T1+T2)break}
- drawWalker()}
+ drawWalker();lightHere()}
 // 정해진 길을 한 칸씩 뛰어가요. hop은 계단이나 통로로 옮겨진 곳이라 건너뛰어요
 async function walkMap(from,path,hop){let a=from;const L=cm().L;const fast=Math.min(1,10/(path.length||1));
  for(const to of path){await hopTo(L[a].find(l=>l.to===to),fast);a=to}
- for(const to of hop){await wait(450);const [x,y]=at2(to);WALK={...WALK,x,y};drawWalker();setCam(x,y)}
+ for(const to of hop){await wait(450);const [x,y]=at2(to);WALK={...WALK,x,y};drawWalker();lightHere();setCam(x,y)}
  await wait(250)}
 // 직접 움직이기: 한 번 누르면 한 칸, 누르고 있으면 한 칸씩 이어서 뛰어요
 const DIRV={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]},DIRK={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right'};
@@ -3437,6 +3447,7 @@ const A={
  filterEvents(d){if(isAdmin)eventFilter=d.id},
  repeatEvent(d){if(!isAdmin||eventBusy)return;const old=scheduled.find(x=>x.id===d.id);if(old){formEvent={...blankEvent(),title:old.title,body:old.body,boost:String(old.boost)};eventStatus='시작과 종료 일시를 새로 선택해 주세요.';scrollTo(0,0)}},
  eventClear(){if(isAdmin&&!eventBusy){formEvent=blankEvent();eventStatus=''}},
+ async storyDesk(){if(!isAdmin)return;try{await loadStory();window.StoryKit.openDesk()}catch(e){ui.msg='이야기 작업실을 불러오지 못했어요. 새로고침한 뒤 다시 눌러 주세요.'}},
  office(d){if(!isAdmin||!offices[+d.id])return;ui.officeTab=+d.id;ui.adminPage=ui.officeTab===0?3:0;ui.rowKey=ui.officeTab===2?'grade':'';ui.msg='';preview=-1},
  adminPage(d){if(!isAdmin||!adminLabels[+d.id])return;ui.adminPage=+d.id;ui.officeTab=ui.adminPage?0:1;if(!ui.adminPage){ui.category='배경과 음악';ui.fold=5}ui.msg='';preview=-1},
  fold(d){if(isAdmin&&categories[+d.id])ui.fold=ui.fold===+d.id?-1:+d.id},
@@ -3873,6 +3884,15 @@ if(window.setInterval)window.setInterval(()=>{const state=scheduled.map(e=>event
  if(!ui.gate&&S.name){const a=(!S.rt||today()!==S.day)&&syncDay()|syncVac(),b=syncYear(),c=syncLec(),m=S.tab==='class'&&!ui.cls&&S.lec.length?lecLeft():'';
   if(a||b||c){checkTitles();save();soft()}else if(m&&m!==lastLeft)soft();lastLeft=m}},1000);
 let lastLeft='';
+// 이야기 작업실과 장면 재생(story.js, story-desk.js). 관리자실에서 열거나 주소에 ?story 를 붙였을 때만 불러와요. 함께 쓰기는 story-sync.js
+let storyLoad=null;
+function loadStory(){return storyLoad??=new Promise((ok,no)=>{
+ const extra=[['유진','tem',5],['다온','ver',2],['세아','noc',3]].map(([name,house,hair],i)=>({name,house,hair,skin:i%2,cut:[4,0,1][i],trim:[3,1,2][i],eye:i+1}));
+ window.StoryKit={owlOn:/[?&]story\b/.test(location.search),spr,rects:avRects,art:pupilArt,pose:pupilPose,ready:()=>CZOK&&made()&&!ui.gate&&!ui.sort&&!ui.pop&&!document.querySelector('dialog[open]'),
+  admin:()=>isAdmin,db:()=>sb&&uid?sb:null,me:()=>uid,nameOf:id=>id===uid?S.name:others[id]?.name,sqlUrl:SUPABASE_URL.replace(/^https:\/\/(\w+)\..*/,'https://supabase.com/dashboard/project/$1/sql/new'),house:()=>Object.keys(HOUSES).map(k=>[k,HOUSES[k].n]),looks,hair:HAIR,
+  cast:()=>[meP(),...Object.values(others).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,3).map((p,i)=>({...extra[i],...p})),...extra].filter((p,i,a)=>a.findIndex(q=>q.name===p.name)===i).slice(0,4)};
+ const css=document.createElement('link'),js=document.createElement('script');css.rel='stylesheet';css.href='story.css?v=6';js.src='story.js?v=4';const fail=()=>{storyLoad=null;css.remove();no(new Error('load'))};js.onerror=fail;js.onload=()=>{const d=document.createElement('script'),y=document.createElement('script');d.onerror=y.onerror=fail;d.onload=ok;y.onload=()=>document.head.append(d);y.src='story-sync.js?v=1';d.src='story-desk.js?v=4';document.head.append(y)};document.head.append(css,js)})}
+if(/[?&]story\b/.test(window.location?.search||''))loadStory().catch(()=>{});
 render();boot();
 }
 </script>

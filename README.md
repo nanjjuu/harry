@@ -8,6 +8,11 @@
 
 Vercel에서 이 저장소를 Import하면 빌드 설정 없이 바로 게시돼요.
 
+## 고친 뒤 확인하기
+
+- `node qa.cjs` 게임 규칙 확인
+- `node overlap.cjs` 화면마다 글자끼리 겹치는 곳이 없는지 PC, 태블릿, 폰 너비로 확인 (Playwright 필요). 효과와 알림이 모두 떠 있는 상태까지 봐요. 화면이나 CSS를 고쳤으면 꼭 돌려 주세요. `node overlap.cjs inq`처럼 한 화면만 볼 수도 있어요.
+
 ## 그림 출처
 
 - 내 방의 벽, 바닥, 가구 도트(`cosy.png`)는 [Cosy Cabin 타일셋](https://marie-pepo.itch.io/cosy-cabin)에서 가져왔어요. 제작자는 Marie Pepo이고, 출처를 밝히면 개인·상업 용도로 자유롭게 쓰고 고칠 수 있어요. 타일셋 자체를 되파는 건 안 돼요.
@@ -20,3 +25,6 @@ Vercel에서 이 저장소를 Import하면 빌드 설정 없이 바로 게시돼
 - 학교 지도 글꼴 [Galmuri11](https://github.com/quiple/galmuri): Lee Minseo 제작, SIL Open Font License 1.1 (`fonts/galmuri-OFL.txt`).
 - 게임 글꼴(`type.css`에서 관리): 제목과 이야기는 조선일보명조체(조선일보사, `fonts/chosunilbo-myungjo.woff`), 버튼과 작은 글씨는 [Pretendard](https://github.com/orioncactus/pretendard)(길형진, SIL Open Font License 1.1, `fonts/pretendard-OFL.txt`)예요. Pretendard는 용량을 줄이려고 자주 쓰는 글자와 드문 글자로 나눴어요.
 - 영어 제목은 Blacksword(Youssef Habchi, 개인 용도 무료)로 지정돼 있어요. 파일은 저장소에 없어서, 기기에 깔려 있지 않으면 Ephesis로 보여요.
+
+## 이야기 작업실
+관리자실의 '이야기 작업실'에서 대본을 써요. 주소 뒤에 `?story`를 붙이면 도서관 견본을 여는 부엉이가 나와요. `story.js`가 장면 재생과 대본 읽기, `story-desk.js`가 대본 쓰는 화면이에요. `story-sync.js`가 운영자끼리 대본을 맞추고 겹친 수정을 줄 단위로 합쳐요. 대본은 `schema-5-story.sql`로 만드는 서버 보관함에 저장되고 관리자만 읽어요. 이 설정을 실행하기 전에는 각자 브라우저에만 저장돼요. 진짜 대본은 누구나 내려받을 수 있는 저장소 파일에 넣지 마세요.
