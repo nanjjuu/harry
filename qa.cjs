@@ -264,7 +264,7 @@ ctx.test(`mailTest()`).then(()=>ctx.test(`gradeTest()`)).then(()=>{
 ctx.test(`
 isAdmin=false;A.go({id:'home'});A.popOk();render();
 const markup=()=>$('#m').innerHTML;
-assert.equal(new Set(Object.values(AREAS).flat().filter(k=>k!=='home'&&k!=='admin')).size,12);assert(AREAS.journal.includes('stories'));assert.equal(Object.keys(DRAWERS).join(),'mail,bag,craft,shop');for(const k in DRAWERS)assert(markup().includes('data-a="dw" data-id="'+k+'"'),k);assert(markup().includes('Potion Workshop'));assert.equal(($('#tabs').innerHTML.match(/class="t-nav"/g)||[]).length,6);for(const m of ['Classes','Map','Duel','Dormitory','Journal','House Cup'])assert($('#tabs').innerHTML.includes('>'+m+'<'),m);
+assert.equal(new Set(Object.values(AREAS).flat().filter(k=>k!=='home'&&k!=='admin')).size,12);assert(AREAS.journal.includes('stories'));assert.equal(Object.keys(DRAWERS).join(),'mail,bag,craft,shop');for(const k in DRAWERS)assert(markup().includes('data-a="dw" data-id="'+k+'"'),k);assert(markup().includes('오늘의 할 일')&&markup().includes('기숙사컵'));for(const [k] of quests())assert(markup().includes(quests().find(q=>q[0]===k)[1]));assert.equal(($('#tabs').innerHTML.match(/class="t-nav"/g)||[]).length,6);for(const m of ['Classes','Map','Duel','Dormitory','Journal','House Cup'])assert($('#tabs').innerHTML.includes('>'+m+'<'),m);
 assert(!markup().includes('data-id="admin"'));assert.equal(A.go({id:'admin'}),false);
 A.journal();render();assert(markup().includes('DAILY QUEST'));A.expand();render();assert(markup().includes('schoolwindow full'));
 A.go({id:'room'});A.roomEdit();A.mirror();A.take({id:BED});const current=JSON.stringify(ui.rd.furn);
