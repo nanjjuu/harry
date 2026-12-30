@@ -3886,8 +3886,9 @@ let lastLeft='';
 if(/[?&]story\b/.test(window.location?.search||'')){
  const extra=[['유진','tem',5],['다온','ver',2],['세아','noc',3]].map(([name,house,hair],i)=>({name,house,hair,skin:i%2,cut:[4,0,1][i],trim:[3,1,2][i],eye:i+1}));
  window.StoryKit={spr,rects:avRects,art:pupilArt,pose:pupilPose,ready:()=>CZOK&&made()&&!ui.gate&&!ui.sort&&!ui.pop&&!document.querySelector('dialog[open]'),
-  cast:()=>[meP(),...Object.values(others).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,3).map((p,i)=>({...extra[i],...p})),...extra].slice(0,4)};
- const css=document.createElement('link'),js=document.createElement('script');css.rel='stylesheet';css.href='story.css?v=1';js.src='story.js?v=1';document.head.append(css,js)}
+  admin:()=>isAdmin,house:()=>Object.keys(HOUSES).map(k=>[k,HOUSES[k].n]),looks,hair:HAIR,
+  cast:()=>[meP(),...Object.values(others).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,3).map((p,i)=>({...extra[i],...p})),...extra].filter((p,i,a)=>a.findIndex(q=>q.name===p.name)===i).slice(0,4)};
+ const css=document.createElement('link'),js=document.createElement('script');css.rel='stylesheet';css.href='story.css?v=2';js.src='story.js?v=2';js.onload=()=>{const d=document.createElement('script');d.src='story-desk.js?v=1';document.head.append(d)};document.head.append(css,js)}
 render();boot();
 }
 </script>

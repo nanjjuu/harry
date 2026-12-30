@@ -1,7 +1,6 @@
 /* 이야기 장면(견본). 주소 뒤에 ?story 를 붙였을 때만 불러와요.
    스타듀밸리의 이벤트처럼 도트 방에서 캐릭터가 걷고 말해요. 보던 화면 위에 덮여 열리고, 끝나면 그대로 돌아가요.
-   장면은 아래 scene()처럼 한 줄에 한 동작씩 적어요:
-   walk 걷기 / look 바라보기 / say 말하기 / mark 머리 위 표시 / note 지문 / only 나만 본 장면 / pick 선택 / light 불빛 / drop 책 떨어뜨리기 / wait 기다리기
+   장면은 글로 된 대본을 parse()가 읽어서 만들어요. 대본 쓰는 법은 sample()과 이야기 작업실(story-desk.js)에 있어요.
    여기 대사는 느낌을 보려고 넣은 임시 문장이에요. 진짜 대본은 이 파일에 적으면 안 돼요. 누구나 열어볼 수 있어요. */
 (()=>{
 const K=window.StoryKit,W=320,H=200;if(!K||!document.createElement('canvas').getContext)return;
@@ -45,9 +44,10 @@ function bubble(g,x,y,m,t){const up=Math.min(1,t/140),b=Math.round((1-up)*4-(t<3
 /* ───────── 장면 재생 ───────── */
 let live=null;
 // 뒤로 가기는 이야기만 닫아요. 보던 화면은 그대로예요 (index.html의 onBack이 불러요)
-K.close=()=>live?(live.close(),true):false;
+K.close=()=>live?(live.close(),true):K.desk?(K.desk(),true):false;
 class Stop extends Error{}
-function open(make){if(live)return;const people=K.cast(),who={},before=document.activeElement;
+// steps 장면 동작들, cast 나오는 사람들, from 이 줄부터 보기, onEnd 닫힌 뒤 할 일
+function open({steps,cast,from=0,endNote,backLabel='보던 화면으로 돌아가기',onEnd}){if(live)return;const args=arguments[0],who={},picked=[],before=document.activeElement;
  const box=el('div','story',`<canvas></canvas><div class="s-veil"></div><p class="s-only" hidden><i></i>나만 본 장면</p>
   <div class="s-title"><small></small><b></b></div><button class="s-skip" type="button">건너뛰기</button>
   <div class="s-talk" hidden><div class="s-text"><strong></strong><p aria-live="polite"></p><span class="s-next" aria-hidden="true"></span></div><div class="s-face"></div></div>
@@ -56,7 +56,7 @@ function open(make){if(live)return;const people=K.cast(),who={},before=document.
  const $=q=>box.querySelector(q),cv=$('canvas'),g=cv.getContext('2d'),back=backdrop(),dark=document.createElement('canvas');dark.width=W;dark.height=H;const dg=dark.getContext('2d');
  const st=live={box,night:.58,want:.58,cam:[160,110],look:null,fast:false,dead:false,book:null,spark:null,step:null,at:{}};
  let last=performance.now(),raf=0;const dust=Array.from({length:22},(_,i)=>{const r=rnd(i*331+17);return [r()*W,r()*H,r()*6.28,.3+r()*.7]});
- ['나','하나','둘','셋'].forEach((k,i)=>who[k]={p:people[i],art:K.art(people[i]),x:160,y:226,dir:1,step:0,to:null,mark:null,on:false});
+ cast.forEach(p=>who[p.name]={p,art:K.art(p),x:160,y:226,dir:1,step:0,to:null,mark:null,on:false});
  function draw(now){raf=requestAnimationFrame(draw);const dt=Math.min(50,now-last)/16.67;last=now;
   for(const k in who){const a=who[k];if(!a.to)continue;const [tx,ty]=a.to[0],dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy),v=(a.run?1.9:1.05)*dt;if(d<=v){a.x=tx;a.y=ty;a.to.shift();if(!a.to.length){a.to=null;a.done?.()}}else{a.x+=dx/d*v;a.y+=dy/d*v;a.step+=dt;a.dir=Math.abs(dx)>Math.abs(dy)?dx<0?2:3:dy<0?1:0}}
   const dpr=Math.min(2,devicePixelRatio||1),vw=box.clientWidth,vh=box.clientHeight,pw=Math.round(vw*dpr),ph=Math.round(vh*dpr);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
@@ -89,53 +89,132 @@ function open(make){if(live)return;const people=K.cast(),who={},before=document.
   const t=setInterval(()=>{if(i<ch.length){i++;put()}},30),fin=f=>{clearInterval(t);st.tap=st.go=st.halt=null;f()};st.tap=()=>{if(i<ch.length){i=ch.length;put()}else fin(ok)};st.go=()=>fin(ok);st.halt=()=>fin(()=>no(new Stop))});
  const hush=()=>{talk.hidden=true};
  const D={
-  async walk(...m){hush();const run=m.at(-1)==='뛰기'&&m.pop();await Promise.all(m.map(([k,...path])=>new Promise((ok,no)=>{const a=who[k];a.on=true;a.run=!!run;const end=path.at(-1);if(st.dead)return no(new Stop);if(st.fast||calm()){[a.x,a.y]=end;a.dir=a.y>200?0:1;a.to=null;return ok()}a.to=path.map(p=>[...p]);a.done=ok})));if(st.dead)throw new Stop},
-  look(k,d){who[k].dir={앞:0,뒤:1,왼:2,오:3}[d]},
-  mark(k,m){if(!st.fast)(k==='모두'?Object.values(who):[who[k]]).forEach(a=>a.mark=[m,performance.now()])},
-  say(k,x,t){st.look=k;return line(who[k].p.name,face(who[k].p,x),t)},
+  async walk(...m){hush();const run=m.at(-1)==='뛰기'&&m.pop();await Promise.all(m.map(([k,...path])=>new Promise((ok,no)=>{const a=who[k];if(!path.length)return ok();a.on=true;a.run=!!run;const end=path.at(-1);if(st.dead)return no(new Stop);if(st.fast||calm()){[a.x,a.y]=end;a.dir=a.y>200?0:1;a.to=null;return ok()}a.to=path.map(p=>[...p]);a.done=ok})));if(st.dead)throw new Stop},
+  // 등장, 이동, 퇴장. 책상은 돌아서 가고, 같은 자리에 누가 있으면 옆에 서요
+  async go(list){st.look=null;const taken=[];const m=list.map(([k,how,to])=>{const a=who[k];if(how==='퇴장')return a.on?[k,[Math.max(130,Math.min(190,a.x)),Math.max(a.y,150)],[160,232]]:[k];
+    let [x,y]=SPOT[to];const busy=()=>[...Object.values(who).filter(o=>o!==a&&o.on&&!list.some(l=>who[l[0]]===o)).map(o=>[o.x,o.y]),...taken].some(([p,q])=>Math.abs(p-x)<15&&Math.abs(q-y)<10);for(let i=0;i<8&&busy();i++)x+=x<160?-19:19;taken.push([x,y]);
+    if(!a.on){a.x=Math.max(120,Math.min(200,x));a.y=226}
+    const hit=(p,q)=>{for(let i=1;i<20;i++){const u=p[0]+(q[0]-p[0])*i/20,v=p[1]+(q[1]-p[1])*i/20;if(u>128&&u<194&&v>97&&v<129)return true}return false};
+    if(!hit([a.x,a.y],[x,y]))return [k,[x,y]];const sx=(a.x+x)/2<161?120:202;return [k,...(a.x>128&&a.x<194?[[sx,Math.max(a.y,134)]]:[]),[sx,y],[x,y]]});
+   if(list.every(l=>l[1]==='퇴장'))m.push('뛰기');await D.walk(...m);for(const [k,how] of list)if(how==='퇴장')who[k].on=false},
+  look(k,d){hush();who[k].dir={앞:0,뒤:1,왼쪽:2,오른쪽:3}[d]},
+  mark(k,m){hush();if(!st.fast)(k==='모두'?Object.values(who).filter(a=>a.on):[who[k]]).forEach(a=>a.mark=[m,performance.now()])},
+  say(k,x,t){st.look=who[k].on?k:null;const me=who[k];if(me.on)for(const o of Object.values(who))if(o!==me&&o.on&&!o.to&&Math.abs(o.x-me.x)>8)o.dir=o.x<me.x?3:2;if(me.dir===1)me.dir=0;return line(who[k].p.name,face(who[k].p,x),t)},
   note(t){return line('','',t,'note')},
   async only(steps){hush();$('.s-only').hidden=false;box.classList.add('alone');await hold(700);await run(steps);box.classList.remove('alone');$('.s-only').hidden=true},
-  light(v,candle){st.want=v;st.candle=candle},drop(){hush();if(!st.book)st.book={t:performance.now()-(st.fast?999:0)}},spark(p){st.spark=p},wait:hold,see(k){hush();st.look=k||null},
+  light(v,candle){hush();st.want=v;st.candle=candle},drop(){hush();st.look=null;if(!st.book)st.book={t:performance.now()-(st.fast?999:0)}},spark(p){hush();st.spark=p},wait:hold,see(k){hush();st.look=k||null},
   async title(a,b){const t=$('.s-title');t.querySelector('small').textContent=a;t.querySelector('b').textContent=b;box.classList.add('titled');await hold(2300);box.classList.remove('titled');await hold(500)},
-  async pick(list){hush();st.fast=false;const p=$('.s-pick');p.innerHTML=list.map(([t],i)=>`<button type="button" data-i="${i}">${esc(t)}</button>`).join('');p.hidden=false;p.querySelector('button').focus({preventScroll:true});
-   const i=await new Promise((ok,no)=>{if(st.dead)return no(new Stop);st.choose=ok;st.halt=()=>no(new Stop)});st.choose=st.halt=null;p.hidden=true;box.focus({preventScroll:true});st.chose=list[i][0];await run(list[i][1])},
+  async pick(list){hush();st.fast=st.ahead=false;const p=$('.s-pick');p.innerHTML=list.map(([t],i)=>`<button type="button" data-i="${i}">${esc(t)}</button>`).join('');p.hidden=false;p.querySelector('button').focus({preventScroll:true});
+   const i=await new Promise((ok,no)=>{if(st.dead)return no(new Stop);st.choose=ok;st.halt=()=>no(new Stop)});st.choose=st.halt=null;p.hidden=true;box.focus({preventScroll:true});picked.push(list[i][0]);await run(list[i][1])},
   async fade(){hush();box.classList.add('out');await hold(900)}};
- async function run(steps){for(const [k,...a] of steps){if(st.dead)throw new Stop;await D[k](...a)}}
- const close=st.close=()=>{if(st.dead)return;st.dead=true;st.halt?.();for(const k in who)who[k].done?.();cancelAnimationFrame(raf);removeEventListener('keydown',key,true);document.body.classList.remove('in-story');box.classList.add('bye');setTimeout(()=>box.remove(),calm()?0:350);live=null;before?.focus?.({preventScroll:true});owl()};
+ async function run(steps){for(const step of steps){const [k,...a]=step;if(st.dead)throw new Stop;if(st.ahead&&step.line>=from)st.fast=st.ahead=false;await D[k](...a)}}
+ const close=st.close=()=>{if(st.dead)return;st.dead=true;st.halt?.();for(const k in who)who[k].done?.();cancelAnimationFrame(raf);removeEventListener('keydown',key,true);document.body.classList.remove('in-story');box.classList.add('bye');setTimeout(()=>box.remove(),calm()?0:350);live=null;before?.focus?.({preventScroll:true});owl();onEnd?.()};
  const skip=()=>{if(st.choose||!$('.s-end').hidden)return;st.fast=true;for(const k in who){const a=who[k];if(a.to){[a.x,a.y]=a.to.at(-1);a.to=null;a.done?.()}}st.go?.()};
  function key(e){e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();return close()}if(e.key==='Tab'){const b=[...box.querySelectorAll('button')].filter(x=>x.offsetParent);if(!b.length)return;e.preventDefault();const i=b.indexOf(document.activeElement);b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus();return}
   if(st.choose&&/^Arrow/.test(e.key)){e.preventDefault();const b=[...$('.s-pick').children],i=b.indexOf(document.activeElement);b[(i+(/Up|Left/.test(e.key)?-1:1)+b.length)%b.length].focus();return}
   if((e.key===' '||e.key==='Enter')&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)st.tap?.()}}
 addEventListener('keydown',key,true);
- box.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return st.tap?.();if(b.matches('.s-skip'))return skip();if(b.dataset.i)return st.choose?.(+b.dataset.i);if(b.dataset.end==='again'){close();setTimeout(()=>open(make),calm()?0:360)}else if(b.dataset.end)close()});
+ box.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return st.tap?.();if(b.matches('.s-skip'))return skip();if(b.dataset.i)return st.choose?.(+b.dataset.i);if(b.dataset.end==='again'){close();setTimeout(()=>open(args),calm()?0:360)}else if(b.dataset.end)close()});
  box.focus({preventScroll:true});
- (async()=>{try{await run(make(k=>who[k].p.name));$('.s-skip').hidden=true;const e=$('.s-end');e.innerHTML=`<small>이야기 견본 끝</small><b>${esc(st.chose||'')}</b><p>${st.chose==='몰래 주머니에 넣는다'?'이 선택은 운영자만 볼 수 있어요. 며칠 뒤 나에게만 이어지는 장면이 열려요.':'네 명이 함께 아는 사실이 됐어요. 다음 장면에서 열쇠 이야기가 이어져요.'}</p><button type="button" data-end="1">보던 화면으로 돌아가기</button><button type="button" class="q" data-end="again">다시 보기</button>`;e.hidden=false;e.querySelector('button').focus({preventScroll:true})}catch(x){if(!(x instanceof Stop)){console.error(x);close()}}})()}
+ st.ahead=st.fast=from>0;
+ (async()=>{try{await run(steps);st.fast=false;await D.fade();$('.s-skip').hidden=true;const e=$('.s-end');e.innerHTML=`<small>장면 끝</small><b>${esc(picked.join(', ')||'다 봤어요')}</b><p>${esc(endNote||'')}</p><button type="button" data-end="1">${backLabel}</button><button type="button" class="q" data-end="again">다시 보기</button>`;e.hidden=false;e.querySelector('button').focus({preventScroll:true})}catch(x){if(!(x instanceof Stop)){console.error(x);close()}}})()}
 
-/* ───────── 견본 장면. 임시 대사예요 ───────── */
-const scene=n=>[
- ['title','어느 밤, 열 시','도서관'],
- ['walk',['나',[160,148]]],['wait',300],['look','나','왼'],['wait',350],['look','나','오'],['wait',350],['look','나','앞'],
- ['say','나','기본','여기서 만나기로 했는데. 내가 제일 먼저 왔나?'],
- ['walk',['하나',[132,196],[112,150]]],['look','하나','오'],['look','나','왼'],
- ['say','하나','미소',`${n('나')}! 오는 길에 들킬 뻔했어.`],
- ['walk',['둘',[196,196],[204,150]],['셋',[186,206],[222,186],[222,126]]],['look','둘','왼'],['look','셋','왼'],['look','나','오'],
- ['say','셋','의심','저 촛불, 너희가 켠 거야?'],['mark','둘','?'],
- ['say','둘','기본','아니. 우리 방금 왔잖아.'],
- ['see',''],['light',.74,false],['drop'],['wait',560],['mark','모두','!'],['look','나','뒤'],['look','하나','뒤'],['look','둘','뒤'],['look','셋','왼'],['wait',1100],
- ['say','하나','놀람','방금 책이 혼자 떨어졌지?'],
- ['say','셋','기본','가만히 있어 봐. 내가 볼게.'],['walk',['셋',[206,110]]],['look','셋','왼'],
- ['spark',[150,119]],['only',[['see','나'],['note','책상 밑에서 작은 열쇠가 반짝여요. 다른 셋은 아직 못 봤어요.'],
-  ['pick',[
-   ['친구들에게 말한다',[['say','나','놀람','저기 봐. 책상 밑에 뭐가 있어!'],['mark','하나','!'],['mark','둘','!'],['wait',700],['walk',['하나',[132,136]]],['look','하나','뒤'],['spark',null],['say','하나','기본','열쇠네. 누가 흘리고 간 걸까?']]],
-   ['몰래 주머니에 넣는다',[['walk',['나',[150,134]]],['look','나','뒤'],['wait',400],['spark',null],['mark','나','…'],['wait',900],['look','둘','왼'],['say','둘','의심',`${n('나')}, 거기서 뭐 해?`],['look','나','오'],['say','나','미소','신발 끈이 풀려서.'],['mark','둘','…'],['wait',900]]]]]]],
- ['see',''],['mark','셋','!'],['wait',500],['look','셋','앞'],['say','셋','놀람','발소리야. 불 꺼!'],
- ['light',.93],['wait',700],['walk',['하나',[140,226]],['나',[158,226]],['둘',[180,226]],['셋',[222,120],[222,190],[200,226]],'뛰기'],['fade']];
+/* ───────── 대본 읽기 ───────── */
+const SPOT={'왼쪽':[112,150],'가운데':[160,148],'오른쪽':[204,150],'왼쪽 뒤':[88,126],'오른쪽 뒤':[222,126],'책상 앞':[150,134],'책상 왼쪽':[118,114],'책상 오른쪽':[206,110],'창가':[160,82]};
+const FX={'촛불 꺼짐':['light',.74,false],'촛불 켜짐':['light',.58,true],'불 꺼짐':['light',.93],'불 켜짐':['light',.58,true],'책 떨어짐':['drop'],'반짝임':['spark',[150,119]],'반짝임 끝':['spark',null]};
+// viewer가 보는 화면만 만들어요. 못 읽은 줄은 errs에 [줄 번호, 까닭]으로 모아요
+function parse(text,names,viewer){const L=text.split('\n'),errs=[],by=[...names].sort((a,b)=>b.length-a.length);let i=0,mine=0;
+ const bad=(t,n=i)=>{errs.push([n,t])},name=t=>by.find(n=>t.startsWith(n)&&/^(\s|\(|:|：|$)/.test(t.slice(n.length)));
+ function block(end,out){for(;i<L.length;i++){const t=L[i].trim(),add=(...s)=>{s.line=i;out.push(s)};let m;if(!t||t.startsWith('//'))continue;if(end(t))return true;
+  if(m=/^#\s*(.+)$/.exec(t)){const [a,b]=m[1].split('/').map(x=>x.trim());add('title',b?a:'',b||a)}
+  else if(m=/^>\s*(.+)$/.exec(t))add('note',m[1]);
+  else if(m=/^\[(.+)만 보기\]$/.exec(t)){const n=m[1].trim(),at=i,sub=[];if(!names.includes(n))bad(`나오는 사람 중에 없는 이름이에요: ${n}`);i++;if(!block(x=>x==='[모두 보기]',sub))bad(`'[모두 보기]'로 닫아 주세요`,at);const s=['only',sub];s.line=at;if(n===viewer){mine++;out.push(s)}}
+  else if(t==='[선택]'){const at=i,list=[];i++;while(i<L.length&&!L[i].trim())i++;while(i<L.length&&L[i].trim().startsWith('-')){const sub=[],lab=L[i].trim().slice(1).trim();if(!lab)bad('선택지 글을 적어 주세요');i++;block(x=>x.startsWith('-')||x==='[선택 끝]'||x==='[모두 보기]',sub);list.push([lab||'…',sub])}
+   if(L[i]?.trim()!=='[선택 끝]'){bad(`'[선택 끝]'으로 닫아 주세요`,at);i--}if(!list.length)bad(`'- 선택지'를 한 줄에 하나씩 적어 주세요`,at);else{const s=['pick',list];s.line=at;out.push(s)}}
+  else if(t.startsWith('*')){let u=t.slice(1).trim(),same=false;if(u.startsWith('같이 ')){same=true;u=u.slice(3).trim()}
+   if(m=/^효과\s+(.+)$/.exec(u))FX[m[1]]?add(...FX[m[1]]):bad(`'${m[1]}' 효과는 없어요. ${Object.keys(FX).join(', ')} 중에 골라 주세요`);
+   else if(m=/^쉼\s*([\d.]+)?/.exec(u))add('wait',Math.min(10,+m[1]||1)*1000);
+   else{const n=/^모두\s/.test(u)?'모두':name(u);if(!n){bad(`나오는 사람 중에 없는 이름이에요: ${u.split(' ')[0]}`);continue}const [how,...x]=u.slice(n.length).trim().split(/\s+/),to=x.join(' ');
+    if(how==='등장'||how==='이동'||how==='퇴장'){if(how!=='퇴장'&&!SPOT[to]){bad(`'${to||'빈칸'}' 자리는 없어요. ${Object.keys(SPOT).join(', ')} 중에 골라 주세요`);continue}if(n==='모두'&&how!=='퇴장'){bad('모두는 퇴장만 할 수 있어요');continue}
+     const go=(n==='모두'?names:[n]).map(k=>[k,how,to]),p=out.at(-1);if(same&&p?.[0]==='go')p[1].push(...go);else add('go',go)}
+    else if(how==='보기'&&['앞','뒤','왼쪽','오른쪽'].includes(to)){for(const k of n==='모두'?names:[n])add('look',k,to)}
+    else if(how==='표시'){const k=to==='...'?'…':to;BUB[k]?add('mark',n,k):bad('표시는 !, ?, …, ♪ 중에 골라 주세요')}
+    else bad(`모르는 동작이에요: ${how||'빈칸'}. 등장, 이동, 퇴장, 보기, 표시 중에 골라 주세요`)}}
+  else{const n=name(t);m=n&&/^(?:\(([^)]*)\))?\s*[:：]\s*(.*)$/.exec(t.slice(n.length));if(!m)bad(/[:：]/.test(t)?`나오는 사람 중에 없는 이름이에요: ${t.split(/[:：(]/)[0]}`:"대사는 '이름: 말'처럼 적어 주세요");else if(m[1]&&!FACE[m[1].trim()])bad(`'${m[1]}' 표정은 없어요. ${Object.keys(FACE).join(', ')} 중에 골라 주세요`);else if(m[2])add('say',n,(m[1]||'기본').trim(),m[2])}}
+  return false}
+ const steps=[];block(()=>false,steps);return {steps,errs,mine}}
+
+/* ───────── 견본 대본. 임시 대사예요 ───────── */
+const sample=([a,b,c,d])=>`# 어느 밤, 열 시 / 도서관
+* ${a} 등장 가운데
+* ${a} 보기 왼쪽
+* 쉼 0.4
+* ${a} 보기 오른쪽
+* 쉼 0.4
+* ${a} 보기 앞
+${a}: 여기 맞지? 왜 아무도 없어.
+* ${b} 등장 왼쪽
+${b}(미소): ${a}~! 나 방금 복도에서 걸릴 뻔했잖아. 심장 떨어지는 줄!
+* ${c} 등장 오른쪽
+* 같이 ${d} 등장 오른쪽 뒤
+${d}(의심): 촛불이 반쯤 녹았어. 누가 한 시간은 앉아 있었다는 뜻이야.
+* ${c} 표시 ?
+* 쉼 0.8
+${c}: …난 아닌데.
+
+* 효과 촛불 꺼짐
+* 효과 책 떨어짐
+* 쉼 0.6
+* 모두 보기 뒤
+* 모두 표시 !
+* 쉼 1.1
+${b}(놀람): 봤어? 봤지? 쟤 혼자 떨어졌어!
+${d}: 조용. 내가 볼게.
+* ${d} 이동 책상 오른쪽
+* ${d} 보기 왼쪽
+* 효과 반짝임
+
+[${a}만 보기]
+> 책상 밑에서 작은 열쇠가 반짝여요. 다른 셋은 아직 못 봤어요.
+[선택]
+- 친구들에게 말한다
+  ${a}(놀람): 저기 봐. 책상 밑에 뭐가 있어!
+  * ${b} 표시 !
+  * ${c} 표시 !
+  * 쉼 0.7
+  * ${b} 이동 책상 왼쪽
+  * 효과 반짝임 끝
+  ${b}: 와, 열쇠다! 이거 주운 사람이 임자야?
+- 몰래 주머니에 넣는다
+  * ${a} 이동 책상 앞
+  * ${a} 보기 뒤
+  * 쉼 0.4
+  * 효과 반짝임 끝
+  * ${a} 표시 …
+  * 쉼 0.9
+  ${c}(의심): 너 뭐 해?
+  ${a}(미소): 신발 끈 풀려서.
+  * ${c} 표시 …
+  * 쉼 0.9
+[선택 끝]
+[모두 보기]
+
+* 효과 반짝임 끝
+* ${d} 표시 !
+* 쉼 0.5
+${d}(놀람): 발소리. 불 꺼!
+* 효과 불 꺼짐
+* 쉼 0.7
+* 모두 퇴장`;
+Object.assign(K,{open,parse,sample,face,FACE,SPOT,FX,MARKS:Object.keys(BUB)});
+const play=()=>{const cast=K.cast(),names=cast.map(p=>p.name);open({steps:parse(sample(names),names,names[0]).steps,cast,endNote:'견본이라 선택은 저장되지 않아요.'})};
 
 /* ───────── 부엉이. 어느 화면에 있든 찾아와요 ───────── */
 const OWL=['..x......x..','..xxxxxxxx..','.xbbbbbbbbx.','.xbwwbbwwbx.','xbbwkbbkwbbx','xbbwwyywwbbx','xdbbbyybbbdx','xddbllllbddx','xddllbllbddx','.xdlbllblddx','.xxllllllxx.','...xxxxxx...','...y.yy.y...'],OC={x:'#2b1a14',b:'#9a6a43',d:'#6e4529',l:'#e3c79a',w:'#fff6df',k:'#1b1018',y:'#e9a93a'};
 let bird=null;
-function owl(){if(live||!K.ready()){if(bird)bird.hidden=true;return}
- if(!bird){bird=el('button','story-owl',`<svg viewBox="0 0 12 13" shape-rendering="crispEdges" aria-hidden="true">${OWL.map((r,y)=>[...r].map((c,x)=>OC[c]?`<path fill="${OC[c]}" d="M${x} ${y}h1v1h-1z"/>`:'').join('')).join('')}</svg><span>이야기가 도착했어요</span>`);bird.type='button';bird.addEventListener('click',e=>{e.stopPropagation();bird.hidden=true;open(scene)});document.body.append(bird)}
+function owl(){if(live||K.desk||!K.ready()){if(bird)bird.hidden=true;return}
+ if(!bird){bird=el('button','story-owl',`<svg viewBox="0 0 12 13" shape-rendering="crispEdges" aria-hidden="true">${OWL.map((r,y)=>[...r].map((c,x)=>OC[c]?`<path fill="${OC[c]}" d="M${x} ${y}h1v1h-1z"/>`:'').join('')).join('')}</svg><span>이야기가 도착했어요</span>`);bird.type='button';bird.addEventListener('click',e=>{e.stopPropagation();bird.hidden=true;play()});document.body.append(bird)}
  bird.hidden=false}
+K.owl=owl;
 setInterval(owl,1000);owl();
 })();
