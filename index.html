@@ -1612,8 +1612,8 @@ function blockArt(rows,palette){
  const w=Math.max(...rows.map(r=>r.length));
  return `<svg aria-hidden="true" viewBox="0 0 ${w} ${rows.length}" shape-rendering="crispEdges">${rows.map((row,y)=>Array.from(row,(v,x)=>palette[v]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${palette[v]}"/>`:'').join('')).join('')}</svg>`
 }
-function pupilArt(){
- const p=meP(),c={x:'#211728',h:p.pink?'#f896c2':HAIR[p.hair],f:SKIN[p.skin],a:HOUSES[p.house].c,g:'#ffcf72',r:CLOAK[p.wear]||'#373043',w:'#fff4db',e:IRIS[p.eye||0],b:'#c87868'};
+function pupilArt(p=meP()){
+ const c={x:'#211728',h:p.pink?'#f896c2':HAIR[p.hair],f:SKIN[p.skin],a:HOUSES[p.house].c,g:'#ffcf72',r:CLOAK[p.wear]||'#373043',w:'#fff4db',e:IRIS[p.eye||0],b:'#c87868'};
  const rows=['...............','...............','.....xxxxx.....','...xxhhhhhxx...','..xhhhhhhhhhx..','..xhhhhhhhhhx..','..xhhhfhhfhhx..','..xhhffffffhx..','..xhffeffeffx..','..xhffeffeffx..','..xhfbffffbfx..','...xxfffffxx...','....xaaaaax....','...xrrwawrrx...','..xrrrwarrrrx..','..xfrrawarfrx..','..xxrrrarrrxx..','...xrrrgrrrx...','..xrrrrarrrrx..','..xxxxxxxxxxx..','....xwx.xwx....','....xrx.xrx....','...xxxx.xxxx...'];
  const cut=[0,1,2,3,2,1,0,2][p.cut|0]||0;
  if(cut===3){rows[0]='.....xxxxx.....';rows[1]='....xhhhhhx....'}
@@ -1624,6 +1624,12 @@ function pupilArt(){
  if(p.wear==='H015')rows[13]='...xgaaaaagx...';
  return [rows,c]
 }
+// 걷는 모습. dir은 0 앞, 1 뒤, 2 왼쪽, 3 오른쪽이에요
+function pupilPose([rows,pal],dir,step,bob){const rw=rows.slice();
+ if(dir===1)for(let j=5;j<12;j++)rw[j]=rw[j].replace(/[febw]/g,'h');
+ else if(dir>1)for(let j=6;j<11;j++){const s=rw[j],m=s.slice(4,11);rw[j]=s.slice(0,4)+(dir===2?m.slice(1)+'h':'h'+m.slice(0,-1))+s.slice(11)}
+ if(bob){rw[20]=step%28<14?'....xwx........':'........xwx....';rw[22]=step%28<14?'...xxxx.xrx....':'....xrx.xxxx...'}
+ return [rw,pal]}
 const pupil=()=>blockArt(...pupilArt());
 // 방 안의 작은 모습도 데려온 아이의 털빛을 따라가요
 const PETHUE={H037:'#7d8796',H038:'#dfe7f0',H040:'#3a3a4e',H042:'#b07c3e',M001:'#f29cb8',M002:'#4c4862',M003:'#8cbc4e',M004:'#a86c44',M005:'#f06a34'};
@@ -2132,11 +2138,8 @@ function drawRoom(g0,r,ed){let g=g0;const t=RM.t,hc=(HOUSES[S.house]||{}).c||'#8
   else if(i===S.comp){x=pb?pb.x*TS+8:RM.x+14;y=pb?pb.y*TS+(pb.id==='H032'?4:10):RM.y}
   else{const j=i>S.comp?i-1:i;x=104+j*22;y=RLH-7;hop=Math.floor((t+j*37)/50)%6===0?1:0}
   const a=petArt(p.k,petId(p));ents.push([y+.5,()=>{oval(Math.round(x),Math.round(y),4,1,'rgba(0,0,0,.22)');rows(a,Math.round(x)-(a[0][0].length>>1),Math.round(y)-a[0].length-hop,fl)}])});
- if(!r.thumb)ents.push([RM.y,()=>{const x=Math.round(RM.x),y=Math.round(RM.y),a=pupilArt(),bob=RM.moving&&Math.floor(RM.step/7)%2?1:0;let rw=a[0].slice();
-  if(RM.dir===1)for(let j=5;j<12;j++)rw[j]=rw[j].replace(/[febw]/g,'h');
-  else if(RM.dir>1)for(let j=6;j<11;j++){const s=rw[j],m=s.slice(4,11);rw[j]=s.slice(0,4)+(RM.dir===2?m.slice(1)+'h':'h'+m.slice(0,-1))+s.slice(11)}
-  if(bob){rw[20]=RM.step%28<14?'....xwx........':'........xwx....';rw[22]=RM.step%28<14?'...xxxx.xrx....':'....xrx.xxxx...'}
-  oval(x,y,6,2,'rgba(0,0,0,.28)');rows([rw,a[1]],x-7,y-22-bob,false)}]);
+ if(!r.thumb)ents.push([RM.y,()=>{const x=Math.round(RM.x),y=Math.round(RM.y),bob=RM.moving&&Math.floor(RM.step/7)%2?1:0;
+  oval(x,y,6,2,'rgba(0,0,0,.28)');rows(pupilPose(pupilArt(),RM.dir,RM.step,bob),x-7,y-22-bob,false)}]);
  ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());if(r.thumb)return;
  // 분위기와 불빛
  g.fillStyle=['rgba(255,160,60,.06)','rgba(18,24,70,.36)','rgba(255,110,150,.13)','rgba(120,80,30,.28)'][r.mood|0];g.fillRect(0,0,W,H);
@@ -3182,6 +3185,7 @@ function onBack(e){const at=e.state?.at;if(!Number.isInteger(at))return;const by
  if(HIST.wait){HIST.wait=false;HIST.at=at;syncHistory();return}
  // 떠 있는 창이 있으면 화면은 두고 그 창만 닫아요
  const letter=document.querySelector('dialog[open]'),k=e.state.k,stay=()=>{HIST.wait=true;history.go(-by)};
+ if(window.StoryKit?.close?.()){stay();return}
  if(letter){stay();letter.dispatchEvent(new Event('cancel',{cancelable:true}));return}
  if(ui.sending||ui.rolling)return stay();
  if(ui.pop||ui.evOpen||ui.places){stay();ui.pop=null;ui.evOpen=ui.places=false;render();return}
@@ -3878,6 +3882,12 @@ if(window.setInterval)window.setInterval(()=>{const state=scheduled.map(e=>event
  if(!ui.gate&&S.name){const a=(!S.rt||today()!==S.day)&&syncDay()|syncVac(),b=syncYear(),c=syncLec(),m=S.tab==='class'&&!ui.cls&&S.lec.length?lecLeft():'';
   if(a||b||c){checkTitles();save();soft()}else if(m&&m!==lastLeft)soft();lastLeft=m}},1000);
 let lastLeft='';
+// 이야기 견본. 주소에 ?story 를 붙였을 때만 불러와요 (story.js)
+if(/[?&]story\b/.test(window.location?.search||'')){
+ const extra=[['유진','tem',5],['다온','ver',2],['세아','noc',3]].map(([name,house,hair],i)=>({name,house,hair,skin:i%2,cut:[4,0,1][i],trim:[3,1,2][i],eye:i+1}));
+ window.StoryKit={spr,rects:avRects,art:pupilArt,pose:pupilPose,ready:()=>CZOK&&made()&&!ui.gate&&!ui.sort&&!ui.pop&&!document.querySelector('dialog[open]'),
+  cast:()=>[meP(),...Object.values(others).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,3).map((p,i)=>({...extra[i],...p})),...extra].slice(0,4)};
+ const css=document.createElement('link'),js=document.createElement('script');css.rel='stylesheet';css.href='story.css?v=1';js.src='story.js?v=1';document.head.append(css,js)}
 render();boot();
 }
 </script>
