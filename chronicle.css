@@ -25,3 +25,18 @@
 body:has(.story,.desk,.ch-modal[open]){overflow:hidden}
 @media(max-width:540px){.ch-modal{padding:16px}.story:has(.ch-exit) .s-only{top:75px}.ch-tools .ch-btn{font-size:15px;padding-right:10px}.ch-root{padding:0}}
 .desk button.release-story{background:#702921!important;color:#fff2da!important}
+
+.ch-modal.ch-wide{max-width:min(95vw,830px);padding-top:16px}
+.ch-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #96623b77}
+.ch-modal .ch-tabs button{flex:1 0 auto;font-size:15px;padding:7px 12px}
+.ch-modal .ch-board button{margin:3px 4px 3px 0}
+.ch-board article{border-left:3px solid #976b42;background:#fff6de8a}
+.ch-board .ch-bad{border-left-color:#922616;color:#801b0c}
+.ch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.ch-grid article{margin:0}
+.ch-modal :is(select,input,textarea){max-width:100%;box-sizing:border-box}
+.ch-modal :is(fieldset,article,section)>:is(input,select){margin:4px 0}
+.ch-modal [role=status]:not(:empty){position:sticky;bottom:0;background:#fff1cd;padding:10px;border:1px solid #906747}
+.ch-modal button:focus-visible{outline:3px solid #743120;outline-offset:2px}
+.desk .d-head{flex-wrap:wrap}
+@media(max-width:540px){.ch-modal .ch-tabs{display:grid;grid-template-columns:repeat(3,1fr)}.ch-modal .ch-tabs button{padding:6px 2px}.ch-grid article{padding:8px}.ch-board .ch-row{gap:4px}.ch-modal.ch-wide{padding:12px}.desk .d-head .d-title{flex:1 1 24%}}

@@ -236,8 +236,8 @@ main{padding-bottom:150px}
 <nav hidden id="nav"><div class="wrap" id="tabs"></div></nav>
 <main id="m"></main>
 <div id="pop" hidden></div>
-<link rel="stylesheet" href="chronicle.css?v=1">
-<script src="chronicle.js?v=1"></script>
+<link rel="stylesheet" href="chronicle.css?v=2">
+<script src="chronicle.js?v=2"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -3895,7 +3895,7 @@ function loadStory(){return storyLoad??=new Promise((ok,no)=>{
  window.StoryKit={owlOn:/[?&]story\b/.test(location.search),spr,rects:avRects,art:pupilArt,pose:pupilPose,ready:()=>CZOK&&made()&&!ui.gate&&!ui.sort&&!ui.pop&&!document.querySelector('dialog[open]'),
   admin:()=>isAdmin,db:()=>sb&&uid?sb:null,me:()=>uid,nameOf:id=>id===uid?S.name:others[id]?.name,sqlUrl:SUPABASE_URL.replace(/^https:\/\/(\w+)\..*/,'https://supabase.com/dashboard/project/$1/sql/new'),house:()=>Object.keys(HOUSES).map(k=>[k,HOUSES[k].n]),looks,hair:HAIR,
   cast:()=>window.Chronicle?.actors()||[meP(),...Object.values(others).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,3).map((p,i)=>({...extra[i],...p})),...extra].filter((p,i,a)=>a.findIndex(q=>q.name===p.name)===i).slice(0,4)};
- const css=document.createElement('link'),js=document.createElement('script');css.rel='stylesheet';css.href='story.css?v=7';js.src='story.js?v=6';const fail=()=>{storyLoad=null;css.remove();no(new Error('load'))};js.onerror=fail;js.onload=()=>{const d=document.createElement('script'),y=document.createElement('script');d.onerror=y.onerror=fail;d.onload=ok;y.onload=()=>document.head.append(d);y.src='story-sync.js?v=1';d.src='story-desk.js?v=6';document.head.append(y)};document.head.append(css,js)})}
+ const css=document.createElement('link'),js=document.createElement('script');css.rel='stylesheet';css.href='story.css?v=7';js.src='story.js?v=7';const fail=()=>{storyLoad=null;css.remove();no(new Error('load'))};js.onerror=fail;js.onload=()=>{const d=document.createElement('script'),y=document.createElement('script');d.onerror=y.onerror=fail;d.onload=ok;y.onload=()=>document.head.append(d);y.src='story-sync.js?v=1';d.src='story-desk.js?v=7';document.head.append(y)};document.head.append(css,js)})}
 if(/[?&]story\b/.test(window.location?.search||''))loadStory().catch(()=>{});
 window.Chronicle?.init({
  session:()=>({start:'2026-12-23',uid,db:sb,active:made()&&!ui.gate,admin:isAdmin,place:ui.minimized||ui.journal||schoolOut(S.tab)?'':({inq:'학교 지도',room:'내 방',alley:'다이애건 앨리',town:'호그스미드'})[S.tab]||'',phase:phases[gamePhase()],classDone:S.d.cls>0,tab:S.tab}),
