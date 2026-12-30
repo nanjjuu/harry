@@ -119,3 +119,5 @@
  .d-foot{padding:8px;gap:6px;flex-wrap:wrap}.d-foot>*{flex:1 1 auto;padding:0 8px!important}.d-foot .d-gap{display:none}
  .desk .r textarea{font-size:16px;line-height:26px}.desk .r-title textarea{font-size:18px}}
 @media (min-width:901px){.desk:not(.side) .d-side{display:none}}
+/* 컴퓨터에서는 80% 크기로 보여주고, 표는 가운데에 종이 한 장처럼 놓아요 */
+@media (min-width:901px){.desk{zoom:.8}.r-say{background:#fff}.d-sheet{background:#ececec;padding:24px max(24px,calc((100% - 1080px)/2)) 60px}}
