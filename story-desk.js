@@ -9,7 +9,9 @@ const DV=[{tone:'생각을 짧게 툭 말해요',habit:'여기 맞지?'},{tone:'
 let mode='alone',pushT=0,pollT=0,lastKey=0,ime=false,editors=[];
 let D,box,R=[],cur=0,players=[],past=[],future=[],typed=-1,typedAt=0;
 const cast=()=>[...players,...D.npc],names=()=>cast().map(p=>p.name),ep=()=>D.eps[D.cur]||D.eps[0],voice=n=>D.voice[n]??={};
-const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch(e){return false}};
+let savedCopy=0;
+const keep=()=>{try{if(Date.now()-savedCopy>300000){savedCopy=Date.now();try{const old=JSON.parse(localStorage.getItem(KEY));if(old?.eps?.length)localStorage.setItem(KEY+'-previous',JSON.stringify({format:'owl-1',eps:old.eps,npc:old.npc||[],voice:old.voice||{}}))}catch{}}
+ localStorage.setItem(KEY,JSON.stringify(D));return true}catch(e){return false}};
 const save=()=>{const ok=keep();if(mode!=='on')say(ok?'이 브라우저에 저장했어요':'저장 공간이 부족해서 저장하지 못했어요');clearTimeout(pushT);pushT=setTimeout(sync,1200)};
 let said=0;const say=t=>{const e=box?.querySelector('.d-saved');if(!e)return;e.textContent=t;clearTimeout(said);said=setTimeout(()=>{e.textContent=''},2200)};
 function load(){players=K.cast();if(!D||mode!=='on')try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -68,10 +70,22 @@ function pick(i){if(i===cur)return;const a=R[cur]?.k==='act',b=R[i]?.k==='act';c
 function settle(){press=false;if(!late)return;late=false;const f=rowEl(cur)?.querySelector('textarea'),on=f&&document.activeElement===f,a=on?f.selectionStart:undefined,b=on?f.selectionEnd:undefined;still(cur,()=>draw(on,a,b))}
 /* ───────── 옆 칸: 미리보기, 말투, 조건 ───────── */
 let vn='',view='';
+function conditionOptions(e){
+ const parent=D.eps.find(x=>x.title===e.after);
+ const labels=new Set();
+ function walk(steps){for(const s of steps){
+  if(s[0]==='pick')for(const [name,branch] of s[1]){labels.add(name);walk(branch)}
+  if(s[0]==='roll'){labels.add('성공');labels.add('실패');walk(s[2]);walk(s[3])}
+  if(s[0]==='only')walk(s[1]);
+ }}
+ if(parent)for(const p of players)walk(K.parse(parent.text,names(),p.name).steps);
+ if(e.need)labels.add(e.need);
+ return '<option value="">완료만 필요</option>'+opt([...labels],e.need)
+}
 function side(force){const q=box.querySelector('.d-side'),r=R[cur],n=r?.k==='say'?r.who:'';if(!box.classList.contains('side'))return;
  if(view==='line'){const p=cast().find(x=>x.name===n),h=p?`<h3>게임에서 보일 모습</h3><div class="d-now"><div class="d-face">${K.face(p,r.x)}</div><div><strong>${esc(n)}</strong><p>${esc(r.t||'…')}</p></div></div>`:'';if(p)vn=n;if(!force&&q.contains(document.activeElement)&&q.querySelector('.d-now')&&p){q.querySelector('.d-now').outerHTML=h.slice(h.indexOf('<div class="d-now">'));return}
   if(!names().includes(vn))vn=names()[0];const v=voice(vn);q.innerHTML=h+`<h3>${esc(vn)}의 말투</h3>${VOICE.map(([k,l,g])=>F(l,`<input data-v="${k}" maxlength="80" placeholder="${g}" value="${esc(v[k])}">`)).join('')}${D.npc.some(p=>p.name===vn)?'<div class="d-row"><button type="button" data-d="restyle">모습 바꾸기</button><button type="button" data-d="npcDel">이 인물 빼기</button></div><br>':''}<h3>나오는 사람</h3><ul class="d-who">${cast().map(p=>`<li><button type="button" data-voice="${esc(p.name)}" aria-pressed="${p.name===vn}">${K.face(p,'기본')}${esc(p.name)}</button></li>`).join('')}</ul><button type="button" data-d="npc">인물 추가</button>`}
- else if(force||!q.contains(document.activeElement)){const e=ep();q.innerHTML='<h3>이야기가 열리는 조건</h3>'+F('이야기 제목',`<input data-e="title" maxlength="30" value="${esc(e.title)}">`)+F('누가 봐요',`<select data-e="who">${opt(['모두',...players.map(p=>p.name)],e.who)}</select>`)+F('언제부터',`<input data-e="day" maxlength="20" placeholder="1주 월요일" value="${esc(e.day)}">`)+F('시간대',`<select data-e="time">${opt(e.time==="낮"?[...TIME,"낮"]:TIME,e.time)}</select>`)+F('어디서 만나요',`<select data-e="where">${opt(WHERE,e.where)}</select>`)+F('먼저 볼 이야기',`<select data-e="after"><option value="">없음</option>${opt(D.eps.filter(x=>x!==e).map(x=>x.title),e.after)}</select>`)+F('그때 고른 것',`<input data-e="need" maxlength="40" placeholder="비워 두면 아무거나" value="${esc(e.need)}">`)+'<div class="d-row"><button type="button" data-d="copy">대본 복사</button><button type="button" data-d="del">이 이야기 지우기</button></div>'}}
+ else if(force||!q.contains(document.activeElement)){const e=ep();q.innerHTML='<h3>이야기가 열리는 조건</h3>'+F('이야기 제목',`<input data-e="title" maxlength="30" value="${esc(e.title)}">`)+F('누가 봐요',`<select data-e="who">${opt(['모두',...players.map(p=>p.name)],e.who)}</select>`)+F('언제부터',`<input data-e="day" maxlength="20" placeholder="1주 월요일" value="${esc(e.day)}">`)+F('시간대',`<select data-e="time">${opt(e.time==="낮"?[...TIME,"낮"]:TIME,e.time)}</select>`)+F('어디서 만나요',`<select data-e="where">${opt(WHERE,e.where)}</select>`)+F('먼저 볼 이야기',`<select data-e="after"><option value="">없음</option>${opt(D.eps.filter(x=>x!==e).map(x=>x.title),e.after)}</select>`)+F('선택 조건 초안 · 배포 시 목록에서 확정',`<select data-e="need">${conditionOptions(e)}</select>`)+'<div class="d-row"><button type="button" data-d="copy">대본 복사</button><button type="button" data-d="del">이 이야기 지우기</button></div>'}}
 function show(v){view=view===v&&box.classList.contains('side')?'':v;box.classList.toggle('side',!!view);box.querySelectorAll('[data-side]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===view));side(true)}
 // 책 목차처럼 이야기를 늘어놓고, 펼친 이야기는 그 안의 장면까지 보여줘요
 const list=()=>{const q=box.querySelector('.d-toc');q.innerHTML='<h2>목차</h2><ol>'+D.eps.map((e,i)=>{const on=i===D.cur,sc=on?S.lines(e.text).map((l,j)=>[l,j]).filter(([l])=>l[0]==='#'):[],when=[e.day,e.time==='아무 때나'?'':e.time].filter(Boolean).join(' ');
@@ -156,8 +170,20 @@ let ask=null;
 // 이름 묻기와 지우기 확인. 브라우저 기본 창은 쓰지 않아요
 function dialog(title,html,ok,yes){const d=document.createElement('div');d.className='d-ask';d.innerHTML=`<form><b>${esc(title)}</b>${html}<p class="d-warn" role="alert"></p><div class="d-row"><button type="submit" class="d-go">${ok}</button><button type="button" class="d-b">취소</button></div></form>`;box.append(d);ask=d;const end=()=>{d.remove();ask=null};d.querySelector('[type=button]').onclick=end;d.querySelector('form').onsubmit=e=>{e.preventDefault();e.stopPropagation();const w=yes(d.querySelector('input')?.value.trim());if(w)d.querySelector('.d-warn').textContent=w;else end()};(d.querySelector('input')||d.querySelector('[type=button]')).focus()}
 const link=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+function backup(){return S.copy({format:'owl-1',eps:D.eps,npc:D.npc,voice:D.voice,players:players.map(x=>x.name)})}
+function importCopy(x){
+ if(x?.format!=='owl-1'||!Array.isArray(x.eps)||!x.eps.length||x.eps.length>500||!Array.isArray(x.npc)||!x.voice||typeof x.voice!=='object'||x.eps.some(e=>!e||typeof e.text!=='string'||typeof e.title!=='string'||FIELD.slice(0,-1).some(k=>e[k]!=null&&typeof e[k]!=='string'))||x.npc.some(n=>!n||typeof n.name!=='string'||n.name in Object.prototype))throw Error('원고 백업 파일을 확인해 주세요.');
+ if(!confirm(x.eps.length+'편을 새 초안으로 추가합니다. 기존 원고와 배포 기록은 유지합니다. 같은 이름의 인물은 현재 설정을 사용합니다.'))return;
+ const used=new Set(D.eps.map(e=>e.title)),titles=new Map();
+ const rows=x.eps.map(e=>{let name=e.title,i=1;while(used.has(name))name=e.title.slice(0,21)+' 복원 '+i++;used.add(name);titles.set(e.title,name);return {...docOf(e),title:name,id:newId(),ord:used.size+Math.max(0,...D.eps.map(d=>d.ord))}});
+ for(const r of rows)r.after=titles.get(r.after)||r.after;
+ for(const n of x.npc)if(!names().includes(n.name))D.npc.push(n);
+ D.voice={...x.voice,...D.voice};D.cur=D.eps.length;D.eps.push(...rows);save();full();say('복원본을 추가했어요.');
+}
+function deskInfo(){store();return {episode:S.copy(ep()),players:S.copy(players),cast:S.copy(cast()),backup:backup(),restore:importCopy,jump:(i,l=0)=>go(i,l),current:D.cur}}
 const ACT={
- release(){store();window.Chronicle.release({episode:S.copy(ep()),players:S.copy(players),cast:S.copy(cast())})},
+ studio(){window.Chronicle.studio(deskInfo())},
+ release(){window.Chronicle.release(deskInfo())},
  toc(){toc(!box.classList.contains('toc'))},
  async share(){if(mode==='off'){let sql='';dialog('운영자끼리 함께 쓰기',`<p>서버에 대본 보관함을 한 번만 만들면 켜져요.</p><ol><li>아래 '설정 글 복사'를 눌러요.</li><li>${link(K.sqlUrl,'Supabase SQL Editor')}를 열어 붙여넣고 Run을 눌러요.</li><li>이 창으로 돌아오면 저절로 켜져요.</li></ol>`,'설정 글 복사',()=>{if(!sql)return '설정 글을 아직 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.';navigator.clipboard.writeText(sql).then(()=>w.textContent='복사했어요. SQL Editor에 붙여넣고 Run을 눌러 주세요.',()=>w.textContent='브라우저가 복사를 막았어요. 저장소의 schema-5-story.sql을 열어 복사해 주세요.');return ' '});ask.classList.add('d-setup');const w=ask.querySelector('.d-warn');try{const r=await fetch('schema-5-story.sql');if(r.ok)sql=await r.text()}catch(e){}return}
   if(mode==='alone')return say('로그인하면 다른 운영자와 함께 쓸 수 있어요');if(mode==='lost'){say('다시 연결하고 있어요');return sync()}
@@ -171,7 +197,7 @@ const ACT={
  row(){const r=R[cur],n=after();add([r.k==='say'?{k:'say',who:r.who,x:'기본',t:''}:{k:'note',t:''}],n)},rm:del,redo,up(){move(-1)},down(){move(1)},undo,
  play(){play(0)},here(){play(cur)},close(){K.desk()}};
 function open(){if(K.desk||!K.admin()||!K.ready())return;load();const before=document.activeElement;box=document.createElement('div');box.className='desk';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','이야기 작업실');
- box.innerHTML=`<div class="d-head"><button type="button" data-d="toc" aria-pressed="false">목차</button><b class="d-title"></b><button class="release-story" type="button" data-d="release">배정 · 배포</button><button type="button" data-side="when" aria-pressed="false">열리는 조건</button><button type="button" data-side="line" aria-pressed="false">인물과 말투</button><button type="button" class="d-share" data-d="share"></button><span class="d-saved" role="status"></span><span class="d-gap"></span><button type="button" data-d="close">닫기</button></div>
+ box.innerHTML=`<div class="d-head"><button type="button" data-d="toc" aria-pressed="false">목차</button><b class="d-title"></b><button type="button" data-d="studio">운영실</button><button class="release-story" type="button" data-d="release">배정 · 배포</button><button type="button" data-side="when" aria-pressed="false">열리는 조건</button><button type="button" data-side="line" aria-pressed="false">인물과 말투</button><button type="button" class="d-share" data-d="share"></button><span class="d-saved" role="status"></span><span class="d-gap"></span><button type="button" data-d="close">닫기</button></div>
  <div class="d-main"><div class="d-toc" role="navigation" aria-label="목차"></div><div class="d-sheet" tabindex="-1"></div><div class="d-side"></div></div>
  <div class="d-foot"><button type="button" data-d="row">줄 추가</button><button type="button" data-d="up" aria-label="윗줄로 옮기기">위로</button><button type="button" data-d="down" aria-label="아랫줄로 옮기기">아래로</button><button type="button" data-d="rm">줄 지우기</button><button type="button" data-d="undo">되돌리기</button><button type="button" data-d="redo">다시 하기</button><span class="d-gap"></span><select data-view aria-label="누구 화면으로 볼까요"></select><button type="button" data-d="here">고른 줄부터 보기</button><button type="button" class="d-go" data-d="play">처음부터 보기</button></div>`;
  document.body.append(box);document.body.classList.add('in-story');view='';K.desk=()=>{if(ask){ask.remove();ask=null;return}store();box.remove();box=null;K.desk=null;clearInterval(pollT);clearTimeout(pushT);sync();document.body.classList.remove('in-story');before?.focus?.({preventScroll:true});K.owl()};K.owl();full();toc(true);if(innerWidth>1500)show('line');badge();sync();let n=0;clearInterval(pollT);pollT=setInterval(()=>{n++;if(!document.hidden&&(mode==='on'||n%3===0))sync()},5000);
@@ -195,7 +221,7 @@ function open(){if(K.desk||!K.admin()||!K.ready())return;load();const before=doc
  let t=0;box.addEventListener('input',e=>{e.stopPropagation();lastKey=Date.now();const x=e.target;if(x.matches('.r textarea')){typing();const r=R[cur];r.t=x.value.replace(/\n/g,' ');fit(x);side();if(r.k==='title')rowEl(cur).querySelector('.r-where').hidden=!away(r.t);
    if(!e.isComposing){const n=names().find(n=>r.t.startsWith(n+': ')&&(r.k==='say'||r.k==='note'));if(n){R[cur]={k:'say',who:n,x:r.x||'기본',t:r.t.slice(n.length+2)};draw(true)}}}
   else if(x.matches('[data-roll]')){typing();R[cur].t=x.value.replace(/[\[\]]/g,'')}
-  else if(x.dataset.e){const old=ep().title;ep()[x.dataset.e]=x.value;if(x.dataset.e==='title')D.eps.forEach(q=>{if(q.after===old&&old)q.after=x.value});list()}else if(x.dataset.v)voice(vn)[x.dataset.v]=x.value;else return;clearTimeout(t);t=setTimeout(()=>box&&store(),500)});
+  else if(x.dataset.e){const old=ep().title;ep()[x.dataset.e]=x.value;if(x.dataset.e==='after'){ep().need='';side(true)}if(x.dataset.e==='title')D.eps.forEach(q=>{if(q.after===old&&old)q.after=x.value});list()}else if(x.dataset.v)voice(vn)[x.dataset.v]=x.value;else return;clearTimeout(t);t=setTimeout(()=>box&&store(),500)});
  box.addEventListener('change',e=>{e.stopPropagation();const x=e.target;if(x.matches('[data-view]'))return draw();if(x.matches('textarea,[data-roll]'))return;const i=ix(e);if(i<0)return;cur=i;const r=R[i];
   if(x.matches('[data-kind]'))return setKind(x.value);mark();if(x.matches('[data-x]'))r.x=x.value;else if(x.matches('[data-only]'))r.who=x.value;else if(x.matches('[data-aw]'))r.t=x.value+' '+(x.value==='효과'?Object.keys(K.FX)[0]:x.value==='쉼'?'1':x.value==='모두'?'보기 앞':'등장 가운데');else if(x.matches('[data-ad],[data-as]')){const a=act(r.t),q=rowEl(i);r.t=(q.querySelector('[data-as]')?.checked?'같이 ':'')+a.w+' '+q.querySelector('[data-ad]').value}else return;store();draw(true)});
  box.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(ask?.contains(e.target))return;if(!b){const i=ix(e);if(i>=0&&!e.target.closest('select,input,textarea,label')){pick(i);rowEl(i)?.querySelector('textarea')?.focus()}return}const d=b.dataset;if(d.d)ACT[d.d]();else if(d.ep)go(+d.ep,d.row==null?null:+d.row);else if(d.shift)shift(+d.shift);else if(d.split)split(+d.split);else if(d.side){if(small())toc(false);show(d.side)}else if(d.open){const i=+d.open;cur=i;still(i,()=>draw(true))}else if(d.voice){vn=d.voice;if(R[cur]?.k==='say'&&R[cur].who!==vn){cur=Math.max(0,R.findIndex(r=>r.k==='say'&&r.who===vn));if(R[cur].k==='say'&&R[cur].who===vn)draw();else cur=R.findIndex(r=>r.k!=='say')}side(true)}else if(b.matches('[data-in-add]')){cur=ix(e);add([{k:'note',t:''}],cur+1)}else if(b.matches('[data-addopt]')){const i=ix(e);cur=i;add([{k:'opt',t:''},{k:'note',t:''}],endOf(i))}})}

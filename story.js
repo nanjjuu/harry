@@ -104,10 +104,10 @@ function open({steps,cast,from=0,endNote,backLabel='보던 화면으로 돌아�
    }
    const button=(i,t)=>'<button type="button" data-i="'+i+'">'+esc(t)+'</button>';
    let i;
-   if(roll)i=await choose('<div class="ch-ask">'+esc(prompt.name)+' 판정 · 50 이하 성공<br>한 번만 굴릴 수 있어요.</div>'+button(0,'주사위 굴리기'));
+   if(roll)i=await choose('<div class="ch-ask">'+esc(prompt.name)+' 판정 · ${prompt.threshold??50} 이하 성공<br>한 번만 굴릴 수 있어요.</div>'+button(0,'주사위 굴리기'));
    else for(;;){
     i=await choose(prompt.options.map((o,j)=>button(j,o.label)).join(''));
-    const o=prompt.options[i],info=o.effect?args.record.scope(o.effect):'내 선택으로만 기록됩니다.';
+    const o=prompt.options[i],info=o.effect?args.record.scope(o.effect):'결과는 확정 후 반영됩니다.';
     const yes=await choose('<div class="ch-ask">'+esc(o.label)+'<br>'+esc(info)+'</div>'+button(1,'이대로 확정')+button(0,'다시 고르기'));
     if(yes)break;
    }
@@ -135,7 +135,7 @@ function open({steps,cast,from=0,endNote,backLabel='보던 화면으로 돌아�
    const i=await new Promise((ok,no)=>{if(st.dead)return no(new Stop);st.choose=ok;st.halt=()=>no(new Stop)});st.choose=st.halt=null;p.hidden=true;box.focus({preventScroll:true});picked.push(list[i][0]);await run(list[i][1])},
   // 판정: 100면 주사위. 지금은 50 이하면 성공이에요
   async roll(name,good,bad){hush();if(st.ahead)return run([good,bad][toward([good,bad])]);st.fast=st.ahead=false;const p=$('.s-pick');p.innerHTML=`<p class="s-roll">✷ ${esc(name)} 판정 ✷</p><button type="button" data-i="0">주사위 굴리기</button>`;p.hidden=false;p.querySelector('button').focus({preventScroll:true});
-   await new Promise((ok,no)=>{if(st.dead)return no(new Stop);st.choose=ok;st.halt=()=>no(new Stop)});st.choose=st.halt=null;const n=1+Math.floor(Math.random()*100),win=n<=50;p.innerHTML=`<p class="s-roll">✷ ${esc(name)} 판정 ✷</p><b class="s-dice" role="status"></b>`;const b=p.querySelector('b');box.focus({preventScroll:true});
+   await new Promise((ok,no)=>{if(st.dead)return no(new Stop);st.choose=ok;st.halt=()=>no(new Stop)});st.choose=st.halt=null;const n=args.forceRoll||1+Math.floor(Math.random()*100),win=n<=50;p.innerHTML=`<p class="s-roll">✷ ${esc(name)} 판정 ✷</p><b class="s-dice" role="status"></b>`;const b=p.querySelector('b');box.focus({preventScroll:true});
    if(!calm())for(let i=0;i<9;i++){b.textContent=1+Math.floor(Math.random()*100);await hold(70)}b.innerHTML=`${n}<small>${win?'성공':'실패'}</small>`;await hold(1300);p.hidden=true;picked.push(`${name} 판정 ${win?'성공':'실패'}`);await run(win?good:bad)},
   async fade(){hush();box.classList.add('out');await hold(900)}};
  async function run(steps){for(const step of steps){const [k,...a]=step;if(st.dead)throw new Stop;if(st.ahead&&step.line>=from)st.fast=st.ahead=false;if(args.record&&!st.fast&&['say','note'].includes(k))args.record.mark(step.line);await D[k](...a)}}
@@ -163,7 +163,7 @@ function parse(text,names,viewer){const L=text.split('\n'),errs=[],by=[...names]
   else if(m=/^>\s*(.+)$/.exec(t))add('note',m[1]);
   else if(m=/^\[(.+)만 보기\]$/.exec(t)){const n=m[1].trim(),at=i,sub=[];if(!names.includes(n))bad(`나오는 사람 중에 없는 이름이에요: ${n}`);i++;if(!block(x=>x==='[모두 보기]',sub))bad(`'[모두 보기]'로 닫아 주세요`,at);const s=['only',sub];s.line=at;if(n===viewer){mine++;out.push(s)}}
   else if(t==='[선택]'||(m=/^\[판정\s+(.+)\]$/.exec(t))){const at=i,list=[],fin=m?'[판정 끝]':'[선택 끝]',what=m?.[1];i++;while(i<L.length&&!L[i].trim())i++;while(i<L.length&&L[i].trim().startsWith('-')){const sub=[],lab=L[i].trim().slice(1).trim();if(!lab)bad('선택지 글을 적어 주세요');i++;block(x=>x.startsWith('-')||x==='[선택 끝]'||x==='[판정 끝]'||x==='[모두 보기]',sub);list.push([lab||'…',sub])}
-   if(L[i]?.trim()!==fin){bad(`'${fin}'으로 닫아 주세요`,at);i--}if(what){const s=['roll',what,...['성공','실패'].map(k=>list.find(l=>l[0]===k)?.[1]||[])];s.line=at;out.push(s)}else if(!list.length)bad(`'- 선택지'를 한 줄에 하나씩 적어 주세요`,at);else{const s=['pick',list];s.line=at;out.push(s)}}
+   if(L[i]?.trim()!==fin){bad(`'${fin}'으로 닫아 주세요`,at);i--}if(what){if(list.length!==2||!['성공','실패'].every(k=>list.some(l=>l[0]===k)))bad('판정에 성공과 실패를 각각 한 번씩 넣어 주세요.',at);const s=['roll',what,...['성공','실패'].map(k=>list.find(l=>l[0]===k)?.[1]||[])];s.line=at;out.push(s)}else if(!list.length)bad(`'- 선택지'를 한 줄에 하나씩 적어 주세요`,at);else{const s=['pick',list];s.line=at;out.push(s)}}
   else if(t.startsWith('*')){let u=t.slice(1).trim(),same=false;if(u.startsWith('같이 ')){same=true;u=u.slice(3).trim()}
    if(m=/^효과\s+(.+)$/.exec(u))FX[m[1]]?add(...FX[m[1]]):bad(`'${m[1]}' 효과는 없어요. ${Object.keys(FX).join(', ')} 중에 골라 주세요`);
    else if(m=/^쉼\s*([\d.]+)?/.exec(u))add('wait',Math.min(10,+m[1]||1)*1000);
