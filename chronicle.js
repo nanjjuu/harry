@@ -1,28 +1,28 @@
 /* Four readers. Only publish compiled, viewer-specific paths. Drafts stay in Story Desk. */
 (()=>{
 'use strict';
-let api,user,slots=[],state=null,last='',error='',modal=null,serial=0;
+let api,user,slots=[],state=null,last='',error='',modal=null,serial=0,plus=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stamp=t=>new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
 const button=(id,t,style='',n='')=>`<button type="button" class="ch-btn ${style}" data-ch="${id}" data-n="${n}">${esc(t)}</button>`;
 const missing='이야기 보관함을 준비 중이에요.';
-async function rpc(op,arg={}){
+async function rpc(op,arg={},fn='chronicle_play'){
  const {db,uid}=api.session();
  if(!uid||!db)throw Error('로그인한 뒤 이용해 주세요.');
- const r=await db.rpc('chronicle_play',{op,arg});
+ const r=await db.rpc(fn,{op,arg});
  if(api.session().uid!==uid)throw Error('계정이 변경됐어요.');
- if(r.error)throw Error(r.error.code==='PGRST202'?missing:r.error.code==='23505'?'이미 등록한 제목 또는 학생입니다.':r.error.code==='P0001'?r.error.message:'저장 상태를 확인할 수 없어요. 다시 열어 주세요.');
+ if(r.error)throw Object.assign(Error(r.error.code==='PGRST202'?missing:r.error.code==='23505'?'이미 등록한 제목 또는 학생입니다.':r.error.code==='P0001'?r.error.message:'저장 상태를 확인할 수 없어요. 다시 열어 주세요.'),{code:r.error.code});
  return r.data;
 }
 const status=()=>({place:api.session().place,phase:api.session().phase,classDone:api.session().classDone});
 async function refresh(){
  const gen=++serial;
- try{const next=await rpc('list',status());if(gen!==serial)return;state=next;error=''}
+ try{const next=await rpc('list',status());if(!next.unassigned)await plus?.today();if(gen!==serial)return;state=next;error=''}
  catch(e){if(gen!==serial)return;error=e.message}
  paint();
 }
 function dismiss(){if(!modal)return false;modal.close();modal.remove();modal=null;return true}
-function reset(){serial++;dismiss();slots=[];state=null;last='';error='';user=null}
+function reset(){serial++;dismiss();slots=[];state=null;last='';error='';user=null;plus?.reset()}
 function visit(){
  if(!api)return;
  const a=api.session();
@@ -34,7 +34,7 @@ function visit(){
 function paint(){
  const badge=document.querySelector('[data-story-count]');
  const open=state?.books?.filter(b=>!b.finished)||[];
- if(badge)badge.textContent=open.length||state?.unread||state?.opened===false?' •':'';
+ if(badge)badge.textContent=open.length||state?.unread||state?.opened===false||plus?.dot()?' •':'';
  const panel=document.querySelector('.ch-root');
  if(panel&&panel.innerHTML!==inner())panel.innerHTML=inner()
 }
@@ -45,14 +45,14 @@ function inner(){
  if(!state)return '<p>수첩을 펼치는 중…</p>';
  if(state.unassigned)return `<h3>봉투를 기다리고 있어요</h3><p>운영자가 네 자리를 정하면 이곳에 첫 사명이 도착합니다.</p>${reload}`;
  const rows=done=>state.books.filter(b=>!!b.finished===done).map((b,i)=>`<div class="ch-row"><div><b>${esc(b.title)}</b><small>${done?stamp(b.finished)+' · 읽기 전용':b.started?'읽는 중':'새 이야기'}</small></div>${button('read',done?'다시 읽기':b.started?'이어 읽기':'시작하기',done?'':'ink',b.id)}</div>`).join('');
- return `${state.paused?"<p>이야기 진행을 잠시 쉬고 있습니다.</p>":""}<div class="ch-tools">${button('mission',state.opened?'내 사명 보기':'사명 봉인 풀기','seal')}${button('notes','단서와 메모'+(state.unread?' · 새 기록 '+state.unread:''))}${reload}</div>
- <h3>지금 읽을 이야기</h3>${rows(false)||'<p>새 장면이 열리면 이곳에 나타납니다.</p>'}
- <h3>지난 이야기</h3>${rows(true)||'<p>끝까지 읽은 이야기와 당시 선택이 남습니다.</p>'}`;
+ return `${state.paused?"<p>이야기 진행을 잠시 쉬고 있어요. 다 읽은 이야기는 다시 볼 수 있어요.</p>":""}${plus?.top(state)||''}<div class="ch-tools">${button('mission',state.opened?'내 사명 보기':'사명 봉인 풀기','seal')}${button('notes','단서와 메모'+(state.unread?' · 새 기록 '+state.unread:''))}${plus?.tools()||''}${reload}</div>
+ <h3>지금 읽을 이야기</h3>${rows(false)||'<p>새 장면이 열리면 이곳에 나타나요.</p>'}${plus?.votes()||''}
+ <h3>지난 이야기</h3>${rows(true)||'<p>끝까지 읽은 이야기와 그때의 선택이 남아요.</p>'}`;
 }
 function box(title,html){
  dismiss();let m=modal=document.createElement('dialog');m.className='ch-modal';
  m.setAttribute('aria-label',title);
- m.innerHTML=`<div class="ch-row"><h2>${esc(title)}</h2>${button('dismiss','닫기')}</div>${html}<p role="status"></p>`;
+ m.innerHTML=`<div class="ch-body"><div class="ch-row"><h2>${esc(title)}</h2>${button('dismiss','닫기')}</div>${html}</div><p role="status"></p>`;
  m.oncancel=e=>{e.preventDefault();dismiss()};m.onkeydown=e=>e.stopPropagation();
  document.body.append(m);m.showModal();return m;
 }
@@ -61,9 +61,9 @@ function failed(e){
  const m=modal||box('이야기 수첩','');m.querySelector('[role=status]').textContent=e.message;
 }
 async function notes(){
- const v=await rpc('notes');
+ const v=await rpc('notes'),more=plus?.on()?await plus.people():null;if(more)v.clues=v.clues.filter(c=>!more.hide.has(c.id));
  const m=box('단서와 메모',`<h3>나만의 메모</h3><textarea maxlength="4000" aria-label="나만의 메모" rows="5">${esc(v.memo)}</textarea>
- ${button('save','메모 저장','ink')}<h3>주고받은 단서</h3>${v.clues.map(c=>`<article><small>${esc(c.from===c.to?'내가 발견한 단서':c.from+' → '+c.to)} · ${stamp(c.time)}</small><p>${esc(c.body)}</p></article>`).join('')||'아직 단서가 없어요.'}`);
+ ${button('save','메모 저장','ink')}${more?more.html:''}<h3>주고받은 단서</h3>${v.clues.map(c=>`<article><small>${esc(c.from===c.to?'내가 발견한 단서':c.from+' → '+c.to)} · ${stamp(c.time)}</small><p>${esc(c.body)}</p></article>`).join('')||'아직 단서가 없어요.'}`);
  m.dataset.private='yes';
  const items=v.clues.filter(x=>x.new).map(({id,sender,turn})=>({id,sender,turn}));
  if(items.length){await rpc('seen',{items});refresh()}
@@ -230,12 +230,20 @@ function inspect(K,snap){
    return {errors,warn,rules};
  });
 }
+// 두 배포본의 대사를 사람마다 펼쳐 놓고 빠진 줄과 새 줄만 보여줘요
+function compare(K,a,b){
+ const flat=(steps,out=[])=>{for(const s of steps||[]){if(s[0]==='say')out.push(s[1]+': '+s[3]);else if(s[0]==='note')out.push(s[1]);else if(s[0]==='title')out.push('['+[s[1],s[2]].filter(Boolean).join(' / ')+']');else if(s[0]==='pick'||s[0]==='roll')for(const o of s[2]){out.push((s[0]==='roll'?s[1]+' 판정 ':'고를 말: ')+o[0]);flat(o[1],out)}}return out};
+ const gone=new Map(),fresh=new Map(),put=(m,k,n)=>m.set(k,[...(m.get(k)||[]),n]);
+ b.actors.slice(0,4).forEach((p,i)=>{const x=flat(a.scripts[i]),y=flat(b.scripts[i]),m=K.sync.pairs(x,y),hit=new Set(m);x.forEach((l,j)=>m[j]<0&&put(gone,l,p.name));y.forEach((l,j)=>hit.has(j)||put(fresh,l,p.name))});
+ const show=(m,c,t)=>[...m].map(([l,n])=>`<div class="${c}">${t} ${esc(l)}${n.length<4?` <small>${esc(n.join(', '))}</small>`:''}</div>`).join('');
+ return `<article>${show(gone,'ch-minus','빠짐')+show(fresh,'ch-plus','새로')||'대사와 갈래가 같아요. 조건이나 단서 설정만 달라요.'}</article>`;
+}
 async function studio(snap,tab=0,notice=''){
  try{
- const K=await api.engine(),data=await rpc('manage'),{books,tokens,slots:people,calendar}=data;
+ const K=await api.engine(),data=await rpc('manage'),extra=await plus?.load(),{books,tokens,slots:people,calendar}=data;
  settings=calendar;let simulation;const tabs=['진행 현황','배포 관리','사명','단서','연결 지도','테스트실','일정','백업'];
  const eps=snap.backup.eps,who=people.map(p=>p.name);
- const m=box('이야기 운영실',`<div class="ch-tabs" role="navigation">${tabs.map((t,i)=>action('tab',t,i,i===tab)).join('')}</div><section class="ch-board"></section>`);
+ const m=box('이야기 운영실',`<div class="ch-tabs" role="navigation">${plus.GROUPS.map(([g,l])=>`<div><b>${g}</b>${l.map(i=>action('tab',tabs[i]||plus.TABS[i],i,i===tab)).join('')}</div>`).join('')}</div><section class="ch-board"></section>`);
  m.classList.add('ch-wide');const board=m.querySelector('section'),field=k=>m.querySelector('[name="'+k+'"]'),val=k=>field(k).value;
  const ok=t=>m.querySelector('[role=status]').textContent=t;
  ok(notice);
@@ -244,23 +252,24 @@ async function studio(snap,tab=0,notice=''){
  const bookName=id=>books.find(b=>b.id===id)?.title||'';
  const tokenName=id=>tokens.find(t=>t.id===id)?.body||'';
  if(tab===0)board.innerHTML=`<h3>${calendar.paused?'진행 중지 중':'캠페인 진행 현황'} · ${people.length}/4명</h3>
- <small>수첩 서버의 마지막 응답 시각입니다. 사명 내용과 선택 결과는 이 화면에 표시하지 않습니다.</small>
+ <small>수첩 서버의 마지막 응답 시각입니다. 사명 내용과 선택 결과는 이 화면에 표시하지 않습니다.</small>${plus.delay(books,people)}
  <div class="ch-grid">${people.map(p=>`<article><b>${esc(p.name)}</b><small>${p.last?stamp(p.last):'방문 기록 없음'} · 사명 ${p.opened?'열람':'미열람'}</small></article>`).join('')}</div>
  ${books.map(b=>`<article><b>${esc(b.title)} · ${b.pages.filter(p=>p.done).length}/${b.pages.length} 완료</b>
  <small>${b.held?'배포 중지':stamp(b.release_at)} · ${esc([bookName(b.prior),b.need?'선택 조건':'',b.required?'단서 필요':'',b.place,b.phase].filter(Boolean).join(' / ')||'별도 조건 없음')}</small>
- ${b.pages.map(p=>`<div class="ch-row">${esc(who[p.seat-1])}　${statusOf(p)} ${!p.ready?action('unlock','수동 해금',b.id+'-'+p.seat):''}</div>`).join('')}</article>`).join('')||none}
+ ${b.pages.map(p=>`<div class="ch-row">${esc(who[p.seat-1])}　${statusOf(p)}${!p.ready&&plus.why(b.id,p.seat)?' · '+esc(plus.why(b.id,p.seat)):''} ${!p.ready?action('unlock','수동 해금',b.id+'-'+p.seat):''}</div>`).join('')}</article>`).join('')||none}
  ${action('tab','현황 새로고침',0)}`;
- if(tab===1)board.innerHTML=`<p>같은 제목의 원고에서 ‘배정 · 배포’를 열면 수정할 수 있습니다. 시작한 학생은 기존 버전으로 계속 읽습니다.</p>${books.map(b=>`<article><b>${esc(b.title)} · v${b.rev} · ${b.held?'중지됨':Date.parse(b.release_at)>Date.now()?'예약':'공개 중'}</b>
+ if(tab===1)board.innerHTML=`<p>'원고 열기'로 고친 뒤 '배정 · 배포'를 누르면 새 버전이 나가요. 이미 읽기 시작한 사람은 원래 버전으로 계속 읽어요.</p>${books.map(b=>`<article><b>${esc(b.title)} · v${b.rev} · ${b.held?'중지됨':Date.parse(b.release_at)>Date.now()?'예약':'공개 중'}</b>
  <small>한국 시간 · 예약 변경 시 미시작 학생의 해금 조건을 다시 확인합니다.</small>
  <input aria-label="공개 시각" type="datetime-local" name="date${b.id}" value="${kst(b.release_at)}">
  <div class="ch-tools">${action('schedule','시간 변경',b.id)}${action('hold',b.held?'배포 재개':Date.parse(b.release_at)>Date.now()?'예약 취소':'긴급 중지',b.id)}
  ${action('edit','원고 열기',b.id)}</div>
- ${(b.versions||[]).slice(1).map(v=>action('revert','v'+v+' 복원',b.id+'-'+v)).join('')}</article>`).join('')||none}`;
+ ${(b.versions||[]).slice(1).map(v=>`<div class="ch-tools"><span>v${v}</span>${action('diff','지금과 비교',b.id+'-'+v)}${action('revert','v'+v+'로 되돌리기',b.id+'-'+v)}</div>`).join('')}<div data-diff="${b.id}"></div>
+ ${extra?`<fieldset><legend>오탈자 바로 고치기</legend><small>이미 읽기 시작한 사람에게도 바로 반영돼요. 대사와 지문의 글자만 바뀌고 선택과 판정은 그대로예요.</small><input name="wf${b.id}" maxlength="80" aria-label="찾을 말" placeholder="찾을 말"><input name="wt${b.id}" maxlength="80" aria-label="바꿀 말" placeholder="바꿀 말">${action('reword','모두 바꾸기',b.id)}</fieldset>`:''}</article>`).join('')||none}`;
  if(tab===2)board.innerHTML=people.length?`<p>선택한 학생의 비밀 사명이 표시됩니다. 함께 플레이한다면 열람에 주의하세요.</p>${select('seat',who)}${action('goals','사명 열람')}<div class="ch-goals"></div>`:'<p>먼저 배정 · 배포에서 네 명을 배정하세요.</p>';
  if(tab===3)board.innerHTML=`<label>새 단서 문구<input name="body" maxlength="500"></label>${action('token','등록','',true)}
  <p>회수해도 이미 열린 장면은 유지됩니다. 지급과 회수는 해당 학생의 수첩에 반영됩니다.</p>
  ${tokens.map(t=>`<article><b>${esc(t.body)}</b><small>해금에 사용 · ${esc(books.filter(b=>b.required===t.id).map(b=>b.title).join(', ')||'없음')}</small>
- <div class="ch-tools">${who.map((w,i)=>action('gift',w+(t.owners.includes(i+1)?' 회수':' 지급'),t.id+'-'+(i+1))).join('')}</div></article>`).join('')}`;
+ <div class="ch-tools">${who.map((w,i)=>action('gift',w+(t.owners.includes(i+1)?' 회수':' 지급'),t.id+'-'+(i+1))).join('')}</div>${extra?action('share',plus.shared(t.id)?'친구에게 건넬 수 있음 · 막기':'건넬 수 없음 · 풀기',t.id):''}</article>`).join('')}`;
  if(tab===4||tab===5){
   const reports=inspect(K,snap);
   if(tab===4)board.innerHTML=`<h3>원고 연결과 자동 검수</h3><small>제목을 누르면 원고로 이동합니다. 빨간 항목은 배포 전에 수정하세요.</small>
@@ -290,7 +299,9 @@ async function studio(snap,tab=0,notice=''){
  if(tab===7)board.innerHTML=`<h3>원고 보관함 · ${eps.length}편</h3><p>원고와 등장인물, 말투, 초안 조건을 저장합니다. 플레이 기록과 운영 DB 설정은 포함하지 않습니다. 비밀 원고가 담긴 파일은 본인만 보관하세요.</p>
  ${action('json','JSON 백업','',true)}${action('md','Markdown 내보내기')}
  <label>JSON에서 복원<input type="file" accept=".json" name="upload"></label>${action('import','새 초안으로 가져오기')}
- <p>이 기기에서 자동 저장한 이전 원고도 사본으로 복구할 수 있습니다.</p>${action('previous','이전 원고 복구')}`;
+ <p>이 기기에서 자동 저장한 이전 원고도 사본으로 복구할 수 있습니다.</p>${action('previous','이전 원고 복구')}
+ <h3>지운 이야기</h3>${snap.trash().map((e,i)=>`<div class="ch-row"><span>${esc(e.title)} · ${stamp(e.gone)}</span>${action('untrash','되살리기',i)}</div>`).join('')||'<p>이 기기에서 지운 이야기가 없어요.</p>'}`;
+ if(tab>7)board.innerHTML=plus.tab(tab,{books,tokens,who});
 
  let goals=[];
  async function showGoals(){
@@ -309,6 +320,9 @@ async function studio(snap,tab=0,notice=''){
    const op=b.dataset.op,[id,n]=b.dataset.id.split('-').map(Number),book=books.find(q=>q.id===id);
    if(['trial','trialpick','supply','restart'].includes(op))return simulation(op,id);
    if(op==='tab')return await studio(snap,id);
+   if(op==='untrash'){snap.untrash(id);dismiss();return}
+   if(op==='diff'){m.querySelector(`[data-diff="${id}"]`).innerHTML=compare(K,await rpc('version',{book:id,rev:n}),await rpc('version',{book:id,rev:book.rev}));return}
+   const said=await plus.act(op,id,{m,books,tokens,people,val,field,ok});if(said)return refresh(),await reload(said);if(said===null)return;
    if(op==='edit'||op==='jump'){
     const i=op==='jump'?id:eps.findIndex(x=>x.title.trim()===book.title);
     if(i<0)throw Error('초안을 찾을 수 없습니다. 백업 파일에서 원고를 복원하세요.');
@@ -485,7 +499,8 @@ document.addEventListener('click',async e=>{
  case 'dismiss':dismiss();break;
  case 'mission':{const t=await rpc('mission');box('나의 사명',`<div class="ch-letter">${esc(t)}</div><small>나만 볼 수 있는 기록입니다.</small>`).dataset.private='yes';refresh();break}
  case 'notes':await notes();break;
- case 'save':await rpc('memo',{text:m.querySelector('textarea').value});m.querySelector('[role=status]').textContent='저장했어요.';break;
+ case 'save':await rpc('memo',{text:m.querySelector('textarea').value});await plus?.savePeople(m);m.querySelector('[role=status]').textContent='저장했어요.';break;
+ default:if(plus?.DO[b.dataset.ch])await plus.DO[b.dataset.ch](+b.dataset.n,m);break;
  case 'reload':await refresh();break;
  case 'read':await read(+b.dataset.n);break;
  }
@@ -497,5 +512,5 @@ document.addEventListener('visibilitychange',()=>{
   if(document.querySelector('.story .ch-exit'))window.StoryKit?.close();
  }else{if(modal?.classList.contains('ch-hide')){const m=modal;const cover=document.createElement('div');cover.className='ch-cover';cover.append('비밀 기록을 가렸어요. ');const btn=document.createElement('button');btn.type='button';btn.className='ch-btn';btn.textContent='다시 열기';btn.onclick=()=>{cover.remove();m.classList.remove('ch-hide')};cover.append(btn);m.querySelector('.ch-cover')?.remove();m.append(cover);btn.focus()}last='';visit()}
 });
-window.Chronicle={init(x){api=x;setInterval(()=>{if(!document.hidden&&api.session().uid&&api.session().active)refresh()},30000)},view:()=>`<section class="ch-root">${inner()}</section>`,paint,visit,reset,dismiss,roles,actors,studio,release};
+window.Chronicle={init(x){api=x;plus=window.ChroniclePlus?.({rpc,esc,stamp,button,action,box,kst,api,refresh,say:t=>{const e=modal?.querySelector('[role=status]');if(e)e.textContent=t}})||null;setInterval(()=>{if(!document.hidden&&api.session().uid&&api.session().active)refresh()},30000)},view:()=>`<section class="ch-root">${inner()}</section>`,paint,visit,reset,dismiss,roles,actors,studio,release};
 })();

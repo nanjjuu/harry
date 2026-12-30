@@ -11,7 +11,7 @@ async function setup(){
  insert into players select id from auth.users;
  insert into admins values ('${ids[0]}');`);
  const sql=fs.readFileSync('schema-6-chronicle.sql','utf8');
- await db.exec(sql);await db.exec(fs.readFileSync('schema-7-studio.sql','utf8'));await db.exec('set role authenticated');
+ await db.exec(sql);await db.exec(fs.readFileSync('schema-7-studio.sql','utf8'));for(let i=0;i<2;i++)await db.exec(fs.readFileSync('schema-8-campaign.sql','utf8'));await db.exec('set role authenticated');
  const play=(n,op,arg={})=>db.transaction(async tx=>{
   await tx.query("select set_config('test.reader',$1,true)",[ids[n]]);
   const r=await tx.query('select public.chronicle_play($1,$2) as v',[op,JSON.stringify(arg)]);return r.rows[0].v;
@@ -85,5 +85,28 @@ if(require.main===module)(async()=>{
  const test=await play(0,'publish',{...root,title:'stats',phase:'',place:'',scripts:actors.map(()=>[['roll','check',[['yes',[]],['no',[]]],{stat:1,base:60}]])});
  await play(2,'list');assert.equal((await play(2,'read',{book:test})).prompt.threshold,65);
  console.log('PASS management permissions, privacy, grants, versions, scheduling, missions, ability checks');
+ const camp=(n,op,arg={})=>db.transaction(async tx=>{await tx.query("select set_config('test.reader',$1,true)",[ids[n]]);return (await tx.query('select public.chronicle_campaign($1,$2) as v',[op,JSON.stringify(arg)])).rows[0].v});
+ for(const op of ['desk','booknote','ask','askend','askdrop','share','paper','paperdrop','finale','reword'])await assert.rejects(camp(1,op),/운영자/);
+ await assert.rejects(camp(1,'reveal'),/엔딩/);
+ const key=(await play(0,'manage')).tokens[0].id,day='2100-01-01T00:00:00Z',opts=[{text:'A',result:'ra',token:key},{text:'B',result:'rb',token:null}];
+ const ask=(mode,more={})=>camp(0,'ask',{title:mode,mode,options:opts,fallback:1,closes:day,...more}),seen=async(n,id)=>(await camp(n,'today')).votes.find(v=>v.id===id);
+ let q=await ask('다수결');for(const [n,c] of [[0,0],[1,0],[2,1]])await camp(n,'vote',{id:q,choice:c});
+ let s=await seen(3,q);assert.equal(s.count,3);assert.equal(s.closed,null);assert.equal(s.picks,null);assert.equal(s.result,null);assert.equal(s.mine,null);
+ assert(!JSON.stringify((await camp(0,'desk')).votes.find(v=>v.id===q).voted).includes('choice'));
+ await play(0,'calendar',{start:'2027-01-01',hour:6,paused:true});await assert.rejects(camp(3,'vote',{id:q,choice:1}),/정지/);await play(0,'calendar',{start:'2027-01-01',hour:6,paused:false});
+ await camp(3,'vote',{id:q,choice:1});s=await seen(3,q);assert.equal(s.winner,1);assert.equal(s.result,'rb'); // 동점이면 기본 결과
+ await assert.rejects(camp(3,'vote',{id:q,choice:0}),/끝난/);
+ q=await ask('만장일치');for(const n of [0,1,2])await camp(n,'vote',{id:q,choice:0});await camp(0,'askend',{id:q});assert.equal((await seen(1,q)).winner,1);
+ q=await ask('대표',{rep:2});await assert.rejects(camp(0,'vote',{id:q,choice:0}),/대표/);await camp(1,'vote',{id:q,choice:1});assert.equal((await seen(0,q)).winner,1);
+ q=await ask('동시');await camp(3,'vote',{id:q,choice:0});await camp(0,'askend',{id:q});assert.equal((await seen(3,q)).result,'ra');s=await seen(2,q);assert.equal(s.auto,true);assert.equal(s.result,'rb');
+ await camp(3,'whisper',{to:1,body:'쉿',anon:true,token:key});let j=await camp(0,'journal');assert.equal(j.whispers[0].who,null);assert.equal(j.whispers[0].mine,false);assert(j.whispers[0].clue);
+ assert.equal((await camp(1,'journal')).whispers.length,0);
+ await camp(0,'share',{token:key,share:false});await assert.rejects(camp(3,'whisper',{to:2,body:'x',token:key}),/건넬/);
+ await assert.rejects(camp(3,'whisper',{to:4,body:'x'}),/친구/);
+ await camp(3,'about',{items:[{seat:1,body:'SECRET'}]});assert(!JSON.stringify(await camp(0,'journal')).includes('SECRET'));
+ await camp(0,'paper',{title:'P',body:'B'});assert.equal((await camp(1,'issue',{id:(await camp(1,'today')).papers[0].id})).body,'B');
+ await camp(0,'finale',{open:'true'});const all=JSON.stringify(await camp(2,'reveal'));assert(all.includes('쉿')&&all.includes('never')&&!all.includes('SECRET'));
+ await assert.rejects(db.query('select * from chronicle.whispers'),/permission|denied/);
+ console.log('PASS votes, whispers, papers, finale and secrecy');
  await db.close();console.log('PASS 4 accounts, permissions, scheduled release, prerequisites, one delivery, persistent decision, roll and replay');
 })().catch(e=>{console.error(e.message,e.where,e.stack?.slice(0,400));process.exit(1)});

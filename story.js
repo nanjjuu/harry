@@ -104,10 +104,10 @@ function open({steps,cast,from=0,endNote,backLabel='보던 화면으로 돌아�
    }
    const button=(i,t)=>'<button type="button" data-i="'+i+'">'+esc(t)+'</button>';
    let i;
-   if(roll)i=await choose('<div class="ch-ask">'+esc(prompt.name)+' 판정 · ${prompt.threshold??50} 이하 성공<br>한 번만 굴릴 수 있어요.</div>'+button(0,'주사위 굴리기'));
+   if(roll)i=await choose('<div class="ch-ask">'+esc(prompt.name)+' 판정 · '+(prompt.threshold??50)+' 이하가 나오면 성공<br>한 번만 굴릴 수 있어요.</div>'+button(0,'주사위 굴리기'));
    else for(;;){
     i=await choose(prompt.options.map((o,j)=>button(j,o.label)).join(''));
-    const o=prompt.options[i],info=o.effect?args.record.scope(o.effect):'결과는 확정 후 반영됩니다.';
+    const o=prompt.options[i],info=o.effect?args.record.scope(o.effect):'한 번 정하면 되돌릴 수 없어요.';
     const yes=await choose('<div class="ch-ask">'+esc(o.label)+'<br>'+esc(info)+'</div>'+button(1,'이대로 확정')+button(0,'다시 고르기'));
     if(yes)break;
    }
