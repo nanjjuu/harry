@@ -49,8 +49,6 @@
 .s-roll{justify-self:center;margin:0;padding:8px 26px;border-radius:99px;background:linear-gradient(135deg,#2b2b2b,#8d8d8d);color:#fff;font:400 19px var(--myungjo)}
 .s-dice{justify-self:center;display:grid;justify-items:center;font:700 64px/1.1 var(--sans);color:#fff6df;text-shadow:0 3px 14px #000}.s-dice small{font:400 24px var(--myungjo);color:#f0c869}
 /* ───── 이야기 작업실. 왼쪽은 말하는 사람, 오른쪽은 내용인 대본 표 ───── */
-.desk-door{position:fixed;z-index:60;left:50%;bottom:86px;translate:-50% 0;min-height:44px;padding:0 18px;background:#fff;color:#222!important;border:2px solid #222;font:600 15px var(--sans);cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.4)}
-.desk-door[hidden]{display:none}
 .desk{position:fixed;inset:0;z-index:8000;display:flex;flex-direction:column;background:#fff;color:#1c1c1c;font:400 16px/1.6 var(--sans);color-scheme:light}
 .desk *{box-sizing:border-box}.desk [hidden]{display:none!important}
 .desk :is(button,select,input){font:500 15px var(--sans)!important;color:#222!important;min-height:44px;border-radius:0;background:#fff;border:1px solid #bdbdbd;padding:0 12px}
@@ -103,6 +101,5 @@
  .d-side{position:absolute;inset:0;z-index:2;border:0;flex:none}.desk:not(.side) .d-side{display:none}.d-main{position:relative}
  .r{grid-template-columns:96px minmax(0,1fr)}.desk .r-l select,.r-l span{padding:0 8px;font-size:14px!important;white-space:normal}
  .d-foot{padding:8px;gap:6px;flex-wrap:wrap}.d-foot>*{flex:1 1 auto;padding:0 8px!important}.d-foot .d-gap{display:none}
- .desk .r textarea{font-size:16px;line-height:26px}.desk .r-title textarea{font-size:18px}
- .desk-door{bottom:calc(132px + env(safe-area-inset-bottom))}}
+ .desk .r textarea{font-size:16px;line-height:26px}.desk .r-title textarea{font-size:18px}}
 @media (min-width:901px){.desk:not(.side) .d-side{display:none}}

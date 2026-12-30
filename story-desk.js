@@ -1,4 +1,4 @@
-/* 이야기 작업실(견본). 운영자가 대본을 표에 쓰고 그 자리에서 재생해 봐요. 표의 한 줄이 대본 글의 한 줄이에요. ?story 를 붙인 관리자에게만 보여요.
+/* 이야기 작업실(견본). 운영자가 대본을 표에 쓰고 그 자리에서 재생해 봐요. 표의 한 줄이 대본 글의 한 줄이에요. 관리자실에서 열어요.
    쓴 내용은 이 브라우저(localStorage)에만 저장돼요. 서버에 올리는 건 비밀 보관함을 만든 뒤에 붙여요. */
 (()=>{
 const K=window.StoryKit;if(!K?.open)return;const KEY='owl-desk-1';
@@ -103,11 +103,11 @@ const ACT={
  async copy(){const e=ep(),t=[`제목: ${e.title}`,`누가: ${e.who}`,`언제: ${e.day} ${e.time}`,`어디서: ${e.where}`,`먼저 볼 이야기: ${e.after||'없음'}${e.need?` (${e.need})`:''}`,'',e.text].join('\n');try{await navigator.clipboard.writeText(t);say('대본을 복사했어요')}catch(x){say('브라우저가 복사를 막았어요. 복사 권한을 허용해 주세요')}},
  row(){const r=R[cur],n=after();add([r.k==='say'?{k:'say',who:r.who,x:'기본',t:''}:{k:'note',t:''}],n)},rm:del,up(){move(-1)},down(){move(1)},undo,
  play(){play(0)},here(){play(cur)},close(){K.desk()}};
-function open(){if(K.desk||!K.ready())return;load();const before=document.activeElement;box=document.createElement('div');box.className='desk';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','이야기 작업실');
+function open(){if(K.desk||!K.admin()||!K.ready())return;load();const before=document.activeElement;box=document.createElement('div');box.className='desk';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','이야기 작업실');
  box.innerHTML=`<div class="d-head"><select class="d-pick" aria-label="이야기 고르기"></select><button type="button" data-side="when" aria-pressed="false">열리는 조건</button><button type="button" data-side="line" aria-pressed="false">인물과 말투</button><span class="d-saved" role="status"></span><span class="d-gap"></span><button type="button" data-d="close">닫기</button></div>
  <div class="d-main"><div class="d-sheet"></div><div class="d-side"></div></div>
  <div class="d-foot"><button type="button" data-d="row">줄 추가</button><button type="button" data-d="up" aria-label="윗줄로 옮기기">위로</button><button type="button" data-d="down" aria-label="아랫줄로 옮기기">아래로</button><button type="button" data-d="rm">줄 지우기</button><button type="button" data-d="undo">되돌리기</button><span class="d-gap"></span><select data-view aria-label="누구 화면으로 볼까요"></select><button type="button" data-d="here">고른 줄부터 보기</button><button type="button" class="d-go" data-d="play">처음부터 보기</button></div>`;
- document.body.append(box);document.body.classList.add('in-story');view='';K.desk=()=>{if(ask){ask.remove();ask=null;return}store();box.remove();box=null;K.desk=null;document.body.classList.remove('in-story');before?.focus?.({preventScroll:true});K.owl()};K.owl();door();full();if(innerWidth>1200)show('line');
+ document.body.append(box);document.body.classList.add('in-story');view='';K.desk=()=>{if(ask){ask.remove();ask=null;return}store();box.remove();box=null;K.desk=null;document.body.classList.remove('in-story');before?.focus?.({preventScroll:true});K.owl()};K.owl();full();if(innerWidth>1200)show('line');
  for(const t of ['keyup','submit'])box.addEventListener(t,e=>e.stopPropagation());
  const sheet=box.querySelector('.d-sheet'),ix=e=>{const r=e.target.closest?.('.r');return r?+r.dataset.i:-1};
  sheet.addEventListener('focusin',e=>{if(busy||e.target.matches('[data-open]'))return;const i=ix(e);if(i>=0)pick(i)});
@@ -126,6 +126,5 @@ function open(){if(K.desk||!K.ready())return;load();const before=document.active
  box.addEventListener('change',e=>{e.stopPropagation();const x=e.target;if(x.matches('.d-pick')){store();if(x.value==='new')return ACT.add();D.cur=+x.value;save();return full()}if(x.matches('[data-view]'))return draw();if(x.matches('textarea,[data-roll]'))return;const i=ix(e);if(i<0)return;cur=i;const r=R[i];
   if(x.matches('[data-kind]'))return setKind(x.value);mark();if(x.matches('[data-x]'))r.x=x.value;else if(x.matches('[data-only]'))r.who=x.value;else if(x.matches('[data-aw]'))r.t=x.value+' '+(x.value==='효과'?Object.keys(K.FX)[0]:x.value==='쉼'?'1':x.value==='모두'?'보기 앞':'등장 가운데');else if(x.matches('[data-ad],[data-as]')){const a=act(r.t),q=rowEl(i);r.t=(q.querySelector('[data-as]')?.checked?'같이 ':'')+a.w+' '+q.querySelector('[data-ad]').value}else return;store();draw(true)});
  box.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(ask?.contains(e.target))return;if(!b){const i=ix(e);if(i>=0&&!e.target.closest('select,input,textarea,label')){pick(i);rowEl(i)?.querySelector('textarea')?.focus()}return}const d=b.dataset;if(d.d)ACT[d.d]();else if(d.side)show(d.side);else if(d.open){cur=+d.open;draw(true)}else if(d.voice){vn=d.voice;if(R[cur]?.k==='say'&&R[cur].who!==vn){cur=Math.max(0,R.findIndex(r=>r.k==='say'&&r.who===vn));if(R[cur].k==='say'&&R[cur].who===vn)draw();else cur=R.findIndex(r=>r.k!=='say')}side(true)}else if(b.matches('[data-in-add]')){cur=ix(e);add([{k:'note',t:''}],cur+1)}else if(b.matches('[data-addopt]')){const i=ix(e);cur=i;add([{k:'opt',t:''},{k:'note',t:''}],endOf(i))}})}
-let btn;function door(){const on=!K.desk&&K.ready()&&K.admin()&&!document.querySelector('.story');if(!btn){if(!on)return;btn=document.createElement('button');btn.type='button';btn.className='desk-door';btn.textContent='이야기 작업실';btn.onclick=e=>{e.stopPropagation();open()};document.body.append(btn)}btn.hidden=!on}
-setInterval(door,1000);door();
+K.openDesk=open;
 })();

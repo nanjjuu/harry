@@ -1,4 +1,4 @@
-/* 이야기 장면(견본). 주소 뒤에 ?story 를 붙였을 때만 불러와요.
+/* 이야기 장면(견본). 관리자실의 이야기 작업실을 열거나 주소 뒤에 ?story 를 붙였을 때만 불러와요.
    스타듀밸리의 이벤트처럼 도트 방에서 캐릭터가 걷고 말해요. 보던 화면 위에 덮여 열리고, 끝나면 그대로 돌아가요.
    장면은 글로 된 대본을 parse()가 읽어서 만들어요. 대본 쓰는 법은 sample()과 이야기 작업실(story-desk.js)에 있어요.
    여기 대사는 느낌을 보려고 넣은 임시 문장이에요. 진짜 대본은 이 파일에 적으면 안 돼요. 누구나 열어볼 수 있어요. */
@@ -216,7 +216,7 @@ const play=()=>{const cast=K.cast(),names=cast.map(p=>p.name);open({steps:parse(
 /* ───────── 부엉이. 어느 화면에 있든 찾아와요 ───────── */
 const OWL=['..x......x..','..xxxxxxxx..','.xbbbbbbbbx.','.xbwwbbwwbx.','xbbwkbbkwbbx','xbbwwyywwbbx','xdbbbyybbbdx','xddbllllbddx','xddllbllbddx','.xdlbllblddx','.xxllllllxx.','...xxxxxx...','...y.yy.y...'],OC={x:'#2b1a14',b:'#9a6a43',d:'#6e4529',l:'#e3c79a',w:'#fff6df',k:'#1b1018',y:'#e9a93a'};
 let bird=null;
-function owl(){if(live||K.desk||!K.ready()){if(bird)bird.hidden=true;return}
+function owl(){if(!K.owlOn||live||K.desk||!K.ready()){if(bird)bird.hidden=true;return}
  if(!bird){bird=el('button','story-owl',`<svg viewBox="0 0 12 13" shape-rendering="crispEdges" aria-hidden="true">${OWL.map((r,y)=>[...r].map((c,x)=>OC[c]?`<path fill="${OC[c]}" d="M${x} ${y}h1v1h-1z"/>`:'').join('')).join('')}</svg><span>이야기가 도착했어요</span>`);bird.type='button';bird.addEventListener('click',e=>{e.stopPropagation();bird.hidden=true;play()});document.body.append(bird)}
  bird.hidden=false}
 K.owl=owl;

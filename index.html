@@ -2848,6 +2848,7 @@ function vAdmin(){if(!isAdmin)return vHome();const ps=people().filter(p=>!p.npc)
  return `<div class="office"><div class="officeTitle">${gp('sliders')}<div><small>ADMIN</small><h2>관리자실</h2></div></div>
  <div class="checkline"><span role="status">${esc(probeStatus)}</span><button class="b g" data-a="probe" ${probing?"disabled":""}>저장 점검</button></div>
  <div class="trialcard"><img src="art/sorting-hat.webp" width="88" height="71" alt=""><div><b>맨 첫 화면 테스트해보기</b><small>가입하자마자 나오는 모자 배정식부터 모습 고르기까지 그대로 해 볼 수 있어요. 내 캐릭터는 바뀌지 않아요.</small></div><button class="b a" data-a="trial">배정식 해보기</button></div>
+ <div class="trialcard"><img class="px" src="art/px/book.png" width="64" height="64" alt=""><div><b>이야기 작업실</b><small>대본을 표에 쓰고, 네 명 각자의 화면으로 바로 재생해 볼 수 있어요. 친구들에게는 보이지 않아요.</small></div><button class="b a" data-a="storyDesk">작업실 열기</button></div>
  <div class="officeMenu">${top}</div><div class="officeBody"><aside>${list}</aside><div class="officeMain">${note()}${main}</div></div></div>`}
  
 // Owl Post: a temporary reading ritual. Only breaking the seal marks a new
@@ -3446,6 +3447,7 @@ const A={
  filterEvents(d){if(isAdmin)eventFilter=d.id},
  repeatEvent(d){if(!isAdmin||eventBusy)return;const old=scheduled.find(x=>x.id===d.id);if(old){formEvent={...blankEvent(),title:old.title,body:old.body,boost:String(old.boost)};eventStatus='시작과 종료 일시를 새로 선택해 주세요.';scrollTo(0,0)}},
  eventClear(){if(isAdmin&&!eventBusy){formEvent=blankEvent();eventStatus=''}},
+ async storyDesk(){if(!isAdmin)return;try{await loadStory();window.StoryKit.openDesk()}catch(e){ui.msg='이야기 작업실을 불러오지 못했어요. 새로고침한 뒤 다시 눌러 주세요.'}},
  office(d){if(!isAdmin||!offices[+d.id])return;ui.officeTab=+d.id;ui.adminPage=ui.officeTab===0?3:0;ui.rowKey=ui.officeTab===2?'grade':'';ui.msg='';preview=-1},
  adminPage(d){if(!isAdmin||!adminLabels[+d.id])return;ui.adminPage=+d.id;ui.officeTab=ui.adminPage?0:1;if(!ui.adminPage){ui.category='배경과 음악';ui.fold=5}ui.msg='';preview=-1},
  fold(d){if(isAdmin&&categories[+d.id])ui.fold=ui.fold===+d.id?-1:+d.id},
@@ -3882,13 +3884,15 @@ if(window.setInterval)window.setInterval(()=>{const state=scheduled.map(e=>event
  if(!ui.gate&&S.name){const a=(!S.rt||today()!==S.day)&&syncDay()|syncVac(),b=syncYear(),c=syncLec(),m=S.tab==='class'&&!ui.cls&&S.lec.length?lecLeft():'';
   if(a||b||c){checkTitles();save();soft()}else if(m&&m!==lastLeft)soft();lastLeft=m}},1000);
 let lastLeft='';
-// 이야기 견본. 주소에 ?story 를 붙였을 때만 불러와요 (story.js)
-if(/[?&]story\b/.test(window.location?.search||'')){
+// 이야기 작업실과 장면 재생(story.js, story-desk.js). 관리자실에서 열거나 주소에 ?story 를 붙였을 때만 불러와요
+let storyLoad=null;
+function loadStory(){return storyLoad??=new Promise((ok,no)=>{
  const extra=[['유진','tem',5],['다온','ver',2],['세아','noc',3]].map(([name,house,hair],i)=>({name,house,hair,skin:i%2,cut:[4,0,1][i],trim:[3,1,2][i],eye:i+1}));
- window.StoryKit={spr,rects:avRects,art:pupilArt,pose:pupilPose,ready:()=>CZOK&&made()&&!ui.gate&&!ui.sort&&!ui.pop&&!document.querySelector('dialog[open]'),
+ window.StoryKit={owlOn:/[?&]story\b/.test(location.search),spr,rects:avRects,art:pupilArt,pose:pupilPose,ready:()=>CZOK&&made()&&!ui.gate&&!ui.sort&&!ui.pop&&!document.querySelector('dialog[open]'),
   admin:()=>isAdmin,house:()=>Object.keys(HOUSES).map(k=>[k,HOUSES[k].n]),looks,hair:HAIR,
   cast:()=>[meP(),...Object.values(others).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,3).map((p,i)=>({...extra[i],...p})),...extra].filter((p,i,a)=>a.findIndex(q=>q.name===p.name)===i).slice(0,4)};
- const css=document.createElement('link'),js=document.createElement('script');css.rel='stylesheet';css.href='story.css?v=3';js.src='story.js?v=3';js.onload=()=>{const d=document.createElement('script');d.src='story-desk.js?v=2';document.head.append(d)};document.head.append(css,js)}
+ const css=document.createElement('link'),js=document.createElement('script');css.rel='stylesheet';css.href='story.css?v=4';js.src='story.js?v=4';const fail=()=>{storyLoad=null;css.remove();no(new Error('load'))};js.onerror=fail;js.onload=()=>{const d=document.createElement('script');d.onerror=fail;d.onload=ok;d.src='story-desk.js?v=3';document.head.append(d)};document.head.append(css,js)})}
+if(/[?&]story\b/.test(window.location?.search||''))loadStory().catch(()=>{});
 render();boot();
 }
 </script>
