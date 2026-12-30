@@ -89,7 +89,7 @@ async function reveal(){
 const DO={whisper,recap,papers,reveal,vote:n=>vote(n),paper:n=>paper(n),cast:(n,m)=>m.cast(),send:(n,m)=>m.send(),flip:(n,m)=>m.flip(n)};
 
 /* ───────── 운영실 ───────── */
-const GROUPS=[['지금',[0,8,1]],['사람',[2,3]],['이야기',[4,9,5,10]],['설정',[6,7,11]]],TABS={8:'공동 선택',9:'안내와 줄거리',10:'예언자 일보',11:'엔딩'};
+const GROUPS=[['지금',[0,8,1]],['사람',[12,2,3]],['이야기',[4,9,5,10]],['설정',[6,7,11]]],TABS={8:'공동 선택',9:'안내와 줄거리',10:'예언자 일보',11:'엔딩',12:'모두의 기록'};
 const setup=()=>`<h3>한 번만 설정하면 켜져요</h3><p>'설정 글 복사'를 누르고, 아래 링크의 Supabase SQL Editor에 붙여넣은 뒤 Run을 눌러 주세요. 기존 원고와 진행 기록은 그대로예요.</p>${action('sql','설정 글 복사','',true)}<p><a href="${esc(window.StoryKit?.sqlUrl)}" target="_blank" rel="noopener">Supabase SQL Editor 열기</a></p>${action('tab','다시 확인하기',8)}`;
 let desk=null;
 const load=async()=>{try{desk=await call('desk');return true}catch(e){desk=null;if(e.code==='PGRST202')return false;throw e}};
@@ -102,6 +102,9 @@ function delay(books,people){
 const why=(book,seat)=>desk?.why.find(w=>w.book===book&&w.seat===seat)?.why||'';
 function tab(n,c){
  if(!desk)return setup();const {books,tokens,who}=c,tok=(v='')=>`<option value="">단서 없음</option>${tokens.map(t=>`<option value="${t.id}" ${t.id===v?'selected':''}>${esc(t.body)}</option>`).join('')}`;
+ if(n===12){const l=desk.log;if(!l)return setup();const s=i=>esc(who[i-1]||'?');return `<p>네 사람이 고른 것과 주고받은 것이 모두 보여요. 운영자만 볼 수 있고, 개인 메모는 여기에도 나오지 않아요.</p>
+  ${who.map((w,i)=>{const mv=l.moves.filter(x=>x.seat===i+1),pk=l.picks.filter(x=>x.seat===i+1);return `<article><h3>${esc(w)}</h3>${mv.length||pk.length?`<ul class="ch-moves">${mv.map(x=>`<li><b>${esc(clean(x.label))}</b>${x.dice?' · 주사위 '+x.dice:''}<small>${esc(x.book)} · ${stamp(x.time)}</small></li>`).join('')}${pk.map(x=>{const v=desk.votes.find(v=>v.id===x.vote);return `<li><b>${esc(v?.options[x.choice]?.text)}</b>${x.auto?' (자동)':''}<small>공동 선택 · ${esc(v?.title)}</small></li>`}).join('')}</ul>`:none('아직 고른 것이 없어요.')}</article>`}).join('')}
+  <h3>주고받은 단서와 쪽지</h3>${l.flows.map(f=>`<article><b>${f.from===f.to?s(f.from)+' · 직접 발견':s(f.from)+' → '+s(f.to)}${f.anon?' (받은 사람에게는 익명)':''}</b><small>${esc(f.kind)} · ${stamp(f.time)}</small><p>${esc(f.body)}</p>${f.clue?`<p class="ch-clue">함께 건넨 단서: ${esc(f.clue)}</p>`:''}</article>`).join('')||none('아직 주고받은 것이 없어요.')}`}
  if(n===8)return `<h3>공동 선택 만들기</h3><p>넷이 함께 정하는 일이에요. 결과에 단서를 걸어 두면, 그 단서가 필요한 이야기가 자동으로 열려요.</p>
   <label>제목<input name="vt" maxlength="60" placeholder="열쇠를 어떻게 할까"></label><label>상황 설명<textarea name="vb" rows="2" maxlength="1000"></textarea></label>
   <label>정하는 방법<select name="vm">${Object.entries(MODE).map(([k,t])=>`<option value="${k}">${k==='동시'?'각자 동시에 고르기':k==='대표'?'대표 한 사람':k} · ${t}</option>`).join('')}</select></label>

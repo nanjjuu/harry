@@ -110,14 +110,22 @@ begin
       'papers',coalesce((select jsonb_agg(to_jsonb(p) order by id desc) from chronicle.papers p),'[]'),
       'finale',(select to_jsonb(f)-'singleton' from chronicle.finale f),
       'whispers',(select count(*) from chronicle.whispers where sent>stamp-interval '7 days'),
-      -- 누가 골랐는지만 알려줘요. 무엇을 골랐는지는 끝난 뒤에도 이름 공개로 만든 것만 보여요
+      -- 운영자는 이야기를 이어 써야 해서 선택, 쪽지, 단서의 실제 보낸 사람까지 모두 봐요. 개인 메모만 빼요
+      'log',jsonb_build_object(
+       'moves',coalesce((select jsonb_agg(jsonb_build_object('seat',a.seat,'book',b.title,'label',d->>'label','dice',d->'dice','time',d->>'time') order by d->>'time' desc)
+         from chronicle.pages a join chronicle.books b on b.id=a.book cross join jsonb_array_elements(a.decisions) d),'[]'),
+       'flows',coalesce((select jsonb_agg(jsonb_build_object('from',q.sender,'to',q.recipient,'body',q.body,'clue',q.clue,'anon',q.anon,'kind',q.kind,'time',q.at) order by q.at desc) from (
+         select sender,recipient,body,null::text clue,anonymous anon,'단서' kind,received at from chronicle.clues where not revoked
+         union all select w.sender,w.recipient,w.body,k.body,w.anonymous,'쪽지',w.sent from chronicle.whispers w left join chronicle.tokens k on k.id=w.token) q),'[]'),
+       'picks',coalesce((select jsonb_agg(jsonb_build_object('vote',vote,'seat',seat,'choice',choice,'auto',auto) order by vote desc,seat) from chronicle.ballots),'[]')),
       'votes',coalesce((select jsonb_agg(to_jsonb(q)||jsonb_build_object('voted',array(select seat from chronicle.ballots where vote=q.id and not auto order by seat)) order by q.id desc) from chronicle.votes q),'[]'),
       'why',coalesce((select jsonb_agg(jsonb_build_object('book',a.book,'seat',a.seat,'why',
          case when b.held then '배포가 중지됨' when c.paused then '진행을 쉬는 중' when b.release_at>stamp then '공개 시각 전'
           when b.prior is not null and not exists(select from chronicle.pages h where h.book=b.prior and h.seat=a.seat and h.finished is not null) then '앞 이야기를 아직 다 안 읽음'
-          when (b.need is not null and not exists(select from chronicle.pages h where h.book=b.prior and h.seat=a.seat and h.decisions @> jsonb_build_array(jsonb_build_object('id',b.need))))
-            or (b.required is not null and not exists(select from chronicle.gifts g where g.seat=a.seat and g.token=b.required)
-              and not exists(select from chronicle.clues k where k.recipient=a.seat and k.token=b.required and not k.revoked)) then '숨은 조건이 안 맞음'
+          when b.need is not null and not exists(select from chronicle.pages h where h.book=b.prior and h.seat=a.seat and h.decisions @> jsonb_build_array(jsonb_build_object('id',b.need)))
+            then '앞 이야기에서 다른 쪽을 골랐음'
+          when (b.required is not null and not exists(select from chronicle.gifts g where g.seat=a.seat and g.token=b.required)
+              and not exists(select from chronicle.clues k where k.recipient=a.seat and k.token=b.required and not k.revoked)) then '필요한 단서가 아직 없음'
           else '정해 둔 장소나 시간대에 들르면 열림' end)) from chronicle.pages a join chronicle.books b on b.id=a.book cross join chronicle.calendar c where a.available is null),'[]'));
    elsif op='booknote' then
      insert into chronicle.book_notes(book,hint,recap,lines) values((arg->>'book')::bigint,btrim(coalesce(arg->>'hint','')),btrim(coalesce(arg->>'recap','')),coalesce(arg->'lines','{}'))
