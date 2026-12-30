@@ -180,7 +180,11 @@ function importCopy(x){
  for(const n of x.npc)if(!names().includes(n.name))D.npc.push(n);
  D.voice={...x.voice,...D.voice};D.cur=D.eps.length;D.eps.push(...rows);save();full();say('복원본을 추가했어요.');
 }
-function deskInfo(){store();return {episode:S.copy(ep()),players:S.copy(players),cast:S.copy(cast()),backup:backup(),restore:importCopy,jump:(i,l=0)=>go(i,l),current:D.cur}}
+// 지운 이야기는 이 기기에 스무 편까지 남겨 둬요
+const trash=()=>{try{return JSON.parse(localStorage.getItem(KEY+'-trash'))||[]}catch(e){return []}},toTrash=e=>{try{localStorage.setItem(KEY+'-trash',JSON.stringify([{...docOf(e),gone:new Date().toISOString()},...trash()].slice(0,20)))}catch(x){}};
+function untrash(i){const list=trash(),e=list[i];if(!e)return;const {gone,ord,...d}=e;importCopy({format:'owl-1',eps:[d],npc:[],voice:{}});if(D.eps.some(x=>x.text===docOf(d).text)){list.splice(i,1);try{localStorage.setItem(KEY+'-trash',JSON.stringify(list))}catch(x){}}}
+addEventListener('beforeunload',e=>{if(box&&mode==='lost')e.preventDefault()});
+function deskInfo(){store();return {episode:S.copy(ep()),players:S.copy(players),cast:S.copy(cast()),backup:backup(),restore:importCopy,trash,untrash,jump:(i,l=0)=>go(i,l),current:D.cur}}
 const ACT={
  studio(){window.Chronicle.studio(deskInfo())},
  release(){window.Chronicle.release(deskInfo())},
@@ -189,7 +193,7 @@ const ACT={
   if(mode==='alone')return say('로그인하면 다른 운영자와 함께 쓸 수 있어요');if(mode==='lost'){say('다시 연결하고 있어요');return sync()}
   await who2();if(!box)return;const m=D.meta[ep().id];dialog('함께 쓰는 운영자',`<p>${editors.map(i=>esc(who(i))).join(', ')||'나'}</p>${m?`<p>이 이야기는 ${esc(by(m.by))} ${ago(m.at)}에 마지막으로 고쳤어요.</p>`:''}${editors.length<2?`<p>아직 운영자가 한 명이에요. ${link(K.sqlUrl,'Supabase SQL Editor')}에서 이메일만 바꿔 아래 줄을 실행하면 추가돼요.</p><code>insert into public.admins (user_id) select id from auth.users where email = '친구이메일@example.com' on conflict do nothing;</code>`:''}`,'지금 맞추기',()=>{setTimeout(sync)})},
  add(){if(ep())store();if(small())toc(false);D.eps.push({id:newId(),ord:Math.max(-1,...D.eps.map(e=>e.ord))+1,title:'새 이야기 '+(D.eps.length+1),who:'모두',day:'',time:TIME[0],where:WHERE[0],after:'',need:'',text:`# 어느 날 / 도서관\n${names()[0]}: `});D.cur=D.eps.length-1;save();full();draw(true)},
- del(){dialog(`'${ep().title}'을 지울까요?`,'<p>지운 대본은 되돌릴 수 없어요.</p>','지우기',()=>{if(D.eps.length<2)return '마지막 이야기는 지울 수 없어요.';D.eps.splice(D.cur,1);D.cur=Math.max(0,D.cur-1);save();full()})},
+ del(){dialog(`'${ep().title}'을 지울까요?`,'<p>지운 대본은 이 기기의 운영실 백업에서 되살릴 수 있어요.</p>','지우기',()=>{if(D.eps.length<2)return '마지막 이야기는 지울 수 없어요.';toTrash(ep());D.eps.splice(D.cur,1);D.cur=Math.max(0,D.cur-1);save();full()})},
  npc(){dialog('인물 추가',F('이름','<input maxlength="12" placeholder="예: 사서 선생님">'),'추가하기',n=>{if(!n)return '이름을 적어 주세요.';if(/[:：()\[\]]/.test(n))return '이름에 괄호나 콜론은 쓸 수 없어요.';if(names().includes(n)||['모두','효과','쉼'].includes(n))return '쓸 수 없거나 이미 있는 이름이에요.';D.npc.push({name:n,...rand()});vn=n;save();draw();side(true)})},
  restyle(){const i=D.npc.findIndex(p=>p.name===vn);D.npc[i]={name:vn,...rand()};save();side(true)},
  npcDel(){const n=vn;if(D.eps.some(e=>e.text.split('\n').some(l=>l.trim().startsWith(n))))return say(`${n}이(가) 대본에 나와서 뺄 수 없어요`);D.npc=D.npc.filter(p=>p.name!==n);delete D.voice[n];vn='';save();draw();side(true)},
