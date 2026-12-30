@@ -81,6 +81,9 @@ function open({steps,cast,from=0,endNote,backLabel='보던 화면으로 돌아�
   g.globalCompositeOperation='source-over';for(const n in who){const a=who[n];if(a.on&&a.mark&&now-a.mark[1]<1300)bubble(g,a.x,a.y-24,a.mark[0],now-a.mark[1])}
   g.restore()}
  raf=requestAnimationFrame(draw);
+ if(args.record){
+  const exit=el('button','ch-exit','수첩으로');exit.type='button';exit.dataset.end='1';box.append(exit);
+ }
  /* 한 동작이 끝날 때까지 기다려요. 건너뛰면 바로 끝나고, 닫으면 멈춰요 */
  const hold=ms=>new Promise((ok,no)=>{if(st.dead)return no(new Stop);if(st.fast)return ok();const t=setTimeout(done,ms);function done(){clearTimeout(t);st.go=st.halt=null;ok()}st.go=done;st.halt=()=>{clearTimeout(t);no(new Stop)}});
  const talk=$('.s-talk'),txt=$('.s-text p'),nm=$('.s-text strong'),fc=$('.s-face');
@@ -89,6 +92,30 @@ function open({steps,cast,from=0,endNote,backLabel='보던 화면으로 돌아�
   const t=setInterval(()=>{if(i<ch.length){i++;put()}},30),fin=f=>{clearInterval(t);st.tap=st.go=st.halt=null;f()};st.tap=()=>{if(i<ch.length){i=ch.length;put()}else fin(ok)};st.go=()=>fin(ok);st.halt=()=>fin(()=>no(new Stop))});
  const hush=()=>{talk.hidden=true};
  const D={
+  secret(flag){hush();$('.s-only').hidden=!flag;box.classList.toggle('alone',flag)},
+  async question(prompt){
+   hush();st.fast=st.ahead=false;
+   const panel=$('.s-pick'),roll=prompt.kind==='roll';
+   async function choose(html){
+    if(st.dead)throw new Stop;
+    panel.innerHTML=html;panel.hidden=false;panel.querySelector('button').focus({preventScroll:true});
+    const value=await new Promise((ok,no)=>{st.choose=ok;st.halt=()=>no(new Stop)});
+    st.choose=st.halt=null;return value;
+   }
+   const button=(i,t)=>'<button type="button" data-i="'+i+'">'+esc(t)+'</button>';
+   let i;
+   if(roll)i=await choose('<div class="ch-ask">'+esc(prompt.name)+' 판정 · 50 이하 성공<br>한 번만 굴릴 수 있어요.</div>'+button(0,'주사위 굴리기'));
+   else for(;;){
+    i=await choose(prompt.options.map((o,j)=>button(j,o.label)).join(''));
+    const o=prompt.options[i],info=o.effect?args.record.scope(o.effect):'내 선택으로만 기록됩니다.';
+    const yes=await choose('<div class="ch-ask">'+esc(o.label)+'<br>'+esc(info)+'</div>'+button(1,'이대로 확정')+button(0,'다시 고르기'));
+    if(yes)break;
+   }
+   panel.innerHTML='<div class="ch-ask">기록하는 중…</div>';
+   const next=await args.record.decide(prompt.turn,i);
+   if(st.dead)throw new Stop;
+   panel.hidden=true;box.focus({preventScroll:true});await run(next);
+  },
   async walk(...m){hush();const run=m.at(-1)==='뛰기'&&m.pop();await Promise.all(m.map(([k,...path])=>new Promise((ok,no)=>{const a=who[k];if(!path.length)return ok();a.on=true;a.run=!!run;const end=path.at(-1);if(st.dead)return no(new Stop);if(st.fast||calm()){[a.x,a.y]=end;a.dir=a.y>200?0:1;a.to=null;return ok()}a.to=path.map(p=>[...p]);a.done=ok})));if(st.dead)throw new Stop},
   // 등장, 이동, 퇴장. 책상은 돌아서 가고, 같은 자리에 누가 있으면 옆에 서요
   async go(list){st.look=null;const taken=[];const m=list.map(([k,how,to])=>{const a=who[k];if(how==='퇴장')return a.on?[k,[Math.max(130,Math.min(190,a.x)),Math.max(a.y,150)],[160,232]]:[k];
@@ -111,17 +138,17 @@ function open({steps,cast,from=0,endNote,backLabel='보던 화면으로 돌아�
    await new Promise((ok,no)=>{if(st.dead)return no(new Stop);st.choose=ok;st.halt=()=>no(new Stop)});st.choose=st.halt=null;const n=1+Math.floor(Math.random()*100),win=n<=50;p.innerHTML=`<p class="s-roll">✷ ${esc(name)} 판정 ✷</p><b class="s-dice" role="status"></b>`;const b=p.querySelector('b');box.focus({preventScroll:true});
    if(!calm())for(let i=0;i<9;i++){b.textContent=1+Math.floor(Math.random()*100);await hold(70)}b.innerHTML=`${n}<small>${win?'성공':'실패'}</small>`;await hold(1300);p.hidden=true;picked.push(`${name} 판정 ${win?'성공':'실패'}`);await run(win?good:bad)},
   async fade(){hush();box.classList.add('out');await hold(900)}};
- async function run(steps){for(const step of steps){const [k,...a]=step;if(st.dead)throw new Stop;if(st.ahead&&step.line>=from)st.fast=st.ahead=false;await D[k](...a)}}
+ async function run(steps){for(const step of steps){const [k,...a]=step;if(st.dead)throw new Stop;if(st.ahead&&step.line>=from)st.fast=st.ahead=false;if(args.record&&!st.fast&&['say','note'].includes(k))args.record.mark(step.line);await D[k](...a)}}
  const close=st.close=()=>{if(st.dead)return;st.dead=true;st.halt?.();for(const k in who)who[k].done?.();cancelAnimationFrame(raf);removeEventListener('keydown',key,true);document.body.classList.remove('in-story');box.classList.add('bye');setTimeout(()=>box.remove(),calm()?0:350);live=null;before?.focus?.({preventScroll:true});owl();onEnd?.()};
  const skip=()=>{if(st.choose||!$('.s-end').hidden)return;st.fast=true;for(const k in who){const a=who[k];if(a.to){[a.x,a.y]=a.to.at(-1);a.to=null;a.done?.()}}st.go?.()};
  function key(e){e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();return close()}if(e.key==='Tab'){const b=[...box.querySelectorAll('button')].filter(x=>x.offsetParent);if(!b.length)return;e.preventDefault();const i=b.indexOf(document.activeElement);b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus();return}
-  if(st.choose&&/^Arrow/.test(e.key)){e.preventDefault();const b=[...$('.s-pick').children],i=b.indexOf(document.activeElement);b[(i+(/Up|Left/.test(e.key)?-1:1)+b.length)%b.length].focus();return}
+  if(st.choose&&/^Arrow/.test(e.key)){e.preventDefault();const b=[...$('.s-pick').querySelectorAll('button')],i=b.indexOf(document.activeElement);b[(i+(/Up|Left/.test(e.key)?-1:1)+b.length)%b.length].focus();return}
   if((e.key===' '||e.key==='Enter')&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)st.tap?.()}}
 addEventListener('keydown',key,true);
- box.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return st.tap?.();if(b.matches('.s-skip'))return skip();if(b.dataset.i)return st.choose?.(+b.dataset.i);if(b.dataset.end==='again'){close();setTimeout(()=>open(args),calm()?0:360)}else if(b.dataset.end)close()});
+ box.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return st.tap?.();if(b.matches('.s-skip'))return skip();if(b.dataset.i)return st.choose?.(+b.dataset.i);if(b.dataset.end==='again'&&args.record){close();args.record.replay();return}if(b.dataset.end==='again'){close();setTimeout(()=>open(args),calm()?0:360)}else if(b.dataset.end)close()});
  box.focus({preventScroll:true});
  st.ahead=st.fast=from>0;
- (async()=>{try{await run(steps);st.fast=false;await D.fade();$('.s-skip').hidden=true;const e=$('.s-end');e.innerHTML=`<small>장면 끝</small><b>${esc(picked.join(', ')||'다 봤어요')}</b><p>${esc(endNote||'')}</p><button type="button" data-end="1">${backLabel}</button><button type="button" class="q" data-end="again">다시 보기</button>`;e.hidden=false;e.querySelector('button').focus({preventScroll:true})}catch(x){if(!(x instanceof Stop)){console.error(x);close()}}})()}
+ (async()=>{try{await run(steps);if(st.dead)throw new Stop;if(args.record){await args.record.finish();if(st.dead)throw new Stop;$('.ch-exit').hidden=true}st.fast=false;await D.fade();$('.s-skip').hidden=true;const e=$('.s-end');e.innerHTML=`<small>장면 끝</small><b>${esc(args.record?'기록을 확인했어요':picked.join(', ')||'다 봤어요')}</b><p>${esc(endNote||'')}</p><button type="button" data-end="1">${backLabel}</button><button type="button" class="q" data-end="again">다시 보기</button>`;e.hidden=false;e.querySelector('button').focus({preventScroll:true})}catch(x){if(!(x instanceof Stop)){console.error(x);close();args.record?.failed(x)}}})()}
 
 /* ───────── 대본 읽기 ───────── */
 const SPOT={'왼쪽':[112,150],'가운데':[160,148],'오른쪽':[204,150],'왼쪽 뒤':[88,126],'오른쪽 뒤':[222,126],'책상 앞':[150,134],'책상 왼쪽':[118,114],'책상 오른쪽':[206,110],'창가':[160,82]};
