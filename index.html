@@ -228,6 +228,7 @@ main{padding-bottom:150px}
 <link rel="stylesheet" href="wings.css?v=1">
  <link rel="stylesheet" href="oldmap.css?v=7">
  <link rel="stylesheet" href="pixels.css?v=8">
+ <link rel="stylesheet" href="game.css?v=1">
 </head>
 <body>
 <div class="folio-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -1322,7 +1323,8 @@ function stopMusic(){
 }
 function applyScene(){
  const active=S.name&&!ui.gate, demo=showPreview(),i=phase(),cfg=demo?edit:live;
- const img=active?sceneSource(cfg,i):'';
+ // 배경을 따로 정하지 않았으면(셋 다 성) 시간에 맞춰 아침, 저녁, 밤의 대연회장을 보여 줘요
+ const plain=cfg.b.every(x=>x===5),img=active?sceneSource(plain?{...cfg,b:[0,1,2]}:cfg,i):'';
  document.documentElement.style.setProperty('--school-scene',img?'url("'+img+'")':'none');
  const root=document.documentElement;if(root.dataset){root.dataset.scene=active?String(cfg.b[i]):'';root.dataset.phase=String(i)}
  const src=active&&(music||demo)?tracks[cfg.m[i]]:'';
@@ -3070,41 +3072,21 @@ function nextStep(){const left=3-S.d.cls;
  return ['go','room','오늘 할 일을 다 했어요','방에서 쉬거나 가구를 옮겨 보세요.','내 방으로']}
 // 홈 메뉴판: [화면, 이름, 영문 꼬리표]
 const TILES=[['inq','학교 조사','EXPLORE'],['room','내 방','MY ROOM'],['shop','상점','MARKET'],['town','외출','VILLAGE'],['alley','다이애건 앨리','DIAGON ALLEY'],['race','퀴디치','MATCH'],['rank','기숙사컵','HOUSE CUP'],['me','학생증','PROFILE'],['spell','주문서','SPELLS'],['craft','제작 노트','CRAFT'],['handbook','안내서','GUIDE'],['mail','편지','OWL POST']];
+// 홈: 학교 장면 한가운데에 내 캐릭터가 서서 다음 할 일을 말해요. 왼쪽은 오늘의 할 일, 오른쪽은 소식과 순위예요
 function desktop(){
- const [a,id,t,d,l]=nextStep(),left=3-S.d.cls,ph=phase();
- const tot=houseTotals(),order=Object.keys(tot).sort((x,y)=>tot[y]-tot[x]),myRank=order.indexOf(S.house)+1,mx=Math.max(1,...Object.values(tot));
- const lack=r=>r.need.filter(([k,n])=>has(k)<n),open=REC.map((r,i)=>[r,i]).filter(([r])=>S.sk.potion>=r.sk).slice(0,3);
- const news=[...notices.map(x=>['공지',esc(x.body)]),['학사',termNews()],...newsToday().map(x=>['소식',x])].slice(0,3);
- const act=[S.evDone&&['사건',esc(S.evRes||'오늘의 사건을 해결했어요')],S.d.cls&&['수업',`오늘 수업 ${S.d.cls}회 수강`],S.d.rolls&&['조사',`학교 조사판에서 주사위 ${S.d.rolls}번`],S.d.prac&&['주문',`주문 연습 ${S.d.prac}회`],S.dq.got.length&&['과제',`오늘의 과제 보상 ${S.dq.got.length}개 수령`]].filter(Boolean).slice(0,4);
- return `<section class="schooldesk ahome">${note()}
- <section class="landscape"><div class="landscape-text">
-  <span class="dateline">${dayTxt()} · ${phases[ph]}</span>
-  <h2 lang="en">Today at Hogwarts</h2>
-  <h3>${t}</h3><p>${d}</p>
-  <button class="btn t-button" data-a="${a}" data-id="${id}">${l}<span aria-hidden="true"> →</span></button>
- </div></section>
- <div class="register">
-  <section class="student-leaf">
-   <h2 class="t-section" lang="en">My Profile</h2>
-   <button class="pupil" data-a="go" data-id="me">${avFull(meP(),128)}<span><strong>${esc(S.name)}</strong>${HOUSES[S.house].n} · ${myYear()}<br>성적 ${S.exp.toLocaleString()}점</span></button>
-   <button class="record-line" data-a="go" data-id="shop"><span>지갑</span><b>${coins(S.coin)}</b></button>
-   <button class="record-line" data-a="go" data-id="rank"><span>기숙사 ${myRank}위</span><b>${tot[S.house].toLocaleString()}점</b></button>
-   <div class="shortcuts"><button data-a="go" data-id="stories">이야기<span data-story-count></span></button>${[['spell','주문서'],['room','내 방'],['rank','기숙사컵'],['handbook','학교 안내서']].map(([k,v])=>`<button data-a="go" data-id="${k}">${v}</button>`).join('')}</div>
-  </section>
-  <div class="daily-leaf">${onVac()?`<button class="record-line lesson-line" data-a="go" data-id="mail">${vignette('mail')}<span>오늘 보낸 편지 <b>${S.dq.l}통</b></span><b>편지함 열기 ›</b></button>${vpOn()?`<button class="record-line lesson-line" data-a="journal">${vignette('handbook')}<span>방학 계획표 <b>${S.vp.got.length} / ${VPLAN.length}칸</b></span><b>${vpDone().length?`보상 ${vpDone().length}개 받기`:'계획표 보기'} ›</b></button>`:''}`:`<button class="record-line lesson-line" data-a="go" data-id="class">${vignette('class')}<span>오늘 수업 <b>${S.d.cls} / 3</b></span><span class="class-ticks" aria-hidden="true">${[1,2,3].map(n=>`<i class="${n<=S.d.cls?'filled':''}"></i>`).join('')}</span><b>${left>0?'시간표 보기':'수업 완료'} ›</b></button>`}
-  <section aria-labelledby="ah-no"><h2 id="ah-no" class="t-section" lang="en">Notices</h2><div class="ah-list">${news.map(([k,x])=>`<p class="t-compact"><i>${k}</i>${x}</p>`).join('')}</div><button class="inline-link" data-a="journal">학교 일지 전체 보기</button></section></div>
- </div>
- <section class="ah-sec ah-potion" aria-labelledby="ah-po"><h2 id="ah-po" class="t-section" lang="en">Potion Workshop</h2>
-  <div class="ah-sheet torn">${vignette('craft')}<p class="t-body">${open.length?'지금 만들 수 있는 제조법이에요. 재료는 제작 노트에서 만들기를 눌러야 쓰여요.':'마법약 수업을 들으면 첫 제조법이 열려요.'}</p>
-  ${open.map(([r])=>{const lk=lack(r);return `<div class="ah-rec"><b class="t-heading">${IT[r.out].n}</b><span class="t-compact">${r.need.map(([k,n])=>`${IT[k].n} ${Math.min(has(k),n)}/${n}`).join(' · ')}</span><em class="${lk.length?'no':'ok'}">${lk.length?lk.map(([k,n])=>`${IT[k].n} ${n-has(k)}개 부족`).join(', '):'만들 수 있어요'}</em></div>`}).join('')}
-  <div class="ah-act"><button class="btn t-button" data-a="go" data-id="${open.length||onVac()?'craft':'class'}">${open.length||onVac()?'제작 노트 열기':'수업 들으러 가기'}</button><button class="inline-link" data-a="go" data-id="shop">재료 사러 가기</button></div></div></section>
- <div class="ah-sheet torn ah-two ah-points">
-  <section aria-labelledby="ah-hp"><h2 id="ah-hp" class="t-section" lang="en">House Points</h2>${order.map((h,i)=>`<button class="ah-house ledger" style="--score:${Math.round(tot[h]*100/mx)}%;--tone:${HOUSES[h].c}" data-a="go" data-id="rank"><i style="background:${HOUSES[h].c}"></i><b>${HOUSES[h].n}</b><em>${tot[h].toLocaleString()}</em></button>`).join('')}</section>
-  <div class="ah-glass" aria-hidden="true">${vignette('rank')}</div>
-  <section aria-labelledby="ah-ra"><h2 id="ah-ra" class="t-section" lang="en">Recent Activity</h2><div class="ah-list">${act.length?act.map(([k,x])=>`<p class="t-compact"><i>${k}</i>${x}</p>`).join(''):`<p class="t-compact">아직 오늘 기록이 없어요. ${onVac()?'할 일을 마치면':'수업이나 조사를 하면'} 여기에 남아요.</p>`}</div></section>
- </div>
-
- <footer class="imprint"><button class="t-logo" data-a="go" data-id="home" lang="en">Hogwarts</button><span>등교 ${S.day}일째</span><button data-a="journal">학교 일지</button><button data-a="about">게임 소개</button><span>팬메이드 웹게임</span></footer>
+ const [a,id,t,d,l]=nextStep(),tot=houseTotals(),order=Object.keys(tot).sort((x,y)=>tot[y]-tot[x]),mx=Math.max(1,...Object.values(tot));
+ const Q=quests(),got=S.dq.got,news=[...notices.map(x=>['공지',esc(x.body)]),['학사',termNews()],...newsToday().map(x=>['소식',x])].slice(0,3);
+ const pane=(k,ic,ti,ex,body)=>`<section class="pane ${k}"><h2>${li(ic,24)}${ti}${ex?`<small>${ex}</small>`:''}</h2>${body}</section>`;
+ return `<section class="schooldesk gstage">${note()}
+ <div class="side">${pane('todo','journal','오늘의 할 일',`${got.length} / ${Q.length}`,Q.map(([k,n,nd,rw])=>{const v=Math.min(nd,questN(k)),dn=got.includes(k);
+  return `<div class="todoit${dn?' dn':''}"><b>${n}</b>${v>=nd&&!dn?`<button class="b a" data-a="dq" data-id="${k}">받기</button>`:`<small>${dn?'완료':nd>1?`${v} / ${nd}`:money(rw)}</small>`}<i><u style="width:${v/nd*100}%"></u></i></div>`}).join('')+`<button class="more" data-a="journal">${vpOn()?`방학 계획표 ${S.vp.got.length} / ${VPLAN.length}칸 보기`:S.fort.d===S.day?'학교 일지 펼치기':'오늘의 운세 뽑으러 가기'} ›</button>`)}</div>
+ <div class="hero"><h1 class="t-stage" lang="en">Hogwarts</h1>
+  <div class="say"><h3>${t}</h3><p>${d}</p></div>
+  <button class="me" data-a="go" data-id="me" aria-label="내 학생증 보기">${avFull(meP(),260)}</button>
+  <button class="act" data-a="${a}" data-id="${id}">${l}</button></div>
+ <div class="side"><button class="saga" data-a="go" data-id="stories">${li('book',32)}<span><b>이야기<span data-story-count></span></b><span>네 사람의 비밀 기록</span></span></button>
+ ${pane('news','news','학교 소식','',news.map(([k,x])=>`<p><i>${k}</i>${x}</p>`).join('')+'<button class="more" data-a="go" data-id="handbook">학교생활 안내서 ›</button>')}
+ ${pane('cups','trophy','기숙사컵','',order.map(h=>`<button class="cup${h===S.house?' me':''}" style="--tone:${HOUSES[h].c}" data-a="go" data-id="rank"><span>${HOUSES[h].n}</span><i><u style="width:${Math.round(tot[h]*100/mx)}%"></u></i><b>${tot[h].toLocaleString()}</b></button>`).join(''))}</div>
  </section>`;
 }
 // 방학에 쉬는 화면을 열면 보여 줘요
@@ -3113,14 +3095,16 @@ function vOut(){return `<div class="wrap">${note()}<div class="card vacout"><h3>
  <div class="btns"><button class="b a" data-a="go" data-id="alley">다이애건 앨리로</button><button class="b" data-a="go" data-id="mail">편지 쓰기</button><button class="b" data-a="go" data-id="room">내 방으로</button><button class="b" data-a="go" data-id="craft">제작하기</button></div></div></div>`}
 const plateIndex={class:0,inq:1,town:1,alley:1,room:2,shop:3,home:4,handbook:4,mail:5,me:6,craft:7,spell:0,duel:9,rank:8,race:8};
 const vignette=k=>`<b class="vignette art-${plateIndex[k]??4}" aria-hidden="true"></b>`;
+const NAVI={classes:'cap',map:'pin',duel:'wand',dorm:'bed',journal:'journal',cup:'trophy'};
 function schoolShell(W){
  const active=S.tab!=='home'||ui.journal, opened=active&&!ui.minimized;
  const title=ui.journal?'학교 일지':W[1],area=opened?areaOf(S.tab):'';
   document.body.className='playing school'+(opened?' viewing':'')+(ui.dw?' drawn':'');
- $('#plate').innerHTML=`<button class="t-utility" lang="ko" data-a="go" data-id="me" aria-label="Profile 프로필, ${esc(S.name)}" aria-current="${area==='profile'}">학생증</button>`;
- $('#where').innerHTML=`<button class="t-logo" lang="en" data-a="go" data-id="home" aria-label="Hogwarts 홈으로">Hogwarts</button>`;
- $('#stat').innerHTML=`<details class="ah-set"><summary class="t-utility" lang="ko" aria-label="Settings 설정">설정</summary><div><button class="sound" data-a="sound" aria-pressed="${music||!!showPreview()}">배경음악 ${music||showPreview()?'끄기':'켜기'}</button>${isAdmin?'<button data-a="go" data-id="admin">운영 관리</button>':''}<button data-a="gateBack">첫 화면으로</button></div></details>`;
- $('#tabs').innerHTML=`<button class="t-key" data-a="navStep" data-id="-1" aria-label="이전 메뉴" title="이전 메뉴">L</button>`+MENU.map(([ar,en,ko,act,id0])=>{const id=menuTo(ar,id0);return `<button class="t-nav${onVac()&&AREAS[ar].every(t=>RESTS.includes(t))?' rest" title="방학에는 쉬어요':''}" data-a="${act}" data-id="${id}" aria-label="${en} ${ko}" aria-current="${area===ar?'page':'false'}">${vignette(id||'home')}<span lang="en">${en}</span><small>${ko}</small>${id==='class'&&S.lecLog.length?`<i class="ndot" role="img" aria-label="끝난 강의 ${S.lecLog.length}개"></i>`:''}</button>`}).join('')+`<button class="t-key" data-a="navStep" data-id="1" aria-label="다음 메뉴" title="다음 메뉴">R</button>`+
+ const next=SCHOL[S.sch],goal=next?next[0]:SCHOL[SCHOL.length-1][0];
+ $('#plate').innerHTML=`<button class="hudme" data-a="go" data-id="me" aria-label="학생증, ${esc(S.name)}, ${HOUSES[S.house]?.n||''} ${myYear()}, 성적 ${S.exp}점" aria-current="${area==='profile'}"><span class="face">${av(meP(),44)}</span><span class="who"><span><b>${esc(S.name)}</b><small>${HOUSES[S.house]?.n||''} · ${myYear()}</small></span><span class="hudxp">성적 ${S.exp.toLocaleString()}<i><b style="width:${Math.min(100,S.exp/goal*100)}%"></b></i></span></span></button>`;
+ $('#where').innerHTML=`<div class="hudclock" data-ph="${phase()}"><i></i>${dayTxt()} · ${phases[phase()]}<small>하루 끝까지 ${untilRoll()}</small></div>`;
+ $('#stat').innerHTML=`<button class="hudpurse" data-a="dw" data-id="shop" aria-label="지갑 ${money(S.coin)}, 매점 열기">${coins(S.coin)}</button><details class="ah-set"><summary class="t-utility" lang="ko" aria-label="Settings 설정"><span class="setw">설정</span></summary><div><button class="sound" data-a="sound" aria-pressed="${music||!!showPreview()}">배경음악 ${music||showPreview()?'끄기':'켜기'}</button>${isAdmin?'<button data-a="go" data-id="admin">운영 관리</button>':''}<button data-a="gateBack">첫 화면으로</button></div></details>`;
+ $('#tabs').innerHTML=`<button class="t-key" data-a="navStep" data-id="-1" aria-label="이전 메뉴" title="이전 메뉴">L</button><button class="t-home" data-a="go" data-id="home" aria-label="학교로" aria-current="${opened?'false':'page'}">${li('castle',32)}<small>학교</small></button>`+MENU.map(([ar,en,ko,act,id0])=>{const id=menuTo(ar,id0);return `<button class="t-nav${onVac()&&AREAS[ar].every(t=>RESTS.includes(t))?' rest" title="방학에는 쉬어요':''}" data-a="${act}" data-id="${id}" aria-label="${en} ${ko}" aria-current="${area===ar?'page':'false'}">${li(NAVI[ar],32)}<span lang="en">${en}</span><small>${ko}</small>${id==='class'&&S.d.cls<3&&!onVac()?`<em class="left" title="오늘 남은 수업">${3-S.d.cls}</em>`:''}${id==='class'&&S.lecLog.length?`<i class="ndot" role="img" aria-label="끝난 강의 ${S.lecLog.length}개"></i>`:''}</button>`}).join('')+`<button class="t-key" data-a="navStep" data-id="1" aria-label="다음 메뉴" title="다음 메뉴">R</button>`+
  (active&&ui.minimized?`<button class="resume t-button" data-a="resume" title="${title} 다시 열기">복원 · ${title}</button>`:'');
  if(ui.dw!=='shop'&&(!opened||!PLACE[S.tab]))shopSections.clear();
  quiet=!!ui.dw;const under=opened?bookPage(W,title,area):desktop();quiet=false;
@@ -3134,8 +3118,8 @@ function drawer(){
 }
 function bookPage(W,title,area){
  const subs=AREAS[area].length>1?AREAS[area]:[],cur=id=>id==='home'?!!ui.journal:!ui.journal&&S.tab===id;
- return `<section data-book="${ui.journal?'home':S.tab}" class="schoolwindow ${ui.expanded?'full ':''}paper ${area==='dorm'||area==='map'?'roomy':''}"><div class="crumb t-meta" role="navigation" aria-label="현재 위치"><button data-a="go" data-id="home">홈</button> › ${AREAKO[area]!==title?`<span>${AREAKO[area]}</span> › `:''}<b>${title}</b></div>
- <div class="caption">${vignette(ui.journal?'home':S.tab)}<h2 class="ink-heading" data-en="${ui.journal?'School Journal':W[0].toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase())}">${esc(title)}</h2></div>${subs.length?`<div class="fgtabs" role="navigation" aria-label="${AREAKO[area]} 안의 화면">${subs.map(id=>`<button class="t-button" data-a="${id==='home'?'journal':'go'}" data-id="${id==='home'?'':id}" aria-current="${cur(id)}">${id==='home'?'학교 일지':names[id]}</button>`).join('')}</div>`:''}
+ return `<section data-book="${ui.journal?'home':S.tab}" class="schoolwindow ${ui.expanded?'full ':''}paper ${area==='dorm'||area==='map'?'roomy':''}"><button class="winx" data-a="go" data-id="home" aria-label="창 닫고 학교로" title="닫기">×</button><div class="crumb t-meta" role="navigation" aria-label="현재 위치"><button data-a="go" data-id="home">홈</button> › ${AREAKO[area]!==title?`<span>${AREAKO[area]}</span> › `:''}<b>${title}</b></div>
+ <div class="caption">${li(ui.journal?'journal':S.tab==='stories'?'book':LIOF[S.tab]||'book',32)}<h2 class="ink-heading" data-en="${ui.journal?'School Journal':W[0].toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase())}">${esc(title)}</h2></div>${subs.length?`<div class="fgtabs" role="navigation" aria-label="${AREAKO[area]} 안의 화면">${subs.map(id=>`<button class="t-button" data-a="${id==='home'?'journal':'go'}" data-id="${id==='home'?'':id}" aria-current="${cur(id)}">${id==='home'?'학교 일지':names[id]}</button>`).join('')}</div>`:''}
  ${ui.journal?vHome():schoolOut(S.tab)?vOut():VIEWS[S.tab]()}</section>`;
 }
 
