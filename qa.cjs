@@ -64,7 +64,7 @@ A.permit();A.go({id:'town'});A.forest();A.job({id:JOBS[0][0]});assert(!S.jobs&&!
  assert.equal(Object.values(TSHOP).flatMap(s=>s.ids).sort().join(),SHOPS.h.flatMap(x=>x[1]).sort().join());
  S.coin=5000;S.tpos=0;ui.tin='';const h=has('H003'),h21=has('H021'),co=S.coin;A.buy({id:'H003'});assert.equal(S.coin,co);for(const k in TSHOP){S.tpos=at(k);A.tact();assert.equal(ui.tin,k);render();assert($('#m').innerHTML.includes(TSHOP[k].n));if(k==='candy'){A.buy({id:'H003'});A.buy({id:'H021'});assert(has('H003')===h+1&&has('H021')===h21)}A.tout();assert(!ui.tin)}S.coin=co;
  // 하루 다섯 번, 같은 곳은 한 번
- const looks=TBOARD.map((x,i)=>i).filter(canLook);for(const i of looks){S.tpos=i;A.tact();A.tact();render()}assert.equal(S.d.tn,TDICE);assert.equal(S.d.tseen.length,TDICE);for(const i of looks){S.d.tn=0;S.d.tseen=[];S.d.clues=0;S.clue=0;S.tpos=i;A.tact();assert(ui.tev.b.length&&!ui.tev.b.join().includes('undefined'));render()}
+ const looks=TBOARD.map((x,i)=>i).filter(canSearch);for(const i of looks){S.tpos=i;A.tact();A.tact();render()}assert.equal(S.d.tn,TDICE);assert.equal(S.d.tseen.length,TDICE);for(const i of looks){S.d.tn=0;S.d.tseen=[];S.d.clues=0;S.clue=0;S.tpos=i;A.tact();assert(ui.tev.b.length&&!ui.tev.b.join().includes('undefined'));render()}
  assert.equal(fix({...JSON.parse(JSON.stringify(S)),tpos:99999}).tpos<MT.L.length,true);assert.equal(fix(JSON.parse(JSON.stringify(S))).d.tseen.length,1);S.tpos=0;S.clue=0;S.d.clues=0;S.dq.q=0}
 assert(S.jobs);render();
 A.go({id:'inq'});const move=()=>{A.roll();if(S.d.die){render();const o=[...goable(S.bpos,S.d.die).keys()];if(o.length)A.step({id:o[rnd(o.length)]});else A.look({})}render()};
@@ -81,7 +81,7 @@ for(let a=0;a<M1.L.length;a++){const got=new Set();for(const d in DIRV){const k=
 S.d.rolls=0;S.d.die=3;S.bpos=0;const r0=S.d.rolls;A.roll();assert.equal(S.d.rolls,r0);A.step({id:0});assert.equal(S.d.die,3);assert.equal(fix(JSON.parse(JSON.stringify(S))).d.die,3);S.d.die=0;
 for(const pass of [0,1])for(let from=0;from<BOARD.length;from++)for(let t=0;t<12;t++){S.d.libPass=S.d.starComplete=pass;S.d.rolls=0;S.d.spots=[];if(t%3)S.d.seen=[];S.bpos=from;S.clue=t%5;S.coin=t;move();assert(!S.d.die);assert(!['stairs','passage'].includes(BOARD[S.bpos][0]));assert(ui.bev.b.length&&!ui.bev.b.join().includes('undefined'));if(BOARD[S.bpos][4]==='restricted'&&!pass)assert(!S.d.spots.includes('restricted'))}
 // 불이익과 판정: 글과 보상이 바르고, 돈과 점수는 0 아래로 내려가지 않아요
-for(const [t,l] of MISHAP.flat()){assert(t&&(l.coin<0||l.pts<0));assert(!(l.coin<-20||l.pts<-2))}
+MISHAP.forEach((m,w)=>{for(const [t,l] of m){assert(t&&(l.coin<0||l.pts<0));assert(!(l.coin<(w===3?-45:-20)||l.pts<-2))}});assert(MISHAP.length===4&&DARE.length===4);
 for(const j of DARE.flat()){assert(j.length===7&&STAT[j[1]]&&(j[6].coin<0||j[6].pts<0));for(const k in j[4].items||{})assert(LOOT.includes(k)||PIX[k])}
 for(const tb of ['inq','town'])for(const j of DARE.flat())for(let n=0;n<12;n++){S.tab=tb;const key=tb==='town'?'tev':'bev';S.coin=n%3*7;S.pts=n%2;ui[key]={t:'x',b:[j[0]],loot:[],ask:j};A.dare({id:n%4?1:0});assert(S.coin>=0&&S.pts>=0&&!ui[key].ask&&ui[key].b.length&&!ui[key].b.join().includes('undefined'));const c0=S.coin;A.dare({id:1});assert.equal(S.coin,c0)}
 S.tab='inq';ui.tev=ui.bev=null;
@@ -91,6 +91,99 @@ ui.draft='테스트 편지';A.draftSave();assert(S.drafts.length);A.fort();clock
 assert.equal(fix({...S,tab:'admin'}).tab,'home');assert(fix({...S,house:'missing'}).name);
 console.log('gameplay passed');
 `)
+// 방학: 학기 날짜가 멈추고 학교 활동이 쉬고, 끝나면 새 학기 1일째와 용돈 한 번
+// 다이애건 앨리: 방학에 모든 학년이 가고, 동전과 물건만 오가요. 녹턴 앨리는 5학년부터예요
+ctx.test(`{const keepS=JSON.stringify(S),R=Math.random,set=v=>registry.get('vac').set(v),at=k=>ABOARD.findIndex(x=>x[4]===k||x[0]===k),grow=()=>[S.exp,S.pts,S.xp.join(),S.clue].join();
+ ui.cls=ui.duel=ui.brew=ui.rd=ui.pop=null;ui.rolling=false;ui.dw='';ui.gate=false;isAdmin=false;S.prof=0;S.year=1;S.rt=1;S.day=today();S.d=freshD();S.wand={w:WK[0],c:CK[0],l:'28cm',f:FLEX[0]};S.tab='home';set([0,0,0]);ui.tin='';ui.tev=null;
+ // 학기 중에는 못 가고, 단추를 직접 불러도 아무 일이 없어요
+ A.go({id:'alley'});render();assert($('#m').innerHTML.includes('방학에만 갈 수 있는'));assert(!canWalk());S.apos=at('coin');S.coin=500;A.tact();A.wandLook();assert(!ui.tev&&!S.d.an);A.tstep({id:3});assert.equal(S.apos,at('coin'));ui.tin='a_ice';A.buy({id:'D001'});A.buy({id:'M001'});assert(!has('D001')&&S.coin===500);ui.tin='';
+ set(vacPlan('now',5));S.vs=0;syncVac();ui.pop=null;assert(onVac());assert.equal(menuTo('map','inq'),'alley');A.go({id:'alley'});S.apos=0;render();assert($('#m').innerHTML.includes('다이애건 앨리 지도'));assert(canWalk());assert(!canVisit());
+ // 그림과 길, 이야기 자료
+ S.year=7;for(let a=0;a<MA.L.length;a++){const got=new Set();for(const d in DIRV){const k=pickLink(a,d);if(k)got.add(k.to)}for(const k of MA.L[a])assert(got.has(k.to),'alley '+(ABOARD[a]?.[1]||a+':'+MA.at(a))+'->'+(ABOARD[k.to]?.[1]||k.to+':'+MA.at(k.to)))}
+ assert.equal(MA.routes(0).size,ABOARD.length-1);assert.equal(new Set(ABOARD.map(x=>x[1])).size,ABOARD.length);
+ assert.equal(Object.keys(AEV).sort().join(),ABOARD.filter(x=>x[0]==='event').map(x=>x[1]).sort().join());assert.equal(Object.keys(ASHOP).sort().join(),ABOARD.filter(x=>x[0]==='shop').map(x=>x[4]).sort().join());
+ for(const x of ABOARD){assert(AKIND[x[0]]);if(x[0]==='spot')for(const k of x[6].split(' '))assert(IT[k])}
+ for(const [t,fx] of [...Object.values(AEV).flat(),...MISHAP[2],...MISHAP[3]]){assert(t&&!fx.exp&&!fx.pts&&(fx.coin||fx.items),t);for(const k in fx.items||{})assert(IT[k])}
+ for(const j of [...DARE[2],...DARE[3]])assert(!j[4].exp&&!j[4].pts&&!j[6].pts,j[0]);
+ for(const s of Object.values(ASHOP))for(const id of s.ids)assert(IT[id]?.p>0&&IT[id].c!=='broom',id);for(const id in IT)if(IT[id].v)assert((id==='D011'?!IT[id].p:Object.values(ASHOP).some(s=>s.ids.includes(id)))&&PIX[id]&&!BUFF[id]?.d,id);
+ // 녹턴 앨리: 4학년까지는 걸어서도 눌러서도 못 들어가고, 막다른 길이라 다른 곳은 다 갈 수 있어요
+ const noc=ABOARD.map((x,i)=>i).filter(i=>ABOARD[i][5]===NOC);assert.equal(noc.length,4);S.year=4;for(let a=0;a<MA.L.length;a++)if(!noc.includes(a))for(const d in DIRV)assert(!noc.includes(pickLink(a,d)?.to));
+ {const seen=new Set([0]),q=[0];while(q.length)for(const k of MA.L[q.pop()])if(!alleyShut(k.to)&&!seen.has(k.to)){seen.add(k.to);q.push(k.to)}assert.equal(seen.size,MA.L.length-4)}
+ S.apos=0;A.tstep({id:noc[0]});assert.equal(S.apos,0);S.apos=noc[0];A.tact();assert(!S.d.an);S.apos=0;ui.peek=noc[1];render();assert($('#m').innerHTML.includes('5학년부터')&&!$('#m').innerHTML.includes('걸어가서'));ui.peek=-1;S.year=5;S.apos=0;A.tstep({id:noc[0]});assert.equal(S.apos,noc[0]);assert.equal(S.d.an,1);
+ // 하루 다섯 번(아이스크림을 먹으면 여섯 번), 같은 곳은 한 번, 성적과 점수는 그대로
+ S.year=1;S.d=freshD();S.buf=[];const g0=grow(),can=ABOARD.map((x,i)=>i).filter(canSearch);assert.equal(can.length,ABOARD.length-1-1-8-4);for(const i of can){S.apos=i;ui.tev=null;A.tact();render();if(ui.tev?.ask)A.dare({id:1});A.tact()}assert.equal(S.d.an,TDICE);add('D001',2);A.eat({id:'D001'});assert.equal(aLeft(),1);A.eat({id:'D001'});assert.equal(has('D001'),1);for(const i of can){S.apos=i;A.tact()}assert.equal(S.d.an,TDICE+1);
+ for(let n=0;n<60;n++)for(const i of [...can,...noc]){S.year=7;S.d.an=0;S.d.aseen=[];S.coin=n%4*30;S.apos=i;ui.tev=null;A.tact();assert(ui.tev.b.length&&!ui.tev.b.join().includes('undefined'));if(n<2)render();if(ui.tev.ask)A.dare({id:n%5?1:0});assert(S.coin>=0)}assert.equal(grow(),g0);
+ // 아이스크림 효과는 앨리에서만
+ S.buf=['D002','D003'];S.coin=100;S.tab='alley';const p1=dareP(0);lose({coin:-15});assert.equal(S.coin,92);S.tab='town';lose({coin:-15});assert.equal(S.coin,77);assert(p1>dareP(0));S.tab='alley';S.buf=[];for(let i=0;i<40;i++){S.d.snk=0;S.buf=[];add('H002',1);A.eat({id:'H002'});assert(!S.buf.some(k=>IT[k]?.v))}S.buf=[];
+ // 가게와 지팡이, 책, 망토
+ S.year=1;S.coin=9000;for(const k in ASHOP){S.apos=at(k);A.tact();assert.equal(ui.tin,k);render();assert($('#m').innerHTML.includes(ASHOP[k].n));const id=ASHOP[k].ids[0],h=has(IT[id].give||id);A.buy({id});assert(has(IT[id].give||id)===h+(IT[id].q||1),id);A.buy({id:'H049'});assert(!S.brooms.includes('H049'));A.tout()}
+ S.apos=at('wand');render();const w=JSON.stringify([S.wand.w,S.wand.c]),old=S.wand.l+S.wand.f,c=S.coin;A.wandLook();assert(ui.tev.b.length===2);A.wandTune();assert.equal(S.coin,c-WTUNE);assert(S.wand.l+S.wand.f!==old&&JSON.stringify([S.wand.w,S.wand.c])===w);assert.equal(JSON.stringify(fix(JSON.parse(JSON.stringify(S))).wand),JSON.stringify(S.wand));S.coin=WTUNE-1;A.wandTune();assert.equal(S.coin,WTUNE-1);
+ A.read({id:'D006'});assert(BOOKS.D006.includes(ui.pop.b));ui.pop=null;add('D009',1);A.wear({id:'D009'});assert(avFull(meP(),100).includes(CLOAK.D009)||S.robe===2);S.tab='me';render();S=fix(JSON.parse(JSON.stringify(S)));assert(S.wear==='D009'&&has('D006')&&S.d.aseen.length);assert.equal(fix({...S,apos:99999}).apos<MA.L.length,true);
+ // 방학이 끝나면 닫히고, 교수는 학기 중에도 미리 볼 수 있어요
+ S.tab='alley';set([0,0,0]);ui.tin='a_ice';render();assert($('#m').innerHTML.includes('방학에만 갈 수 있는'));isAdmin=true;S.prof=1;ui.tin='';render();assert(canAlley()&&canWalk()&&$('#m').innerHTML.includes('조사 제한 없음'));
+ isAdmin=false;S=fix(JSON.parse(keepS));Math.random=R;ui.tev=null;ui.peek=-1;ui.pop=null;ui.tin='';ui.msg='';render();console.log('alley passed')}`);
+// 편지: 엽서, 주제, 여러 명에게 보내기, 펜팔. 서버는 흉내 내고 두 사람이 서로 주고받아요
+ctx.test(`globalThis.mailTest=async()=>{const keepS=JSON.stringify(S),sb0=sb,uid0=uid,oth0=others,ext0=ext,ready0=polled,set=v=>registry.get('vac').set(v),off0=clockOff;let sent=[],fail=false,shape=null;
+ ui.cls=ui.duel=ui.brew=ui.rd=ui.pop=null;ui.dw='';ui.gate=false;ui.re=-1;ui.many=null;ui.tin='';isAdmin=false;S.prof=0;S.rt=1;S.day=today();S.d=freshD();S.dq={c:0,l:0,m:0,q:0,got:[]};S.pen=[];S.cards=[];S.reply=[];S.inbox=[];S.sentBox=[];set([0,0,0]);
+ // 꼬리표: 정해진 값만 통과하고 300자를 넘지 않아요
+ const M={c:'bank',t:3,p:'D004',s:'D005',n:20450};assert.equal(JSON.stringify(unpackM(packM('안녕',M))),JSON.stringify({text:'안녕',m:{c:'bank',t:3,p:'D004',s:'D005',n:20450}}));assert.equal(packM('가'.repeat(200),M).length<=300,true);assert.equal(packM('안녕',{}),'안녕');
+ assert.equal(JSON.stringify(unpackM('a'+MTAG+'c:<img>,t:999,p:H001,s:__proto__,n:-3,x:1')),'{"text":"a","m":{}}');
+ // 엽서: 장소 이름이 지도와 맞고, 들르면 한 장씩 한 번만
+ for(const c of CARDS)assert(ABOARD.some(x=>x[5]===c[1]||x[1]===c[1]),c[1]);assert.equal(new Set(CARDS.map(c=>c[0])).size,CARDS.length);for(const x of ABOARD)if(x[5])assert(CARDS.some(c=>c[1]===x[5]),x[5]);
+ A.go({id:'alley'});assert(!S.cards.length);set(vacPlan('now',5));S.vs=0;syncVac();ui.pop=null;A.go({id:'alley'});assert.equal(S.cards.join(),'wall');S.apos=ABOARD.findIndex(x=>x[4]==='a_ice');A.tact();assert(S.cards.includes('ice')&&ui.msg.includes('엽서'));A.tout();A.tact();assert(!ui.msg);A.tout();S.apos=ABOARD.findIndex(x=>x[1]==='은행 창구');A.tact();assert(S.cards.includes('bank')&&S.cards.length===3);S.wand??={w:WK[0],c:CK[0],l:'28cm',f:FLEX[0]};S.apos=ABOARD.findIndex(x=>x[0]==='wand');A.wandLook();assert(S.cards.includes('wand'));
+ S=fix(JSON.parse(JSON.stringify({...S,cards:[...S.cards,'zzz','ice'],pen:[{d:3,id:'x',name:'<b>',out:5},null]})));assert.equal(S.cards.length,4);assert(S.pen.length===1&&S.pen[0].out===1);S.pen=[];
+ // 짝짓기: 누가 계산해도 같고, 서로가 서로의 짝이에요
+ for(let n=2;n<14;n++){const ids=Array.from({length:n},(_,i)=>'u'+i*7),a=pairUp(ids,n),b=pairUp(ids.slice().reverse(),n);assert.equal(a.size,n-n%2);for(const [x,y] of a){assert(b.get(x)===y&&a.get(y)===x&&x!==y)}}{const ids=['a','b','c','d','e','f'],w=new Set();for(let d=0;d<30;d++)w.add(pairUp(ids,d).get('a'));assert.equal(w.size,5)}
+ // 학교 친구 펜팔(서버 없이): 편지를 쓰면 다음 날 답장과 보상 한 번
+ sb=null;uid=null;others={};S.d.pal=[];const np=penPal();assert(NPC.some(p=>p.id===np.id));render();assert(vMail().includes('오늘의 펜팔 · '+np.name));A.palTo();assert.equal(ui.to,np.id);let c=S.coin;ui.draft='첫 편지';ui.card='ice';A.topic();assert(ui.topic>=0&&ui.topic<TOPICS.length);const tp=ui.topic;A.topic();assert(ui.topic!==tp);await A.send();assert.equal(S.coin,c+LETPAY);assert(!ui.draft&&!ui.card&&ui.topic===-1);assert.equal(S.sentBox[0].m.c,'ice');assert(vMail().includes('편지를 보냈어요. 답장이 오면'));ui.mtab='sent';assert(vMail().includes('pcard-pic'));ui.mtab='in';
+ ui.to=np.id;ui.draft='또';await A.send();assert.equal(S.coin,c+LETPAY);assert.equal(S.reply.length,1);
+ clockOff+=DAYMS;c=S.coin;syncDay();ui.pop=null;assert(S.pen[0].got&&S.inbox.some(l=>l.from==='부엉이 우체국'));{const i=S.inbox.findIndex(l=>l.from==='부엉이 우체국');A.claim({id:i});assert.equal(S.coin,c+PENPAY);A.claim({id:i});assert.equal(S.coin,c+PENPAY);assert(ui.msg.includes('부엉이 우체국'))}assert.equal(S.inbox.filter(l=>l.fid===np.id&&l.m?.n).length,1);
+ // 여러 명에게: 다섯 명까지, 편지지와 선물은 사람 수만큼, 동전은 하루 세 명까지
+ ui.to='n1';A.manyOn();for(const p of NPC)A.manyPick({id:p.id});assert.equal(ui.many.length,MANY);A.manyPick({id:'me'});A.manyPick({id:'n1'});assert.equal(ui.many.length,MANY);A.manyPick({id:'n2'});assert.equal(ui.many.length,4);assert(vMail().includes('받는 사람 4/5명'));ui.draft='다 같이';S.inv={...S.inv,D004:3,H002:4};ui.paper='D004';ui.gift='H002';await A.send();assert(ui.msg.includes('4명에게 보내려면')&&has('D004')===3&&ui.draft);add('D004',2);A.sendAsk();assert(ui.pop.b.includes('4개'));ui.pop=null;c=S.coin;const s0=S.sent;await A.send();assert(has('D004')===1&&!has('H002')&&S.coin===c+LETPAY*LETCAP&&S.sent===s0+4&&S.d.to.length===4&&!ui.many);ui.paper='basic';
+ A.manyOn();ui.many=[];ui.draft='x';A.sendAsk();assert(!ui.pop&&ui.msg.includes('받는 사람'));await A.send();assert(ui.draft);ui.many=null;ui.draft='';
+ // 진짜 친구 둘: 갑과 을이 서로 보내면 둘 다 한 번씩 받아요. 실패하면 아무것도 줄지 않아요
+ const now=()=>new Date(Date.now()+clockOff).toISOString(),row=(id,name)=>({user_id:id,name,house:'sol',year:1,pts:0,updated_at:now()}),box=[];
+ const quiet2=(...a)=>{const p=Promise.resolve({data:[],error:null});return new Proxy(p,{get:(t,k)=>k==='then'||k==='catch'||k==='finally'?p[k].bind(p):()=>quiet2()})};
+ const mk=()=>({from:t=>({select:()=>t==='players'?Promise.resolve({data:[row('gap','갑돌'),row('eul','을순')]}):t==='letters'?{eq:async(k,v)=>({data:box.filter(x=>x.to_id===v)})}:quiet2(),insert:async v=>{shape=v;if(fail)return {error:1};for(const x of [].concat(v))box.push({id:'L'+box.length,...x});return {error:null}},delete:()=>({in:async()=>({})}),upsert:async()=>({})})});
+ const base=JSON.stringify({...S,pen:[],inbox:[],got:[],reply:[],d:freshD()}),vv={...VAC},get=async()=>{await poll();Object.assign(VAC,vv)},as=async(id,st)=>{uid=id;S=st;await get()};sb=mk();const a0=fix(JSON.parse(base)),b0=fix(JSON.parse(base));a0.name='갑돌';b0.name='을순';polled=null;uid='gap';S=a0;others={};assert(!penPal());
+ await as('gap',a0);assert.equal(penPal().id,'eul');ui.to='eul';ui.draft='을순아 안녕';ui.card='bank';ui.paper='basic';fail=true;c=S.coin;await A.send();assert(ui.draft&&S.coin===c&&!S.pen.length&&!S.sentBox.some(l=>l.text==='을순아 안녕'));fail=false;await A.send();assert(!Array.isArray(shape)&&shape.body.includes('n:'+absNow()));assert(!S.pen[0].got);
+ await as('eul',b0);assert.equal(penPal().id,'gap');assert.equal(S.inbox[0].text,'을순아 안녕');assert.equal(S.inbox[0].m.c,'bank');assert(S.pen[0].in&&!S.pen[0].got);assert(vMail().includes('먼저 편지가 왔어요'));S.inbox[0].seen=1;A.letter({id:0});assert(vMail().includes('그린고츠 은행 엽서')&&vMail().includes('펜팔 편지'));A.reply({id:0});ui.draft='갑돌아 답장';await A.send();assert(S.pen[0].got&&S.inbox[0].from==='부엉이 우체국');ui.to='gap';ui.draft='하나 더';await A.send();assert(!shape.body.includes('n:'));
+ await as('gap',a0);assert(S.pen[0].got);assert.equal(S.inbox.filter(l=>l.from==='부엉이 우체국').length,1);assert.equal(S.inbox.filter(l=>l.fid==='eul').length,2);await get();assert.equal(S.inbox.filter(l=>l.fid==='eul').length,2);
+ A.manyOn();ui.many=['eul','n1','n2'];ui.draft='모두에게';await A.send();assert(!Array.isArray(shape));assert.equal(S.d.to.length,3);
+ // 짝이 아닌 사람은 꼬리표를 붙여도 하루 한 번만, 오래된 날짜는 무시
+ box.push({id:'f1',to_id:'gap',from_id:'zz',from_name:'누구',body:packM('?',{n:absNow()-9})},{id:'f2',to_id:'gap',from_id:'yy',from_name:'누구',body:packM('?',{n:absNow()})});const k=S.inbox.filter(l=>l.from==='부엉이 우체국').length;await get();assert(!S.pen.some(e=>e.id==='zz'));const i=S.inbox.findIndex(l=>l.fid==='yy');penMark(absNow(),'yy','누구','out');assert.equal(S.inbox.filter(l=>l.from==='부엉이 우체국').length,k);
+ // 방학 계획표: 한 일만 세고, 칸마다 한 번, 네 칸과 일곱 칸에 덤, 개학하면 남은 보상 정산
+ {S.vp=freshVP(VAC.s);S.d=freshD();S.fort={d:0};S.fl.vplan=0;S.titles=S.titles.filter(x=>x!=='vplan');delete S.inv.D011;delete S.inv.D004;ui.pop=null;assert(!vHome().includes('px/undefined')&&vHome().includes('HOLIDAY PLAN')&&vHome().includes('다섯 개를'));
+  A.vp({id:'m'});assert(!S.vp.got.length);ui.to='n1';ui.card='ice';ui.topic=2;ui.draft='a';await A.send();ui.draft='b';ui.to='n1';await A.send();assert(vpN('m')===1&&S.vp.c===1&&S.vp.t===1);ui.to='me';ui.draft='나';await A.send();assert.equal(vpN('m'),1);
+  A.fort();A.fort();assert.equal(S.vp.f,1);ui.dw='';S.tab='home';A.go({id:'alley'});getCard('은행');getCard('그린고츠 은행');getCard('그린고츠 은행');assert.equal(vpN('p'),2);lookAlley(ABOARD.findIndex(x=>x[0]==='coin'));assert.equal(S.vp.a,1);
+  c=S.coin;for(const [k,,nd] of VPLAN.slice(0,7))S.vp[k]=Array.isArray(S.vp[k])?Array.from({length:nd},(_,i)=>'x'+i):nd;for(const q of VPLAN.slice(0,3)){A.vp({id:q[0]});A.vp({id:q[0]})}assert.equal(S.coin,c+120);assert(!has('D004'));A.vp({id:VPLAN[3][0]});assert.equal(has('D004'),5);S=fix(JSON.parse(JSON.stringify(S)));assert.equal(S.vp.got.length,4);assert.equal(vpDone().length,3);
+  c=S.coin;S.tk=termKey();S.vs=VAC.s;ui.pop=null;const v0=[VAC.o,VAC.s,VAC.e];set([0,0,0]);S.tk='';syncVac();assert(ui.pop.b.includes('모래빛 방학 망토'));assert(has('D011')===1&&S.fl.vplan===1&&S.vp.s===0&&!S.vp.got.length&&!vHome().includes('HOLIDAY PLAN'));assert(S.coin>=c+120);checkTitles();assert(S.titles.includes('vplan'));c=S.coin;ui.pop=null;syncVac();assert.equal(S.coin,c);
+  vpAdd('a');assert.equal(S.vp.a,0);set(v0);ui.pop=null;S.vs=0;syncVac();ui.pop=null;assert(S.vp.s===VAC.s);for(const [k,,nd] of VPLAN)S.vp[k]=Array.isArray(S.vp[k])?Array.from({length:nd},(_,i)=>'x'+i):nd;const w=has('D004');for(const q of VPLAN)A.vp({id:q[0]});assert(has('D011')===1&&has('D004')===w+10&&S.vp.got.length===8);S=fix({...JSON.parse(JSON.stringify(S)),vp:{s:'x',m:'no',got:['zz',3]}});assert(S.vp.s===0&&!S.vp.got.length)}
+ // 학기 중에는 펜팔과 동전이 없고, 방학 주제도 안 나와요
+ set([0,0,0]);S.tk='';S.d=freshD();assert(!penPal()&&!vMail().includes('오늘의 펜팔'));for(let n=0;n<60;n++)assert(drawTopic(-1)<TOPIC1);c=S.coin;ui.to='n1';ui.draft='학기 편지';await A.send();assert.equal(S.coin,c);
+ sb=sb0;uid=uid0;others=oth0;ext=ext0;polled=ready0;clockOff=off0;S=fix(JSON.parse(keepS));ui.pop=null;ui.to='';ui.re=-1;ui.many=null;ui.msg='';ui.lsel=null;ui.tev=null;ui.paper='basic';ui.gift='';render();console.log('mail passed')}`);
+ctx.test(`{const keepS=JSON.stringify(S),off0=clockOff,cal=CAL.start,day=n=>{clockOff+=n*DAYMS;ui.pop=null;syncDay();syncVac()},reload=()=>{S=fix(JSON.parse(JSON.stringify(S)))};
+ ui.cls=ui.duel=ui.brew=ui.rd=ui.pop=null;ui.rolling=false;ui.dw='';S.rt=1;S.day=today();S.tk='';S.vs=0;for(let i=1;i<=25;i++)assert.equal(termDay(absDay(i)),1+(i-1)%10);
+ while(termDay(absNow())!==4)day(1);S.d=freshD();S.dq={c:0,l:0,m:0,q:0,got:[]};syncVac();assert.equal(S.tk,termKey());assert(!onVac());
+ const set=v=>registry.get('vac').set(v),plan=vacPlan('next',7);assert(validValues(registry.get('vac'),plan));set(plan);assert.equal(vacSoon(),1);assert(!onVac());assert.equal(termDay(),4);assert(termNews().includes('방학까지 1일'));
+ let coin=S.coin;day(1);assert(onVac());assert.equal(vacLeft(),7);assert(ui.pop.t.includes('방학이 시작'));assert.equal(S.coin,coin);assert.equal(termDay(),4);reload();assert.equal(S.vs,VAC.s);ui.pop=null;assert(!syncVac());
+ for(const t of RESTS){S.tab=t;ui.journal=false;ui.minimized=false;render();assert($('#m').innerHTML.includes('개학까지 7일'),t);assert(!canWalk())}
+ const cls=S.d.cls;S.wand=S.wand||{w:WK[0],c:CK[0],l:'28cm',f:FLEX[0]};A.cls({id:'spell'});A.lec({id:'spell'});A.duel();A.roll();A.bet({id:0});A.evOpen();A.ev({id:0});assert.equal(S.d.cls,cls);assert(!ui.cls&&!ui.duel&&!S.d.die&&!ui.evOpen&&!S.evDone);isAdmin=true;S.prof=1;assert(!canVisit());S.prof=0;
+ S.tab='home';render();assert(!/undefined|NaN/.test($('#m').innerHTML));A.journal();render();assert($('#m').innerHTML.includes('서로 다른 친구 2명'));assert(!$('#m').innerHTML.includes('수업 2번 듣기'));
+ const e0=S.exp,x0=S.xp.join();if(known()[0])for(let i=0;i<3;i++)A.prac({id:known()[0].id});assert.equal(S.exp,e0);assert.equal(S.xp.join(),x0);
+ A.fort();S.dq.l=1;S.dq.m=1;S.d.to=['a','b'];S.d.an=3;reload();assert.equal(S.d.to.length,2);for(const q of VDQ)A.dq({id:q[0]});assert.equal(S.dq.got.length,VDQ.length);assert(ui.msg.includes('보너스'));reload();assert.equal(S.dq.got.length,VDQ.length);A.dq({id:'l'});assert.equal(S.dq.got.length,VDQ.length);
+ coin=S.coin;S.inbox=[];for(let i=0;i<6;i++)day(1);assert(onVac());assert.equal(vacLeft(),1);assert(S.inbox.length>=6);assert.equal(S.coin,coin);
+ day(1);assert(!onVac());assert.equal(termDay(),1);assert(ui.pop.t.includes('개학했어요'));assert.equal(S.coin,coin+ALLOW);ui.pop=null;assert(!syncVac());S.tab='class';render();assert(!$('#m').innerHTML.includes('방학에는 쉬는'));
+ for(let i=0;i<10;i++)day(1);assert.equal(termDay(),1);assert.equal(S.coin,coin+2*ALLOW);CAL.start=cal-1;S.day=today();assert.equal(termDay(),1);CAL.start=cal;S.day=today();
+ // 지금 바로 시작했다가 같은 날 취소하면 없던 일, 다음 날부터 끝내면 그날이 1일째
+ day(2);coin=S.coin;const td=termDay(),o=termFrom(absNow());set(vacPlan('now',3));assert.equal(VAC.o,o);ui.duel={res:''};assert(!syncVac());assert(!schoolOut('duel')&&schoolOut('class'));ui.duel=null;assert(syncVac());assert(onVac());set([VAC.o,0,0]);ui.pop=null;assert(syncVac());assert(!onVac());assert.equal(termDay(),td);assert.equal(S.coin,coin);
+ set(vacPlan('now',5));ui.pop=null;syncVac();day(2);set([VAC.o,VAC.s,absNow()-1]);ui.pop=null;assert(syncVac());assert.equal(termDay(),1);assert.equal(S.coin,coin+ALLOW);day(1);assert.equal(S.coin,coin+ALLOW);
+ // 방학을 통째로 건너뛰고 들어와도 용돈은 한 번
+ set(vacPlan('now',4));for(const f of [vacPanel]){assert(f().includes('지금 개학하기'))}clockOff+=6*DAYMS;ui.pop=null;coin=S.coin;syncDay();syncVac();assert.equal(S.coin,coin+ALLOW);assert.equal(termDay(),3);assert(vacPanel().includes('내일부터 방학'));
+ // 편지: 안 읽은 편지와 보관한 편지는 남고, 답장 쓰던 편지도 그대로
+ S.inbox=Array.from({length:70},(_,i)=>({id:'k'+i,from:'가'+i,fid:'f'+i,text:'안녕',gift:null,day:1,read:false,seen:1}));S.inbox[69].keep=1;S.inbox[68].seen=0;S.inbox[67].gift='H002';ui.re=66;addMail({id:'new',from:'나',text:'새',day:1,seen:0});assert.equal(S.inbox[ui.re].id,'k66');trimInbox();assert.equal(S.inbox[ui.re].id,'k66');for(const id of ['new','k66','k67','k68','k69'])assert(S.inbox.some(l=>l.id===id),id);assert.equal(S.inbox.length,65);ui.re=-1;
+ ui.mtab='keep';ui.lsel=null;assert(vMail().includes('가69')&&!vMail().includes('가0<'));A.letter({id:S.inbox.findIndex(l=>l.id==='k69')});assert(vMail().includes('보관 풀기'));A.keepMail({id:S.inbox.indexOf(ui.lsel)});assert(vMail().includes('보관하기'));ui.lsel=null;ui.mtab='in';
+ set([0,0,0]);clockOff=off0;CAL.start=cal;S=fix(JSON.parse(keepS));ui.pop=null;isAdmin=false;ui.journal=false;render();console.log('vacation passed')}`);
 ctx.test(`
 // 버프: 하루 개수, 겹치기 제한, 효과가 쓰이고 사라지는 때
 {const keep=S,rnd0=Math.random,rdy=recordsReady,off0=clockOff;S=fix(JSON.parse(JSON.stringify(S)));S.d=freshD();S.buf=[];S.focus=0;S.lec=[];S.year=1;S.xp=[0,0,0,0,0];S.house='';ui.cls=ui.duel=ui.brew=null;ui.pop=null;S.wand=S.wand||{w:'acacia',c:Object.keys(CORE)[0]};S.sk.spell=5;
@@ -164,11 +257,14 @@ assert(registry.has('calendar'));CAL.start=20990101;assert.equal(today(),1);CAL.
 console.log('real-time calendar, no carry-over and migration passed')
 `)
 // 진급 테스트가 끝난 뒤에 홈 화면과 관리자실을 확인해요
-ctx.test(`gradeTest()`).then(()=>{
+// 학교 지도: 점으로 묶인 칸은 한 줄로 켜고 꺼요
+ctx.test(`{ui.mf={};const on=k=>!ui.mf[k];assert.equal([...DOTK,'start','stairs'].sort().join(),Object.keys(BKIND).sort().join());assert.equal((mapFilter('').match(/data-a="mapShow"/g)||[]).length,4);
+ A.mapShow({id:'dot'});assert(DOTK.every(k=>!on(k))&&on('start')&&on('stairs'));A.mapShow({id:'stairs'});A.mapShow({id:'dot'});assert(DOTK.every(on)&&!on('stairs'));A.mapShow({id:'all'});assert(Object.keys(BKIND).every(on));A.mapShow({id:'all'});assert(Object.keys(BKIND).every(k=>!on(k)));ui.mf={}}`);
+ctx.test(`mailTest()`).then(()=>ctx.test(`gradeTest()`)).then(()=>{
 ctx.test(`
 isAdmin=false;A.go({id:'home'});A.popOk();render();
 const markup=()=>$('#m').innerHTML;
-assert.equal(new Set(Object.values(AREAS).flat().filter(k=>k!=='home'&&k!=='admin')).size,10);assert.equal(Object.keys(DRAWERS).join(),'mail,bag,craft,shop');for(const k in DRAWERS)assert(markup().includes('data-a="dw" data-id="'+k+'"'),k);assert(markup().includes('Potion Workshop'));assert.equal(($('#tabs').innerHTML.match(/class="t-nav"/g)||[]).length,6);for(const m of ['Classes','Map','Duel','Dormitory','Journal','House Cup'])assert($('#tabs').innerHTML.includes('>'+m+'<'),m);
+assert.equal(new Set(Object.values(AREAS).flat().filter(k=>k!=='home'&&k!=='admin')).size,11);assert.equal(Object.keys(DRAWERS).join(),'mail,bag,craft,shop');for(const k in DRAWERS)assert(markup().includes('data-a="dw" data-id="'+k+'"'),k);assert(markup().includes('Potion Workshop'));assert.equal(($('#tabs').innerHTML.match(/class="t-nav"/g)||[]).length,6);for(const m of ['Classes','Map','Duel','Dormitory','Journal','House Cup'])assert($('#tabs').innerHTML.includes('>'+m+'<'),m);
 assert(!markup().includes('data-id="admin"'));assert.equal(A.go({id:'admin'}),false);
 A.journal();render();assert(markup().includes('DAILY QUEST'));A.expand();render();assert(markup().includes('schoolwindow full'));
 A.go({id:'room'});A.roomEdit();A.mirror();A.take({id:BED});const current=JSON.stringify(ui.rd.furn);
@@ -260,6 +356,10 @@ console.log('scene permissions, playback, sync and phase tests passed')
  S.year=1;S.d=freshD();A.cls({id:'spell'});assert.equal(ui.cls.seq.length,5);assert.equal(rules[0].ms,1000);assert.equal(ui.cls.level.ms,clsMs());
  editField('year0',0,'-2');await A.saveRecord({id:'year0'});assert.equal(rules[0].count,5);
  editField('S001',0,'<script>');await A.saveRecord({id:'S001'});assert.equal(IT.S001.n,'양피지 한 장');
+ {const n0=db.length,cls0=ui.cls,vn=()=>db.filter(x=>x.body.includes('["vac"')).length;ui.cls=null;ui.pop=null;ui.vd='5';isAdmin=false;A.vacSet({id:'now'});assert(!ui.pop);isAdmin=true;S.rt=1;S.day=today();S.vs=0;syncVac();ui.pop=null;
+  A.vacSet({id:'now'});assert(ui.pop.b.includes('5일 동안'));await A.ask({id:1});assert(onVac());assert.equal(vacLeft(),5);assert.equal(vn(),1);assert(ui.pop.t.includes('방학이 시작'));ui.pop=null;A.vacSet({id:'now'});assert(!ui.pop);
+  VAC.s=VAC.e=0;await readRecords(uid);assert(onVac());A.vacEnd();assert(ui.pop.t.includes('지금 개학'));await A.ask({id:1});assert(!onVac());assert.equal(vn(),1);assert.equal(vacSoon(),0);ui.pop=null;
+  A.vacSet({id:'next'});await A.ask({id:1});assert.equal(vacSoon(),1);assert(!onVac());ui.pop=null;A.vacEnd();assert(ui.pop.t.includes('취소'));await A.ask({id:1});assert.equal(vacSoon(),0);ui.pop=null;ui.vd='';db=db.filter(x=>!x.body.includes('["vac"'));await readRecords(uid);assert.equal(db.length,n0);ui.cls=cls0;console.log('admin vacation passed')}
  console.log('office sync, default restore, validation and grade rules passed',registry.size,'records')
  document.scripts=[{textContent:'test'}];window.confirm=()=>true;
  sb={from:()=>({

@@ -1,0 +1,58 @@
+/* 화면 곳곳의 도트 그림(art/px). 원본 16픽셀의 정수배로만 보여 줘요 */
+img.px{flex:none;image-rendering:pixelated;vertical-align:middle;opacity:1!important}
+.h4 .px,.st .px,.facts .px,.dq .px{margin-right:6px}
+.tarot .px{display:block;margin:auto}
+body.school.playing .schoolwindow.paper .card h3 .hi{width:32px;height:32px;border:0;border-radius:0;background:none;box-shadow:none}
+.stop{position:relative;padding-left:56px!important}.stop>.px{position:absolute;left:14px;top:50%;translate:0 -50%}
+#m .view span img.px{position:static;width:16px;height:16px;min-width:0;display:inline-block;aspect-ratio:auto;object-fit:fill}
+/* 지도 화면에서 지금 효과가 위쪽 탭에 겹치지 않게 해요 */
+#m .card:has(>.oldmap)>.buffs{margin-top:64px;justify-content:center}
+.schoolwindow.paper .buffs{color:#d9c9a6}
+/* 위쪽 학생증과 설정 */
+body.school header .t-utility:is([data-id=me],[data-id=craft],[data-id=mail])::before,body.school header summary.t-utility::before{width:32px;height:32px;-webkit-mask:none;mask:none;background:var(--pi) center/32px no-repeat;image-rendering:pixelated}
+body.school header .t-utility[data-id=me]{--pi:url("art/px/user.png")}body.school header .t-utility[data-id=craft]{--pi:url("art/px/flask.png")}body.school header .t-utility[data-id=mail]{--pi:url("art/px/mail.png")}body.school header summary.t-utility{--pi:url("art/px/gear.png")}
+/* 학교 조사 지도의 칸 표시 */
+.oldmap .k-start{--pi:url("art/px/flag.png")}.oldmap .k-stairs{--pi:url("art/px/door.png")}.oldmap :is(.mp.locked,.mk.lock){--pi:url("items/key_lock.png")}
+.oldmap .mp i,.oldmap .mk,.oldmap .mfil .mk{width:24px;height:24px}.oldmap .mp i{left:10px;top:10px}
+.oldmap :is(.mp i,.mk)::after,.oldmap .k-event:not(.seen,.locked) i::after,.oldmap .mk.k-event::after{inset:0;-webkit-mask:none;mask:none;background:var(--pi) center/contain no-repeat;image-rendering:pixelated}
+.oldmap .k-event:not(.seen,.locked) i::before,.oldmap .mk.k-event::before{content:none}
+/* 출발과 계단만 그림으로 두고 나머지는 모두 같은 점으로 보여 줘요. 무엇이 있는지는 눌러 보면 나와요 */
+.oldmap :is(.k-spot,.k-clue,.k-event,.k-coin,.k-food,.k-again,.k-passage,.k-clock,.k-dot){--pi:url("art/px/dot.png")}
+.oldmap .mp:is(.k-spot,.k-clue,.k-event,.k-coin,.k-food,.k-again,.k-passage,.k-clock):not(.locked) i::after,.oldmap .mk:is(.k-spot,.k-clue,.k-event,.k-coin,.k-food,.k-again,.k-passage,.k-clock,.k-dot):not(.lock)::after{background-size:16px}
+.oldmap .mp.seen i{filter:grayscale(1) drop-shadow(0 1px 1px #000c)}
+.oldmap .g-move{--pi:url("art/px/boots.png")}.oldmap .g-full{--pi:url("art/px/atlas.png")}.oldmap .g-pin{--pi:url("art/px/pin.png")}.oldmap .zk-in{--pi:url("art/px/plus.png")}.oldmap .zk-out{--pi:url("art/px/minus.png")}
+.oldmap .vnb[data-a=step]{--pi:url("art/px/boots.png")}.oldmap .vnb[data-a=peek]{--pi:url("art/ui-no.png")}.oldmap .vnb:is([data-a=roll],[data-a=reroll]){--pi:url("art/px/dice.png")}.oldmap .vnb[data-a=look]{--pi:url("art/px/search.png")}
+.oldmap .kg,.oldmap .zkeys button::after,body.school .board.oldmap .vnb:is([data-a=step],[data-a=peek],[data-a=roll],[data-a=reroll],[data-a=look])::after{width:24px;height:24px;border:0;border-radius:0;background:var(--pi) center/contain no-repeat;image-rendering:pixelated}
+/* 방학: 쉬는 메뉴와 안내, 편지 보관함 */
+body.school #nav .t-nav.rest:not([aria-current=page]){opacity:.5}
+.vacout{max-width:640px;margin-inline:auto}
+.mrow b small.kept{color:#d9a94a}
+body.school.playing #m .schoolwindow.paper .mbox .tabs3{display:grid;grid-template-columns:1fr 1fr}
+body.school.playing #m .schoolwindow.paper .letter>b{color:#f3e6c4!important}
+body.school.playing #m .schoolwindow.paper .letter .post-greeting{color:#e0b25a!important}
+
+/* 다이애건 앨리 */
+.k-wand{--k0:#8b63a3;--b:4}.mp.k-wand b{font-weight:700}
+.alley .ml.c3{color:#e9dff0;text-shadow:none}
+.alley .mp.noc:not(.sel) b{color:#efe6f5!important;background:#2f2737!important;text-shadow:none!important}
+@media(max-width:560px){body.school.playing #m .schoolwindow .fgtabs:has(>:nth-child(4):last-child){display:flex;flex-wrap:nowrap;justify-content:space-between;gap:0}body.school.playing #m .schoolwindow .fgtabs:has(>:nth-child(4):last-child)>button{padding-inline:6px;margin-inline:0;white-space:nowrap}}
+
+/* 엽서, 편지 주제, 펜팔 */
+.pcard-pic{display:block;width:100%;aspect-ratio:5/4;background-image:url("art/diagon.svg");background-repeat:no-repeat;border:4px solid #fff8e6;box-shadow:0 0 0 1px #7a5a34,0 3px 8px #0007}
+.lcard{width:min(100%,300px);margin:12px auto 10px;text-align:center}.lcard small,.lseal small{display:block;margin-top:6px;font-size:13px;opacity:.8}
+.ltopic{display:inline-block;margin:8px 0 2px;padding:3px 10px;border:1px solid #b98d4a88;font-size:14px}
+.lseal{margin-top:12px;text-align:right}
+.mhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin:16px 0 6px}.mhead b{flex:1 1 180px;font-size:15px;font-weight:600}.mhead>span{display:flex;gap:6px}
+.mmany{margin-top:8px}
+.mcards{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 10px}.mcards button{flex:0 0 116px;padding:5px;background:none;border:2px solid transparent;color:inherit;cursor:pointer;font:inherit}.mcards button small{display:block;margin-top:5px;font-size:12px;line-height:1.35;word-break:keep-all}.mcards button[aria-pressed=true]{border-color:#e9b949;background:#e9b9491f}
+.penpal{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0;padding:12px 14px;border:1px solid #b98d4a88;background:#e9b94914}.penpal>div{flex:1 1 200px}.penpal b,.penpal span{display:block}.penpal span{margin-top:3px;font-size:14px;opacity:.85}
+body.school.playing #m .schoolwindow.paper .letter.big[data-paper]{background-image:var(--lp)}
+.letter[data-paper=D004]{--lp:radial-gradient(circle,#fff7d04d 0 1px,transparent 1.6px),radial-gradient(circle,#cfe0ff33 0 1px,transparent 1.6px),linear-gradient(#1c2750,#33264f);background-size:67px 59px,43px 47px,auto!important}
+.letter[data-paper=S009]{--lp:linear-gradient(120deg,#33412a,#2a2a1c)}.letter[data-paper=H011]{--lp:linear-gradient(120deg,#4e2738,#33202c)}.letter[data-paper=H014]{--lp:linear-gradient(120deg,#5a3f16,#3a2512)}.letter[data-paper=S006]{--lp:linear-gradient(120deg,#4a2a20,#2e1c18)}
+body.school.playing #m .schoolwindow.paper .letter :is(.lcard,.lseal) small{color:#e9dcc0!important}
+body.school .post-desk .post-instruction{color:#d8c6a2!important}
+
+/* 방학 계획표 */
+.vplan{grid-column:1/-1}.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:28px;margin-bottom:12px}
+.vsteps{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.vsteps span{flex:1 1 220px;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #b98d4a66;font-size:14px;opacity:.75}.vsteps b{white-space:nowrap}.vsteps .on{opacity:1;border-color:#e9b949;background:#e9b9491f}
+body.school .bhelp.plain dl>div{display:block}.bhelp.plain dd{margin:0}
