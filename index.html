@@ -236,6 +236,8 @@ main{padding-bottom:150px}
 <nav hidden id="nav"><div class="wrap" id="tabs"></div></nav>
 <main id="m"></main>
 <div id="pop" hidden></div>
+<link rel="stylesheet" href="chronicle.css?v=1">
+<script src="chronicle.js?v=1"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -947,7 +949,7 @@ const fighter=o=>({hp:0,max:0,nb:0,ev:0,cut:0,dc:0,cb:0,kb:0,fb:0,hb:0,left:Obje
 function rivalPick(op,ty){const can=op.bag.filter(s=>s.ty===ty&&op.left[s.id]>0).sort((a,b)=>b.pw-a.pw);if(!can.length||chance(.15))return BASIC[ty];return chance(.65)?can[0]:pick(can)}
 const HE={sol:'GRYFFINDOR',noc:'SLYTHERIN',ver:'HUFFLEPUFF',tem:'RAVENCLAW'};
 const NPCSVG='<svg class="npc" viewBox="0 0 300 520" aria-hidden="true"><path d="M30 520c0-150 40-230 120-230s120 80 120 230z" fill="#120c0a"/><path d="M120 300h60l-30 200z" fill="#3a2a1e"/><ellipse cx="150" cy="210" rx="62" ry="72" fill="#d9b594"/><path d="M84 200c-10-70 30-100 66-100s76 30 66 100c-16-40-36-52-66-52s-50 12-66 52z" fill="#e9e4f0"/><path d="M96 250q54 90 108 0q-10 60-54 70q-44-10-54-70z" fill="#e9e4f0"/><circle cx="124" cy="212" r="20" fill="none" stroke="#e9b949" stroke-width="4"/><circle cx="176" cy="212" r="20" fill="none" stroke="#e9b949" stroke-width="4"/><path d="M144 212h12" stroke="#e9b949" stroke-width="4"/><circle cx="124" cy="213" r="4" fill="#2a1c12"/><circle cx="176" cy="213" r="4" fill="#2a1c12"/><circle cx="150" cy="210" r="150" fill="#ffb347" opacity=".06"/></svg>';
-const WHERE={handbook:['STUDENT HANDBOOK','학교생활 안내서'],home:['THE GREAT HALL','대연회장'],me:['CHARACTER','학생증'],class:['CLASSROOMS','수업'],spell:['SPELLBOOK','주문과 진영'],duel:['DUELLING CLUB','결투 클럽'],craft:['THE CAULDRON','제작 노트'],bag:['MY BAG','가방'],shop:['SCHOOL STORE','교내 매점'],room:['DORMITORY','내 방'],inq:['INVESTIGATION','학교 조사'],town:['HOGSMEADE','마을 외출과 아르바이트'],alley:['DIAGON ALLEY','다이애건 앨리'],race:['QUIDDITCH','기숙사 퀴디치'],mail:['OWL POST','부엉이 편지'],rank:['HOUSE CUP','랭킹'],admin:['HEADMASTER','관리']};
+const WHERE={stories:['CHRONICLE','이야기'],handbook:['STUDENT HANDBOOK','학교생활 안내서'],home:['THE GREAT HALL','대연회장'],me:['CHARACTER','학생증'],class:['CLASSROOMS','수업'],spell:['SPELLBOOK','주문과 진영'],duel:['DUELLING CLUB','결투 클럽'],craft:['THE CAULDRON','제작 노트'],bag:['MY BAG','가방'],shop:['SCHOOL STORE','교내 매점'],room:['DORMITORY','내 방'],inq:['INVESTIGATION','학교 조사'],town:['HOGSMEADE','마을 외출과 아르바이트'],alley:['DIAGON ALLEY','다이애건 앨리'],race:['QUIDDITCH','기숙사 퀴디치'],mail:['OWL POST','부엉이 편지'],rank:['HOUSE CUP','랭킹'],admin:['HEADMASTER','관리']};
 const DQ=[['c','수업 2번 듣기',2,30],['l','친구에게 편지 1통 보내기',1,20],['m','물건 1개 만들기',1,25],['q','학교 조사 1번 하기',1,20]];
 // 방학에는 학교에 가지 않아도 할 수 있는 일로 바뀌어요
 const VDQ=[['l','친구에게 편지 1통 보내기',1,20],['w','서로 다른 친구 2명에게 편지 보내기',2,30],['m','물건 1개 만들기',1,25],['f','오늘의 운세 카드 뽑기',1,20],['a','다이애건 앨리에서 3곳 조사하기',3,25]];
@@ -1434,7 +1436,7 @@ async function doAuth(mode){const email=ui.email.trim(),pw=ui.pw;
  if(r.error){ui.busy=false;ui.err=mode==='up'?'가입하지 못했어요. 이미 가입한 이메일이거나, 가입이 닫혀 있을 수 있어요.':'이메일이나 비밀번호가 맞지 않아요.';render();return}
  if(!r.data.session){joinMode=false;ui.busy=false;ui.err='확인 메일을 보냈어요. 메일 속 링크를 누른 다음 로그인해 주세요.';render();return}
  joinMode=false;await signedIn(r.data.user)}
-async function logout(){clearInterval(pollT);clearTimeout(saveT);if(saveDirty)await pushSave();try{await sb.auth.signOut()}catch(e){}
+async function logout(){window.Chronicle?.reset();clearInterval(pollT);clearTimeout(saveT);if(saveDirty)await pushSave();try{await sb.auth.signOut()}catch(e){}
  releaseMedia();resetRecords();clearEvents();uid=null;clockOff=0;others={};lastCard='';isAdmin=false;notices=[];S=fresh();Object.assign(ui,initialUI);for(const k in looks)ui[k]=0;render()}
 async function boot(){
  if(!SUPABASE_URL||!SUPABASE_KEY||!window.supabase){ui.setup=true;S=loadLocal();render();return}
@@ -3002,14 +3004,14 @@ function vHandbook(){
  <div class="card"><h3>도트 그림 출처</h3>${POTC+ETRAC+JYAC+KEYC+PIXC}</div>
  </div></div>`
 }
-const VIEWS={handbook:vHandbook,home:vHome,me:vMe,class:vClass,spell:vSpell,duel:vDuel,room:vRoom,town:vTown,alley:vAlley,rank:vRank,inq:vInq,race:vRace,admin:vAdmin};
+const VIEWS={stories:()=>window.Chronicle?.view()||'<p>수첩을 불러오지 못했어요. 새로고침해 주세요.</p>',handbook:vHandbook,home:vHome,me:vMe,class:vClass,spell:vSpell,duel:vDuel,room:vRoom,town:vTown,alley:vAlley,rank:vRank,inq:vInq,race:vRace,admin:vAdmin};
 // 어느 화면에서든 오른쪽에서 꺼내 보는 서랍. 보던 화면은 그대로 뒤에 남아요
 const DRAWERS={mail:['편지','mail',vMail],bag:['가방','gift',vBag],craft:['제작','flask',vCraft],shop:['매점','shop',vShop]};
 // School desktop. Only game progress and the active section belong in the save.
 const sections=()=>TABS.filter(([k])=>k!=='home'&&(k!=='admin'||isAdmin));
-const names={home:'대연회장',me:'학생증',class:'교실',spell:'주문서',duel:'결투 클럽',craft:'제작 노트',shop:'상점',room:'내 방',inq:'학교 조사',town:'호그스미드',alley:'다이애건 앨리',race:'퀴디치',mail:'부엉이 편지',rank:'기숙사컵',handbook:'안내서',admin:'관리자'};
+const names={stories:'이야기',home:'대연회장',me:'학생증',class:'교실',spell:'주문서',duel:'결투 클럽',craft:'제작 노트',shop:'상점',room:'내 방',inq:'학교 조사',town:'호그스미드',alley:'다이애건 앨리',race:'퀴디치',mail:'부엉이 편지',rank:'기숙사컵',handbook:'안내서',admin:'관리자'};
 // 위쪽 메뉴에는 '가는 곳'만 두고, 꺼내 쓰는 것(편지·가방·제작·매점)은 DRAWERS로 빼요. 관리는 권한 있는 계정의 설정에서만 열어요
-const AREAS={classes:['class'],map:['inq','town','race','alley'],duel:['duel'],dorm:['room'],journal:['home','spell','handbook'],cup:['rank'],profile:['me'],admin:['admin']};
+const AREAS={classes:['class'],map:['inq','town','race','alley'],duel:['duel'],dorm:['room'],journal:['home','stories','spell','handbook'],cup:['rank'],profile:['me'],admin:['admin']};
 const MENU=[['classes','Classes','수업','go','class'],['map','Map','지도','go','inq'],['duel','Duel','결투클럽','go','duel'],['dorm','Dormitory','기숙사','go','room'],['journal','Journal','수첩','journal',''],['cup','House Cup','기숙사컵','go','rank']];
 // 방학에는 '지도'를 누르면 바로 다이애건 앨리로 가요
 const menuTo=(ar,id)=>ar==='map'&&onVac()?'alley':id;
@@ -3086,7 +3088,7 @@ function desktop(){
    <button class="pupil" data-a="go" data-id="me">${avFull(meP(),128)}<span><strong>${esc(S.name)}</strong>${HOUSES[S.house].n} · ${myYear()}<br>성적 ${S.exp.toLocaleString()}점</span></button>
    <button class="record-line" data-a="go" data-id="shop"><span>지갑</span><b>${coins(S.coin)}</b></button>
    <button class="record-line" data-a="go" data-id="rank"><span>기숙사 ${myRank}위</span><b>${tot[S.house].toLocaleString()}점</b></button>
-   <div class="shortcuts">${[['spell','주문서'],['room','내 방'],['rank','기숙사컵'],['handbook','학교 안내서']].map(([k,v])=>`<button data-a="go" data-id="${k}">${v}</button>`).join('')}</div>
+   <div class="shortcuts"><button data-a="go" data-id="stories">이야기<span data-story-count></span></button>${[['spell','주문서'],['room','내 방'],['rank','기숙사컵'],['handbook','학교 안내서']].map(([k,v])=>`<button data-a="go" data-id="${k}">${v}</button>`).join('')}</div>
   </section>
   <div class="daily-leaf">${onVac()?`<button class="record-line lesson-line" data-a="go" data-id="mail">${vignette('mail')}<span>오늘 보낸 편지 <b>${S.dq.l}통</b></span><b>편지함 열기 ›</b></button>${vpOn()?`<button class="record-line lesson-line" data-a="journal">${vignette('handbook')}<span>방학 계획표 <b>${S.vp.got.length} / ${VPLAN.length}칸</b></span><b>${vpDone().length?`보상 ${vpDone().length}개 받기`:'계획표 보기'} ›</b></button>`:''}`:`<button class="record-line lesson-line" data-a="go" data-id="class">${vignette('class')}<span>오늘 수업 <b>${S.d.cls} / 3</b></span><span class="class-ticks" aria-hidden="true">${[1,2,3].map(n=>`<i class="${n<=S.d.cls?'filled':''}"></i>`).join('')}</span><b>${left>0?'시간표 보기':'수업 완료'} ›</b></button>`}
   <section aria-labelledby="ah-no"><h2 id="ah-no" class="t-section" lang="en">Notices</h2><div class="ah-list">${news.map(([k,x])=>`<p class="t-compact"><i>${k}</i>${x}</p>`).join('')}</div><button class="inline-link" data-a="journal">학교 일지 전체 보기</button></section></div>
@@ -3137,6 +3139,7 @@ function bookPage(W,title,area){
 }
 
 function render(){
+ window.Chronicle?.visit();
  const box=$('.drawer'),top=ui.dwTop?0:box?.scrollTop||0,was=box?.dataset?.book||''; // body 클래스를 바꾸기 전에 읽어야 스크롤 위치가 남아 있어요
  if(ui.rd&&!RM.held){const sg=roomSig(ui.rd);if(RM.sig!==sg){if(RM.sig!=null)RM.undo=RM.snap;RM.sig=sg;RM.snap=JSON.stringify(ui.rd)}}
  if(ui.adminPage!==0||ui.gate||S.tab!=='admin'||ui.minimized)preview=-1;
@@ -3150,6 +3153,7 @@ function render(){
  if(!g&&!on&&!(ui.trial&&hatOn()))$('#stat').innerHTML+=`<button class="b g ${hatOn()?'hatexit':'gateBack'}" data-a="${ui.trial?'trialEnd':'gateBack'}">${ui.trial?'관리자실':'첫 화면'}</button>`;
  $('#m').innerHTML=g?vTitle():on?schoolShell(W):vCreate();
  {const now=$('.drawer');$('header').inert=$('#nav').inert=!!ui.dw;if(now?.dataset?.book){if(was===ui.dw)now.scrollTop=top;else now.querySelector('.drawerhead button').focus({preventScroll:true})}else if(was)$(`.docktabs [data-id="${was}"]`)?.focus?.({preventScroll:true});ui.dwIn=ui.dwTop=false}
+ window.Chronicle?.paint();
  syncHistory();
  {const m=$('#m');if(m.querySelectorAll)m.querySelectorAll('.card>h3,.card>div>h3,.rhead>h3').forEach(h=>{if(h.closest('.hallcta,.dcard')||h.querySelector('svg,.hi'))return;const k=HEADI.find(([re])=>re.test(h.textContent));h.insertAdjacentHTML('afterbegin',`<i class="hi">${li(k?k[1]:h.closest('.drawer')?DRAWERS[ui.dw]?.[1]:LIOF[S.tab]||'book',32)}</i>`)})}
  {const ft=$('.fgtabs'),cur=ft&&ft.querySelector&&ft.querySelector('[aria-current=true]');if(cur&&ft.scrollWidth>ft.clientWidth)ft.scrollLeft=cur.offsetLeft-(ft.clientWidth-cur.offsetWidth)/2}
@@ -3186,7 +3190,7 @@ function onBack(e){const at=e.state?.at;if(!Number.isInteger(at))return;const by
  if(HIST.wait){HIST.wait=false;HIST.at=at;syncHistory();return}
  // 떠 있는 창이 있으면 화면은 두고 그 창만 닫아요
  const letter=document.querySelector('dialog[open]'),k=e.state.k,stay=()=>{HIST.wait=true;history.go(-by)};
- if(window.StoryKit?.close?.()){stay();return}
+ if(window.Chronicle?.dismiss()||window.StoryKit?.close?.()){stay();return}
  if(letter){stay();letter.dispatchEvent(new Event('cancel',{cancelable:true}));return}
  if(ui.sending||ui.rolling)return stay();
  if(ui.pop||ui.evOpen||ui.places){stay();ui.pop=null;ui.evOpen=ui.places=false;render();return}
@@ -3447,7 +3451,7 @@ const A={
  filterEvents(d){if(isAdmin)eventFilter=d.id},
  repeatEvent(d){if(!isAdmin||eventBusy)return;const old=scheduled.find(x=>x.id===d.id);if(old){formEvent={...blankEvent(),title:old.title,body:old.body,boost:String(old.boost)};eventStatus='시작과 종료 일시를 새로 선택해 주세요.';scrollTo(0,0)}},
  eventClear(){if(isAdmin&&!eventBusy){formEvent=blankEvent();eventStatus=''}},
- async storyDesk(){if(!isAdmin)return;try{await loadStory();window.StoryKit.openDesk()}catch(e){ui.msg='이야기 작업실을 불러오지 못했어요. 새로고침한 뒤 다시 눌러 주세요.'}},
+ async storyDesk(){if(!isAdmin)return;try{await loadStory();await window.Chronicle?.roles();window.StoryKit.openDesk()}catch(e){ui.msg='이야기 작업실을 불러오지 못했어요. 새로고침한 뒤 다시 눌러 주세요.'}},
  office(d){if(!isAdmin||!offices[+d.id])return;ui.officeTab=+d.id;ui.adminPage=ui.officeTab===0?3:0;ui.rowKey=ui.officeTab===2?'grade':'';ui.msg='';preview=-1},
  adminPage(d){if(!isAdmin||!adminLabels[+d.id])return;ui.adminPage=+d.id;ui.officeTab=ui.adminPage?0:1;if(!ui.adminPage){ui.category='배경과 음악';ui.fold=5}ui.msg='';preview=-1},
  fold(d){if(isAdmin&&categories[+d.id])ui.fold=ui.fold===+d.id?-1:+d.id},
@@ -3890,9 +3894,14 @@ function loadStory(){return storyLoad??=new Promise((ok,no)=>{
  const extra=[['유진','tem',5],['다온','ver',2],['세아','noc',3]].map(([name,house,hair],i)=>({name,house,hair,skin:i%2,cut:[4,0,1][i],trim:[3,1,2][i],eye:i+1}));
  window.StoryKit={owlOn:/[?&]story\b/.test(location.search),spr,rects:avRects,art:pupilArt,pose:pupilPose,ready:()=>CZOK&&made()&&!ui.gate&&!ui.sort&&!ui.pop&&!document.querySelector('dialog[open]'),
   admin:()=>isAdmin,db:()=>sb&&uid?sb:null,me:()=>uid,nameOf:id=>id===uid?S.name:others[id]?.name,sqlUrl:SUPABASE_URL.replace(/^https:\/\/(\w+)\..*/,'https://supabase.com/dashboard/project/$1/sql/new'),house:()=>Object.keys(HOUSES).map(k=>[k,HOUSES[k].n]),looks,hair:HAIR,
-  cast:()=>[meP(),...Object.values(others).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,3).map((p,i)=>({...extra[i],...p})),...extra].filter((p,i,a)=>a.findIndex(q=>q.name===p.name)===i).slice(0,4)};
- const css=document.createElement('link'),js=document.createElement('script');css.rel='stylesheet';css.href='story.css?v=7';js.src='story.js?v=5';const fail=()=>{storyLoad=null;css.remove();no(new Error('load'))};js.onerror=fail;js.onload=()=>{const d=document.createElement('script'),y=document.createElement('script');d.onerror=y.onerror=fail;d.onload=ok;y.onload=()=>document.head.append(d);y.src='story-sync.js?v=1';d.src='story-desk.js?v=5';document.head.append(y)};document.head.append(css,js)})}
+  cast:()=>window.Chronicle?.actors()||[meP(),...Object.values(others).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,3).map((p,i)=>({...extra[i],...p})),...extra].filter((p,i,a)=>a.findIndex(q=>q.name===p.name)===i).slice(0,4)};
+ const css=document.createElement('link'),js=document.createElement('script');css.rel='stylesheet';css.href='story.css?v=7';js.src='story.js?v=6';const fail=()=>{storyLoad=null;css.remove();no(new Error('load'))};js.onerror=fail;js.onload=()=>{const d=document.createElement('script'),y=document.createElement('script');d.onerror=y.onerror=fail;d.onload=ok;y.onload=()=>document.head.append(d);y.src='story-sync.js?v=1';d.src='story-desk.js?v=6';document.head.append(y)};document.head.append(css,js)})}
 if(/[?&]story\b/.test(window.location?.search||''))loadStory().catch(()=>{});
+window.Chronicle?.init({
+ session:()=>({start:'2026-12-23',uid,db:sb,active:made()&&!ui.gate,admin:isAdmin,place:ui.minimized||ui.journal||schoolOut(S.tab)?'':({inq:'학교 지도',room:'내 방',alley:'다이애건 앨리',town:'호그스미드'})[S.tab]||'',phase:phases[gamePhase()],classDone:S.d.cls>0,tab:S.tab}),
+ roster:()=>[{...meP(),id:uid},...Object.entries(others).map(([id,p])=>({...p,id}))],
+ engine:async()=>{await loadStory();return window.StoryKit}
+});
 render();boot();
 }
 </script>
