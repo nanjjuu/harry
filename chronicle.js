@@ -252,7 +252,7 @@ async function studio(snap,tab=0,notice=''){
  const bookName=id=>books.find(b=>b.id===id)?.title||'';
  const tokenName=id=>tokens.find(t=>t.id===id)?.body||'';
  if(tab===0)board.innerHTML=`<h3>${calendar.paused?'진행 중지 중':'캠페인 진행 현황'} · ${people.length}/4명</h3>
- <small>수첩 서버의 마지막 응답 시각입니다. 사명 내용과 선택 결과는 이 화면에 표시하지 않습니다.</small>${plus.delay(books,people)}
+ <small>이름 아래 시각은 마지막으로 수첩을 연 때예요. 무엇을 골랐는지는 '모두의 기록'에서 볼 수 있어요.</small>${plus.delay(books,people)}
  <div class="ch-grid">${people.map(p=>`<article><b>${esc(p.name)}</b><small>${p.last?stamp(p.last):'방문 기록 없음'} · 사명 ${p.opened?'열람':'미열람'}</small></article>`).join('')}</div>
  ${books.map(b=>`<article><b>${esc(b.title)} · ${b.pages.filter(p=>p.done).length}/${b.pages.length} 완료</b>
  <small>${b.held?'배포 중지':stamp(b.release_at)} · ${esc([bookName(b.prior),b.need?'선택 조건':'',b.required?'단서 필요':'',b.place,b.phase].filter(Boolean).join(' / ')||'별도 조건 없음')}</small>
@@ -265,7 +265,7 @@ async function studio(snap,tab=0,notice=''){
  ${action('edit','원고 열기',b.id)}</div>
  ${(b.versions||[]).slice(1).map(v=>`<div class="ch-tools"><span>v${v}</span>${action('diff','지금과 비교',b.id+'-'+v)}${action('revert','v'+v+'로 되돌리기',b.id+'-'+v)}</div>`).join('')}<div data-diff="${b.id}"></div>
  ${extra?`<fieldset><legend>오탈자 바로 고치기</legend><small>이미 읽기 시작한 사람에게도 바로 반영돼요. 대사와 지문의 글자만 바뀌고 선택과 판정은 그대로예요.</small><input name="wf${b.id}" maxlength="80" aria-label="찾을 말" placeholder="찾을 말"><input name="wt${b.id}" maxlength="80" aria-label="바꿀 말" placeholder="바꿀 말">${action('reword','모두 바꾸기',b.id)}</fieldset>`:''}</article>`).join('')||none}`;
- if(tab===2)board.innerHTML=people.length?`<p>선택한 학생의 비밀 사명이 표시됩니다. 함께 플레이한다면 열람에 주의하세요.</p>${select('seat',who)}${action('goals','사명 열람')}<div class="ch-goals"></div>`:'<p>먼저 배정 · 배포에서 네 명을 배정하세요.</p>';
+ if(tab===2)board.innerHTML=people.length?`<p>선택한 학생의 비밀 사명이 표시됩니다. 운영자만 볼 수 있어요.</p>${select('seat',who)}${action('goals','사명 열람')}<div class="ch-goals"></div>`:'<p>먼저 배정 · 배포에서 네 명을 배정하세요.</p>';
  if(tab===3)board.innerHTML=`<label>새 단서 문구<input name="body" maxlength="500"></label>${action('token','등록','',true)}
  <p>회수해도 이미 열린 장면은 유지됩니다. 지급과 회수는 해당 학생의 수첩에 반영됩니다.</p>
  ${tokens.map(t=>`<article><b>${esc(t.body)}</b><small>해금에 사용 · ${esc(books.filter(b=>b.required===t.id).map(b=>b.title).join(', ')||'없음')}</small>

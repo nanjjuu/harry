@@ -101,11 +101,12 @@ if(require.main===module)(async()=>{
  q=await ask('동시');await camp(3,'vote',{id:q,choice:0});await camp(0,'askend',{id:q});assert.equal((await seen(3,q)).result,'ra');s=await seen(2,q);assert.equal(s.auto,true);assert.equal(s.result,'rb');
  await camp(3,'whisper',{to:1,body:'쉿',anon:true,token:key});let j=await camp(0,'journal');assert.equal(j.whispers[0].who,null);assert.equal(j.whispers[0].mine,false);assert(j.whispers[0].clue);
  assert.equal((await camp(1,'journal')).whispers.length,0);
+ const log=(await camp(0,'desk')).log,sent=log.flows.find(f=>f.body==='쉿');assert.equal(sent.from,4);assert.equal(sent.to,1);assert(log.moves.length&&log.moves[0].label);assert(log.picks.some(p=>p.seat===4&&p.choice===0));
  await camp(0,'share',{token:key,share:false});await assert.rejects(camp(3,'whisper',{to:2,body:'x',token:key}),/건넬/);
  await assert.rejects(camp(3,'whisper',{to:4,body:'x'}),/친구/);
  await camp(3,'about',{items:[{seat:1,body:'SECRET'}]});assert(!JSON.stringify(await camp(0,'journal')).includes('SECRET'));
  await camp(0,'paper',{title:'P',body:'B'});assert.equal((await camp(1,'issue',{id:(await camp(1,'today')).papers[0].id})).body,'B');
- await camp(0,'finale',{open:'true'});const all=JSON.stringify(await camp(2,'reveal'));assert(all.includes('쉿')&&all.includes('never')&&!all.includes('SECRET'));
+ await camp(0,'finale',{open:'true'});const all=JSON.stringify(await camp(2,'reveal'));assert(!JSON.stringify(await camp(0,'desk')).includes('SECRET'));assert(all.includes('쉿')&&all.includes('never')&&!all.includes('SECRET'));
  await assert.rejects(db.query('select * from chronicle.whispers'),/permission|denied/);
  console.log('PASS votes, whispers, papers, finale and secrecy');
  await db.close();console.log('PASS 4 accounts, permissions, scheduled release, prerequisites, one delivery, persistent decision, roll and replay');
